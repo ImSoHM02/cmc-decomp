@@ -7057,3 +7057,4 @@ BattleVars.unk190	sideAngle	field	fieldname8	CALLS; script_op_player_vars_set st
 AttackSideState.unk04	effectiveAttack	field	fieldname8	CALLS; battle_attack_calc_at starts it from the attacker's attack (Actor 0x142), works it in hundredths through the element-pair and other multipliers and stores it rounded up; script_op_attack_preview runs battle_attack_calc and battle_attack_roll on a local state and prints it twice with 4 digits before the damage
 # typename24, 2026-12-02
 UnkEvent	MouseEvent	type	typename24	CALLS; the event app_on_mouse_press, app_on_mouse_release and app_on_mouse_move receive: s16 x and y at 0x0C, the igWindow at 0x10 whose getSize scales them to -1..1 at 0x18 and 0x1C, with 0x14 set once scaled
+UnkTime37	BoneNameList	type	typename24	CALLS; actor_build_remap (game_337FF0) takes const char **names; D_00417628 and D_00417630 hold the address of the string "sc_off", a bone name it looks up with findBone

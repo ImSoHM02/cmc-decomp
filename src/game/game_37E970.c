@@ -41,15 +41,17 @@ extern u8 g_item_records_backup[];
 extern u8 g_part_records_backup[];
 extern "C" {
 }
-typedef struct UnkTime37 {
-    f32 value;
-} UnkTime37;
+/* A one-entry list of bone names for actor_build_remap, copied whole from a constant list
+ * (D_00417628, D_00417630: a pointer to the bone name "sc_off"). */
+typedef struct BoneNameList {
+    const char *names[1];
+} BoneNameList;
 extern "C" {
-extern const UnkTime37 D_00417630;
+extern const BoneNameList D_00417630;
 extern igMatrix44f D_004FE880;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
-s32 actor_build_remap(StageEntry *entry, UnkTime37 *time, s32 count);
+s32 actor_build_remap(StageEntry *entry, const char **names, s32 count);
 }
 extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;
@@ -1039,10 +1041,10 @@ s32 script_op_actor_grow_slide_in(void) {
  * - Position (xform_move_to): the record's x, y, 95 - z in tenths for actor 31, and -x, y, z - 95 for
  *   actor 30 (y times 0.3 for card 0x48). */
 #ifdef NON_MATCHING
-extern const UnkTime37 D_00417628;
+extern const BoneNameList D_00417628;
 
 s32 script_op_attack_pair_place(void) {
-    UnkTime37 time = D_00417628;
+    BoneNameList bones = D_00417628;
     Actor *card;
     Actor *actor;
     s32 i;
@@ -1120,7 +1122,7 @@ s32 script_op_attack_pair_place(void) {
             matrix = &D_004FE8C0;
         }
         entry = g_stage->entries[actor->entry];
-        if (entry->model && actor_build_remap(entry, &time, 1) > 0) {
+        if (entry->model && actor_build_remap(entry, bones.names, 1) > 0) {
             igMatrix44f copy(*matrix);
             entry_set_object_matrix(entry, NULL, &copy);
         }
@@ -1472,7 +1474,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_script_file_call);
  * D_004FE880 (op[0] set, actor code 0x1F) or D_004FE8C0 (actor code 0x1E) and, when that actor's
  * stage entry has an object list, applies a copy of the matrix to the entry. */
 s32 script_op_scale_matrix_set(void) {
-    UnkTime37 time = D_00417630;
+    BoneNameList bones = D_00417630;
     u8 *op = g_script_data.code + g_script_data.pos;
     igVec3f scale;
     Actor *actor;
@@ -1492,7 +1494,7 @@ s32 script_op_scale_matrix_set(void) {
         matrix = &D_004FE8C0;
     }
     entry = g_stage->entries[actor->entry];
-    if (entry->model && actor_build_remap(entry, &time, 1) > 0) {
+    if (entry->model && actor_build_remap(entry, bones.names, 1) > 0) {
         igMatrix44f copy(*matrix);
         entry_set_object_matrix(entry, NULL, &copy);
     }
