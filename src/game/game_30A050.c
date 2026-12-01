@@ -55,7 +55,7 @@ s32 file_load_start(void *dest, s32 table, s32 index);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 
 s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, Layer2DUnit *parent, ColorChannel *color);
-void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4);
+void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 randomize);
 
 /* The pad state (g_pad): held buttons at 0x100, newly pressed ones at 0x102. */
 typedef struct UnkPadView {
@@ -67,7 +67,7 @@ typedef struct UnkPadView {
 extern UnkPadView *g_pad;
 extern char g_pads[];
 
-void pad_select(void *arg0, s32 arg1);
+void pad_select(void *obj, s32 value);
 void snd_voice_cancel_queued(void);
 
 int rand(void);
@@ -513,7 +513,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_buf_put_text);
 
 /* Compiles message `n` of message group `group` and appends it, end code included. */
 #ifdef NON_MATCHING
-void msg_buf_put_msg(MsgBuf *buf, s32 group, s32 n, s32 arg3) {
+void msg_buf_put_msg(MsgBuf *buf, s32 group, s32 n, s32 unused) {
     void *mem = operator_new(sizeof(MsgLine));
     MsgLine *line = (MsgLine *)mem;
     s32 len;
@@ -1531,8 +1531,8 @@ void anim_set_elapsed_at(void *anim, s32 elapsed);
 s32 rand_n(s32 range);
 }
 /* Sets the unit's glyph grid animation: x from x + 12 less a tenth of the set's width over
- * columns steps, y the same with rows; with arg4 set, steps anim_set_elapsed_at a random count. */
-void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4) {
+ * columns steps, y the same with rows; with `randomize` set, steps anim_set_elapsed_at a random count. */
+void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 randomize) {
     u16 steps;
     f32 pos;
 
@@ -1548,7 +1548,7 @@ void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 arg4) {
     xform_move_y_to(unit, 0, 0, pos);
     pos += 2.0f * set->height / 10.0f;
     xform_move_y_to(unit, steps, 0x1005, pos);
-    if (arg4) {
+    if (randomize) {
         u16 count = rand_n(steps);
         s32 i;
 
