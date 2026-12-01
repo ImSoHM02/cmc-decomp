@@ -115,7 +115,7 @@ class igMaterialAttr;
 typedef struct IntListPair {
     /* 0x00 */ IntList first;
     /* 0x08 */ IntList second;
-    /* 0x10 */ char pad10[0x10];
+    /* 0x10 */ igVec4f color; /* entry_chain_set_rgb passes its alpha on with the new red, green and blue */
 } IntListPair;
 
 /* A stage entry (a scene object, 0x188 bytes; stage_entry_init constructs its base): flags at
