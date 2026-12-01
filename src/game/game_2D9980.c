@@ -4,6 +4,7 @@
  * script_start on: the run loop (script_run), jumps, calls and script runs, the four variable
  * blocks and the script threads that g_script_threads holds. */
 #include "common.h"
+#include "game/script.h"
 #include "game/scene.h"
 #include <math.h>
 #include <string.h>
@@ -99,13 +100,11 @@ s32 func_0033AFB0(StageEntry *entry);
 void actor_refresh_dim(Actor *actor);
 void actor_set_card(Actor *actor, s32 id, s32 c);
 s32 actor_element_variant_id(Actor *actor, s32 id);
-void script_start(s32 which);
 void script_vars_free(void);
 s32 script_thread_find_owner(ScriptThreads *threads, s32 owner);
 s32 script_thread_find_same(ScriptThreads *threads, s32 i);
 s32 actor_card_variant_id(Actor *actor, s32 id);
 void actor_clip_slot_set(Actor *actor, s32 slot, void *clip);
-s32 script_jump_switch(s32 n);
 s32 script_vars_alloc(u8 slot, s32 size);
 void script_thread_set_value(ScriptThreads *threads, s32 i, s32 value);
 s32 script_thread_value_reached(ScriptThreads *threads, s32 i, s32 value);

@@ -106,7 +106,6 @@ extern UnkFlags21 D_00505221;
 
 s32 file_entry_size(u16 table, u16 index);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
-void script_start(s32 arg);
 void __dl__FPv(void *p);
 void actor_reset(Actor *actor);
 void actor_set_card(Actor *actor, u16 id, s32 mode);

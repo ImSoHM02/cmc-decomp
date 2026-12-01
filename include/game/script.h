@@ -102,6 +102,8 @@ s32 script_jump_table(s32 n, s32 base);
 void script_vars_reset(s32 mode);
 /* Moves to the next (n = 1) or previous (n = -1) of the four variable blocks. */
 void script_vars_switch(s32 n);
+s32 script_jump_switch(s32 n);
+void script_start(s32 which);
 
 #ifdef __cplusplus
 }

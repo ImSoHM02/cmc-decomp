@@ -71,7 +71,6 @@ extern "C" {
 /* Handlers of script_op_actor_create_menu, one per state. */
 extern s32 (*jtbl_00415F00[])(void);
 
-s32 script_jump_switch(s32 n);
 s32 flag_test(u16 flag);
 /* The flag setters take an int here (signed compares, no truncation at the call). */
 void flag_set(s32 flag);
@@ -132,7 +131,6 @@ void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
 void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 bool func_002A9B80(void);
-void script_start(s32 which);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 s32 file_load_done(s32 handle);
 }

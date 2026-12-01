@@ -34,7 +34,6 @@ void pad_select(Pads *obj, u8 value);
 void pad_vibrate(Pads *obj, u8 slot, s64 time, u8 b);
 void app_request_quit(void);
 s32 func_002A9B80(void);
-s32 script_jump_switch(s32 arg0);
 s32 actor_set_acted(Actor *actor, s32 on); /* returns the flag it stores (game_38C400) */
 void actors_end_turn(void);
 void actor_remove(u8 slot);

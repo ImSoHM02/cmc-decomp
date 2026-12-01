@@ -1357,7 +1357,6 @@ extern "C" void card_init(void);
 extern "C" void anim_init(void);
 extern "C" s32 game_systems_create(void);
 extern "C" s32 snd_init(void);
-extern "C" void script_start(s32 which);
 extern "C" void board_marker_reset(void);
 extern "C" void actors_init(void);
 extern "C" void board_recreate(void);
