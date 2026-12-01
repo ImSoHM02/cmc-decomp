@@ -29,13 +29,13 @@ public:
     virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */
     virtual void setCurrentPlace(char* place); /* 0x60 setCurrentPlace (hand): moves the current buffer place (the read chunk when reading, _objectBufferPlace when writing) (hand) */
     virtual char* getCurrentPlace(); /* 0x64 getCurrentPlace (hand): the current buffer place, in the read chunk when reading, else _objectBufferPlace */ /* hand */
-    virtual int vfunc68(const char* fileName); /* 0x68 write the named file: _count on success, 0 on a failure (hand) */ /* hand */
+    virtual int vfunc68(const char* fileName); /* 0x68: writes the named file, the twin of readFile: _count on success, 0 on a failure */ /* hand */
     virtual int readFile(const char* fileName); /* 0x6C read the named file: _count on success, func_0014BC00's -1 on each failure */ /* hand */
     virtual igResult vfunc70(); /* 0x70: post-processes the read file */ /* hand */
     virtual igResult vfunc74(); /* 0x74: post-processes the external IGB files, then this one (hand) */
     virtual igResult vfunc78(); /* 0x78: makes the directory concrete */ /* hand */
-    virtual igResult vfunc7C(); /* 0x7C */ /* hand */
-    virtual int vfunc80(); /* 0x80 returns 1 (calls each igDirEntry's 0x94 with the file) */ /* hand */
+    virtual igResult vfunc7C(); /* 0x7C: reads every entry's memory block after the object buffer */ /* hand */
+    virtual int vfunc80(); /* 0x80: writes every entry's memory block through a write chunk; returns 1 */ /* hand */
     virtual void deallocateFields(); /* 0C: func_0014B660 (hand) */
     int _majorVersion; /* 0x44 igIntMetaField */
     int _minorVersion; /* 0x48 igIntMetaField */
