@@ -706,7 +706,7 @@ s32 snd_rpc_call(u32 cmd, void *arg, s32 mode) {
 
 /* Sets the master volume (sceSdRemote 0x0980/0x0A80, MVOLL/MVOLR) of both SPU2 cores to the low 16
  * bits of value: the game sound system's copy of snd_set_master_volume (the movie stream's),
- * unrolled. snd_voice_songs_stream sets 0x3FFF, the battle screen's start (func_002F6D40) 0. */
+ * unrolled. snd_voice_songs_stream sets 0x3FFF; func_002F6D40, the restart opcode, sets 0. */
 #ifdef NON_MATCHING
 void func_002FDCB0(s32 value) {
     s32 v = value & 0xFFFF;
