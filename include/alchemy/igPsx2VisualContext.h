@@ -179,7 +179,7 @@ public:
     virtual int vfunc1E4(); /* 0x1E4 */ /* hand */
     virtual void vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e); /* 0x1E8 */ /* hand */
     virtual void vfunc1EC(); /* 0x1EC placeholder, signature unknown */
-    virtual bool bindTexture(int texture, int arg2); /* 0x1F0 binds a texture; true on success */ /* hand */
+    virtual bool bindTexture(int texture, int unitID); /* 0x1F0 binds texture slot texture to texture unit unitID; true on success */ /* hand */
     virtual void bindTexture(int texture); /* 0x1F4 */ /* hand */
     virtual int getCurrentTex(); /* 0x1F8 override; signature from igVisualContext */ /* hand */
     virtual void unloadTexture(int texId); /* 0x1FC signature from 1027D0's calls */ /* hand (func_001C4250) */
