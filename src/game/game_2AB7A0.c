@@ -147,7 +147,6 @@ void func_00332AD0(void);
 void clip_start(Clip *clip, s32 owner, u32 flags);
 s32 stage_entry_update(StageEntry *entry);
 void *func_0033BCC0(StageLink *link, s32 flags);
-s32 request_destroy_owned(StageLink *link);
 void stage_loader_job_run(void);
 
 Stage *__ct__5StageFv(Stage *stage); /* the constructor called for its return value */
@@ -187,8 +186,6 @@ void entry_apply_colors(StageEntry *entry);
 void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 void entry_show(StageEntry *entry, s32 on);
 void actor_remove_lights(StageEntry *entry);
-StageLink *entryref_init(StageLink *link, s32 slot);
-void func_0033BD10(StageLink *link);
 extern void *g_effect_list;
 extern void *_Meta__9igAttrSet;
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);

@@ -88,7 +88,6 @@ void actor_clip_slot_clear(Actor *actor, s32 i);
 void actor_remove(s32 i);
 u16 file_entry_check_small(u16 id);
 s32 track_check_end(Track *track);
-s32 func_0033AFB0(StageEntry *entry);
 void actor_refresh_dim(Actor *actor);
 void actor_set_card(Actor *actor, s32 id, s32 c);
 s32 actor_element_variant_id(Actor *actor, s32 id);

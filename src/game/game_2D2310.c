@@ -97,7 +97,6 @@ void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 void entry_set_flags(StageEntry *entry, s32 mask, s32 on);
 void entry_show(StageEntry *entry, s32 on);
-void func_0033BB80(StageEntry *entry);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_move_from_to(void *obj, igVec3f *from, igVec3f *to, s32 time, s32 mode);
 igVec4f *board_point_at(igVec4f *out, igVec3f *pos);

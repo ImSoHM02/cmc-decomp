@@ -65,12 +65,8 @@ void node_visit_tree_exact_children(void *node, void *meta, igObject *(*callback
 void actor_set_clip_by_index(StageEntry *actor, s32 index);
 s32 actor_clip_owner(StageEntry *actor);
 s32 actor_remap_index(StageEntry *actor, s32 value);
-s32 func_0033AFB0(StageEntry *actor);
 igObject *actor_scene_add_light_enables(igObject *node, u16 arg);
 igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg);
-void func_0033BB80(StageEntry *actor);
-StageLink *entryref_init(StageLink *ref, s32 index);
-void func_0033BD10(StageLink *request);
 void shaderbuf_free(ShaderBuffers *buffers);
 Image2DBank *image2d_bank_init(Image2DBank *singleton);
 void *image2d_slot_init(void *obj);
@@ -970,7 +966,6 @@ extern "C" {
 Fader *fader_delete(void *p, s32 flags);
 IntList *__dt__7IntListFv(void *p, s32 flags);
 StageEntry *stage_entry_delete(void *p, s32 flags);
-s32 request_destroy_owned(StageLink *req);
 }
 
 /* Destroys the owned object when flag 0x800 is set: its two parts, its references and its base

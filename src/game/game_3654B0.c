@@ -81,7 +81,6 @@ s32 board_actors_update_shadows(void);
 s32 board_highlight_build(void); s32 board_cell_geometry_update(void);
 s32 board_timer_step(void); s32 board_cell_effect_start(void);
 s32 cam_anim_load_clips(s32 index, s32 owner, u8 *list, s32 entry); s32 cam_anim_base_matrix(CamNode *node, igMatrix44f *m);
-s32 camera_state_anim(CamNode *node);
 
 extern s64 D_004933A8;
 extern u8 D_00416570[];
