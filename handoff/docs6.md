@@ -7,7 +7,7 @@ cut second copies of whole rows went. The three docs5 log sections are `docs5-di
 cell (97 rows changed kind). `tools/standards_lint.py --diff` refuses a new handbook bullet without its confidence tag;
 43 untagged bullets since the rule are tagged. `tools/emu/launch.ps1` takes the BIOS from `-Bios` or `DC_EMU_BIOS`.
 `docs/matching-notes.md` is 24,917 bytes (log: docs6). Small contradictions fixed (runtime end 0x1027D0, pointers).
-Not on main: the merge held the launcher's `DC_EMU_BIOS` change (`48cf94ef`) and its README line for the owner's review.
+Not in main's tree: the merge `df924f15` left out the launcher's `DC_EMU_BIOS` change (`48cf94ef`) for the owner's review.
 
 Open, in order:
 1. `docs/hard-functions-done.md` rows say `log: docs5`; they mean `docs5-rows` (file outside this lane).
