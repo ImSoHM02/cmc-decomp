@@ -65,7 +65,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching` ..
 26. **Not a difference:** `g_battle_player` and `D_004906C0` are one object ... (log)
 27. **Not a difference:** `D_0049D6A8` and `D_0049D6AC` are one object ... (log)
 28. **Closed by `ra_reserved`:** the build's compiler reserves `ra` (`k` = 25) ... (log)
-29. Short destructor flag (CodeWarrior runtime, cwrt3/cwrt4): the runtime's compiler ... (log)
+29. Short destructor flag (CodeWarrior runtime; log: cwrt3, cwrt4): the runtime's compiler ... (log)
 30. Exception-specification landing pad (runtime): the original keeps the pad between the ... (log)
 31. **Closed by `loopinv_reset`:** invariants left in loops that contain a call ... (log)
 32. A load left in a call-free loop: the game loads an invariant member once before the loop ... (log)
@@ -91,7 +91,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching` ..
   Folded references (split2): MWCC folds a constant index into the address ... (log)
 
 - **One-object views.** One `extern` struct at the object's first symbol in a shared header ... (log)
-- Views, views1: `BattleSound` `g_battle_sound` ... (log)
+- Views: `BattleSound` `g_battle_sound` ... (log: views1)
 - The battle state view: `g_battle_player` is `g_battle_state.vars.side` ... (log)
 - `ActorSelection` `g_actor_selection`: the 0x18 bytes after the actors ... (log)
 
@@ -185,7 +185,7 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 - **Static callees.** When the target keeps `a0`..`a3` (or a copy of an argument) live across ... (log)
 - **Delay slots left `nop` where the original has the next block's first instruction.** (log)
 
-- **Null-default delay slot.** 30 unmatched functions (survey below, nulldef1's `joins.py`) ... (log)
+- **Null-default delay slot.** 30 unmatched functions (survey below, the `joins.py`; log: nulldef1) ... (log)
 
 - **Inlined append and the igRef return copy, two open shapes.** In `func_00188020` the ... (log)
 - **A reused local is split into webs; the first keeps its number.** The function-level ... (log)
@@ -282,7 +282,7 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
   - That block comes out in reverse order of marking.
   - When `vfunc44`'s in-class body uses `TDL<T>::vfunc54()` ... (log)
   - Splitting `igTDataList<T>` into two templates renames the members (`vfunc44__6TDB<c>`) ... (log)
-  - tmpl1 found the whole tail. (log)
+  - Found the whole tail (log: tmpl1). (log)
   - When one instance's `vfunc44` is emitted mid-unit ... (log: order3)
   - A virtual defined in its class is deferred like a template copy: it comes out ... (log: tmpl4)
   - Copies after the whole tail come from file-scope objects (order2). (log)
