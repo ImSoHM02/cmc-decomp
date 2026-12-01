@@ -336,18 +336,30 @@ def metrics(text):
 
 def compare(untyped, typed):
     """Per region: drafts in both folders, how many have fewer raw offset accesses, more named
-    members, fewer guessed prototypes or fewer unknown types with the context, and the totals."""
+    members, fewer guessed prototypes or fewer unknown types with the context, and the totals.
+    Drafts are paired by address (func_XXXXXXXX or a config/symbol_addrs.txt name), so a folder
+    made before units and functions were renamed still pairs."""
+    addr = {}
+    for line in (ROOT / "config" / "symbol_addrs.txt").read_text().splitlines():
+        m = re.match(r"\s*(\S+)\s*=\s*0x([0-9A-Fa-f]+)", line)
+        if m:
+            addr.setdefault(m.group(1), int(m.group(2), 16))
+
+    def key(p):
+        m = re.fullmatch(r"func_([0-9A-Fa-f]{8})", p.stem)
+        return int(m.group(1), 16) if m else addr.get(p.stem, p.stem)
+    before = {(p.relative_to(untyped).parts[0], key(p)): p for p in untyped.rglob("*.c")}
     rows = {}
     for p in sorted(typed.rglob("*.c")):
         rel = p.relative_to(typed)
-        q = untyped / rel
         region = rel.parts[0]
+        q = before.get((region, key(p)))
         r = rows.setdefault(region, {"both": 0, "typed only": 0, "untyped": 0, "better": 0, "worse": 0,
                                      **{f"{k} {s}": 0 for k in METRICS for s in ("before", "after")}})
         t = p.read_text(encoding="utf-8", errors="replace")
         if t.startswith("/* untyped:"):
             r["untyped"] += 1
-        if not q.is_file():
+        if q is None:
             r["typed only"] += 1
             continue
         r["both"] += 1
@@ -390,13 +402,14 @@ def main():
                          "written by tools/m2c_context.py)")
     ap.add_argument("--compare", action="store_true",
                     help="compare the typed drafts with the untyped ones, per region (no m2c run)")
+    ap.add_argument("--against", type=Path, default=TOOLS / "m2c", help="the untyped drafts for --compare")
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
 
     if args.worker:
         return worker(args.m2c_dir)
     if args.compare:
-        return compare(TOOLS / "m2c", TOOLS / "m2c-typed")
+        return compare(args.against, args.out or TOOLS / "m2c-typed")
     if args.out is None:
         args.out = TOOLS / ("m2c-typed" if args.context else "m2c")
     if args.context and not args.context.is_file():

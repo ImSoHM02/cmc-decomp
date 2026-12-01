@@ -547,6 +547,31 @@ the split):
   handle has a one-line `<function>.txt` instead; `m2c/summary.tsv` lists the status of
   each. Drafts are a starting point: in a function without a switch, `jr $reg` was
   drafted as a call followed by a return.
+- `m2c-typed/<unit>/<function>.c`: the same drafts made with the project's headers as
+  m2c's context, so they read `entry->pose.t.pos.x` and `g_stage->entries` where the
+  untyped ones read `arg0->unk34`, and call named functions with their prototypes.
+  `python tools/m2c_context.py --check` writes the context (`build/m2c_context/context.c`
+  and `fields.json`, from clang's view of every header, see "Field references from clang")
+  and checks m2c's own layout of each struct against clang's; then `python
+  tools/m2c_drafts.py --context --jobs 2 [--region game]` (about 1 s a function per
+  worker). A function the context makes m2c fail on is drafted again without it, marked
+  `/* untyped: ... */` at the top and `untyped` in `summary.tsv`; `--compare [--against
+  DIR]` counts, per region, raw offset accesses, named members, guessed prototypes and
+  `?` types before and after. The context is not a text rewrite of the headers (pycparser
+  reads C only): each named record is written from clang's record layout, its fields at
+  clang's offsets and the gaps as `char unk_XX[n]`; a class's vtable pointer becomes
+  `void *__vtable` and its base classes are flattened in; `igRef<T>` is `T *`, a
+  function pointer `void *`, an enum `s32`; a field with no C spelling (another template,
+  a bit-field) is left as unknown bytes. m2c's names and types in a typed draft are still
+  not evidence of the original source: the field names are ours, from `include/`, and
+  m2c picks a field by its offset.
+- `python tools/fieldxref.py TYPE.FIELD|TYPE+0xOFF`: every use of a field, the C units'
+  (through `fieldref.py`) and the typed drafts' of functions still in assembly, one line
+  each as `unit function line read|write|address source`. A draft use counts when the
+  object's type resolves to the record (or a class derived from it) through the draft's
+  declarations, casts and the context's field types; `draft?` marks one whose type did
+  not resolve but whose field name no other record has. `TYPE+0xOFF` also finds m2c's
+  `unkOFF` for an offset no field names yet.
 - `twins.tsv` from `python tools/twins.py`: functions with an identical body, exact and
   with relocation fields masked (jump targets, `%hi`/`%lo`/`%gp_rel` immediates, branches
   leaving the function). Matching one member of a group gives the others' C up to the
