@@ -184,7 +184,7 @@ void *operator_new(u32 size);
 }
 
 /* A new byte stream: `new MsgBuf` written out (shared by game_39B9F0 and
- * game_2E7D50, ruling gamefresh11). */
+ * game_2E7D50). */
 static inline MsgBuf *UnkTextBuf_create(void) {
     MsgBuf *buf = (MsgBuf *)operator_new(0x1210);
 

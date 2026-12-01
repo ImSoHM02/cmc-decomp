@@ -13,7 +13,7 @@
 class igMetaObject;
 
 
-extern "C" void *operator_new(u32 size); /* hand: rename6 */
+extern "C" void *operator_new(u32 size); /* hand */
 extern "C" void func_0014F780(void *block);
 
 /* A growable array of object references with the list that owns it (refarray_clear clears it,
@@ -48,7 +48,7 @@ public:
 /* A clip (0x58 bytes): eight object references, flags (1 in use, 0x800 finished, bit 31
  * locked), its owner, a wait count, a reference array at 0x48 and the stage's data at 0x54.
  * The stage builds its 320 with __construct_array (constructor __ct__4ClipFv, deleting
- * destructor __dt__4ClipFv); game_32E630 has the clip's code. */ /* hand: rename5 */
+ * destructor __dt__4ClipFv); game_32E630 has the clip's code. */ /* hand */
 class Clip {
 public:
     /* 0x00 */ igObjectRef ref00;
