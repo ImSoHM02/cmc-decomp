@@ -191,7 +191,7 @@ extern igMemoryRefMetaField *D_00473B38;
 void track_play_cues(Track *track);
 s32 snd_channel_play_scaled(u16 sound, s32 pan, s32 delay, f32 volume);
 void track_set_alpha(Track *track, s8 alpha, s32 frames, u32 packed);
-void anim_start(void *value, s32 field08, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
+void anim_start(void *value, s32 offset, void *base, void *target, s32 type, u16 count, u16 mode, f32 time);
 
 
 }
