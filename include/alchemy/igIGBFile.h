@@ -33,7 +33,7 @@ public:
     virtual int readFile(const char* fileName); /* 0x6C read the named file: _count on success, func_0014BC00's -1 on each failure */ /* hand */
     virtual igResult vfunc70(); /* 0x70: post-processes the read file */ /* hand */
     virtual igResult vfunc74(); /* 0x74: post-processes the external IGB files, then this one (hand) */
-    virtual igResult vfunc78(); /* 0x78: makes the directory concrete */ /* hand */
+    virtual igResult vfunc78(); /* 0x78: makes the directory concrete (func_0013C390) unless _concreteState is set */ /* hand */
     virtual igResult vfunc7C(); /* 0x7C: reads every entry's memory block after the object buffer */ /* hand */
     virtual int vfunc80(); /* 0x80: writes every entry's memory block through a write chunk; returns 1 */ /* hand */
     virtual void deallocateFields(); /* 0C: func_0014B660 (hand) */

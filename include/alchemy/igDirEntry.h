@@ -44,7 +44,7 @@ public:
     virtual void vfunc84(igIGBFile* file); /* 0x84: the file's post-process after a read runs it on every entry; an object entry runs its object's readFilePostProcess */
     virtual void vfunc88(igIGBFile* file); /* 0x88 hand: callers pass the file */
     virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: callers pass the file */
-    virtual void vfunc90(igIGBFile* file); /* 0x90 (hand, corrected) writes the entry's object at the file's place (func_0015FBB0) and moves the place past it */
+    virtual void vfunc90(igIGBFile* file); /* 0x90: writes the entry's object record at the file's current place (func_0015FBB0) and moves the place past it; empty for the entries without an object */
     virtual void vfunc94(igIGBFile* file); /* 0x94: writes the entry's memory block into the file's chunks (igMemoryDirEntry); empty for the others */ /* hand */
     virtual bool vfunc98(); /* 0x98 */ /* hand: bool */
     virtual void construct(); /* 28: func_0013AF70 (hand) */
