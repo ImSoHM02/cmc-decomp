@@ -471,7 +471,8 @@ s32 script_op_nop_417200_43(void) {
     return 1;
 }
 
-/* Writes g_side_level_sum as a three-digit number with glyph base 0x56. Returns 1. */
+/* Writes g_side_level_sum, the sum script_op_side_level_sum_transfer hands out to the side's
+ * actors, as a three-digit number with glyph base 0x56. Returns 1. */
 s32 func_0034D600(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0x56, g_side_level_sum, 3);
     return 1;

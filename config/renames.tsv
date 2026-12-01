@@ -6734,3 +6734,4 @@ script_op_4243C0_14	script_op_nop_4243C0_14	function	bigname20	REASONED; whole b
 script_op_4243C0_20	script_op_nop_4243C0_20	function	bigname20	REASONED; whole body skips four operand bytes and returns 1 (ruling read18)
 script_op_416070_2	script_op_song_set_volume	function	bigname20	REASONED; queues 0x04000000 + op[0] (at most 0x7E): kind 0x04 is snd_cmd_loaded_song_volume, the loaded song's volume
 script_op_416070_30	script_op_voice_song_set_stereo	function	bigname20	REASONED; queues 0x15000000 + (g_settings.bit0 << 8): kind 0x15 snd_cmd_voice_song, byte 1 0 stereo off or 1 on, from the settings' stereo bit
+func_0034D600	script_op_side_level_sum_text	function	bigname20	REASONED; whole body msg_buf_put_number(pkt, 0x56, g_side_level_sum, 3): the message field showing the sum, named like the unit's other fields (script_op_selected_actor_exp)
