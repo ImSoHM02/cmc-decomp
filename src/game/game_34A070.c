@@ -789,20 +789,20 @@ s32 script_op_level_up_stats(MsgBuf *pkt) {
         func_0034DFD0_line(pkt, now, later, 4);
     }
     {
-        s32 now = copy->unk15D;
-        s32 later = next->unk15D;
+        s32 now = copy->elementBonusScale;
+        s32 later = next->elementBonusScale;
 
         func_0034DFD0_line(pkt, now, later, 3);
     }
     {
-        s32 now = copy->unk15E;
-        s32 later = next->unk15E;
+        s32 now = copy->cellBonusScale;
+        s32 later = next->cellBonusScale;
 
         func_0034DFD0_line(pkt, now, later, 3);
     }
     {
-        s32 now = copy->unk15F;
-        s32 later = next->unk15F;
+        s32 now = copy->tileBonusScale;
+        s32 later = next->tileBonusScale;
 
         func_0034DFD0_line(pkt, now, later, 3);
     }

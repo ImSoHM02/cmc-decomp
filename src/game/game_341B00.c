@@ -472,7 +472,7 @@ void func_00342AD0(MsgBuf *pkt) {
         rec = &g_board_actors[actor_resolve_code(0x10, 0)];
     }
     pkt->data[pkt->writePos++] = g_element_glyph[rec->element];
-    msg_buf_put_digits(pkt, g_battle_state.players[player].unk14, 3);
+    msg_buf_put_digits(pkt, g_battle_state.players[player].elementPower, 3);
 }
 
 /* Field: three numbers of player 0 (0x0E, 0x02, 0x0C). */

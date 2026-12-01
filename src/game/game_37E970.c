@@ -161,9 +161,9 @@ s32 script_op_jump_menu_column(void) {
 s32 script_op_player_vars_set(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 i = op[0];
-    g_battle_state.vars.unk18B[i] = op[1];
-    g_battle_state.vars.unk18D[i] = op[2];
-    g_battle_state.vars.unk190[i] = (op[4] << 8) | op[3];
+    g_battle_state.vars.sideCellX[i] = op[1];
+    g_battle_state.vars.sideCellZ[i] = op[2];
+    g_battle_state.vars.sideAngle[i] = (op[4] << 8) | op[3];
     g_script_data.pos += 5;
     return 1;
 }

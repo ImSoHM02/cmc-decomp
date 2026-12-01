@@ -5551,3 +5551,13 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `BattlePlayer.unk08` | `valueLeft` | field | - | fieldname7 | CALLS; script_op_item_list_window stores valueLimit less battle_side_items_value of the player (the value its picked ... |
 | `D_0050418A` | `g_side_level_sum_start` | data | data_46E620 | cdraft44 | REASONED; script_op_side_level_sum_transfer stores g_side_level_sum here before animating the sum to 0, divides each ... |
 | `D_005051CD` | `g_turn_order_column` | data | data_46E620 | cdraft44 | CALLS; the column (0 or 1) of the turn-order menu: script_op_turn_order_choose toggles it on pad 0x80/0x20 and turns it ... |
+| `BattlePlayer.unk14` | `elementPower` | field | - | fieldname8 | CALLS; a 0-100 value: actor_recalc_stats_mode multiplies the player's by the actor's 0x15D (elementBonusScale) and ... |
+| `BattlePlayer.unk1D` | `elementPowerBase` | field | - | fieldname8 | CALLS; the base elementPower starts from: script_op_duelists_setup stores byte 0x08 of the player character's ... |
+| `BattlePlayer.unk24_0` | `elementLevel` | field | - | fieldname8 | CALLS; a 0-9 step count like gainLevel and hpLevel: script_op_duelists_setup adds a tenth of 100 less elementPowerBase ... |
+| `ActorBase.unk15D` | `elementBonusScale` | field | - | fieldname8 | CALLS; from the card record's byte 0x12 scaled by level (actor_calc_base_stats); actor_recalc_stats_mode multiplies it ... |
+| `ActorBase.unk15E` | `cellBonusScale` | field | - | fieldname8 | CALLS; from the card record's byte 0x13 scaled by level (actor_calc_base_stats); actor_add_cell_bonus_at multiplies ... |
+| `ActorBase.unk15F` | `tileBonusScale` | field | - | fieldname8 | CALLS; from the card record's byte 0x14 scaled by level (actor_calc_base_stats); actor_add_tile_bonus_mode passes it as ... |
+| `BattleVars.unk18B` | `sideCellX` | field | - | fieldname8 | CALLS; script_op_player_vars_set stores op[1] for side op[0], and script_op_marker_to_player_cell passes the side's ... |
+| `BattleVars.unk18D` | `sideCellZ` | field | - | fieldname8 | CALLS; script_op_player_vars_set stores op[2] for side op[0], and script_op_marker_to_player_cell passes the side's ... |
+| `BattleVars.unk190` | `sideAngle` | field | - | fieldname8 | CALLS; script_op_player_vars_set stores the halfword op[3..4] for side op[0]; script_op_actor_place_at_cursor and ... |
+| `AttackSideState.unk04` | `effectiveAttack` | field | - | fieldname8 | CALLS; battle_attack_calc_at starts it from the attacker's attack (Actor 0x142), works it in hundredths through the ... |

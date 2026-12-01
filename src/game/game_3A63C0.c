@@ -340,7 +340,7 @@ extern "C" s32 script_op_marker_to_player_cell(void) {
             side = 0;
         }
     }
-    board_marker_move_to_cell(&g_board_marker, g_battle_state.vars.unk18B[side], g_battle_state.vars.unk18D[side]);
+    board_marker_move_to_cell(&g_board_marker, g_battle_state.vars.sideCellX[side], g_battle_state.vars.sideCellZ[side]);
     board_marker_move_entries(-1, &g_board_marker.pos, 0, 0);
     board_cursor_mark_actor();
     g_script_data.pos++;

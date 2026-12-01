@@ -202,9 +202,9 @@ struct ActorBase {
      * and used as multipliers: 0x15D of the owner's element bonuses (actor_recalc_stats_mode),
      * 0x15E of the cell bonuses (actor_add_cell_bonus_at), 0x15F of the tile bonuses
      * (actor_add_tile_bonus_mode). */
-    /* 0x15D */ u8 unk15D;
-    /* 0x15E */ u8 unk15E;
-    /* 0x15F */ u8 unk15F;
+    /* 0x15D */ u8 elementBonusScale;
+    /* 0x15E */ u8 cellBonusScale;
+    /* 0x15F */ u8 tileBonusScale;
     /* The card's own HP, attack and defense from its CardData 0x04/0x06/0x08 scaled by level
      * (the leader card 0x115's from its player's record), before any bonus
      * (actor_calc_base_stats). */

@@ -211,7 +211,7 @@ extern "C" s32 script_op_points_edit(void) {
                 }
                 break;
             case 2:
-                if (g_point_alloc.row2Points + g_battle_state.players[idx].unk24_0 < 10) {
+                if (g_point_alloc.row2Points + g_battle_state.players[idx].elementLevel < 10) {
                     g_point_alloc.row2Points++;
                     g_point_alloc.pointsLeft--;
                     changed = 1;
@@ -287,7 +287,7 @@ extern "C" s32 script_op_points_apply(void) {
 
     player->gainLevel += g_point_alloc.row0Points;
     player->hpLevel += g_point_alloc.row1Points;
-    player->unk24_0 += g_point_alloc.row2Points;
+    player->elementLevel += g_point_alloc.row2Points;
     flag_clear(0x4C9);
     while (actor->info->exp >= 100) {
         actor->info->exp -= 100;
@@ -396,7 +396,7 @@ extern "C" s32 script_op_side_level_sum_transfer(void) {
         for (i = start; i < end; i++) {
             Actor *actor = &g_board_actors[i];
             if ((actor->flags & 1) && actor->info->level < 9) {
-                anim_update_in_range(&actor->expGain, &actor->unk15D, 0, 0.0f);
+                anim_update_in_range(&actor->expGain, &actor->elementBonusScale, 0, 0.0f);
             }
         }
         if (anim_update_in_range(&g_side_level_sum, &g_side_level_sum_start, 0, 0.0f) != 0) {

@@ -1658,12 +1658,12 @@ s32 script_op_attack_preview(MsgBuf *pkt) {
     battle_attack_calc(&hit, attacker, target, 0, 0);
     battle_attack_roll(&hit, attacker, target, 0, 0);
     if (attacker->info->owner == 0) {
-        msg_buf_put_number(pkt, 0, hit.unk04, 4);
-        msg_buf_put_number(pkt, 0, hit.unk04, 4);
+        msg_buf_put_number(pkt, 0, hit.effectiveAttack, 4);
+        msg_buf_put_number(pkt, 0, hit.effectiveAttack, 4);
         msg_buf_put_number(pkt, 0xA, hit.damage, 0x204);
     } else {
-        msg_buf_put_number(pkt, 0, hit.unk04, 0x204);
-        msg_buf_put_number(pkt, 0, hit.unk04, 0x204);
+        msg_buf_put_number(pkt, 0, hit.effectiveAttack, 0x204);
+        msg_buf_put_number(pkt, 0, hit.effectiveAttack, 0x204);
         msg_buf_put_number(pkt, 0xA, hit.damage, 4);
     }
     msg_buf_put_digits(pkt, target->info->hp, 4);

@@ -1625,14 +1625,14 @@ s32 script_op_actor_place_at_cursor(void) {
     pos[2] = g_board_marker.cell.z * 10 + 5;
     if (slot < 0x10) {
         if (g_battle_state.vars.bits18A.bit1 == 0) {
-            angle = g_battle_state.vars.unk190[0];
+            angle = g_battle_state.vars.sideAngle[0];
         } else {
-            angle = g_battle_state.vars.unk190[1];
+            angle = g_battle_state.vars.sideAngle[1];
         }
     } else if (g_battle_state.vars.bits18A.bit1 == 0) {
-        angle = g_battle_state.vars.unk190[1];
+        angle = g_battle_state.vars.sideAngle[1];
     } else {
-        angle = g_battle_state.vars.unk190[0];
+        angle = g_battle_state.vars.sideAngle[0];
     }
     func_0032D640(slot, pos, 3.141592f * angle / 180.0f);
     g_script_data.pos += 2;

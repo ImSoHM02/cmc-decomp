@@ -777,15 +777,15 @@ s32 script_op_actor_place_on_cell(void) {
     g_board_actors[id].baseY = pos.y;
     if (id < 0x10) {
         if (!g_battle_state.vars.bits18A.bit1) {
-            angle = g_battle_state.vars.unk190[0];
+            angle = g_battle_state.vars.sideAngle[0];
         } else {
-            angle = g_battle_state.vars.unk190[1];
+            angle = g_battle_state.vars.sideAngle[1];
         }
     } else {
         if (!g_battle_state.vars.bits18A.bit1) {
-            angle = g_battle_state.vars.unk190[1];
+            angle = g_battle_state.vars.sideAngle[1];
         } else {
-            angle = g_battle_state.vars.unk190[0];
+            angle = g_battle_state.vars.sideAngle[0];
         }
     }
     func_0032D640(id, &pos, 3.141592f * (f32)angle / 180.0f);

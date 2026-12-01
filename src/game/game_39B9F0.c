@@ -380,14 +380,14 @@ s32 script_op_pad_edit_element(void) {
     s32 i;
 
     if (D_00486652 & 0x10) {
-        if (g_battle_state.players[side].unk14 < 100) {
-            g_battle_state.players[side].unk14++;
+        if (g_battle_state.players[side].elementPower < 100) {
+            g_battle_state.players[side].elementPower++;
         }
         battle_obj_load_msg(g_battle_mgr->objs[0]);
         g_battle_mgr->objs[0]->flags |= 2;
     } else if (D_00486652 & 0x40) {
-        if (g_battle_state.players[side].unk14 > 0) {
-            g_battle_state.players[side].unk14--;
+        if (g_battle_state.players[side].elementPower > 0) {
+            g_battle_state.players[side].elementPower--;
         }
         battle_obj_load_msg(g_battle_mgr->objs[0]);
         g_battle_mgr->objs[0]->flags |= 2;
