@@ -141,7 +141,7 @@ void func_002614B0(int value);
 /* GS memory blocks (0x48-byte records from the free list D_0047D6B8, 25BE10): the texture
    and frame-buffer areas. p2LoadTexture takes one and records the size and format;
    ig_ps2_vram_block_free frees it and merges its area back into the free list. */
-Ps2VramBlock* p2LoadTexture(int arg0, int w, int h, int z, int kind);
+Ps2VramBlock* p2LoadTexture(int mode, int w, int h, int z, int kind);
 /* Stores clut as the block's CLUT block (word 0x24) (hand). */ /* hand */
 void func_00260390(Ps2VramBlock* block, Ps2VramBlock* clut);
 /* Ends a render list: the handle is igPsx2VertexStream's int field (the 241750 node it
@@ -160,13 +160,13 @@ void ig_ps2_clut_free(Ps2ListNode* node);
    render buffer. */
 void func_0025EDC0();
 /* Sets a block up as the render target; vfuncB8 passes a kind-2 buffer's words 0x28/0x2C. */
-void func_0025EA10(Ps2VramBlock* block, int arg1);
+void func_0025EA10(Ps2VramBlock* block, int depthBlock);
 /* Takes a GS memory list node of a kind for data (1911B0's CLUT upload). */
 Ps2ListNode* ig_ps2_clut_create(int kind, int format, int mode, void* data);
 /* Called on a CLUT block before func_001B3F80 refills it (hand). */
 void func_002603A0(Ps2VramBlock* block);
 /* Binds the block for drawing; func_001B3F80 tests the result for nonzero (hand). */
-int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
+int func_0025F770(Ps2VramBlock** block, int unit, int texPageOff);
 /* Called in this order at the end of igPsx2VisualContext::vfunc2AC's frame (hand). */ /* hand */
 void ig_ps2_flip_request();
 void ig_ps2_frame_end();
