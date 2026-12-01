@@ -4,6 +4,7 @@
  * layout and page waits, and the glyph sets that show the text as 2D-layer units. The object
  * slot helpers at the start resolve the script's object references. */
 #include "common.h"
+#include "game/pad.h"
 #include "game/random.h"
 #include "game/sound.h"
 #include "game/options.h"
@@ -58,14 +59,7 @@ void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 s32 msg_glyphs_add_unit(GlyphSet *set, s32 key, Layer2DUnit *parent, ColorChannel *color);
 void msg_glyph_place(Layer2DUnit *unit, GlyphSet *set, s32 x, s32 y, s32 randomize);
 
-/* The pad state (g_pad): held buttons at 0x100, newly pressed ones at 0x102. */
-typedef struct UnkPadView {
-    /* 0x000 */ char pad000[0x100];
-    /* 0x100 */ u16 held;
-    /* 0x102 */ u16 pressed;
-} UnkPadView;
-
-extern UnkPadView *g_pad;
+extern Pad *g_pad;
 extern char g_pads[];
 
 void pad_select(void *obj, s32 value);

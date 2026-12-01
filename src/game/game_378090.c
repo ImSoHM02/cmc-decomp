@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/pad.h"
 #include "game/random.h"
 #include "game/scene.h"
 #include "game/sound.h"
@@ -995,18 +996,12 @@ s32 script_op_side1_choice(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_side1_choice);
 #endif
 
-/* The pad state g_pad points to (view of game_2DF9B0's): pressed buttons at 0x102. */
-typedef struct UnkPadView {
-    /* 0x000 */ char pad000[0x102];
-    /* 0x102 */ u16 pressed;
-} UnkPadView;
-
 extern "C" {
 s32 snd_queue_command(u32 command);
 s32 script_op_settings_marks(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 script_op_settings_menu(void);
 }
-extern "C" UnkPadView *g_pad;
+extern "C" Pad *g_pad;
 extern "C" u8 g_pads;
 extern "C" void pad_select(u8 *obj, u8 value);
 
