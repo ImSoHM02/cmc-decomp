@@ -2,6 +2,7 @@
  * actor codes, the per-frame float and update), their effects, and the attack calculation and
  * dice rolls the battle scripts and the battle AI use. */
 #include "common.h"
+#include "game/ai.h"
 #include "game/anim.h"
 #include <math.h>
 #include <string.h>
@@ -54,7 +55,6 @@ void __dt__7IntNodeFv(void *object, s32 flags);
 IntList *__ct__7IntListFv(void *ref);
 void board_actors_frame_update(void);
 s32 xform_is_animating(Actor *actor);
-void ai_rank_attackers(void);
 
 s32 actor_effect_add(Actor *actor, s32 kind, s32 index, s32 matrixIndex);
 s32 actor_effect_remove(Actor *actor, s32 kind, s32 index);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/ai.h"
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -7,7 +8,6 @@
 #include "game/filequeue.h"
 #include "game/board.h"
 #include "game/flags.h"
-extern "C" void ai_rank_attackers(void);
 extern "C" Actor D_004FEC70[];
 
 /* Event-script opcode handlers: entries 5-47 of script_op_exp's table jtbl_00424660 (level-ups,
