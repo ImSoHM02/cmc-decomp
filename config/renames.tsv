@@ -6745,3 +6745,7 @@ script_op_416070_2	script_op_song_set_volume	function	bigname20	REASONED; queues
 script_op_416070_30	script_op_voice_song_set_stereo	function	bigname20	REASONED; queues 0x15000000 + (g_settings.bit0 << 8): kind 0x15 snd_cmd_voice_song, byte 1 0 stereo off or 1 on, from the settings' stereo bit
 func_0034D600	script_op_side_level_sum_text	function	bigname20	REASONED; whole body msg_buf_put_number(pkt, 0x56, g_side_level_sum, 3): the message field showing the sum, named like the unit's other fields (script_op_selected_actor_exp)
 script_op_4594B0_72	script_op_jump_if_cursor_item_out_of_use	function	bigname20	REASONED; jumps by op[0..1] when g_battle_state.items[values[2] + values[1] * 10] has present and outOfUse set (item bit 14, out of use)
+# typename17, 2026-12-01
+__ct__11UnkLightSetFv	__ct__8LightSetFv	function	typename17	CALLS; the constructor of the stage light set (game/light.h, 0x3259B0): game_objects_create allocates 0x218 bytes and stores the result in g_light_set; follows the type row UnkLightSet -> LightSet
+__dt__11UnkLightSetFv	__dt__8LightSetFv	function	typename17	CALLS; the deleting destructor of the stage light set (0x325B90), called on g_light_set with flag 1; follows the type row UnkLightSet -> LightSet
+UnkLightSet	LightSet	type	typename17	REASONED; the stage's set of 64 lights (g_light_set): the stage_lights_* functions find, set, remove and update its slots and attach nodes under its root; no other game type is called LightSet (Alchemy's is igLightSet)
