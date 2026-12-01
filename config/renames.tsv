@@ -6832,3 +6832,5 @@ vfunc8C__14igSimpleShaderFv	needsConfigure__14igSimpleShaderFv	function	avname17
 vfunc58__17igShaderProcessorFP14igSimpleShaderPv	configure__17igShaderProcessorFP14igSimpleShaderPv	function	avname17	REASONED; igSimpleShader::configure (slot 0x90) passes its shader and argument and stores the answer in _configured; the base answers whether the shader data has a pass
 vfunc58__28igInterpretedShaderProcessorFP14igSimpleShaderPv	configure__28igInterpretedShaderProcessorFP14igSimpleShaderPv	function	avname17	REASONED; override of vfunc58__17igShaderProcessorFP14igSimpleShaderPv (same slot, see its row)
 vfunc54__17igShaderProcessorFP14igSimpleShader	needsConfigure__17igShaderProcessorFP14igSimpleShader	function	avname17	REASONED; igSimpleShader::needsConfigure (slot 0x8C) ORs it with !_configured; 0 in the base
+# typename20, 2026-12-01
+func_00332D20	clip_get_skeleton	function	typename20	REASONED; returns a new igRef to Clip 0x18 (the animation database's first igSkeleton, stored by clip_set_content); actor_build_remap calls findBone on the result
