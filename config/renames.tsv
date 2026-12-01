@@ -6716,3 +6716,32 @@ func_00339010	transform_ref_get	function	typename16	REASONED; returns the object
 UnkRectF@game_337FF0	RectF	type	typename16	CALLS; texture_cut_image takes 0x0 - 0x4 as the height and 0x8 - 0xC as the width; image2d_rect_setup places its corners from them; shared with game_33D360 in game/texture.h
 UnkRectF33D	RectF	type	typename16	CALLS; the same rectangle (image2d_rect_setup passes it to texture_cut_image)
 UnkRectI337	RectI	type	typename16	CALLS; image_rect_is_empty scans rows top (0x4) to bottom (0x0) and columns left (0xC) to right (0x8)
+# bigname20, 2026-12-01
+func_003D69D0	particle_timer_visit	function	bigname20	REASONED; ParticleTimer's common-traversal visit: advances _time and _timeBias from the traversal's time and pushes _time - _timeBias as an igTimeAttr and as the traversal's time around the children's visit (func_00209FF0)
+func_003D69C0	particle_timer_trav_proc	function	bigname20	REASONED; the function resetFields__13ParticleTimerFb registers for ParticleTimer in the common traversal's _travProcs (func_0022EC60); calls particle_timer_visit with its arguments swapped
+func_003D5B80	ig_scene_info_get_static_meta	function	bigname20	REASONED; whole body returns _Meta__11igSceneInfo; arkRegister__12ParticleInfoFv passes it to func_0015E830 as the parent's meta getter, as ig_geometry_get_static_meta and ig_particle_array_get_static_meta are passed
+func_003BA1B0	anim2d_key_msg_camera_color	function	bigname20	REASONED; 2D key messages 0x80-0x85: camera_node_set_color on camera node msg - 0x80 with value's RGBA scaled 205/255 and 128/255 over t frames when time <= 0
+func_003BA450	anim2d_key_msg_camera_offset_x	function	bigname20	REASONED; 2D key messages 0xB0-0xB5: camera_node_set_offset_x on camera node msg - 0xB0 to (s16)value over t frames when time <= 0
+func_003BA4C0	anim2d_key_msg_camera_offset_y	function	bigname20	REASONED; 2D key messages 0xB8-0xBD: camera_node_set_offset_y on camera node msg - 0xB8, as anim2d_key_msg_camera_offset_x
+func_003BA530	anim2d_key_msg_camera_points_offset_x	function	bigname20	REASONED; 2D key messages 0xC0-0xC5: camera_node_set_points_offset_x on camera node msg - 0xC0, as anim2d_key_msg_camera_offset_x
+func_003BA5A0	anim2d_key_msg_camera_points_offset_y	function	bigname20	REASONED; 2D key messages 0xC8-0xCD: camera_node_set_points_offset_y on camera node msg - 0xC8, as anim2d_key_msg_camera_offset_x
+script_op_415300_5	script_op_camera_anim_wait_end	function	bigname20	REASONED; returns 0x80 (wait) until end (0xA0) - pos (0x90) of the saved camera node's g_cam_anims entry, ns times 3 / 12500 / 4000 (60 Hz frames), is at most the u16 operand
+script_op_4153F0_4	script_op_camera_set_color	function	bigname20	REASONED; camera_node_set_color(g_camera, RGB op[0..2] with alpha 0xFF, time 0); the twin of script_op_camera_set_border
+script_op_415500_11	script_op_selected_actor_restore_pose	function	bigname20	REASONED; whole body actor_restore_pose(&g_board_actors[g_board_marker.selectedActor]); returns 1
+func_0036DEF0	camera_state_copy_node	function	bigname20	REASONED; camera state 6 handler: cam_pose_copy of camera node cam->unk2C0.index's cur pose into cam->cur every frame; returns 0
+script_op_4410D0_15	script_op_actor_restore_pose	function	bigname20	REASONED; whole body actor_restore_pose(&g_board_actors[g_actor_selection.current]); the twin of script_op_actor_save_pose, which saves the same actor's cur pose
+script_op_416280_1	script_op_obj_reload_msg	function	bigname20	REASONED; whole body battle_obj_load_msg on manager object op[0] (message msgNum of group 0xF into its text, flag 4 refresh)
+script_op_416280_2	script_op_obj_reload_msg_alt	function	bigname20	REASONED; same body as script_op_obj_reload_msg in the next table entry (suffix as script_op_battle_sound_from_attacker_alt)
+script_op_416280_3	script_op_obj_rebuild	function	bigname20	REASONED; sets flag 2 of manager object op[0]; battle_obj_update then re-places it and battle_obj_run_msg frees its units (battle_obj_free_units) and rebuilds them
+script_op_415540_41	script_op_cam_anim_from_board	function	bigname20	REASONED; cam_anim_set_clip(op[1], the clip of g_stage->entries[g_board->entrySlot], op[0], 0): the board entry's counterpart of script_op_cam_anim_from_actor
+script_op_416100_6	script_op_obj_refresh	function	bigname20	REASONED; sets flag 4 of the manager object op[0] (script reference); battle_obj_update runs battle_obj_run_msg on flag 4 without freeing the units (flag 2 frees them); battle_obj_load_msg sets the same flag
+func_00340150	image2d_bank_release_slot	function	bigname20	REASONED; slot `index`'s object: stage 0 (flags bits 13-15) goes to stage 1 (flag 8 cleared when live), past stage 2 image2d_free and 1; image2d_bank_update and script_op_image2d_free_range call it
+script_op_424610_9	script_op_hit_area_show_entry	function	bigname20	REASONED; entry_show(the current g_hit_areas item's stage entry, op[0] != 0); named like the table's script_op_hit_area_* handlers
+script_op_424660_28	script_op_find_card_combos	function	bigname20	REASONED; whole body battle_find_card_combos(); return 1
+script_op_4243C0_13	script_op_nop_4243C0_13	function	bigname20	REASONED; whole body skips one operand byte and returns 1 (ruling read18)
+script_op_4243C0_14	script_op_nop_4243C0_14	function	bigname20	REASONED; whole body skips one operand byte and returns 1 (ruling read18)
+script_op_4243C0_20	script_op_nop_4243C0_20	function	bigname20	REASONED; whole body skips four operand bytes and returns 1 (ruling read18)
+script_op_416070_2	script_op_song_set_volume	function	bigname20	REASONED; queues 0x04000000 + op[0] (at most 0x7E): kind 0x04 is snd_cmd_loaded_song_volume, the loaded song's volume
+script_op_416070_30	script_op_voice_song_set_stereo	function	bigname20	REASONED; queues 0x15000000 + (g_settings.bit0 << 8): kind 0x15 snd_cmd_voice_song, byte 1 0 stereo off or 1 on, from the settings' stereo bit
+func_0034D600	script_op_side_level_sum_text	function	bigname20	REASONED; whole body msg_buf_put_number(pkt, 0x56, g_side_level_sum, 3): the message field showing the sum, named like the unit's other fields (script_op_selected_actor_exp)
+script_op_4594B0_72	script_op_jump_if_cursor_item_out_of_use	function	bigname20	REASONED; jumps by op[0..1] when g_battle_state.items[values[2] + values[1] * 10] has present and outOfUse set (item bit 14, out of use)

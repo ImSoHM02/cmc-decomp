@@ -789,7 +789,8 @@ s32 script_op_textbuf_clear(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_textbuf_clear);
 #endif
 
-/* Reloads object op[0]'s message text (battle_obj_load_msg). Returns 1. */
+/* Reloads object op[0]'s message (group 0xF, its msgNum) into its text and marks it for a
+ * refresh (battle_obj_load_msg sets flag 4). Returns 1. */
 s32 script_op_416280_1(void) {
     battle_obj_load_msg(g_battle_mgr->objs[g_script_data.code[g_script_data.pos]]);
     g_script_data.pos += 1;
@@ -803,7 +804,8 @@ s32 script_op_416280_2(void) {
     return 1;
 }
 
-/* Sets bit 1 of object op[0]'s flags. Returns 1. */
+/* Sets flag 2 of object op[0]: on its next battle_obj_update the object is placed again and
+ * battle_obj_run_msg frees its old units and builds them anew. Returns 1. */
 s32 script_op_416280_3(void) {
     g_battle_mgr->objs[g_script_data.code[g_script_data.pos]]->flags |= 2;
     g_script_data.pos += 1;

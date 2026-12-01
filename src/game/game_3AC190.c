@@ -866,8 +866,8 @@ s32 script_op_hit_area_select(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: calls entry_show on the current area's stage entry with 1 when op[0] is set,
- * else 0. */
+/* Script opcode: shows the stage entry of the current hit area (g_hit_areas) and the entries
+ * chained after it when op[0] is set, else hides them (entry_show 1 or 0); returns 1. */
 s32 script_op_424610_9(void) {
     HitArea *item = g_hit_areas->items[g_hit_areas->current];
     if (g_script_data.code[g_script_data.pos] != 0) {

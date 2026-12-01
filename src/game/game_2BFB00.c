@@ -938,8 +938,9 @@ s32 script_op_camera_set_flags(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_set_flags);
 #endif
 
-/* Script opcode: passes the RGB colour op[0..2] (alpha 0xFF) to camera_node_set_color(g_camera);
- * returns 1. What the colour is for is not known yet. */
+/* Script opcode: sets g_camera's colour (CamNode.color, 0x184) to RGB op[0..2] with alpha 0xFF
+ * at once (camera_node_set_color, time 0); returns 1. The twin of script_op_camera_set_border;
+ * what the node draws in this colour is not known yet. */
 s32 script_op_4153F0_4(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 color[4];

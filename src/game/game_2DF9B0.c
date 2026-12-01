@@ -532,7 +532,8 @@ s32 script_op_actor_save_pose(void) {
     return 1;
 }
 
-/* Calls actor_restore_pose on the current actor; returns 1. */
+/* Puts the current actor back in the pose script_op_actor_save_pose saved (actor_restore_pose);
+ * returns 1. */
 s32 script_op_4410D0_15(void) {
     actor_restore_pose(&g_board_actors[g_actor_selection.current]);
     return 1;

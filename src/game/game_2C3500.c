@@ -1401,7 +1401,8 @@ extern "C" s32 script_op_nop_415500_10(void) {
     return 1;
 }
 
-/* Script opcode: actor_restore_pose on the selected actor (g_board_marker.selectedActor). Returns 1. */
+/* Script opcode: puts the selected actor (g_board_marker.selectedActor) back in its saved pose
+ * (actor_restore_pose); takes no operand and returns 1. */
 extern "C" s32 script_op_415500_11(void) {
     actor_restore_pose(&g_board_actors[g_board_marker.selectedActor]);
     return 1;

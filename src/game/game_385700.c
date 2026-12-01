@@ -1376,7 +1376,9 @@ s32 script_op_menu_jump_if_empty(void) {
     return 1;
 }
 
-/* Jumps by op[0..1] when the item slot at the cursor is filled and has bit 14 of its record set. */
+/* Jumps by op[0..1] when the item slot at the menu cursor (row values[1] of ten, column
+ * values[2]) holds an item that is out of use (outOfUse, bit 14 of its record); otherwise steps
+ * over the offset. Returns 1. */
 s32 script_op_4594B0_72(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 

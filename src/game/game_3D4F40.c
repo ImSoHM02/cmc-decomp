@@ -283,7 +283,9 @@ inline igMetaObject *getClassMeta__12ParticleInfoFv(void) {
     return ParticleInfo::_Meta;
 }
 
-/* igSceneInfo's meta getter, an out-of-line inline copy. */
+/* igSceneInfo's static meta getter, an out-of-line inline copy: arkRegister__12ParticleInfoFv
+ * passes it to func_0015E830 as the parent's meta getter, where the other two classes pass
+ * ig_geometry_get_static_meta and ig_particle_array_get_static_meta. */
 igMetaObject *func_003D5B80(void) {
     return _Meta__11igSceneInfo;
 }
@@ -385,13 +387,20 @@ void resetFields__13ParticleArrayFb(ParticleArray *self) {
  *   count is above 1 (a sprite-sheet frame). */
 INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", update__13ParticleArrayFUiUiPif);
 
-/* ParticleTimer's traversal function. */
+/* ParticleTimer's entry in the common traversal's function list (resetFields__13ParticleTimerFb
+ * registers it through func_0022EC60): runs the visit below with its arguments swapped. */
 int func_003D69C0(igCommonTraversal *traversal, ParticleTimer *timer) {
     return func_003D69D0(timer, traversal);
 }
 
 /* Advances the timer to the traversal's time and pushes the elapsed time as a time
- * attribute while the traversal visits the timer's children. NON_MATCHING: the pool test
+ * attribute while the traversal visits the timer's children.
+ * Time: the first visit (_time -1) starts the bias there; while _timeRunning is clear the bias
+ * moves with the traversal's time, so the elapsed time stands still.
+ * Visit: an igTimeAttr from the traversal's pool (func_0022AF20 grows it) carries the elapsed
+ * time; it is pushed on the attribute stack (func_00201A90) and as the traversal's time
+ * (pushTimeLong__17igCommonTraversalFl) around the children's visit (func_00209FF0), then both
+ * are popped and the visit's result returned. NON_MATCHING:the pool test
  * compares into $at where the game uses $v0 (docs/hard-functions.md). */
 int func_003D69D0(ParticleTimer *self, igCommonTraversal *traversal) {
     long now = traversal->getTimeLong();
