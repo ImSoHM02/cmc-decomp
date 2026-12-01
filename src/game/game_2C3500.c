@@ -414,7 +414,61 @@ extern "C" s32 script_op_entry_scale(void) {
 /* Script opcode: xform_turn_to_angles (a turn, as script_op_anim2d_rotate) by the s16 angles op[2..7]
  * (thousandths of a radian for the first, unverified) over op[8..9] with op[10..11], on every
  * stage entry with the id special_id_get(op[0..1]). Returns 1. */
+extern "C" igVec4f *xform_get_angles(Pose *pose);
+extern "C" void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
+
+#ifdef NON_MATCHING
+extern "C" s32 script_op_entry_rotate(void) {
+    s32 i;
+    u8 *op = g_script_data.code + g_script_data.pos;
+    f32 x = (s16)(u16)(op[2] | (op[3] << 8)) / 1000.0f;
+    f32 y = (s16)(u16)(op[4] | (op[5] << 8)) / 1000.0f;
+    f32 z = (s16)(u16)(op[6] | (op[7] << 8)) / 1000.0f;
+    s32 time = (u16)(op[8] | op[9] << 8);
+    s32 flags = (u16)(op[10] | op[11] << 8);
+    u16 id = special_id_get(op[0] | op[1] << 8);
+
+    for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+        igVec4f *cur = xform_get_angles(&g_stage->entries[i]->pose);
+        igVec4f target;
+        f32 d;
+
+        d = x - cur->x;
+        if ((d < 0.0f ? -d : d) >= 3.141592f) {
+            if (x > cur->x) {
+                x = cur->x - (6.283184f - (d < 0.0f ? -d : d));
+            } else {
+                x = cur->x + (6.283184f - (d < 0.0f ? -d : d));
+            }
+        }
+        d = y - cur->y;
+        if ((d < 0.0f ? -d : d) >= 3.141592f) {
+            if (y > cur->y) {
+                y = cur->y - (6.283184f - (d < 0.0f ? -d : d));
+            } else {
+                y = cur->y + (6.283184f - (d < 0.0f ? -d : d));
+            }
+        }
+        d = z - cur->z;
+        if ((d < 0.0f ? -d : d) >= 3.141592f) {
+            if (z > cur->z) {
+                z = cur->z - (6.283184f - (d < 0.0f ? -d : d));
+            } else {
+                z = cur->z + (6.283184f - (d < 0.0f ? -d : d));
+            }
+        }
+        target.x = x;
+        target.y = y;
+        target.z = z;
+        target.w = 1.0f;
+        xform_turn_to_angles(&g_stage->entries[i]->pose, &target, time, flags);
+    }
+    g_script_data.pos += 12;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_rotate);
+#endif
 
 /* Script opcode: entry_chain_set_alpha (alpha, as board_set_alpha) op[2] over op[3..4] with op[5..6] on
  * every stage entry with the id special_id_get(op[0..1]). Returns 1. */
