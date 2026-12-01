@@ -382,7 +382,7 @@ void actors_end_turn(void) {
     }
 }
 
-/* Marks every board cell's kind (bits 2-3 of 0x0E) by where it lies from the actor `arg0` (its cell
+/* Marks every board cell's kind (bits 2-3 of 0x0E) by where it lies from the actor `actor` (its cell
  * is position x / 10, z / 10): 1 everywhere first, then by the actor's yaw (xform_get_angles y, in
  * quarter turns split at +-pi/4 and +-3pi/4) 0 in the widening wedge of rows or columns on one side
  * (widths 3, 5, 7, ... from the next row) and 2 in the wedge on the other side (widths 1, 3, 5, ...
