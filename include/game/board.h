@@ -42,7 +42,9 @@ typedef struct BoardCell {
     /* 0x05 */ u8 threatActor; /* the last of them, so each counts once */
     /* 0x06 */ u16 threatDamage; /* board_add_terrain_bonus's terrain value plus their
                                   * halfwords 0x142 (likely attack), at most 0x7FFF */
-    /* 0x08 */ u16 unk08;
+    /* 0x08 */ u16 unk08; /* board_mark_move_range stores the index of the pattern step that the
+                          * cell's step continues (the step's byte 3), with the step's own index at
+                          * 0x06; copied with the cell, no other reader found */
     /* 0x0A */ u16 unk0A;
     /* 0x0C */ s8 height;
     /* 0x0D */ u8 unk0D;

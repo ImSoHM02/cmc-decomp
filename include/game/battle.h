@@ -248,6 +248,9 @@ typedef struct BattleVars {
     /* 0x0187 */ u8 unk187;
     /* 0x0188 */ char pad0188[2];
     /* 0x018A */ Flags8 bits18A; /* bit 0: the first player; bit 1: tested by script_op_jump_on_bit1 */
+    /* Per side (script_op_player_vars_set; bits18A.bit1 swaps which side a player takes): the
+     * cell script_op_marker_to_player_cell moves the marker to, and the angle in degrees placed
+     * actors turn to (actors below slot 0x10 take entry 0; script_op_actor_place_on_cell). */
     /* 0x018B */ u8 unk18B[2];
     /* 0x018D */ u8 unk18D[3];
     /* 0x0190 */ s16 unk190[2]; /* every read is lh */
