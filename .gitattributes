@@ -3,3 +3,9 @@
 *.dll binary
 *.png binary
 config/renames.tsv merge=union
+docs/hard-functions.md merge=docrows
+docs/game-engine.md merge=docrows
+docs/game-structs.md merge=docrows
+docs/matching-log.md merge=docrows
+docs/toolchain.md merge=docrows
+docs/rulings.md merge=docrows

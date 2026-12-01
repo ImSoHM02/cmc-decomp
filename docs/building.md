@@ -908,6 +908,37 @@ file, symbol, the text it allows, the ruling, the reason). In docs a lane ID is 
 log anchor: after `log:`, in a bracket of lane IDs and dates, alone in a table cell, in a heading,
 and anywhere in the two logs (`docs/matching-log.md`, `docs/hard-functions-done.md`).
 
+## Merging the docs
+
+Most lanes add or edit rows in the same long docs, and git's line merge stops whenever two
+branches touch neighbouring rows. `tools/docmerge.py` merges one Markdown doc from its base and
+two sides by row instead of by line. A table row or bullet is known by its first backticked word,
+so a row that moved, was renamed or was edited on one side is still the same row. When both sides
+edited a row, the edits merge word by word, and only a row whose edits overlap becomes a conflict.
+A row one side removed and the other left alone goes. A row one side changed and the other
+removed is a conflict. Headings and prose lines merge as git merges them.
+
+`.gitattributes` names the six shared docs with `merge=docrows`. Git uses the driver only in a
+checkout where it is set up, once, in that repository's own config:
+
+```
+git config merge.docrows.driver "python tools/docmerge.py %O %A %B"
+```
+
+Without that line git merges those docs as text, as before. After a merge, check each doc against
+its parents (each path may also be `REV:PATH`):
+
+```
+python tools/docmerge.py --check BASE OURS THEIRS MERGED
+python tools/docmerge.py --check $(git merge-base HEAD^1 HEAD^2):docs/hard-functions.md HEAD^1:docs/hard-functions.md HEAD^2:docs/hard-functions.md docs/hard-functions.md
+python tools/docmerge.py --selftest
+```
+
+The check lists rows a side changed or added that the merge lost, rows that are there twice,
+base lines a side removed or rewrote that are still in the merge, and lines in no parent that no
+clean merge of the parents makes. `python tools/docmerge.py BASE OURS THEIRS -o OUT` runs the
+merge by hand.
+
 ## Struct views of one object
 
 Each game unit was matched on its own and declared its own partial "view" of the structs it
