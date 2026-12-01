@@ -201,8 +201,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002B4DA0` | `value_read` | function | game/game_2B2C00 | game1 | Reads a typed value into an int, copies the wide types whole |
 | `func_002B61D0` | `anim_value_start` | function | game/game_2B2C00 | game1 | Animates the value at arg 0 towards `*arg1` with a value type |
 | `func_002B5EE0` | `anim_find_in_range` | function | game/game_2B2C00 | game1 | Looks for an active animation whose target address is in [start, end) |
-| `func_002A8D70` | `math_sin_deg` | function | game/game_2A7270 | game1 | `func_001DA850(deg * pi/180)`; the callee is probably sine |
-| `func_002A8D90` | `math_cos_deg` | function | game/game_2A7270 | game1 | `func_001DA430(deg * pi/180)`; the callee is probably cosine |
 | `func_002A8DB0` | `vec3_set` | function | game/game_2A7270 | game1 | Stores three floats and returns the vector |
 | `func_002A8DE0` | `vec4_set` | function | game/game_2A7270 | game1 | Stores four floats and returns the vector (twin `func_002B12D0`) |
 | `func_002A8AA0` | `ref_assign` | function | game/game_2A7270 | game1 | Smart pointer assignment: counts the new object, releases the old |
@@ -1348,7 +1346,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `SaveEntry.unk06` | `status` | field | - | fieldren1 | read1: the save entry status byte (func_002F3180; card_* entry checks) |
 | `CardManager.unk010` | `recordIndex` | field | - | fieldren1 | read11: the card record index, file = unk010 / 3, record unk010 % 3 (game_2E7D50 card opcodes) |
 | `UnkActorInfo.unk08` | `hp` | field | - | fieldren1 | read9 and read12: current HP (the attack settle lowers it; AI rates it) |
-| `UnkActorBase.unk1C4` | `attackIndex` | field | - | fieldren1 | read12: the index in skills of the attack being used (battle_script_attack; header comment) |
 | `AttackSideState.unk0E` | `hitChance` | field | - | fieldren1 | read9: the hit chance battle_attack_roll_hits rolls against |
 | `AttackSideState.unk15` | `knockedOut` | field | - | fieldren1 | read9: set when the side is knocked out by the attack (battle_attack_settle) |
 | `Board.ids` | `entrySlots` | field | - | fieldren1 | read4: game_2CB350 board view of BoardView.ids |
@@ -5561,3 +5558,9 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `BattleVars.unk18D` | `sideCellZ` | field | - | fieldname8 | CALLS; script_op_player_vars_set stores op[2] for side op[0], and script_op_marker_to_player_cell passes the side's ... |
 | `BattleVars.unk190` | `sideAngle` | field | - | fieldname8 | CALLS; script_op_player_vars_set stores the halfword op[3..4] for side op[0]; script_op_actor_place_at_cursor and ... |
 | `AttackSideState.unk04` | `effectiveAttack` | field | - | fieldname8 | CALLS; battle_attack_calc_at starts it from the attacker's attack (Actor 0x142), works it in hundredths through the ... |
+| `UnkEvent` | `MouseEvent` | type | - | typename24 | CALLS; the event app_on_mouse_press, app_on_mouse_release and app_on_mouse_move receive: s16 x and y at 0x0C, the ... |
+| `UnkTime37` | `BoneNameList` | type | - | typename24 | CALLS; actor_build_remap (game_337FF0) takes const char **names; D_00417628 and D_00417630 hold the address of the ... |
+| `UnkTime` | `BoneNameList` | type | - | typename24 | CALLS; game_2AB7A0 fader_spawn passes it to actor_build_remap (const char **names); D_00415170 holds the address of ... |
+| `UnkTime2D9` | `BoneNameList` | type | - | typename24 | CALLS; game_2D9980 passes it to actor_build_remap (const char **names); D_004158B8 holds the address of "sc_off" |
+| `math_sin_deg` | `math_rotate_axis_deg` | function | game/game_2A7270 | typename24 | REASONED; func_002A8D70 calls func_001DA850(matrix, axis, degrees * pi/180), which builds a rotation about the axis ... |
+| `math_cos_deg` | `math_axis_rotation_deg` | function | game/game_2A7270 | typename24 | REASONED; func_002A8D90 calls func_001DA430(matrix, axis, degrees * pi/180), which sets the matrix to the rotation ... |

@@ -54,7 +54,7 @@ Game headers it includes:
 - [`game/fileload.h`](../../include/game/fileload.h): no types.
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`, `BoneNameList`.
 
 ## Globals
 

@@ -45,7 +45,7 @@ Game headers it includes:
 - [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`, `BoneNameList`.
 - [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
 
 ## Globals

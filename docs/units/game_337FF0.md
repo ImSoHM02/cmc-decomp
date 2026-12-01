@@ -49,7 +49,7 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `ActorInfo`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`, `BoneNameList`.
 - [`game/actorlists.h`](../../include/game/actorlists.h): no types.
 - [`game/texture.h`](../../include/game/texture.h): `RectF`, `RectI`, `Texture`.
 - [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.

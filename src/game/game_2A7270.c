@@ -152,8 +152,8 @@ void scene_sprite_delete(Scene *big, s32 which);
 void trackball_normalize_quat(void *, igVec4f *v);
 void *func_002A8DD0(void *object);
 void func_002A8D60(igMatrix44f *m, igVec4f *q);
-void math_sin_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees);
-void math_cos_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees);
+void math_rotate_axis_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees);
+void math_axis_rotation_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees);
 igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z);
 igVec4f *vec4_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 s32 app_get_window(void);
@@ -515,8 +515,8 @@ extern "C" igMatrix44f *view_input_update(igMatrix44f *out) {
     __ct__11igMatrix44fFv((igMatrix44f *)turn);
     func_002A8DD0(&turnQuat);
     if (input->stickX != 0.0f || input->stickY != 0.0f) {
-        math_cos_deg((igMatrix44f *)turn, vec3_set(&yAxis, 0.0f, 1.0f, 0.0f), input->stickX * step);
-        math_sin_deg((igMatrix44f *)turn, vec3_set(&xAxis, 1.0f, 0.0f, 0.0f), -input->stickY * step);
+        math_axis_rotation_deg((igMatrix44f *)turn, vec3_set(&yAxis, 0.0f, 1.0f, 0.0f), input->stickX * step);
+        math_rotate_axis_deg((igMatrix44f *)turn, vec3_set(&xAxis, 1.0f, 0.0f, 0.0f), -input->stickY * step);
         func_002A8D60((igMatrix44f *)turn, &turnQuat);
         drag = turnQuat;
         trackball_update(input->cursor, now);
@@ -547,12 +547,12 @@ void func_002A8D60(igMatrix44f *m, igVec4f *q) {
 }
 
 /* Multiplies the matrix by a rotation of `degrees` about `axis` (func_001DA850). */
-void math_sin_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
+void math_rotate_axis_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
     func_001DA850(matrix, axis, 0.017453292f * degrees);
 }
 
 /* Sets the matrix to a rotation of `degrees` about `axis` (func_001DA430). */
-void math_cos_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
+void math_axis_rotation_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
     func_001DA430(matrix, axis, 0.017453292f * degrees);
 }
 

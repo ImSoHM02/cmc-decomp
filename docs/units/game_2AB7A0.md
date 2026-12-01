@@ -36,7 +36,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkTime` | 0x4 | (no comment yet) |
 | `UnkGfxContext` |  | What D_00470B30's slot 0x54 returns; only slots 0x58 and 0xD8 are used, the others are placeholders. It is not an igVisualContext: its 0xD8 returns an igResult through a hidden pointer (func_002ABC60), while igPsx2VisualContext's 0xD8 (func_001B3460) takes an index and returns a word (units4). |
 | `UnkColorResult` | 0x4 | The object at D_00470B30 and the chain to a drawable with a virtual setter at 0x5C (func_002AF8A0). |
 | `UnkDrawable` |  | (no comment yet) |
@@ -49,7 +48,7 @@ Game headers it includes:
 - [`game/fileload.h`](../../include/game/fileload.h): no types.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/scenegraph.h`](../../include/game/scenegraph.h): no types.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`, `BoneNameList`.
 - [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.
 - [`game/flags.h`](../../include/game/flags.h): no types.

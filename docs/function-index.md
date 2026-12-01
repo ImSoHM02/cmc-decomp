@@ -7990,8 +7990,8 @@ Totals: 11089 functions (9304 C, 1017 guarded, 768 asm); 8012 with a purpose, 22
 | `0x2A8B30` | `view_input_update` | guarded 96.5% |  | Per-frame step of the trackball view g_view_input, called by game_draw_frame; writes the view matrix to its argument and returns it. - Takes the cursor's rotati... | 3.2 |
 | `0x2A8D30` | `func_002A8D30` | C |  | Copies a matrix (func_001D9F90) and returns the destination. |  |
 | `0x2A8D60` | `func_002A8D60` | C |  | Calls func_001DBAC0 with its two arguments swapped (a quaternion to matrix conversion, by its proposed name). |  |
-| `0x2A8D70` | `math_sin_deg` | C |  | The turn goes through `math_cos_deg` and `math_sin_deg`, which are not trigonometry: each takes a matrix, an axis and an angle in degrees and passes the matrix... | 3.2, 3.4 |
-| `0x2A8D90` | `math_cos_deg` | C |  | The turn goes through `math_cos_deg` and `math_sin_deg`, which are not trigonometry: each takes a matrix, an axis and an angle in degrees and passes the matrix... | 3.2, 3.4 |
+| `0x2A8D70` | `math_rotate_axis_deg` | C |  | Multiplies the matrix by a rotation of `degrees` about `axis` (func_001DA850). | 3.2, 3.4 |
+| `0x2A8D90` | `math_axis_rotation_deg` | C |  | Sets the matrix to a rotation of `degrees` about `axis` (func_001DA430). | 3.2, 3.4 |
 | `0x2A8DB0` | `vec3_set` | C |  |  |  |
 | `0x2A8DD0` | `func_002A8DD0` | C |  | Returns its argument (an inline constructor left out of line). |  |
 | `0x2A8DE0` | `vec4_set` | C |  |  |  |
@@ -8694,7 +8694,7 @@ Totals: 11089 functions (9304 C, 1017 guarded, 768 asm); 8012 with a purpose, 22
 | `0x2D5490` | `script_op_actor_select_find` | C |  | Selects the first actor of code op[0], after the selected one when op[1] is set, and jumps through entry 0 when one is found, entry 1 when not. |  |
 | `0x2D5520` | `script_op_slot_list_nearest` | guarded 95.1% |  | Works the slot list g_menu_list: op[0] 0 rewinds it, 1 takes the next slot into g_board_marker.selectedActor (jumping by op[1..2] at the end), 2 sorts it by boa... | 5.1 |
 | `0x2D57C0` | `func_002D57C0` | C |  | Dispatches sub-opcode g_script_subop through jtbl_004157B0 (this file has entries 0-25; the table goes on into game_2D9980). | 4.3 |
-| `0x2D57F0` | `script_op_actor_clone` | guarded 98.3% |  | Over two steps, creates a stage entry with actor op[5]'s model and spawns a new actor on it (slot op[2], or the first free one) with that actor's card, attack i... |  |
+| `0x2D57F0` | `script_op_actor_clone` | guarded 98.7% |  | Over two steps, creates a stage entry with actor op[5]'s model and spawns a new actor on it (slot op[2], or the first free one) with that actor's card, attack i... |  |
 | `0x2D5B20` | `script_op_actor_select_next_other` | guarded 91.2% |  | Selects the next shown actor after g_board_marker.selectedActor (from 0 when op[0] is set), skipping the current actor or the attack's attacker and target as fl... |  |
 | `0x2D5CA0` | `script_op_cam_anim_from_actor` | guarded 94.0% |  | Gives camera-animation slot op[3] a clip from actor op[0]'s entry list (kind op[1], index op[2], a random entry of the chain when op[4] < 0); op[4] 0 clears the... |  |
 | `0x2D5E90` | `script_op_actor_effect` | C |  | Adds (op[4] set) or removes effect (op[1], op[2]) on actor op[0] (actor_effect_add, actor_effect_remove). |  |
@@ -10900,7 +10900,7 @@ Totals: 11089 functions (9304 C, 1017 guarded, 768 asm); 8012 with a purpose, 22
 | `0x395310` | `actor_effect_mark_update` | asm |  | Shows the mark of an actor's timed effect (info 0x18, the kind actor_effect_apply reads) as a stage entry beside it; board_actors_frame_update calls it per acto... | 7.1, 7.4 |
 | `0x395A00` | `actor_cell_marker_update` | guarded 85.0% |  | Shows the marker of a board actor standing on a marked cell (kinds 1-4): hops the actor down and back onto its cell and puts a marker entry under it; returns 1... | 7.1, 7.4 |
 | `0x396470` | `actor_node_pulse_color` | C |  | Pulses the colour of the object under `node` with the frame counter D_00493374 (dark for 32 frames, up over 32 and down over 16): from (0x23, 0x1E, 2) towards a... | 6 |
-| `0x396770` | `node_cluts_mark_dirty` | C |  | Marks the palette of every texture bound in `node`'s first attribute list dirty and returns the last one's colour data (actor_node_pulse_color writes its first... | 6 |
+| `0x396770` | `node_cluts_mark_dirty` | C |  | Marks the palette of every texture bound in `node`'s first attribute list dirty and returns the last one's colour entries (actor_node_pulse_color writes entry 1... | 6 |
 | `0x396840` | `func_00396840` | C |  | Empty; board_actors_frame_update calls it. |  |
 | `0x396850` | `actor_dim_if_cannot_act` | C |  | Dims a live actor that actor_can_act refuses: marks it with bit 2 of info byte 0x11 and fades its stage entry to grey (0x0F) over `frames` frames. actors_clear_... | 7.1 |
 | `0x396940` | `actor_refresh_dim` | guarded 98.9% |  | Refreshes the dimming of a live actor: one of the active side (g_battle_state.vars.side) that actor_can_act refuses gets info bit 2 of 0x11 and fades to grey (0... |  |

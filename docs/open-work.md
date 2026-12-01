@@ -281,6 +281,9 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_4171B0_7` 1876 B, commented; bigname5, bigname6, bigname7, bigname11, bigname12, bigname13, bigname14, bigname15, bigname16, bigname19, game21, gamebig12, read33, ruling bigname6; docs/rulings.md:810
 - `battle_side_move_cursor` 1180 B; bigname11, read33; handoff/read33.md:6
 
+### game/game_2E7D50 (1, 2944 bytes)
+- `script_op_show_attack_bonus_stats` 2944 B; typename24; handoff/typename24.md:12
+
 ### game/game_39B9F0 (2, 2916 bytes)
 - `script_op_attack_test_menu` 2708 B; bigname3; handoff/bigname3.md:13
 - `hit_area_list_find_flagged` 208 B; refit1, refit2; handoff/refit2.md:15
@@ -667,6 +670,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 39 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 7 open.
+Symbol proposals: 41 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 9 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4057 mentions, 3281 closed (renamed or matched), 215 commented only, 561 open; 412 distinct functions still open.
+Open targets: 4061 mentions, 3284 closed (renamed or matched), 215 commented only, 562 open; 413 distinct functions still open.
