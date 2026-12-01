@@ -73,13 +73,13 @@ typedef struct BattlePlayer {
     /* 0x02 */ u16 pointsBound;
     /* 0x04 */ u16 gain; /* added to the points up to pointsBound (script_op_points_add_gain) */
     /* 0x06 */ u16 gainBound; /* the upper bound of gain (script_op_points_add_actor_gain) */
-    /* 0x08 */ s16 unk08; /* valueLimit less the picked cards' value (script_op_item_list_window);
+    /* 0x08 */ s16 valueLeft; /* valueLimit less the picked cards' value (script_op_item_list_window);
                           * the first player's is added to the money reward bonus
                           * (script_op_money_reward_compute); cleared by script_op_player_values_set */
     /* 0x0A */ s16 unk0A; /* set from an operand by script_op_player_values_set; no reader found */
     /* 0x0C */ u16 valueLimit;
     /* 0x0E */ u8 cardLimit;
-    /* 0x0F */ u8 unk0F; /* the side's live actors as script_op_count_live_actors last counted them */
+    /* 0x0F */ u8 liveActorCount; /* the side's live actors as script_op_count_live_actors last counted them */
     /* 0x10 */ u8 character;
     /* 0x11 */ u8 element;
     /* 0x12 */ u8 leaderFileIndex; /* the leader's file id is 0x400 + 8 * unk13 + unk12 (script_op_player_read_leader,
@@ -97,13 +97,13 @@ typedef struct BattlePlayer {
      * plus a tenth of 400 - 0x1E and of 999 - 0x20 per step of the nibbles 0x24 high and 0x25 low
      * (0 to 9; the point allocation screen's rows 0 and 1, script_op_points_edit), its defense
      * 0x22 as stored. script_op_players_points_init starts the points and gain from the gain. */
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s16 unk20;
-    /* 0x22 */ s16 unk22;
+    /* 0x1E */ s16 leaderGain;
+    /* 0x20 */ s16 leaderHp;
+    /* 0x22 */ s16 leaderDefense;
     /* 0x24 */ u8 unk24_0 : 4; /* raised by script_op_points_apply from the shop state; caps the
                                * allocation screen's row 2 the same way */
-    /* 0x24 */ u8 unk24_4 : 4;
-    /* 0x25 */ u8 unk25_0 : 4;
+    /* 0x24 */ u8 gainLevel : 4;
+    /* 0x25 */ u8 hpLevel : 4;
     /* 0x25 */ u8 unk25_4 : 2; /* cleared by script_op_battle_init */
     /* 0x25 */ u8 unk25_6 : 2;
     /* 0x26 */ char pad26[2];

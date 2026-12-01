@@ -766,30 +766,30 @@ s32 script_op_players_points_init(void) {
 
     if (flag_get_number(0x445, 2) == 2) {
         bound = g_battle_state.players[0].pointsBound;
-        g_battle_state.players[0].points = (u16)g_battle_state.players[0].unk1E
-            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].points = (u16)g_battle_state.players[0].leaderGain
+            + (400 - (u16)g_battle_state.players[0].leaderGain) * g_battle_state.players[0].gainLevel / 10;
         g_battle_state.players[0].pointsBound = bound;
-        g_battle_state.players[0].gain = (u16)g_battle_state.players[0].unk1E
-            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].gain = (u16)g_battle_state.players[0].leaderGain
+            + (400 - (u16)g_battle_state.players[0].leaderGain) * g_battle_state.players[0].gainLevel / 10;
         g_battle_state.players[0].gainBound = bound;
-        g_battle_state.players[1].points = (u16)g_battle_state.players[1].unk1E
-            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].points = (u16)g_battle_state.players[1].leaderGain
+            + (400 - (u16)g_battle_state.players[1].leaderGain) * g_battle_state.players[1].gainLevel / 10;
         g_battle_state.players[1].pointsBound = bound;
-        g_battle_state.players[1].gain = (u16)g_battle_state.players[1].unk1E
-            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].gain = (u16)g_battle_state.players[1].leaderGain
+            + (400 - (u16)g_battle_state.players[1].leaderGain) * g_battle_state.players[1].gainLevel / 10;
         g_battle_state.players[1].gainBound = bound;
     } else {
-        g_battle_state.players[0].points = (u16)g_battle_state.players[0].unk1E
-            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].points = (u16)g_battle_state.players[0].leaderGain
+            + (400 - (u16)g_battle_state.players[0].leaderGain) * g_battle_state.players[0].gainLevel / 10;
         g_battle_state.players[0].pointsBound = bound;
-        g_battle_state.players[0].gain = (u16)g_battle_state.players[0].unk1E
-            + (400 - (u16)g_battle_state.players[0].unk1E) * g_battle_state.players[0].unk24_4 / 10;
+        g_battle_state.players[0].gain = (u16)g_battle_state.players[0].leaderGain
+            + (400 - (u16)g_battle_state.players[0].leaderGain) * g_battle_state.players[0].gainLevel / 10;
         g_battle_state.players[0].gainBound = bound;
-        g_battle_state.players[1].points = (u16)g_battle_state.players[1].unk1E
-            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].points = (u16)g_battle_state.players[1].leaderGain
+            + (400 - (u16)g_battle_state.players[1].leaderGain) * g_battle_state.players[1].gainLevel / 10;
         g_battle_state.players[1].pointsBound = bound;
-        g_battle_state.players[1].gain = (u16)g_battle_state.players[1].unk1E
-            + (400 - (u16)g_battle_state.players[1].unk1E) * g_battle_state.players[1].unk24_4 / 10;
+        g_battle_state.players[1].gain = (u16)g_battle_state.players[1].leaderGain
+            + (400 - (u16)g_battle_state.players[1].leaderGain) * g_battle_state.players[1].gainLevel / 10;
         g_battle_state.players[1].gainBound = bound;
     }
     if (flag_test(0x477) != 0) {
@@ -832,9 +832,9 @@ extern "C" {
 s32 script_op_player_values_set(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     if (flag_get_number(0x445, 2) == 2) {
-        g_battle_state.players[0].unk08 = 0;
+        g_battle_state.players[0].valueLeft = 0;
         g_battle_state.players[0].unk0A = 0;
-        g_battle_state.players[1].unk08 = 0;
+        g_battle_state.players[1].valueLeft = 0;
         g_battle_state.players[1].unk0A = 0;
         if (g_battle_state.players[0].valueLimit > 999) {
             g_battle_state.players[0].valueLimit = 0x7FFF;
@@ -843,10 +843,10 @@ s32 script_op_player_values_set(void) {
             g_battle_state.players[1].valueLimit = 0x7FFF;
         }
     } else {
-        g_battle_state.players[0].unk08 = 0;
+        g_battle_state.players[0].valueLeft = 0;
         g_battle_state.players[0].unk0A = (op[1] << 8) | op[0];
         g_battle_state.players[0].valueLimit = (op[3] << 8) | op[2];
-        g_battle_state.players[1].unk08 = 0;
+        g_battle_state.players[1].valueLeft = 0;
         g_battle_state.players[1].unk0A = (op[1] << 8) | op[0];
         g_battle_state.players[1].valueLimit = (op[3] << 8) | op[2];
     }

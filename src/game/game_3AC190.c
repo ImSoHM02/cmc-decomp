@@ -1254,11 +1254,11 @@ s32 script_op_attack_test_setup(void) {
     state->hit = 1;
     state->damage = 10;
     g_battle_state.players[0].unk1D = 50;
-    g_battle_state.players[0].unk1E = 100;
-    g_battle_state.players[0].unk20 = 1000;
+    g_battle_state.players[0].leaderGain = 100;
+    g_battle_state.players[0].leaderHp = 1000;
     g_battle_state.players[1].unk1D = 50;
-    g_battle_state.players[1].unk1E = 100;
-    g_battle_state.players[1].unk20 = 1000;
+    g_battle_state.players[1].leaderGain = 100;
+    g_battle_state.players[1].leaderHp = 1000;
     return 1;
 }
 

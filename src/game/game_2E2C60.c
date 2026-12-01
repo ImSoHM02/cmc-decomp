@@ -171,14 +171,14 @@ s32 script_op_count_live_actors(void) {
             count++;
         }
     }
-    g_battle_state.players[0].unk0F = count;
+    g_battle_state.players[0].liveActorCount = count;
     count = 0;
     for (i = 16; i < 32; i++) {
         if (g_board_actors[i].flags & 1) {
             count++;
         }
     }
-    g_battle_state.players[1].unk0F = count;
+    g_battle_state.players[1].liveActorCount = count;
     return 1;
 }
 #else

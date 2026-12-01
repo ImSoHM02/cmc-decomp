@@ -775,7 +775,7 @@ s32 script_op_jump_if_side_under_half(void) {
             count++;
         }
     }
-    if ((u8)count * 2 < g_battle_state.players[side].unk0F) {
+    if ((u8)count * 2 < g_battle_state.players[side].liveActorCount) {
         g_script_data.pos += 1;
         g_script_data.pos += (u16)((op[2] << 8) | op[1]);
         return 1;
@@ -807,7 +807,7 @@ s32 script_op_jump_if_side_room(void) {
             count++;
         }
     }
-    if (g_battle_state.players[side].unk0F - 1 - count >= op[1]) {
+    if (g_battle_state.players[side].liveActorCount - 1 - count >= op[1]) {
         g_script_data.pos += 2;
         g_script_data.pos += (u16)((op[3] << 8) | op[2]);
         return 1;

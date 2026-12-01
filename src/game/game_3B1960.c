@@ -191,7 +191,7 @@ extern "C" s32 script_op_points_edit(void) {
         if (g_point_alloc.pointsLeft > 0) {
             switch (cursor->cursor) {
             case 0:
-                if (g_point_alloc.row0Points + g_battle_state.players[idx].unk24_4 < 10) {
+                if (g_point_alloc.row0Points + g_battle_state.players[idx].gainLevel < 10) {
                     g_point_alloc.row0Points++;
                     changed = 1;
                     g_point_alloc.pointsLeft--;
@@ -201,7 +201,7 @@ extern "C" s32 script_op_points_edit(void) {
                 }
                 break;
             case 1:
-                if (g_point_alloc.row1Points + g_battle_state.players[idx].unk25_0 < 10) {
+                if (g_point_alloc.row1Points + g_battle_state.players[idx].hpLevel < 10) {
                     g_point_alloc.row1Points++;
                     changed = 1;
                     g_point_alloc.pointsLeft--;
@@ -285,8 +285,8 @@ extern "C" s32 script_op_points_apply(void) {
     BattlePlayer *player = &g_battle_state.players[(u8)(g_board_marker.selectedActor / 2)];
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
 
-    player->unk24_4 += g_point_alloc.row0Points;
-    player->unk25_0 += g_point_alloc.row1Points;
+    player->gainLevel += g_point_alloc.row0Points;
+    player->hpLevel += g_point_alloc.row1Points;
     player->unk24_0 += g_point_alloc.row2Points;
     flag_clear(0x4C9);
     while (actor->info->exp >= 100) {
@@ -1063,8 +1063,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_points_edit_setup);
  * money to 400 plus the count at 0x04, at most 999. */
 s32 script_op_points_store_player(void) {
     s32 v;
-    g_battle_state.players[0].unk1E = g_point_alloc.row0Base + g_point_alloc.row0Points;
-    g_battle_state.players[0].unk20 = g_point_alloc.row1Base + g_point_alloc.row1Points;
+    g_battle_state.players[0].leaderGain = g_point_alloc.row0Base + g_point_alloc.row0Points;
+    g_battle_state.players[0].leaderHp = g_point_alloc.row1Base + g_point_alloc.row1Points;
     v = g_point_alloc.unk04 + 400;
     if (v < 999) {
         g_battle_state.players[0].money = v;
