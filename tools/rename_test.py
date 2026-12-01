@@ -162,6 +162,21 @@ class Overloads(unittest.TestCase):
         _, refused = run(tree(head, POOL_SRC, POOL_SYMS), rows(POOL_ROWS))
         self.assertIn("signature not known", refused.get(POOL_ROWS[0][0], ""))
 
+    def test_applied_row_base_overload_is_another_virtual(self):
+        # an applied row's new name is also a base's member with other parameters: that base's
+        # slot is another virtual, so a sibling hierarchy's vfunc84 is not part of the family
+        head = ("class igObject { public: virtual void post(); };\n"
+                "class igDirEntry : public igObject { public: virtual void post(igObject* file); };\n"
+                "class igWindow : public igObject { public: virtual void vfunc84(int* w); };\n")
+        syms = ["post__8igObjectFv", "post__10igDirEntryFP8igObject", "vfunc84__8igWindowFPi"]
+        pairs = [("vfunc84__10igDirEntryFP8igObject", "post__10igDirEntryFP8igObject")]
+        _, refused = run(tree(head, "", syms), rows(pairs, applied=True))
+        self.assertEqual(refused, {})
+        # the same parameters in the base: one virtual, and the sibling's slot has no row
+        same = head.replace("virtual void post();", "virtual void post(igObject* file);")
+        _, refused = run(tree(same, "", syms + ["vfunc84__8igObjectFP8igObject"]), rows(pairs, applied=True))
+        self.assertNotEqual(refused, {})
+
     def test_param_sig(self):
         cl = rename.Classes({R / "include" / "t7.h": POOL})
         for params, const, want in (("unsigned int size, unsigned short align", False, "FUiUs"),
