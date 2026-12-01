@@ -164,7 +164,7 @@ returns its parent's `_Meta`), not a reversed data order.
 
 ### Open questions
 
-- `alchemy_1169E0` is one file (lane units5, 2026-11-07; `python tools/unit_ties.py 1169E0 18D5C0`).
+- `alchemy_1169E0` is one file (2026-11-07; `python tools/unit_ties.py 1169E0 18D5C0`; log: units5).
   It has one module init: 124 of its 141 class registrations call `0x1169E0` first, and the
   other 17 (the meta-field classes, `igMetaObject`, `igMemoryPool`, `__internalObjectList`) call
   the meta registration `0x15E830` directly, so the "about a dozen module inits" an earlier
@@ -201,7 +201,7 @@ returns its parent's `_Meta`), not a reversed data order.
 - `alchemy_1C9820` may hold more than one file: its module init is at `0x1CF120`, not at its
   start. Nothing splits it: one tail covers all its classes, its `.sbss` is the one flag, and
   no string has two copies inside it (none has inside any of the seven files).
-  The two `5e-07f` copies in the `$gp` pool do not split it either (units5, 2026-11-08; no cut
+  The two `5e-07f` copies in the `$gp` pool do not split it either (log: units5; 2026-11-08; no cut
   made). Their users interleave: `0x46E6A4` serves `0x1D4890`–`0x1D62A0`, `0x1D7600` and
   `0x1DC690`, `0x46E714` serves `0x1D6A40` and `0x1DA530`, so one file per copy would need four
   boundaries between `0x1D62A0` and `0x1DC690`. Each copy also serves another file (`0x111640` in
@@ -249,7 +249,7 @@ The game's part of each section starts after the SDK's last item (`.data` `0x401
 | `0x2A7270` | start of `game_2A7270` | first function after the Sony SDK | proven |
 | `0x2AB7A0` | `game_2A7270` / `game_2AB7A0` (was `0x2AB710`) | #7's file ends with `0x2AB710`, the destructor of its static object `0x486550`, referenced only by `__sinit` #7; the class is constructed inline in the initialiser, so the destructor is a deferred inline. #7's statics end at `0x4869A8`, #8's start at `0x4869C0`; `0x2AB7A0`–`0x2AC000` have no data of their own | probable; `0x2A7270`–`0x2AB7A0` may hold more than one file |
 | `0x2AFC10` | `game_2AB7A0` / `game_2AFC10` (new) | #8's file ends with `0x2AFB60` (the destructor thunk of its static array `0x4869D0`), the element's inline destructor `0x2AFB80` and constructor `0x2AFC00`, referenced only by `__sinit` #8 and the thunk. `0x2AFC10` is a regular function (called from `0x322AF0`). The array (the memory files) is used only by `0x2AC070`, `0x2AC200` and `0x2AC2E0` and the thunk, so #8's file holds `0x2AC070`–`0x2AFC00` and the first split's cut `0x2AF500` was no boundary: it is removed (units3), and the fader (`0x2AF270`–`0x2AF500`) stays with the stage | proven |
-| `0x30A050` | `game_300F70` / `game_30A050` (was `0x309F50` and unit `game_309F50`; small1 moved it to `0x30A030`, small2 to `0x30A050` and renamed the unit) | `0x309F50` is `height + battle_obj_top(obj)` with `battle_obj_top` (`0x309DE0`) inlined, as its twin `0x309E70` inlines `0x309D50`; MWCC inlines only a callee defined earlier in the same file, so `0x309F50` ends that file or follows it in it. The callback `0x30A030` is referenced only by `game_300F70` code (`0x3061A0`, `0x309BE0`, `0x309C80`) and has no data, so it ends that file too | probable |
+| `0x30A050` | `game_300F70` / `game_30A050` (was `0x309F50` and unit `game_309F50`; moved first to `0x30A030`, then to `0x30A050` and renamed the unit); log: small1, small2 | `0x309F50` is `height + battle_obj_top(obj)` with `battle_obj_top` (`0x309DE0`) inlined, as its twin `0x309E70` inlines `0x309D50`; MWCC inlines only a callee defined earlier in the same file, so `0x309F50` ends that file or follows it in it. The callback `0x30A030` is referenced only by `game_300F70` code (`0x3061A0`, `0x309BE0`, `0x309C80`) and has no data, so it ends that file too | probable |
 | `0x317E20` | `game_312140` / `game_317E20` (replaces `0x318890`) | #11's statics (`0x4FE038`–`0x4FE09C`) are used by `0x312150` and `0x312240`, #12's (`0x4FE0B0`) by `0x317E20`, `0x317E90` and `0x317FB0`, so a file boundary lies between them. The const table `0x4418E8` (file-local in C++) ties `0x3147C0`, `0x3175F0` and `0x317860` together, which leaves `0x317890`, `0x317B10`, `0x317CB0` or `0x317E20`; the cut takes the first user of #12's object. The game-flag functions `0x3187D0`–`0x318DA0` share the mask table `0x441978`; the old cut `0x318890` split them | boundary proven to within four functions; exact cut probable |
 | `0x32E630` | `game_32B1C0` / `game_32E630` (new; `0x3315E0` removed) | #15's file ends with the destructor thunk `0x32E550` and the inline destructor `0x32E5B0`, both referenced only by `__sinit` #15, and `0x32E600`, called only by `0x32E5B0` and an exact copy of `0x2D7840`, which follows the class's constructor `0x2D7760` in another file. The removed cut split a class group: the vtables `0x46E230`, `0x46E270` and `0x46E2B0` (constructors `0x331C80`, `0x331340`, `0x32EB50`) run in reverse order of their code, as within one file, and the cut separated `0x331570` from the rest of its class | proven |
 | `0x340C20` | `game_33D360` / `game_340C20` (new) | module file: register function called from `0x2A76A0`. It is preceded by `0x340610`–`0x340C10`, inline virtuals of its classes (vtables `0x46E2F0`, `0x46E380`) with two copies of one string 0x20 apart (`0x459190`, `0x4591B0`): the previous file's kept copies | proven |
