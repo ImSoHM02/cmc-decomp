@@ -1057,7 +1057,7 @@ game/game_3AC190	script_op_hit_waits_mark	colour		1080
 game/game_38C400	battle_effect_heal_list	compiler	16	1081
 game/game_32E630	lightset_remove_light	struct		1082
 game/game_3239B0	__ct__6EffectFi	struct		1083
-game/game_3239B0	__ct__11UnkLightSetFv	struct		1084
+game/game_3239B0	__ct__8LightSetFv	struct		1084
 game/game_2C3500	script_op_entry_follow_actor	struct		1085
 game/game_2C3500	entry_chain_set_speed	struct		1086
 game/game_2C3500	script_op_entry_move_to_node	struct		1087

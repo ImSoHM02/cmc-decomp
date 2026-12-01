@@ -141,8 +141,8 @@ CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 CamNode *camera_nodes_create(CamNodes *slots, s32 index);
 void camera_nodes_select(CamNodes *slots, s32 index);
 void func_003250B0(void *p);
-void *__ct__11UnkLightSetFv(void *mem);
-void __dt__11UnkLightSetFv(void *p, s32 flags);
+void *__ct__8LightSetFv(void *mem);
+void __dt__8LightSetFv(void *p, s32 flags);
 void func_00332A90(void);
 void func_00332AD0(void);
 void clip_start(Clip *clip, s32 owner, u32 flags);
@@ -362,7 +362,7 @@ s32 game_objects_create(void) {
     g_camera_nodes = slots;
     p = operator_new(0x218);
     if (p) {
-        p = __ct__11UnkLightSetFv(p);
+        p = __ct__8LightSetFv(p);
     }
     g_light_set = p;
     camera_nodes_create(g_camera_nodes, 0);
@@ -381,7 +381,7 @@ s32 game_objects_delete(void) {
         g_camera_nodes = NULL;
     }
     if (g_light_set) {
-        __dt__11UnkLightSetFv(g_light_set, 1);
+        __dt__8LightSetFv(g_light_set, 1);
         g_light_set = NULL;
     }
     return 0;

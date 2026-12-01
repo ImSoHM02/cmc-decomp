@@ -17,9 +17,6 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 - `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17 (same line)
 - `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv`, handoff/rename49.md:18: `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv` and delete their extern "C" bodies: our C emits
 
-### types
-- `UnkLightSet` -> `LightSet`, handoff/typename16.md:9: 1. UnkLightSet -> `LightSet`: needs symbol rows first (`__ct__11UnkLightSetFv` 0x3259B0, `__dt__11UnkLightSetFv` 0x325B90).
-
 ## Field proposals still open
 
 ### BattleMgr
@@ -372,9 +369,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `anim2d_key_msg_screen_rect` 376 B, 62.4%; cdraft7; handoff/cdraft7.md:11
 - `func_003B9F20` 128 B, 81.2%; game27, read20; handoff/read20.md:7
 
-### game/game_3239B0 (1, 480 bytes)
-- `__ct__11UnkLightSetFv` 480 B, 82.5%; ctor1, typename16; handoff/typename16.md:9
-
 ### game/game_2F5850 (1, 432 bytes)
 - `script_op_song_start` 432 B, 90.5%; read24; handoff/read24.md:9
 
@@ -544,7 +538,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/cpatch7b.md:14: `u8 n` (the game's hoisted `andi` for `i < n`).
 - handoff/fieldren1.md:7: - read3 `UnkStage.unk7618` (busy?), `UnkStageEntry` fields; read5 `hasBlock`/`self`/`UnkSlotSet` arenas; read10 0x13E/0x142/0x144/0x15A; read11 `UnkBattleSide.unk0A`: marked unsure or given without a name.
 - handoff/fold3.md:11: names for records 3/4/7/13 (`cursor`, `side160`, `cursor2`, `side184`; 25 uses in 2A7270, 2D9980,
-- handoff/fold11.md:11: 2. Entry light set (game_32E630 `UnkLightSet`, StageEntry.lights 0x10C; 2AB7A0, 2C3500, 337FF0 `UnkCounter`) into
 - handoff/fold11.md:12: light.h as `EntryLightSet` with 32E630's `EntryLight`, `UnkLitObject`, `UnkNodeRef`. 337FF0 reads 0x58/0x5C as
 - handoff/fold11.md:13: `s32` (`(unk58 | unk5C) == 0`, `(UnkAnim337 *)counter->unk5C`): read those first. Leave game_3239B0's class;
 - handoff/fold14.md:14: 3. D_00423B10 (range pattern grids): only func_00347F70 (asm) reads it, `lhu` at [pattern * 9 + row], bit
@@ -619,7 +612,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/read38.md:16: Local fields renamed in source: UnkSavedState `ids` -> `picks`, `unk14` -> `lowestValue` (only this unit; game_353BD0 has its own UnkSavedState).
 - handoff/read39.md:14: - `ScriptColorArgs` fields a-d: channel order not checked; rename once `func_00339E10` is read.
 - handoff/read40.md:17: - `UnkValueTable` (this unit) and game_39B9F0's `UnkHitArea` are views of the same hit area D_005055C0; unify when game_39B9F0 is named (`values` at 0x08).
-- handoff/read42.md:12: - `UnkLightSet` (this unit) -> `StageLightSet`: in the mangled `__ct__11UnkLightSetFv`/`__dt__11UnkLightSetFv`, and
 - handoff/read42.md:13: game_31DE60/game_32E630 have other `UnkLightSet`s, so unit-scoped rows plus symbol renames. `UnkEffect` -> `Effect`
 - handoff/read42.md:17: - `D_00437308` is the default light direction (negated in func_003250C0); `D_004FE940/944/948` are
 - handoff/read46.md:12: - `UnkActor.unk152`/`unk153` (include/game/actor.h): `movePattern`/`attackPattern` (indexes into `g_range_patterns`, handbook read13).
@@ -645,6 +637,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 37 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 5 open.
+Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4006 mentions, 3260 closed (renamed or matched), 221 commented only, 525 open; 396 distinct functions still open.
+Open targets: 4005 mentions, 3261 closed (renamed or matched), 221 commented only, 523 open; 395 distinct functions still open.

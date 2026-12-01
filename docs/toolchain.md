@@ -430,7 +430,7 @@ Kept in assembly by owner decision; only what the project met. `sd` callee saves
 | `tools/emu/launch.ps1` (PCSX2 v2.8.2) | boots the game or a rebuilt ELF on a scratch user dir with in-app screenshots | the only way to run the emulator here; one instance; scratch dir per task; never the owner's install |
 | `tools/clangast.py`, `tools/fieldref.py` (clang 18.1.8 from `$CLANG` or PATH) | parse the units with clang's front end: field uses, rename and nesting spans, record layouts (`docs/building.md`, "Field references from clang") | never a build step; see "Parsing CodeWarrior code with clang" below |
 
-- `tools/cc.py` strips the C++ parameter suffix from game function names listed in `config/symbol_addrs.txt`, so the object names a game function by its plain name whatever the prototype's parameter types; a game prototype's parameters can be retyped freely, and only a type name that appears inside a mangled symbol (a constructor such as `__ct__11UnkLightSetFv`) needs a symbol row before the type is renamed (typename5).
+- `tools/cc.py` strips the C++ parameter suffix from game function names listed in `config/symbol_addrs.txt`, so the object names a game function by its plain name whatever the prototype's parameter types; a game prototype's parameters can be retyped freely, and only a type name that appears inside a mangled symbol (a constructor such as `__ct__8LightSetFv`) needs a symbol row before the type is renamed (typename5).
 
 ### Parsing CodeWarrior code with clang
 

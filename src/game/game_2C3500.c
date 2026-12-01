@@ -56,7 +56,7 @@ extern "C" s32 script_op_nop_415410_13(void) {
 
 extern "C" {
 /* The board cell the script works on (x, y). */
-/* The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per
+/* The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per
  * value of the board's lightIndex. */
 extern void **g_light_set;
 void stage_light_set_direction(void *light, f32 x, f32 y, f32 z);

@@ -62,7 +62,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `_Meta__6igFile` | `0x46FF58` | (no comment yet) |
 | `_Meta__9igAttrSet` | `0x473740` | igAttrSet::_Meta (from `src/game/game_317E20.c`) |
 | `g_effect_list` | `0x486520` | (no comment yet) |
-| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
+| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 
 Not named yet (4): `D_00415170`, `D_00437420`, `D_00470B30`, `D_004933A8`.
 
@@ -82,7 +82,7 @@ Called from 2 functions in other units (game_2A7270). Calls [`__ct__5StageFv`](#
 
 `0x2AB860`, 128 bytes, C; no comment yet.
 
-Called from 1 function in other units (game_2A7270). Calls [`__dt__5StageFv`](#__dt__5stagefv); in other units [`camera_nodes_delete`](game_2B2C00.md#camera_nodes_delete), [`__dt__11UnkLightSetFv`](game_3239B0.md#__dt__11unklightsetfv).
+Called from 1 function in other units (game_2A7270). Calls [`__dt__5StageFv`](#__dt__5stagefv); in other units [`camera_nodes_delete`](game_2B2C00.md#camera_nodes_delete), [`__dt__8LightSetFv`](game_3239B0.md#__dt__8lightsetfv).
 
 ### `memfile_get_meta`
 

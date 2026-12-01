@@ -1,5 +1,5 @@
 /* The stage lights and the effects list: the light set g_light_set (64 slots, built by
- * __ct__11UnkLightSet), each light's Alchemy attributes and colour animation, and the effects of
+ * __ct__8LightSet), each light's Alchemy attributes and colour animation, and the effects of
  * the stage entries (effect_list_set_entry, effect_list_show). Later in the unit come the scene clear colour
  * (scene_set_clear_color), the board marker that follows an actor's cell (board_marker_move_to_actor) and the
  * cursor hit test on the actors' board footprints (board_cursor_hit_test). Between them sit two attack
@@ -135,7 +135,7 @@ void stage_light_set_color(Light *light, igVec4f *color, s32 time, s32 packed);
 void stage_light_set_direction(Light *light, f32 x, f32 y, f32 z);
 void stage_light_update(Light *light);
 void stage_light_aim(Light *light, f32 x, f32 y, f32 z);
-s32 stage_lights_set(UnkLightSet *set, s32 index, igVec4f *dir, u8 *color);
+s32 stage_lights_set(LightSet *set, s32 index, igVec4f *dir, u8 *color);
 void cell_pos_set(CellPos *pos, u16 x, u16 z);
 igRef<igObject> effect_build_geometry(void);
 
@@ -152,15 +152,15 @@ void *int_list_pair_delete(void *p, s32 flags);
 void func_00325090(void);
 void func_003250A0(void);
 void func_003250B0(void);
-s32 stage_lights_set_shared(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state);
-s32 stage_lights_remove(UnkLightSet *set, s32 index);
-void stage_lights_update(UnkLightSet *set);
+s32 stage_lights_set_shared(LightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state);
+s32 stage_lights_remove(LightSet *set, s32 index);
+void stage_lights_update(LightSet *set);
 igRef<igObject> stage_light_get_transform(Light *light);
-void stage_lights_release_root(UnkLightSet *set);
-void stage_lights_enable_layer(UnkLightSet *set, s32 layer);
-igNode *stage_lights_attach_node(UnkLightSet *set, igNode *child);
-s32 stage_lights_detach_node(UnkLightSet *set, igNode *child);
-void scene_set_clear_color(UnkLightSet *set, ColorRGBA color);
+void stage_lights_release_root(LightSet *set);
+void stage_lights_enable_layer(LightSet *set, s32 layer);
+igNode *stage_lights_attach_node(LightSet *set, igNode *child);
+s32 stage_lights_detach_node(LightSet *set, igNode *child);
+void scene_set_clear_color(LightSet *set, ColorRGBA color);
 void battle_attack_face_actors(void);
 void cell_pos_from_world(CellPos *pos, f32 x, f32 z);
 s32 board_cell_index(s32 x, s32 z);
@@ -172,7 +172,7 @@ Effect *effect_delete(Effect *effect, s32 flags);
 void effect_list_remove_slot(EffectList *list, s32 index);
 void effect_list_remove_id(EffectList *list, s32 id);
 void effect_list_update(EffectList *list);
-s32 stage_lights_find_free(UnkLightSet *set);
+s32 stage_lights_find_free(LightSet *set);
 void battle_attack_states_reset(void);
 void board_marker_move_entries(s32 index, igVec3f *pos, s32 time, s32 mode);
 void actor_place(Actor *actor, igVec3f *pos, f32 angle);
@@ -637,7 +637,7 @@ void stage_light_aim(Light *light, f32 x, f32 y, f32 z) {
 /* Empties the 64 slots, makes the light state set and an enabled lighting state, and puts a
  * default light in slot 0 (pointing down -z, black). */
 #ifdef NON_MATCHING
-UnkLightSet::UnkLightSet() {
+LightSet::LightSet() {
     s32 i;
     igVec4f dir;
     u8 color[4];
@@ -661,12 +661,12 @@ UnkLightSet::UnkLightSet() {
     stage_lights_set(this, 0, &dir, color);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__11UnkLightSetFv);
+INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", __ct__8LightSetFv);
 #endif
 
 /* Destroys each light (stage_light_delete); the compiler releases the three references and frees
  * the set (deleting destructor). */
-UnkLightSet::~UnkLightSet() {
+LightSet::~LightSet() {
     s32 i;
     for (i = 0; i < 64; i++) {
         if (lights[i] != NULL) {
@@ -680,7 +680,7 @@ s32 stage_lights_build_scene(void);
 }
 
 /* Returns the first empty slot of the light set, or -1 when all 64 are used. */
-s32 stage_lights_find_free(UnkLightSet *set) {
+s32 stage_lights_find_free(LightSet *set) {
     s32 i;
     for (i = 0; i < 64; i++) {
         if (!set->lights[i]) {
@@ -694,7 +694,7 @@ s32 stage_lights_find_free(UnkLightSet *set) {
  * made (a light whose type is not 0 is deleted first), and an existing one is re-aimed and given the
  * colour at once. Returns 0. */
 #ifdef NON_MATCHING
-s32 stage_lights_set(UnkLightSet *set, s32 index, igVec4f *dir, u8 *color) {
+s32 stage_lights_set(LightSet *set, s32 index, igVec4f *dir, u8 *color) {
     Light **slot = &set->lights[index];
     Light *light;
     if (*slot && (*slot)->type != 0) {
@@ -751,7 +751,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", stage_lights_set);
 
 /* Puts a light on borrowed attributes (stage_light_init_shared) in slot index, deleting the light that
  * was there; returns 0. */
-s32 stage_lights_set_shared(UnkLightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state) {
+s32 stage_lights_set_shared(LightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state) {
     Light *light;
     Light **slot = &set->lights[index];
     if (*slot) {
@@ -769,7 +769,7 @@ s32 stage_lights_set_shared(UnkLightSet *set, s32 index, igLightAttr *attr, igLi
 }
 
 /* Deletes light index of the set; slot 0, the default light, is never removed. Returns 1. */
-s32 stage_lights_remove(UnkLightSet *set, s32 index) {
+s32 stage_lights_remove(LightSet *set, s32 index) {
     if (index) {
         Light **slot = &set->lights[index];
         if (*slot) {
@@ -783,7 +783,7 @@ s32 stage_lights_remove(UnkLightSet *set, s32 index) {
 
 /* Runs stage_light_update on each light of the set, once per frame from game_frame. */
 #ifdef NON_MATCHING
-void stage_lights_update(UnkLightSet *set) {
+void stage_lights_update(LightSet *set) {
     s32 left = set->count;
     if (left) {
         s32 i = 0;
@@ -815,14 +815,14 @@ igRef<igObject> stage_light_get_transform(Light *light) {
 }
 
 /* Drops the set's root node and light state set (0x204, 0x20C). */
-void stage_lights_release_root(UnkLightSet *set) {
+void stage_lights_release_root(LightSet *set) {
     set->root = (igNode *)NULL;
     set->stateSet = (igLightStateSet *)NULL;
 }
 
 /* Enables the state attribute of each active light whose mask has bit layer and disables the
  * others. */
-void stage_lights_enable_layer(UnkLightSet *set, s32 layer) {
+void stage_lights_enable_layer(LightSet *set, s32 layer) {
     s32 i;
     for (i = 0; i < set->activeCount; i++) {
         Light *light = set->active[i];
@@ -837,7 +837,7 @@ void stage_lights_enable_layer(UnkLightSet *set, s32 layer) {
 
 /* Hangs child under the light state set and returns the root above it, so a traversal of the
  * root sees the lights; without a root it returns child. */
-igNode *stage_lights_attach_node(UnkLightSet *set, igNode *child) {
+igNode *stage_lights_attach_node(LightSet *set, igNode *child) {
     if (set->root._ptr) {
         func_00214250(set->stateSet._ptr, child);
         child = set->root._ptr;
@@ -846,7 +846,7 @@ igNode *stage_lights_attach_node(UnkLightSet *set, igNode *child) {
 }
 
 /* Takes child off the light state set again (stage_lights_attach_node's pair); returns 0. */
-s32 stage_lights_detach_node(UnkLightSet *set, igNode *child) {
+s32 stage_lights_detach_node(LightSet *set, igNode *child) {
     if (set->root._ptr) {
         func_00214590(set->stateSet._ptr, child);
     }
@@ -854,7 +854,7 @@ s32 stage_lights_detach_node(UnkLightSet *set, igNode *child) {
 }
 
 #ifdef NON_MATCHING
-void scene_set_clear_color(UnkLightSet *set, ColorRGBA color) {
+void scene_set_clear_color(LightSet *set, ColorRGBA color) {
     f32 b = (u32)color.b / 255.0f;
     Scene *scene = g_scene;
     scene->clearColor[0] = (u32)color.r / 255.0f;

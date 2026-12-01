@@ -27,10 +27,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `UnkPlayKey` | 0x4 | A sound id with its group and kind bytes, passed by value (script_op_anim2d_borrow_object). |
-| `UnkClock` | 0x118 | A 64-bit time in rows of 0x118 bytes: one row per camera node (script_op_camera_anim_wait_end). |
 
 Game headers it includes:
 
+- [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
@@ -45,7 +45,7 @@ Game headers it includes:
 
 Declared in the C file (most live in the shared data sections, so other units use them too). A comment that ends in (from FILE) is that file's.
 
-Not named yet (5): `D_00503440`, `D_00503450`, `jtbl_004152E0`, `jtbl_004152F0`, `jtbl_00415300`.
+Not named yet (3): `jtbl_004152E0`, `jtbl_004152F0`, `jtbl_00415300`.
 
 ## Functions
 
@@ -441,7 +441,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2
 
 `0x2BE5A0`, 416 bytes, guarded (94.9%).
 
-Waits (0x80) until the current camera node's animation is at most op[0..1] frames from its end, then steps over the operand and returns 1. First step: saves the current camera node in register 0; later steps select that node again. Test: D_00503450 and D_00503440 are the end (0xA0) and position (0x90) of the node's g_cam_anims entry, in nanoseconds; times 3 / 12500 / 4000 turns them into 60 Hz frames.
+Waits (0x80) until the current camera node's animation is at most op[0..1] frames from its end, then steps over the operand and returns 1. First step: saves the current camera node in register 0; later steps select that node again. Test: the end and position of the node's g_cam_anims entry are in nanoseconds; times 3 / 12500 / 4000 turns them into 60 Hz frames.
 
 Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select).
 

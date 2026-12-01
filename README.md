@@ -48,7 +48,7 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 
 | Part | Functions | Named | With a comment above | Types named (Unk* left) | Fields named (unkXX left) |
 |---|---:|---:|---:|---:|---:|
-| Game | 3,310 | 91.48% | 87.49% | 206 (121) | 1,357 (395) |
+| Game | 3,310 | 91.48% | 87.49% | 207 (115) | 1,353 (390) |
 | Alchemy | 7,570 | 67.60% | 90.83% | 670 (45) | 1,862 (1) |
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
@@ -57,8 +57,8 @@ Standards debt, counted by `tools/standards_lint.py --count` (rules in
 
 | Debt | Rule | Count |
 |---|---|---:|
-| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,192 |
-| Fields named by offset (`unkXX`) | S9 | 416 |
+| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,190 |
+| Fields named by offset (`unkXX`) | S9 | 411 |
 | Fields reached as an offset through a cast pointer | S10 | 2 |
 | Types defined in more than one file | S11 | 16 |
 | Local prototypes of functions a header declares | S11 | 10 |

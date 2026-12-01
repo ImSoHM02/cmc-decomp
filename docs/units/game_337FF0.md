@@ -22,7 +22,7 @@ The functions that other units call, most callers first (the first 15 of 51). Fu
 | [`entry_chain_set_color`](#entry_chain_set_color) | 14 (game_2AB7A0, game_2C3500, game_32B1C0, game_35A5E0 and 4 more) | Sets the colour of stage entry `entry` and of every entry after it in its chain (next, 0x128): `color` (four bytes) is scaled by the entry's own colour bytes at 0x106-0x109 (RGB / 255, alpha / 128) ... |
 | [`actor_hide_part`](#actor_hide_part) | 5 (game_2C3500, game_2CB350, game_2CF6A0, game_35A5E0 and 1 more) | Hides one of the actor's parts (actor_reapply_state calls it for each clear bit of 0xFE). |
 | [`actor_reapply_state`](#actor_reapply_state) | 5 (game_2D2310, game_2D9980, game_37E970) | Applies the actor's state again: its flags (entry_set_flags), its clip (actor_set_clip) and each of its six parts, shown (actor_show_part) or hidden (actor_hide_part) by unkFE's bits. |
-| [`actor_build_remap`](#actor_build_remap) | 5 (game_2AB7A0, game_2D9980, game_37E970, game_3B1960) | Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object gives for it (0xFFFF: none). |
+| [`actor_build_remap`](#actor_build_remap) | 5 (game_2AB7A0, game_2D9980, game_37E970, game_3B1960) | Makes the actor's remap table: for each of the `count` bone names, the bone's index in the skeleton of the actor's clip (0xFFFF: none). |
 | [`actor_show_part`](#actor_show_part) | 4 (game_2C3500, game_2CB350, game_2CF6A0, game_35A5E0) | Shows one of the actor's parts (actor_reapply_state calls it for each set bit of 0xFE). |
 | [`actor_node_matrix`](#actor_node_matrix) | 4 (game_2AB7A0, game_2C3500) | Matrix `index` of the actor's scene (mapped through the actor's remap table) times the scene's two matrices at 0x7C and 0xBC, into `out`; 0 when done, 1 when the actor has no remap table or the ... |
 | [`image2d_bank_create`](#image2d_bank_create) | 3 (game_2A7270, game_2E7D50, game_2F9AF0) | Creates the singleton at g_image2d_bank (`new`, written out with its calls) if there is none. |
@@ -41,8 +41,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkActorPart` |  | A part an actor attaches (view): the clip keys it holds. |
-| `UnkClipObj337` |  | The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. |
 | `UnkShaderList337` | 0x10 | (no comment yet) |
 
 Game headers it includes:
@@ -53,7 +51,7 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 - [`game/actorlists.h`](../../include/game/actorlists.h): no types.
 - [`game/texture.h`](../../include/game/texture.h): `RectF`, `RectI`, `Texture`.
-- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `UnkLightSet`.
+- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
 - [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 - [`game/scenegraph.h`](../../include/game/scenegraph.h): no types.
@@ -68,7 +66,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `_Meta__15igLightStateSet` | `0x472FE0` | (no comment yet) |
 | `_Meta__10igLightSet` | `0x472FF0` | (no comment yet) |
 | `g_effect_list` | `0x486520` | (no comment yet) |
-| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__11UnkLightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
+| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_camera_nodes` | `0x4877F0` | (no comment yet) |
 | `g_pool_set` | `0x4FE0B8` | Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. (from `src/game/game_317E20.c`) |
 | `_Meta__19ssBlendFunctionAttr` | `0x503338` | (no comment yet) |
@@ -269,7 +267,7 @@ Called from 18 functions in other units (game_2AB7A0, game_2C3500, game_2CB350, 
 
 `0x33A790`, 352 bytes, guarded (91.9%).
 
-Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object gives for it (0xFFFF: none). Returns how many ids were found.
+Makes the actor's remap table: for each of the `count` bone names, the bone's index in the skeleton of the actor's clip (0xFFFF: none). Returns how many were found.
 
 Called from 5 functions in other units (game_2AB7A0, game_2D9980, game_37E970, game_3B1960). Calls in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), [`func_00332D20`](game_32E630.md#func_00332d20).
 
@@ -623,3 +621,4 @@ Other sections that name its functions (most functions first):
 - [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers): 2 functions
 - [9.1 The scene and its frame](../game-engine.md#91-the-scene-and-its-frame): 2 functions
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
+- [19. Corrections](../game-engine.md#19-corrections): 2 functions

@@ -5327,3 +5327,15 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc164__12igMemoryPoolFPv` | `getBlockPoolIndex__12igMemoryPoolFPv` | function | alchemy/alchemy_1169E0 | avname16 | REASONED; igMemoryPool 0x164 returns the index of the pool that owns a block, -1 for none (igArenaMemoryPool reads it ... |
 | `vfunc164__17igArenaMemoryPoolFPv` | `getBlockPoolIndex__17igArenaMemoryPoolFPv` | function | alchemy/alchemy_1169E0 | avname16 | override of vfunc164__12igMemoryPoolFPv (same slot, see its row) |
 | `vfunc164__18igMallocMemoryPoolFPv` | `getBlockPoolIndex__18igMallocMemoryPoolFPv` | function | alchemy/alchemy_1169E0 | avname16 | override of vfunc164__12igMemoryPoolFPv (same slot, see its row) |
+| `__ct__11UnkLightSetFv` | `__ct__8LightSetFv` | function | game/game_3239B0 | typename17 | CALLS; the constructor of the stage light set (game/light.h, 0x3259B0): game_objects_create allocates 0x218 bytes and ... |
+| `__dt__11UnkLightSetFv` | `__dt__8LightSetFv` | function | game/game_3239B0 | typename17 | CALLS; the deleting destructor of the stage light set (0x325B90), called on g_light_set with flag 1; follows the type ... |
+| `UnkLightSet` | `LightSet` | type | - | typename17 | REASONED; the stage's set of 64 lights (g_light_set): the stage_lights_* functions find, set, remove and update its ... |
+| `UnkActorPart` | `igModelViewMatrixBoneSelect` | type | - | typename17 | CALLS; actor_effect_remove passes actor_part_detach an actor effect, which actor_bone_select_add makes as an ... |
+| `UnkClock` | `CamAnim` | type | - | typename17 | CALLS; D_00503440 and D_00503450 are g_cam_anims (0x5033B0, 0x118-byte CamAnim) at 0x90 and 0xA0, its pos and end ... |
+| `UnkClipObj` | `igSkin` | type | - | typename17 | CALLS; clip_set_content stores the animation database's first skin at a clip's 0x1C; the 0x0C node the battle script ... |
+| `UnkClipObj337` | `igSkeleton` | type | - | typename17 | CALLS; clip_set_content stores the animation database's first skeleton at a clip's 0x18; virtual 0x64 is ... |
+| `UnkRect33D` | `Image2DRect` | type | - | typename17 | CALLS; image2d_rect_transform reads flags 0x00, bounds 0x04-0x10 and corners 0x18 of the Image2DRect image2d_rect_setup ... |
+| `Image2DRect.unk4` | `bottom` | field | - | typename17 | CALLS; image2d_rect_setup copies RectF.bottom (0x0) here |
+| `Image2DRect.unk8` | `top` | field | - | typename17 | CALLS; image2d_rect_setup copies RectF.top (0x4) here |
+| `Image2DRect.unkC` | `right` | field | - | typename17 | CALLS; image2d_rect_setup copies RectF.right (0x8) here |
+| `Image2DRect.unk10` | `left` | field | - | typename17 | CALLS; image2d_rect_setup copies RectF.left (0xC) here |

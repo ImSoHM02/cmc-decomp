@@ -65,7 +65,7 @@ Game headers it includes:
 - [`game/clock.h`](../../include/game/clock.h): no types.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
-- [`game/track.h`](../../include/game/track.h): `RefArray`, `StageJob`, `UnkClipObj`, `Clip`, `ShaderBuffers`, `Track`.
+- [`game/track.h`](../../include/game/track.h): `RefArray`, `StageJob`, `Clip`, `ShaderBuffers`, `Track`.
 
 ## Globals
 
