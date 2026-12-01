@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scenegraph.h"
 #include <string.h>
 #include "game/battle.h"
 #include "game/board.h"
@@ -96,7 +97,6 @@ s32 cam_anim_start(s32 index);
 void camera_set_state(s32 a, s32 b);
 s32 func_00213E80(s32 anim);
 igNode *node_descend_first_of_type(s32 object, igObject *meta);
-long node_tree_anim_duration(igNode *node, long depth);
 
 }
 
