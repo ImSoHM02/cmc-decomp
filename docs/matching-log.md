@@ -10297,3 +10297,16 @@ Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_n
 - Not done: UnkPlacementEx -> ActorBase (actor.h's ActorBase is the same object up to 0x1C4, but its
   members are typed differently: igVec4f at 0xE8/0xF8 where the copy constructor copies Vec4, and the
   union of Transform and UnkPlacement at 0); Image2DRect into image2d.h; DebugFont's second view.
+
+## cdraft41
+
+- snd_load_queue_update (game_2FC0B0): guarded draft, 119 diff from one block placement (the unknown-state free, which
+  2.3 puts right after the state compares). SndLoad gains a `u16 state` union member over word 0; the DMA descriptor
+  D_004FD830 is a unit-local SifDmaData (the same type is private to game_3D6B00: one shared header for both is
+  open). Fields through `g_snd.loads[i]` link against the split labels D_0049BB84-94 as snd_load_queue_add does.
+  A `SndLoad *` local swapped s1/s2. Prototype now `void (void)`. behav SOFT read in soft-triage.md.
+- script_op_card_marks_clear_all (game_3B1960): guarded draft, difference 16 (both loops unrolled by 8 in the game).
+- board_cell_nearest_free (game_2D9980): stays assembly; behav_check HIT on the `maddu` distance (2.3 fuses the
+  squares). Byte operands held in `s32` locals fixed the masking.
+- battle_obj_apply_position (game_300F70): three more colour tries (array local, declaration order, split negation),
+  no change.

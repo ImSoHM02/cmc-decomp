@@ -49,7 +49,10 @@ typedef struct SndDriverSong {
 
 /* A queued load (0x40 bytes, eight at g_snd). */
 typedef struct SndLoad {
-    /* 0x00 */ s32 unk00;
+    /* 0x00 */ union {
+        s32 unk00;
+        u16 state; /* snd_load_queue_update's step; the high halfword is a driver command */
+    };
     /* 0x04 */ s32 unk04;
     /* 0x08 */ s32 unk08;
     /* 0x0C */ s32 unk0C;

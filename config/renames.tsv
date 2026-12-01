@@ -6920,3 +6920,7 @@ CardData.unk04	hp	field	fieldname3	CALLS; actor_calc_base_stats starts the actor
 CardData.unk06	attack	field	fieldname3	CALLS; actor_calc_base_stats starts the actor's 0x162 (into 0x14A and 0x142, the attack battle_attack_calc_at uses) from it, and 0x146 from the variant record's; board_add_terrain_bonus adds the entries 301-308 to a cell's threatDamage
 CardData.unk08	defense	field	fieldname3	CALLS; actor_calc_base_stats starts the actor's 0x164 (into 0x14C and 0x144) from it, and 0x148 from the variant record's; script_op_target_stat_diff prints the variant record's against the actor's 0x148
 script_op_jump_unless_attack_hit	script_op_jump_unless_counter_damage	function	fieldname3	CALLS; reads g_attack.attackerState (D_004FE10C): jumps by the operand when counterDamage (0x0A) is zero or the hit bit (bit 0 of 0x14) is clear, and goes on only when a hit carries counter damage; a miss with counter damage left set still jumps, so the old name read only half the test
+# cdraft41, 2026-12-02
+D_004FD820	g_snd_load_dma_id	data	cdraft41	CALLS; snd_load_queue_update stores sceSifSetDma's id for the load chunk here and waits on it with sceSifDmaStat; cleared on the first call
+D_004FD828	g_snd_load_dma_ready	data	cdraft41	REASONED; byte set to 1 by snd_load_queue_update the first time it runs, after it clears g_snd_load_dma_id
+D_004FD830	g_snd_load_dma	data	cdraft41	CALLS; the sceSifDmaData descriptor snd_load_queue_update fills (source, IOP destination, size at most 0x10000, mode 0) and passes to sceSifSetDma
