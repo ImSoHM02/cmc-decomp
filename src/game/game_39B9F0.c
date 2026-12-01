@@ -1248,19 +1248,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_build);
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_delete);
 
 /* True when (x, y) lies inside the rectangle, edges included. */
-#ifdef NON_MATCHING
 s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y) {
-    if (x < rect->left) {
-        return 0;
+    if (x >= rect->left && x <= rect->right && y >= rect->top && y <= rect->bottom) {
+        return 1;
     }
-    if (rect->right < x || y < rect->top || rect->bottom < y) {
-        return 0;
-    }
-    return 1;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", byte_rect_contains);
-#endif
 
 /* Loads hit area `area` into the stand-in actor D_00502DB0 (g_board_actors[30]): resets it, gives
  * it the area's value as hit points and keeps maxValue (at least 0) in its 0x13E. */
