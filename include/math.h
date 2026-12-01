@@ -13,6 +13,7 @@ double fabs(double x);
 double sqrt(double x);
 double log(double x);
 double asin(double x);
+double acos(double x);
 double sin(double x);
 double cos(double x);
 
