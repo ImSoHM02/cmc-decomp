@@ -21,7 +21,7 @@ public:
     virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 the rotation at time with the key search state of 0x58 (igTransformSequence1_5 resumes from *extra) */ /* hand: from func_001FDF20 */
     virtual bool getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time); /* 0x64 getRotationAndTranslation: the rotation and translation at time */ /* hand: from func_001FDDE0 */
     virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 the rotation and translation at time with the key search state of 0x58 */ /* hand: from func_001FDEA0 */
-    virtual bool vfunc6C(); /* 0x6C */ /* hand */
+    virtual bool vfunc6C(); /* 0x6C canApplyMatrix: whether applyMatrix (0x70) may bake a matrix into the source; false here, igTransformSequence while its centre of rotation is the default */ /* hand */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x70 applyMatrix (hand): igTransform::applyMatrix hands the matrix here when a source drives the transform; igTransformSequence applies it to every key frame; empty here */ /* hand */
     virtual long vfunc74(); /* 0x74 */ /* hand */
     virtual long vfunc78(); /* 0x78 */ /* hand */
