@@ -5,6 +5,7 @@
 #include "alchemy/igObject.h"
 #include "alchemy/igAttrList.h"
 #include "alchemy/igActor.h"
+#include "alchemy/igSkin.h"
 #include "game/color.h"
 
 /* A clip's reference array and its track (game_32E630): the array of object references with
@@ -38,13 +39,6 @@ typedef struct StageJob {
     /* 0x04 */ void *data;
 } StageJob;
 
-/* What a clip holds at 0x1C (Clip::ref1C): an object with a node list at 0x0C. */
-class UnkClipObj : public igObject {
-public:
-    /* 0x08 */ char pad08[4];
-    /* 0x0C */ void *unkC;
-};
-
 /* A clip (0x58 bytes): eight object references, flags (1 in use, 0x800 finished, bit 31
  * locked), its owner, a wait count, a reference array at 0x48 and the stage's data at 0x54.
  * The stage builds its 320 with __construct_array (constructor __ct__4ClipFv, deleting
@@ -57,8 +51,8 @@ public:
     /* 0x0C */ igObjectRef ref0C;
     /* 0x10 */ igObjectRef ref10;
     /* 0x14 */ igObjectRef ref14;
-    /* 0x18 */ igObjectRef ref18;
-    /* 0x1C */ igRef<UnkClipObj> ref1C; /* game_2CB350 walks the list at its 0x0C (node_visit_tree) */
+    /* 0x18 */ igObjectRef ref18; /* the animation database's first igSkeleton (clip_set_content) */
+    /* 0x1C */ igRef<igSkin> ref1C; /* the animation database's first skin (clip_set_content) */
     /* 0x20 */ u32 flags;
     /* 0x24 */ u32 owner;
     /* 0x28 */ u16 wait;
@@ -93,7 +87,7 @@ public:
     /* 0x0C */ igObjectRef ref0C;
     /* 0x10 */ igObjectRef ref10;
     /* 0x14 */ igObjectRef ref14;
-    /* 0x18 */ igObjectRef ref18;
+    /* 0x18 */ igObjectRef ref18; /* the animation database's first igSkeleton (clip_set_content) */
     /* 0x1C */ igObjectRef ref1C;
     /* 0x20 */ igObjectRef ref20;
     /* 0x24 */ u32 flags;

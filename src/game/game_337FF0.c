@@ -35,6 +35,7 @@
 #include "game/scenegraph.h"
 #include "alchemy/igMemoryPool.h"
 #include "alchemy/igActor.h"
+#include "alchemy/igSkeleton.h"
 #include "alchemy/igAnimationSystem.h"
 
 extern "C" {
@@ -503,23 +504,13 @@ s32 actor_clip_owner(StageEntry *actor) {
 }
 
 #ifdef NON_MATCHING
-/* The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. */
-class UnkClipObj337 : public igObject {
-public:
-    virtual void vfunc54();
-    virtual void vfunc58();
-    virtual void vfunc5C();
-    virtual void vfunc60();
-    virtual s32 indexOf(s32 id);
-};
-
 extern "C" {
-igRef<UnkClipObj337> func_00332D20(Clip *clip);
+igRef<igSkeleton> func_00332D20(Clip *clip);
 }
 
-/* Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object
- * gives for it (0xFFFF: none). Returns how many ids were found. */
-extern "C" s32 actor_build_remap(StageEntry *actor, s32 *ids, s32 count) {
+/* Makes the actor's remap table: for each of the `count` bone names, the bone's index in the
+ * skeleton of the actor's clip (0xFFFF: none). Returns how many were found. */
+extern "C" s32 actor_build_remap(StageEntry *actor, const char **names, s32 count) {
     s32 found;
     s32 i;
 
@@ -529,7 +520,7 @@ extern "C" s32 actor_build_remap(StageEntry *actor, s32 *ids, s32 count) {
     actor->remap = (u16 *)operator_new(count * 2);
     found = 0;
     for (i = 0; i < count; i++) {
-        actor->remap[i] = func_00332D20(&g_stage->clips[actor->clip])->indexOf(ids[i]);
+        actor->remap[i] = func_00332D20(&g_stage->clips[actor->clip])->findBone(names[i]);
         if (actor->remap[i] != 0xFFFF) {
             found++;
         }
