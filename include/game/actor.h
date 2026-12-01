@@ -117,7 +117,8 @@ typedef struct ActorClip {
     s32 slot, index;
 } ActorClip;
 
-/* The part of an actor before its list (0x000-0x210). Its constructor is out of line
+/* The head of an actor (0x000-0x1C4): its constructor touches nothing past 0x1C3 and its copy
+ * constructor (0x2EFEC0, game_2E7D50) copies exactly 0x000-0x1C3. The constructor is out of line
  * (__ct__9ActorBaseFv, 0x2D77C0, game_2D2310): it calls the members' constructors,
  * including igMatrix44f's for 0x34 and 0x178 (docs/game-engine.md 3.11). */
 struct ActorBase {
@@ -221,6 +222,14 @@ struct ActorBase {
     /* 0x1B8 */ s32 unk1B8;
     /* 0x1BC */ s32 unk1BC;
     /* 0x1C0 */ s32 unk1C0;
+    /* 0x1C4 */
+};
+
+/* One of the 32 battle actors at g_board_actors: the head (ActorBase), the fields at
+ * 0x1C4-0x20F and the list. Its list is a member: the game's local actors
+ * (script_op_card_list_sort, script_op_item_list_sort) construct it after ActorBase, and script_op_show_attack_bonus_stats copies it
+ * through IntList's copy constructor. */
+struct Actor : ActorBase {
     /* 0x1C4 */ u8 attackIndex; /* the index in skills of the attack being used (battle_script_attack) */
     /* 0x1C5 */ u8 unk1C5;
     /* 0x1C6 */ u8 unk1C6;
@@ -244,13 +253,6 @@ struct ActorBase {
     /* 0x204 */ s32 unk204;
     /* 0x208 */ s32 unk208;
     /* 0x20C */ u16 unk20C;
-    /* 0x210 */
-};
-
-/* One of the 32 battle actors at g_board_actors. Its list is a member: the game's local actors
- * (script_op_card_list_sort, script_op_item_list_sort) construct it after ActorBase, and script_op_show_attack_bonus_stats copies it
- * through IntList's copy constructor. */
-struct Actor : ActorBase {
     /* 0x210 */ IntList list;
     /* 0x218 */ union {
         igObject *effects[8];
