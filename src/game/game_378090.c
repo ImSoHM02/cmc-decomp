@@ -100,7 +100,6 @@ s32 battle_side_start_script(void *self, u8 a, u8 b);
 void battle_obj_set_msg(BattleObj *obj, s32 arg);
 s32 script_op_ring_text(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 track_check_end(void *track);
-void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
 void actor_play_next_clip_object(Actor *actor);
 void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 byte08, u8 byte09, u8 clear);
@@ -264,13 +263,12 @@ FogSet::FogSet() {
     fog->_mode = IG_GFX_FOG_MODE_LINEAR;
     state.instantiate(NULL);
     set.instantiate(NULL);
-    func_00161B00(set->_attributes, fog._ptr);
-    func_00161B00(set->_attributes, state._ptr);
+    set->_attributes->append(fog._ptr);
+    set->_attributes->append(state._ptr);
     state->setEnabled(false);
 }
 
 extern "C" {
-void func_00161B00(igAttrList *list, igObject *item);
 }
 
 FogSet::~FogSet() {

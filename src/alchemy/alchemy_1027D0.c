@@ -4782,7 +4782,6 @@ igRef<igAttr> igAttrDefaultManager::getDefaultAttr(igMetaObject* meta, int unitI
 
 extern "C" bool func_00160750(igObject* object1, igObject* object2);
 extern "C" igObjectRef func_00160E40(igObject* object, int arg);
-extern "C" void func_00161B00(igObjectList* list, igObject* object);
 
 /* The pool's shared copy of an attribute: the attribute itself when its class is not sharable,
    else an equal attribute from the class's list, else a new copy added to that list. */
@@ -4812,7 +4811,7 @@ extern "C" igRef<igAttr> func_0010F4F0(igAttrPool* pool, igRef<igAttr> attr) {
     }
     igObjectRef clone = func_00160E40(attr, 0);
     igRef<igAttr> copy = (igAttr*)(igObject*)clone;
-    func_00161B00(list, copy);
+    list->append(copy);
     return copy;
 }
 
@@ -6771,7 +6770,6 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     return result;
 }
 
-extern "C" void func_00161B00(igObjectList* list, igObject* object);
 
 /* Slot 0x5C: returns the texture of `_textureList` with the same description, or adds this one to
    the list and returns it. */
@@ -6779,7 +6777,7 @@ igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
     char* name = (*attr)->getDescription(1, g_default_mem_pool);
     igRef<igTextureAttr> texture((igTextureAttr*)findObject(name));
     if (!texture) {
-        func_00161B00(_textureList, *attr);
+        _textureList->append(*attr);
         texture = *attr;
     }
     g_default_mem_pool->freeBlock(name);

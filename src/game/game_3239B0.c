@@ -164,7 +164,6 @@ void stage_lights_update(LightSet *set);
 igRef<igObject> stage_light_get_transform(Light *light);
 void stage_lights_release_root(LightSet *set);
 igTransform *ig_transform_instantiate_from_pool(igMemoryPool *pool);
-void func_00161B00(igObjectList *list, igObject *object);
 void stage_lights_enable_layer(LightSet *set, s32 layer);
 igNode *stage_lights_attach_node(LightSet *set, igNode *child);
 s32 stage_lights_detach_node(LightSet *set, igNode *child);
@@ -822,10 +821,10 @@ void stage_lights_build_scene(LightSet *set) {
     for (i = 0; i < 64; i++) {
         if (set->lights[i]) {
             if (set->lights[i]->type == 0) {
-                func_00161B00(lightSet->_lights, set->lights[i]->attr);
+                lightSet->_lights->append(set->lights[i]->attr);
             } else if (set->lights[i]->type == 1) {
                 if (stage_light_get_transform(set->lights[i]) == NULL) {
-                    func_00161B00(lightSet->_lights, set->lights[i]->attr);
+                    lightSet->_lights->append(set->lights[i]->attr);
                 }
             }
             set->active[set->activeCount++] = set->lights[i];
@@ -835,10 +834,10 @@ void stage_lights_build_scene(LightSet *set) {
         set->stateSet.instantiate(NULL);
         for (i = 0; i < set->activeCount; i++) {
             set->active[i]->state->setEnabled(false);
-            func_00161B00(set->stateSet->_lightEnables, set->active[i]->state);
+            set->stateSet->_lightEnables->append(set->active[i]->state);
         }
         set->root.instantiate(NULL);
-        func_00161B00(set->root->_attributes, set->lighting);
+        set->root->_attributes->append(set->lighting);
         transform->appendChild(lightSet);
         set->root->appendChild(transform);
         for (i = 0; i < set->activeCount; i++) {

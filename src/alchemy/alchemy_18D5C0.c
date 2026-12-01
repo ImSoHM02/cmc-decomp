@@ -81,7 +81,6 @@ extern "C" bool func_001661C0(igRegistry* registry, int section, const char* nam
                               igRef<igStringObj>* value, const char* defaultValue, int a);
 extern "C" const char* D_003F0408; /* the string used when the value has no buffer */
 /* Appends an object to an igObjectList (0x161B00). */
-extern "C" void func_00161B00(igObjectList* list, igObject* object);
 /* The memory pool of an object (0x160E30) and igVisualContext::instantiateFromPool (0x191E80). */
 extern "C" igMemoryPool* func_00160E30(igObject* object);
 extern "C" igVisualContext* ig_visual_context_instantiate_from_pool(igMemoryPool* pool);
@@ -1487,7 +1486,7 @@ void igPsx2ControllerManager::init(igWindow* window) {
             controller->setId(port | (slot << 1));
             controller->_dmaBuffer = buffer;
             controller->setAttachedWindow(window);
-            func_00161B00(_controllers, controller);
+            _controllers->append(controller);
         }
     }
 }
@@ -1781,7 +1780,7 @@ igMetaObject* igInterfaceManager::getMeta() {
 
 /* Adds a device (a window or a controller manager) to the list that update runs. */
 void igInterfaceManager::addDevice(igEventProducer* device) {
-    func_00161B00(_devices, device);
+    _devices->append(device);
 }
 
 /* Releases every device in the list and empties it. */

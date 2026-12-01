@@ -12501,3 +12501,4 @@ entry_set_depth_off = 0x002AE8B0; // type:func
 file_load_slot_size = 0x002B1770; // type:func
 board_cell_is_solid = 0x003663B0; // type:func
 script_op_restart_game = 0x002F6D40; // type:func
+append__12igObjectListFP8igObject = 0x00161B00; // type:func

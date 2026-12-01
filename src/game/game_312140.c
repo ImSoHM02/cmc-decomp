@@ -120,7 +120,6 @@ igNode *group_get_child(igGroup *group, s32 index);
 s32 group_child_count(igGroup *group);
 igGroup *group_cast(igObject *object);
 igObject *objlist_get(igDataList *list, s32 index);
-void func_00161B00(void *list, igObject *object);
 void vtxwriter_lock(VtxWriter *holder, igVertexArray *device, u32 flags, s32 first, s32 count);
 void vtxwriter_unlock(VtxWriter *holder);
 void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, igVec2f *uvs);
@@ -543,18 +542,18 @@ igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 fla
             igRef<igBlendStateAttr> blend(igBlendStateAttr::instantiateFromPool(NULL), igTakeReference());
 
             blend->setEnabled(true);
-            func_00161B00(owner->_attributes._ptr, blend._ptr);
+            owner->_attributes._ptr->append(blend._ptr);
         }
         function.instantiate(NULL);
         function->setSrc(D_004419E0[index * 2]);
         function->setDst(D_004419E4[index * 2]);
         function->_haveVertexColor = false;
-        func_00161B00(owner->_attributes._ptr, function._ptr);
+        owner->_attributes._ptr->append(function._ptr);
     } else if (mode & 1) {
         igRef<igBlendStateAttr> blend(igBlendStateAttr::instantiateFromPool(NULL), igTakeReference());
 
         blend->setEnabled(false);
-        func_00161B00(owner->_attributes._ptr, blend._ptr);
+        owner->_attributes._ptr->append(blend._ptr);
     }
     return function;
 }
@@ -565,7 +564,7 @@ igRef<igBlendStateAttr> attrlist_add_blend_state(igAttrSet *owner, bool enabled)
 
     attr->setEnabled(enabled);
     if (owner != NULL) {
-        func_00161B00(owner->_attributes._ptr, attr._ptr);
+        owner->_attributes._ptr->append(attr._ptr);
     }
     return attr;
 }
@@ -575,7 +574,7 @@ void attrlist_add_texture_state(igAttrSet *owner, bool enabled) {
     igRef<igTextureStateAttr> state(igTextureStateAttr::instantiateFromPool(NULL), igTakeReference());
 
     state->setEnabled(enabled);
-    func_00161B00(owner->_attributes._ptr, state._ptr);
+    owner->_attributes._ptr->append(state._ptr);
 }
 
 /* Makes an igTextureAttr for image index image and adds an igTextureBindAttr for it to owner's attribute list; returns the texture attr (none for image -1). */
@@ -589,7 +588,7 @@ igRef<igTextureAttr> attrlist_add_texture_bind(igAttrSet *owner, s32 image) {
             igRef<igTextureBindAttr> bind(igTextureBindAttr::instantiateFromPool(NULL), igTakeReference());
 
             bind->setTexture(texture._ptr);
-            func_00161B00(owner->_attributes._ptr, bind._ptr);
+            owner->_attributes._ptr->append(bind._ptr);
         }
     }
     return texture;
@@ -601,7 +600,7 @@ void attrlist_add_lighting_state(igAttrSet *owner, bool enabled) {
 
     attr->setEnabled(enabled);
     if (owner != NULL) {
-        func_00161B00(owner->_attributes._ptr, attr._ptr);
+        owner->_attributes._ptr->append(attr._ptr);
     }
 }
 
@@ -611,7 +610,7 @@ igRef<igDepthWriteStateAttr> attrlist_add_depth_write_state(igAttrSet *owner, bo
 
     attr->setEnabled(enabled);
     if (owner != NULL) {
-        func_00161B00(owner->_attributes._ptr, attr._ptr);
+        owner->_attributes._ptr->append(attr._ptr);
     }
     return attr;
 }
@@ -622,7 +621,7 @@ void attrlist_add_depth_state(igAttrSet *owner, bool enabled) {
 
     attr->setEnabled(enabled);
     if (owner != NULL) {
-        func_00161B00(owner->_attributes._ptr, attr._ptr);
+        owner->_attributes._ptr->append(attr._ptr);
     }
 }
 
@@ -633,7 +632,7 @@ igRef<igCullFaceAttr> attrlist_add_cull_face(igAttrSet *owner) {
     attr->setEnabled(true);
     attr->setMode(IG_GFX_CULL_FACE_MODE_BACK);
     if (owner != NULL) {
-        func_00161B00(owner->_attributes._ptr, attr._ptr);
+        owner->_attributes._ptr->append(attr._ptr);
     }
     return attr;
 }
@@ -644,7 +643,7 @@ void attrlist_add_material_mode(igAttrSet *owner, IG_GFX_MATERIAL_COMPONENT mode
 
     attr->_mode = mode;
     if (owner != NULL) {
-        func_00161B00(owner->_attributes._ptr, attr._ptr);
+        owner->_attributes._ptr->append(attr._ptr);
     }
 }
 

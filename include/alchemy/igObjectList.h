@@ -106,6 +106,10 @@ public:
     /* hand. Removes every occurrence of item at or after start, releasing each; returns
        how many were removed. */
     int removeAll(igObject* item, int start);
+    /* hand. Appends object, adding a reference; a full list grows through the
+       one-value append (func_0013A710). Hides the base's uncounted append: the
+       uncounted lists (igTNonRefCountedObjectList) do not derive from igObjectList. */
+    void append(igObject* object);
 };
 
 /* hand. Invented template between igObjectList and a typed list: slot 0x58 gives the element class's meta (igMatrixObjectList, igDataPumpList). */

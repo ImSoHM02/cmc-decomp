@@ -97,7 +97,6 @@ void image2d_draw(void *object);
 void anim2d_draw(void *object);
 void layer2d_draw_wave_unit(Layer2DUnit *unit);
 
-void func_00161B00(void *list, void *item);
 bool ig_frust_cull_traversal_set_outer_frust_cull_scale(igFrustCullTraversal *traversal, f32 scale);
 bool ig_frust_cull_traversal_set_outer_scissor_window_scale(igFrustCullTraversal *traversal, f32 scale);
 void func_001EA350(void);
@@ -858,9 +857,9 @@ void scene_create_traversals(Scene *scene) {
                 igObjectRef::release(scene->attrSets[i]._ptr);
             }
             scene->attrSets[i]._ptr = igAttrSet::instantiateFromPool(pool);
-            func_00161B00(scene->attrSets[i]->_attributes, scene->unk130);
-            func_00161B00(scene->attrSets[i]->_attributes, scene->unk12C);
-            func_00161B00(scene->attrSets[i]->_attributes, scene->unk134);
+            scene->attrSets[i]->_attributes->append(scene->unk130);
+            scene->attrSets[i]->_attributes->append(scene->unk12C);
+            scene->attrSets[i]->_attributes->append(scene->unk134);
         }
         if (scene->attrs[i] == NULL) {
             igMemoryPool *pool = g_pool_set->pool;

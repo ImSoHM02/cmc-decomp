@@ -161,7 +161,6 @@ void func_00278E90(void);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 igResult func_00161CD0(void *list, igObject *object, s32 arg);
 s32 lightset_remove_light(EntryLightSet *set, s32 index);
-void func_00161B00(void *list, igObject *object);
 s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
 EntryLight *light_init(EntryLight *light, f32 *pos, f32 *color0, f32 *color1);
 void lightset_clear_anims(EntryLightSet *set);
@@ -1163,8 +1162,8 @@ s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32
                 igAttrSet *node = set->nodes[i];
                 EntryLight *added = set->lights[index];
 
-                func_00161B00(set->refs[i]->_lights, added->ref30);
-                func_00161B00(node->_attributes, added->ref34);
+                set->refs[i]->_lights->append(added->ref30);
+                node->_attributes->append(added->ref34);
             }
         }
         if (set->lights[index] != NULL) {
@@ -1196,8 +1195,8 @@ s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32
                 igAttrSet *node = set->nodes[i];
                 EntryLight *added = set->lights[index];
 
-                func_00161B00(set->refs[i]->_lights, added->ref30);
-                func_00161B00(node->_attributes, added->ref34);
+                set->refs[i]->_lights->append(added->ref30);
+                node->_attributes->append(added->ref34);
             }
         }
         if (set->lights[index] != NULL) {
@@ -1411,14 +1410,14 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list) {
         set = igLightStateSet::instantiateFromPool(NULL);
         ig_named_object_set_name(set, "lighting off");
         global = stage_light_off_state(g_light_set->lights[0]);
-        func_00161B00(set->_lightEnables, global);
+        set->_lightEnables->append(global);
         light = scene->lights->lights[0];
         if (!light->ref38._ptr) {
             light->ref38.instantiate(NULL);
             setLight(light->ref38, light->ref30);
             light->ref38->setEnabled(true);
         }
-        func_00161B00(set->_lightEnables, light->ref38);
+        set->_lightEnables->append(light->ref38);
         group_wrap_children(node->getParent(0), set);
         igRef<igLightStateSet>::release(set);
     }

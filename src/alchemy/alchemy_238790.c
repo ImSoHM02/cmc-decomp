@@ -96,7 +96,6 @@ extern "C" int printf(const char* format, ...);
 /* A registered class's meta by name (0x15E060). */
 extern "C" igMetaObject* func_0015E060(const char* name);
 /* Appends an object to an igObjectList (0x161B00). */
-extern "C" void func_00161B00(igObjectList* list, igObject* object);
 /* The interfaces' _tmp field slots (set by func_0015DBF0, read by vfunc54). */
 extern igMetaField* igDataPumpVec4fLinearInterface_k_tmp;
 extern igMetaField* igDataPumpVec4fBezierInterface_k_tmp;
@@ -1454,7 +1453,7 @@ igDataPumpList* igDataPumpInfo::getDataPumpList() {
 
 /* Appends a pump to the info's list. Always true. */
 bool igDataPumpInfo::addDataPump(igDataPump* pump) {
-    func_00161B00(_dataPumpList, pump);
+    _dataPumpList->append(pump);
     return true;
 }
 
@@ -1474,7 +1473,7 @@ bool igDataPumpInfo::addDataPumps(igDataPumpList* list) {
     int i;
     int count = list->_count;
     for (i = 0; i < count; i++) {
-        func_00161B00(_dataPumpList, ((igObject**)list->_data)[i]);
+        _dataPumpList->append(((igObject**)list->_data)[i]);
     }
     return true;
 }
@@ -1494,7 +1493,7 @@ bool igDataPumpManager::addDataPumps(igDataPumpList* list) {
     int i;
     int count = list->_count;
     for (i = 0; i < count; i++) {
-        func_00161B00(_dataPumpList, ((igObject**)list->_data)[i]);
+        _dataPumpList->append(((igObject**)list->_data)[i]);
     }
     return true;
 }

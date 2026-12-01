@@ -334,7 +334,6 @@ extern const char D_00435100[]; /* "commandLineFrameRate" */
 struct igParticleUpdateTable { void* _functions[2][3][3][2]; }; /* update functions by position, colour, width and texture coordinate kind */
 extern igParticleUpdateTable D_003F30A0;
 extern igVisualContextList* D_00471DC8; /* the visual contexts (was igObjectList*); func_001AFDC0 returns its first visual context */
-extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" bool func_001ADF00(igVertexArray2* array, igVertexData* data);
 /* A particle record of 0x7C bytes (D_00472130 is one; ig_ps2_particle_get_positions fills its first three vectors). */
 struct igPsx2Particle { igVec3f _00; igVec3f _0C; igVec3f _18; float _24; float _28; float _2C; float _30; float _34; float _38; float _3C; float _40; float _44; float _48; float _4C; float _50; float _54; float _58; float _5C; float _60; float _64; float _68; float _6C; float _70; float _74; float _78; };
@@ -3061,19 +3060,19 @@ extern "C" void func_00196BD0(igMetaFieldList* list) {
     field->_offset = 0;
     field->_getMetaEnumFunction = func_00196860;
     func_0015C6B0(field);
-    func_00161B00(list, field);
+    list->append(field);
     igRef<igMetaField>::release(field);
     igMetaField* field2 = func_001252B0(func_001523F0());
     ig_meta_field_set_field_name(field2, D_00432C98);
     field2->_offset = 4;
     func_0015C6B0(field2);
-    func_00161B00(list, field2);
+    list->append(field2);
     igRef<igMetaField>::release(field2);
     igMetaField* field3 = func_001252B0(func_001523F0());
     ig_meta_field_set_field_name(field3, D_00432CA0);
     field3->_offset = 8;
     func_0015C6B0(field3);
-    func_00161B00(list, field3);
+    list->append(field3);
     igRef<igMetaField>::release(field3);
 }
 
@@ -5208,12 +5207,12 @@ int igVisualContext::vfunc41C(igObject** objects, unsigned int count, const char
         collection->_flags = 1;
     }
     for (unsigned int i = 0; i < count; i++) {
-        func_00161B00(collection, objects[i]);
+        collection->append(objects[i]);
     }
     int index = _customStates->find((igCustomStateCollection*)NULL);
     if (index < 0) {
         index = _customStates->_count;
-        func_00161B00(_customStates, collection);
+        _customStates->append(collection);
     } else {
         _customStates->setObject(index, collection);
     }
@@ -5234,7 +5233,7 @@ int igVisualContext::vfunc41C(igObject** objects, unsigned int count, const char
             ig_named_object_set_name(state, stateName->_buffer == NULL ? D_003F0408 : stateName->_buffer);
             int slot = _customFields->find((igCustomStateField*)NULL);
             if (slot < 0) {
-                func_00161B00(_customFields, state);
+                _customFields->append(state);
             } else {
                 _customFields->setObject(slot, state);
             }
@@ -8395,7 +8394,7 @@ extern "C" void func_001A8A10(igVertexArray2* array, igRef<igVertexDataList> lis
             data = NULL;
         }
         if (data && func_001ADF00(array, data)) {
-            func_00161B00(list, data);
+            list->append(data);
         }
     }
 }
@@ -8523,7 +8522,7 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
         data.instantiate(func_00160E30(this));
         data->setData(list);
         data->_componentType = (IG_VERTEX_COMPONENT_TYPE)1;
-        func_00161B00(array->_objList, data);
+        array->_objList->append(data);
     }
     if (*format & 2) {
         igRef<igVec3fList> list(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -8531,7 +8530,7 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
         data.instantiate(func_00160E30(this));
         data->setData(list);
         data->_componentType = (IG_VERTEX_COMPONENT_TYPE)3;
-        func_00161B00(array->_objList, data);
+        array->_objList->append(data);
     }
     if (*format & 4) {
         igRef<igVec4ucList> list(igVec4ucList::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -8539,7 +8538,7 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
         data.instantiate(func_00160E30(this));
         data->setData(list);
         data->_componentType = (IG_VERTEX_COMPONENT_TYPE)2;
-        func_00161B00(array->_objList, data);
+        array->_objList->append(data);
     }
     if ((unsigned char)((*format & 0xF0000) >> 16)) {
         for (unsigned int i = 0; i < (unsigned char)((*format & 0xF0000) >> 16); i++) {
@@ -8549,7 +8548,7 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
             data->setData(list);
             data->_componentType = (IG_VERTEX_COMPONENT_TYPE)4;
             data->_componentIndex = i;
-            func_00161B00(array->_objList, data);
+            array->_objList->append(data);
         }
     }
     if ((unsigned char)((*format & 0xF0) >> 4)) {
@@ -8559,7 +8558,7 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
         data->setData(list);
         data->_componentType = (IG_VERTEX_COMPONENT_TYPE)5;
         data->_componentSize = (unsigned char)((*format & 0xF0) >> 4);
-        func_00161B00(array->_objList, data);
+        array->_objList->append(data);
     }
     if ((unsigned char)((*format & 0xF00) >> 8)) {
         igRef<igUnsignedCharList> list(igUnsignedCharList::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -8568,7 +8567,7 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
         data->setData(list);
         data->_componentType = (IG_VERTEX_COMPONENT_TYPE)6;
         data->_componentSize = (unsigned char)((*format & 0xF00) >> 8);
-        func_00161B00(array->_objList, data);
+        array->_objList->append(data);
     }
     if ((unsigned char)((*format & 0x300000) >> 20)) {
         int kind = (unsigned char)((*format & 0x300000) >> 20);
@@ -8583,7 +8582,7 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
             list->setCount(count, sizeof(igVec2f));
             data->setData(list);
         }
-        func_00161B00(array->_objList, data);
+        array->_objList->append(data);
     }
     if (*format & 0x400000) {
         igRef<igVec3fList> list(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -8591,7 +8590,7 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
         data.instantiate(func_00160E30(this));
         data->setData(list);
         data->_componentType = (IG_VERTEX_COMPONENT_TYPE)7;
-        func_00161B00(array->_objList, data);
+        array->_objList->append(data);
     }
     if (*format & 0x800000) {
         igRef<igVec3fList> list(igVec3fList::instantiateFromPool(func_00160E30(this)), igTakeOver);
@@ -8599,7 +8598,7 @@ int igVertexArray2Helper::vfunc54(unsigned int* format, int count) {
         data.instantiate(func_00160E30(this));
         data->setData(list);
         data->_componentType = (IG_VERTEX_COMPONENT_TYPE)8;
-        func_00161B00(array->_objList, data);
+        array->_objList->append(data);
     }
     return count;
 }
@@ -18621,7 +18620,7 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
             normalData->setData(data);
             normalData->_componentType = (IG_VERTEX_COMPONENT_TYPE)3;
             normalData->_userID = 0x7734;
-            func_00161B00(list, normalData);
+            list->append(normalData);
             normals = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)3, 0);
             normals->_componentIndex = 0x7734;
         } else {
@@ -18637,7 +18636,7 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
         blendedPositions->setData(data);
         blendedPositions->_componentType = (IG_VERTEX_COMPONENT_TYPE)1;
         blendedPositions->_userID = 0x7734;
-        func_00161B00(list, blendedPositions);
+        list->append(blendedPositions);
         positions = func_001A8850(list, (IG_VERTEX_COMPONENT_TYPE)1, 0);
         positions->_componentIndex = 0x7734;
     } else {

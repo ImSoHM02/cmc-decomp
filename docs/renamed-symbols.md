@@ -5387,3 +5387,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_4243C0_67` | `script_op_nop_4243C0_67` | function | game/game_3A63C0 | bigname21 | REASONED; body only returns 1, g_script_pos untouched; entry 67 of jtbl_004243C0 (ruling read18) |
 | `script_op_4243C0_68` | `script_op_nop_4243C0_68` | function | game/game_3A63C0 | bigname21 | REASONED; body only returns 1, g_script_pos untouched; entry 68 of jtbl_004243C0 (ruling read18) |
 | `func_002F6D40` | `script_op_restart_game` | function | game/game_2F5850 | bigname21 | REASONED; entry 30 of g_script_ops (word at 0x415968): snd_effect_off and master volume 0, five frames, then sets ... |
+| `func_00161B00` | `append__12igObjectListFP8igObject` | function | alchemy/alchemy_1169E0 | avname18 | REASONED; body: counts the object (_refCount++ when not NULL), stores it at _count and bumps the count, or grows ... |
