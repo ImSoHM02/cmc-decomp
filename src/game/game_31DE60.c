@@ -105,17 +105,17 @@ void func_0010A3D0(void);
 /* __dt__17igRef<9igAttrSet>Fv (0x227E90, alchemy_1DDC30's copy); C can't spell the name. */
 void func_00227E90(void);
 void __construct_array(void *array, void (*ctor)(void), void (*dtor)(void), u32 size, u32 count);
-void color_fade_to(ColorRGBA *color, s32 arg1, s32 arg2, s32 arg3);
+void color_fade_to(ColorRGBA *color, s32 target, s32 frames, s32 mode);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00106D50(void);
-void func_001C3BE0(igObject *context, s32 arg1, s32 arg2);
+void func_001C3BE0(igObject *context, s32 index, s32 unit);
 void sprite_reset(struct Sprite *sprite, s32 arg);
 extern char D_00441A60[];
 s32 vtx_write_rect(void *vertices, u16 start, f32 *rect, ColorRGBA *colors, s32 arg, f32 z);
 extern s32 D_004419E0[][2];
 extern s32 D_004419E4[][2];
 void func_001B8B80(void *attr, s32 arg);
-void func_001B8B90(void *attr, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void func_001B8B90(void *attr, s32 a, s32 b, s32 c, s32 d, s32 fix, s32 unitID);
 extern u32 g_traversal_masks[11];
 s32 anim_find_value(void *value);
 void scene_release_traversals(Scene *scene);
@@ -138,7 +138,7 @@ void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
 
 void anim_stop_in_range(u32 start, u32 end);
 /* base and target are addresses passed as integers (the game sets a2 and a3 before a1). */
-void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+void anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void anim_set_callback(void *value, void (*callback)(void *, ColorChannel *), void *arg);
 
 void layer2d_step_model_phases(Layer2D *mgr);
@@ -186,7 +186,7 @@ void sprite_set_size(Sprite *sprite, u32 width, u32 height);
 Layer2DUnit *layer2d_find_unit_by_model_id(Layer2D *mgr, s32 id);
 s32 layer2d_find_slot_by_model_id(Layer2D *mgr, s32 id);
 void light_set_colors(s32 index, ColorRGBA *colors, s32 frames, s32 packed);
-void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4);
+void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 target, s32 frames, s32 mode);
 igRef<igVertexArray> scene_new_vertex_array(Scene *scene, u32 flags, s32 count);
 Sprite *sprite_init(Sprite *sprite, s32 arg);
 u16 scene_draw_light_lists(Scene *scene, s32 light);
@@ -1263,7 +1263,7 @@ Sprite *sprite_delete(Sprite *sprite, s32 flags) {
 
 /* Animates one corner colour of a sprite, or all four when `corner` is out of range. */
 #ifdef NON_MATCHING
-void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 arg2, s32 arg3, s32 arg4) {
+void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 target, s32 frames, s32 mode) {
     s32 first;
     s32 last;
     s32 i;
@@ -1282,7 +1282,7 @@ void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 arg2, s32 arg3,
         last = 3;
     }
     for (i = first; i <= last; i++) {
-        color_fade_to(&sprite->colors[i], arg2, arg3, arg4);
+        color_fade_to(&sprite->colors[i], target, frames, mode);
     }
 }
 #else
