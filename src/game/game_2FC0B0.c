@@ -134,9 +134,7 @@ s32 snd_queue_dispatch(void);
 s32 snd_sound_stop_all(void);
 s32 snd_buffer_alloc_reset(void);
 s32 snd_buffer_free_reset(void);
-s32 snd_voice_is_playing(void);
 s32 func_002FF9E0(void);
-s32 snd_voice_stop(void);
 s32 snd_driver_song_play(void);
 }
 

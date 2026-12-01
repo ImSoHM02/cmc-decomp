@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/sound.h"
 #include <string.h>
 #include "game/scenegraph.h"
 #include "game/options.h"
@@ -16,7 +17,6 @@ extern "C" {
 extern u16 D_00505384;
 extern u8 D_00505387;
 extern u8 D_0050538E;
-s32 snd_voice_is_playing(void);
 s32 script_op_side_script_voice_wait(void);
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/sound.h"
 #include "game/scene.h"
 #include "game/script.h"
 #include "game/battle.h"
@@ -69,8 +70,6 @@ s32 file_entry_size(s32 group, s32 file);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
-s32 snd_voice_is_playing(void);
-s32 snd_voice_stop(void);
 void window_menu_setup(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
 void battle_side_set_color(u8 side, u16 x, u16 y, ColorRGBA *color);
 void battle_side_set_sound(u8 side, s32 channel, u16 value);

@@ -106,6 +106,8 @@ extern "C" {
 extern SndState g_snd;
 extern SndSong g_snd_voice_songs[2];
 extern SndSong *g_snd_voice_song;
+s32 snd_voice_is_playing(void);
+s32 snd_voice_stop(void);
 }
 
 #endif /* GAME_SOUND_H */
