@@ -935,7 +935,10 @@ extern "C" void image2d_load_or_copy(Image2DBankBase *rec, s32 handle, u32 *id, 
     }
 }
 
-/* Frees the object at slot `index` of the bank (image2d_free). */
+/* Releases the object at slot `index` of the bank in stages (flags bits 13-15): at stage 0 it
+ * clears flag 8 of a live object (flag 1), moves it to stage 1 and returns 0; past stage 2
+ * (image2d_bank_step_stages advances the stage) it frees the object (image2d_free) and
+ * returns 1; at stages 1 and 2 it returns 0. */
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340150);
 
 /* Finds a free slot of the bank (anim2d_res_create_2d, anim2d_inst_create_2d), from the last down:

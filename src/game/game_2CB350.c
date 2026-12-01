@@ -979,7 +979,9 @@ s32 script_op_board_set_grid(void) {
     return 1;
 }
 
-/* Passes op[1], the clip of the board's stage entry (unkD8) and op[0] to cam_anim_set_clip. */
+/* Puts the clip of the board's stage entry (g_stage->entries[g_board->entrySlot]) with its
+ * animation set op[0] in clip slot op[1] of the current camera node's animation
+ * (cam_anim_set_clip), as script_op_cam_anim_from_actor does with an actor's clip; returns 1. */
 s32 script_op_415540_41(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 

@@ -160,7 +160,9 @@ s32 script_op_obj_fade_to(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_obj_fade_to);
 #endif
 
-/* Sets bit 2 of object op[0]'s flags. Returns 1. */
+/* Sets flag 4 of object op[0] (a script reference) when it exists: while flag 1 is set,
+ * battle_obj_update then runs its message codes again (battle_obj_run_msg) on the units it has.
+ * Returns 1. */
 s32 script_op_416100_6(void) {
     BattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(g_script_data.code[g_script_data.pos])];
 
