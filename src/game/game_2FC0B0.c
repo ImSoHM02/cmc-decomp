@@ -40,13 +40,8 @@ extern s32 g_snd_queue[];
 extern s32 g_snd_queue_current[];
 extern s32 (*g_snd_cmd_handlers[])(void);
 
-void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
-void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
-void light_set_colors(s32 index, ColorRGBA *colors, s32 frames, s32 packed);
 void light_set_alpha(s32 index, s32 alpha, s32 frames, s32 packed);
-void light_set_blend(s32 index, u32 bits);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
-void light_set_pass(s32 index, s32 value);
 void scene_sprite_create(void *scene, s32 w, s32 h, s32 index);
 void scene_sprite_delete(void *scene, s32 which);
 void xform_scale_to(void *pose, igVec4f *scale, s32 time, s32 mode);

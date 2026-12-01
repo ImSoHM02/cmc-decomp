@@ -143,12 +143,8 @@ void clip_set_content(Clip *clip, igObject *object);
 void func_00333FB0(Clip *clip, igObjectRef *ref);
 igObjectRef *func_00335130(igObjectRef *ref);
 igObjectRef *func_00335140(igObjectRef *ref);
-void scene_unlink(StageEntry *scene);
-s32 scene_queue_build(StageEntry *scene);
-void scene_build(StageEntry *scene);
 igObjectRef func_003370F0(StageEntry *scene);
 s32 scene_set_built(StageEntry *scene);
-s32 scene_poll_build(StageEntry *scene);
 
 EntryLight *light_delete(EntryLight *light, s32 flags);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);

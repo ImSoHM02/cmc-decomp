@@ -1019,7 +1019,6 @@ void *func_001689F0(void *core, const char *name);
 void effect_list_remove_id(void *p, s32 slot);
 void clip_read_infos(s32 *out, void *data);
 void scene_teardown(StageEntry *entry);
-void scene_build(StageEntry *entry);
 void func_0033C050(void);
 void stage_loader_job_run(igResult *status, StageJob *job);
 }
@@ -1091,8 +1090,6 @@ extern "C" {
 extern void *_Meta__14igSimpleShader;
 void *func_0014F490(u32 count, s32 size);
 s32 node_visit_tree(void *list, void *meta, void *callback, void *arg);
-void *scene_node_count(void *node, s32 *count);
-igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 }
 
 /* NonMatching: two argument moves swap at the first call; see docs/hard-functions.md */

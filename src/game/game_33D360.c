@@ -373,7 +373,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_blend_colors);
 
 extern "C" {
 void vtx_write_textured_points_2d(void *vertices, u16 start, f32 *uv, f32 *pos, void *colors, s32 count, s32 step, f32 z);
-void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
 DrawCommand *image2d_rect_draw(Image2DRect *quad, s32 list, s32 index, s32 clut, u32 flags);
 }
 /* Draws a rectangle as a CLUT quad: four vertices, the CLUT picked by index, and a type-3 draw

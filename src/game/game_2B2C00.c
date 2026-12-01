@@ -547,8 +547,6 @@ extern "C" void camera_node_set_color(CamNode *obj, u8 *color, s32 time, s32 fla
 }
 
 extern "C" {
-void scene_load_matrices(Scene *renderer);
-void scene_set_blend_mode(Scene *renderer, u32 bits);
 void scene_draw_fullscreen_quad(Scene *renderer, u8 *colors, f32 z);
 void camera_node_draw_border(CamNode *cam);
 }

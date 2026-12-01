@@ -197,10 +197,8 @@ s32 scene_geometry_select(void *traversal, igObject *object);
 void scene_geometry_collect(igNode *root);
 igNode *scene_node_clear_bound(igNode *node);
 igNode *func_003186D0(igNode *node);
-igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 
 s32 scene_node_set_found(void *, u8 *found);
-void *scene_node_count(void *node, s32 *count);
 s32 bitset_test(u8 *bits, u16 bit);
 igObjectRef *pool_slot_init(igObjectRef *slot);
 void *pool_set_get(PoolSet *set, s32 index);
