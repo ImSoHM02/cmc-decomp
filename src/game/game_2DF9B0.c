@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scene.h"
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -32,15 +33,10 @@ u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
 void pad_select(Pads *obj, u8 value);
 void pad_vibrate(Pads *obj, u8 slot, s64 time, u8 b);
 void app_request_quit(void);
-void scene_light_fade(u8 bit, u16 time);
 s32 func_002A9B80(void);
-s32 script_jump_switch(s32 arg0);
 s32 actor_set_acted(Actor *actor, s32 on); /* returns the flag it stores (game_38C400) */
-void actor_dim_if_cannot_act(Actor *actor, s32 frames);
-void actor_restore_pose(Actor *actor);
 void actors_end_turn(void);
 void actor_remove(u8 slot);
-bool actor_is_idle(Actor *actor);
 void actor_fade_alpha(Actor *actor, s32 a, s32 b, s32 c, s32 d);
 s32 script_op_pads(void); s32 script_op_415DF0_0(void); s32 script_op_415DF0_1(void); s32 script_op_pads_set_flags(void);
 s32 script_op_vibrate(void); s32 script_op_vibrate_start(void); s32 script_op_vibrate_start_wait(void); s32 script_op_jump_if_held(void);

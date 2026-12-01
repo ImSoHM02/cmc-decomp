@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/fileload.h"
+#include "game/sound.h"
 #include "game/scene.h"
 #include <string.h>
 #include "game/keymgr.h"
@@ -56,7 +58,6 @@ extern void *g_pool_set;
 extern char D_00459BC0[];
 extern char D_00459BD0[];
 
-void *operator_new(u32 size);
 s32 file_unpacked_size(u16 table, u16 index);
 s32 file_decompress(void *p, s32 src);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
@@ -72,7 +73,6 @@ extern s32 g_movie_ring_size;
 extern u32 g_movie_ring_write;
 extern u32 g_movie_ring_dma;
 extern u32 g_movie_ring_send;
-void func_0014F780(void *p);
 s32 func_00280270(void *owner, u8 *data, s32 size);
 s32 func_00289DA8(void *p);
 void camera_node_set_offset_x(void *node, s32 frames, s32 mode, f32 target);
@@ -176,7 +176,6 @@ s32 file_queue_free(FileQueue *q) {
 #define FILE_CALLBACKS_PER_FRAME 1
 extern "C" {
 s32 file_load_start(s32 dest, u16 table, u16 index);
-s32 file_load_done(s32 handle);
 extern f32 g_frame_time;
 }
 extern "C" void file_queue_update(FileQueue *q) {
@@ -461,7 +460,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_req_unpack);
 
 extern "C" {
 extern u8 g_snd_queue_count;
-void scene_light_fade(u8 bit, u16 time);
 }
 /* Hand the 2D animations' file tables to the queue (anim2d_file_tables_init calls them); both
  * are empty in this build. */
@@ -949,8 +947,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_music);
 extern "C" {
 s32 snd_queue_command(u32 command);
 void snd_voice_cancel_queued(void);
-s32 snd_voice_is_playing(void);
-s32 snd_voice_stop(void);
 }
 
 #ifdef NON_MATCHING

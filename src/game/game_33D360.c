@@ -3,6 +3,7 @@
  * colour slots, a draw level, flags and a small script, and is updated and drawn as CLUT
  * quads each frame. Also the ss* blend function attributes' slot functions. */
 #include "common.h"
+#include "game/anim.h"
 #include "game/texture.h"
 #include "game/layer2d.h"
 #include "game/image2d.h"
@@ -42,9 +43,6 @@ extern void *D_005032E8;
 int func_0015D920(igMetaObject *meta, bool recursive);
 extern igMetaObject *_Meta__19igBlendFunctionAttr;
 
-void *operator_new(u32 size);
-void func_0014F780(void *p);
-s32 anim_find_in_range(u32 start, u32 end);
 void image2d_rect_reset(Image2DRect *slot);
 void image2d_reset(Image2D *light);
 void image2d_free(Image2D *light);
@@ -395,7 +393,6 @@ typedef struct UnkClutQuad33D {
 
 extern "C" {
 void vtx_write_textured_points_2d(void *vertices, u16 start, f32 *uv, f32 *pos, void *arg4, s32 count, s32 arg6, f32 z);
-void store_s32(s32 *slot, s32 value);
 void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
 DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags);
 }

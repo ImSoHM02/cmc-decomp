@@ -1,4 +1,9 @@
 #include "common.h"
+#include "game/fileload.h"
+#include "game/scene.h"
+#include "alchemy/igMemoryPool.h"
+#include <math.h>
+#include <string.h>
 #include "game/scenegraph.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igResource.h"
@@ -114,8 +119,6 @@ extern igMetaObject *_Meta__12igMemoryFile;
 extern igMetaObject *_Meta__6igFile;
 extern UnkGfxManager *D_00470B30;
 
-int strncmp(const char *a, const char *b, u32 n);
-char *strncpy(char *dst, const char *src, u32 n);
 
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
@@ -124,8 +127,6 @@ igTextureMatrixStateAttr *instantiateFromPool__24igTextureMatrixStateAttrFP12igM
 igTextureMatrixAttr *instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(s32 pool);
 igLightingStateAttr *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(s32 pool);
 StageRenderer *ig_queue_instantiate_from_pool(s32 pool);
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 void func_00151B50(const char *name, void *data, s32 size);
 s32 ig_queue_start_service_thread(StageRenderer *renderer, void *func, s32 arg);
 void func_00164CA0(StageRenderer *renderer);
@@ -149,7 +150,6 @@ s32 clip_tick(Clip *clip, s32);
 s32 clip_update(Clip *clip);
 s32 clip_unlock(Clip *clip);
 void clip_poll_load(Clip *clip);
-u32 scene_is_built(StageEntry *entry);
 s32 scene_queue_build(StageEntry *entry);
 s32 scene_poll_build(StageEntry *entry);
 s32 stage_entry_update(StageEntry *entry);
@@ -185,12 +185,10 @@ void *func_002AD130(void *box);
 igRef<igTransform> *func_002AD170(igRef<igTransform> *ref);
 igRef<igAnimationModifier> *func_002AD180(igRef<igAnimationModifier> *ref);
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s32 source, igActor *list);
 igRef<igActor> func_002AD8E0(Clip *clip);
 igRef<igActor> refarray_get_owner(RefArray *array);
 s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list);
-s32 stage_entry_stop(Stage *stage, s32 slot);
 void stage_entries_apply_tint(Stage *stage);
 void stage_entries_apply_colors(Stage *stage);
 void stage_entries_request_anim(Stage *stage, s32 index);
@@ -198,7 +196,6 @@ s32 stage_clips_loading(Stage *stage);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 file_load_size(s32 handle);
-s32 file_load_done(s32 handle);
 void anim_stop_in_range(u32 start, u32 end);
 void effect_list_remove_id(void *p, s32 slot);
 void lightset_clear_anims(void *p);
@@ -250,7 +247,6 @@ s32 entry_place_in_frame(StageEntry *entry, s32 slot);
 s32 entry_place_between(StageEntry *entry, s32 pair);
 s32 entry_place_at_camera(StageEntry *entry, s32 packed);
 s32 entry_face_camera(StageEntry *entry);
-f32 sqrtf(f32 x);
 s32 entry_take_camera_heading(StageEntry *entry);
 s32 entry_copy_node_matrix(StageEntry *entry, u32 pair);
 s32 entry_copy_node_position(StageEntry *entry, s32 pair);

@@ -68,7 +68,6 @@ extern s16 g_anim2d_res_bases[256];
 extern u8 g_anim2d_sub_tables[256];
 extern s16 g_anim2d_sub_bases[256];
 
-void func_0014F780(void *p);
 s32 image2d_texture_bytes(void *arg);
 void image2d_bank_release_slot(Image2DBank *bank, u16 handle);
 s32 layer2d_unit_free(Layer2D *bank, u16 handle);
@@ -147,7 +146,6 @@ void anim2d_link_insts(Anim2D *owner);
 void image2d_set_color(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
 void layer2d_model_prefix_textures(Layer2DModel *record, s32 wrap);
 
-void *operator_new(u32 size);
 Anim2DMgr *anim2d_mgr_init(Anim2DMgr *mgr);
 Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s32 flags);
 void anim2d_file_tables_init(Anim2DMgr *mgr);

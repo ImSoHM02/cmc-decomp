@@ -16,13 +16,10 @@ extern "C" void exit(int status);
 extern "C" void ig_ps2_sleep_msec(int ticks);
 extern "C" void ig_ps2_watchdog_dump();
 
-struct Ps2ThreadParam { int status; void* entry; void* stack; int stackSize; void* gpReg; int initPriority; int currentPriority; unsigned int attr; unsigned int option; int waitType; int waitId; int wakeupCount; };
 extern Ps2ThreadParam D_003FCC50;
 extern int D_003FCC38;
 extern "C" int GetThreadId(void);
 extern "C" int ChangeThreadPriority(int id, int prio);
-extern "C" int CreateThread(Ps2ThreadParam* p);
-extern "C" int StartThread(int id, void* arg);
 
 extern float D_0047DC20;
 extern int D_0047DC28;

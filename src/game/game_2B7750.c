@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/fileload.h"
 #include "game/script.h"
 #include "game/layer2d.h"
 #include "game/image2d.h"
@@ -26,7 +27,6 @@ void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
-s32 file_load_done(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 layer2d_find_unit_by_model_id(Layer2D *set, s32 key);
@@ -76,7 +76,6 @@ s32 script_op_nop_415250_31(void);
 s32 script_op_anim2d_exists_jump(void);
 s32 script_op_anim2d_test_time_jump(void);
 s32 script_op_anim2d_wait_time(void);
-void layer2d_unit_setup(Layer2DUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
 s32 stage_find_id(void *stage, s32 id, s32 start);
 extern void *g_stage;
 

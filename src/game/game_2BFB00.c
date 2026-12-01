@@ -1,4 +1,5 @@
 #include "common.h"
+#include <math.h>
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -56,11 +57,6 @@ void cam_anim_set_flags(u32 value, s32 mode);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
 s32 stage_lights_remove(void **set, s32 index);
-/* The colour as the word scene_set_clear_color takes (game_2CB350's ColorWord). */
-typedef union ColorWord {
-    ColorRGBA color;
-    u32 word;
-} ColorWord;
 void scene_set_clear_color(void **set, u32 color);
 void stage_light_set_color_rgb(void *obj, u8 *color, s32 time, s32 packed);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
@@ -70,12 +66,9 @@ void xform_turn_to_angles(void *pose, igVec4f *rot, u16 time, u16 mode);
 void cam_move_target_vec4(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
 void cam_anim_set_end(f32 value);
 CamPreset *cam_anim_find_camera(s32 slot);
-void *operator_new(u32 size);
 void cam_state_copy(CamPose *dst, CamPose *src);
 igVec4f *vec4_copy(igVec4f *dst, igVec4f *src);
 CamPose *pose_copy(CamPose *dst, CamPose *src);
-s32 board_cell_index_at(Board *board, Vec4 pos);
-s8 board_cell_height_at(Board *board, Vec4 pos);
 void cam_set_focus_actors(u8 code);
 s32 script_op_camera_restore(void); s32 script_op_camera_anim_flags(void); s32 script_op_camera_anim_wait(void); s32 script_op_camera_turn_corner(void);
 s32 script_op_nop_415300_24(void); s32 script_op_nop_415300_25(void); s32 script_op_nop_415300_26(void); s32 script_op_nop_415300_27(void);
@@ -257,7 +250,6 @@ void xform_turn_to_angles_wrapped(CamNode *cam, igVec4f *rot, u16 time, u16 mode
 s32 cam_anim_start(u8 index);
 s32 camera_state_anim(CamNode *cam);
 void cam_anim_get_view(u8 index, igVec4f *target, igVec4f *pos, igVec4f *rot);
-double sqrt(double x);
 }
 
 s32 script_op_camera_move_to_state(void) {

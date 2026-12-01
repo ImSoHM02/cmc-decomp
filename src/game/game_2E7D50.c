@@ -4,6 +4,8 @@
  * load and save battles (through game_3D3290's command queue). Several opcodes are dispatchers
  * that call one handler from a table by their sub-opcode g_script_data.args[0]. */
 #include "common.h"
+#include "game/fileload.h"
+#include "game/actor.h"
 #include "game/script.h"
 #include "game/cardman.h"
 #include "game/battle.h"
@@ -23,8 +25,6 @@ extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
 extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
 extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list);
-extern "C" s32 stage_entry_stop(Stage *stage, s32 slot);
-extern "C" s32 actor_set_clip(StageEntry *entry, s32 anim);
 extern "C" igRef<igActor> board_grid_make_model(void *size);
 
 extern "C" s32 card_is_idle(void);
@@ -72,7 +72,6 @@ extern "C" {
 /* Handlers of script_op_actor_create_menu, one per state. */
 extern s32 (*jtbl_00415F00[])(void);
 
-s32 script_jump_switch(s32 n);
 s32 flag_test(u16 flag);
 /* The flag setters take an int here (signed compares, no truncation at the call). */
 void flag_set(s32 flag);
@@ -132,11 +131,8 @@ void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
 void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
-void scene_light_fade(u8 bit, u16 time);
 bool func_002A9B80(void);
-void script_start(s32 which);
 s32 file_load_start(s32 dest, s32 table, s32 index);
-s32 file_load_done(s32 handle);
 }
 /* Script opcode 0xF5, a debug sound test: pad 0x10/0x40 picks the kind (D_00504076: 0, 1 or 2),
  * 0x80/0x20 (and 0x8000/0x1000) the number in D_00504078/D_00504080/D_00504088 (limits
@@ -600,9 +596,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_board_load_number);
 extern "C" {
 extern u16 D_00486652;
 extern u8 g_tile_side_value[][8];
-void battle_obj_clear_texts(BattleObj *obj);
 s32 board_cell_tile_at(void *board, u16 x, u16 y);
-void battle_obj_load_msg(BattleObj *obj);
 void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 void script_op_cell_side_values(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
@@ -1344,7 +1338,6 @@ extern "C" s32 script_op_scene_rebuild(void) {
 
 extern "C" {
 s32 rand_n(s32 range);
-s32 script_jump_table(s32 arg0, s32 base);
 }
 
 #ifdef NON_MATCHING
@@ -1646,7 +1639,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_save_battle);
 extern "C" {
 extern s32 D_0049BB38;
 s32 file_load_start(s32 dest, s32 table, s32 index);
-s32 file_load_done(s32 handle);
 void *file_load_take(s32 handle);
 void card_sum_write(void *dst, void *src, u32 size);
 }
@@ -1836,7 +1828,6 @@ extern u16 D_004867CE;
 extern u16 D_004867D0;
 extern s32 D_0050A25C;
 s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
-void battle_obj_clear_texts(BattleObj *obj);
 void battle_obj_set_msg(BattleObj *obj, u16 n);
 }
 /* Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
@@ -2302,7 +2293,6 @@ extern "C" s32 script_op_card_var(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_find_record);
 
 extern "C" s32 D_0050A260;
-extern "C" void battle_obj_clear_texts(BattleObj *obj);
 extern "C" void battle_obj_set_msg(BattleObj *obj, u16 n);
 
 /* Puts the cursor of the card file list (menu 4's base and cursor) on the picked record's

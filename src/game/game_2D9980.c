@@ -4,6 +4,11 @@
  * script_start on: the run loop (script_run), jumps, calls and script runs, the four variable
  * blocks and the script threads that g_script_threads holds. */
 #include "common.h"
+#include "game/fileload.h"
+#include "game/script.h"
+#include "game/scene.h"
+#include <math.h>
+#include <string.h>
 #include "game/modelfit.h"
 #include "game/shop.h"
 #include "game/scriptstate.h"
@@ -32,7 +37,6 @@ extern "C" {
 extern u16 g_script_file_id;
 extern s32 g_script_file_handle;
 s32 file_load_start(s32 dest, s32 table, u16 index);
-s32 file_load_done(s32 handle);
 }
 
 /* Six angles in degrees, one per step of script_op_marked_actors_rotate_z, copied to the stack whole
@@ -66,15 +70,11 @@ extern s32 *g_script_var_blocks;
 extern char D_00493890[];
 extern char D_0049A890[];
 
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 inline void release(void *p) {
     if (p != NULL) {
         func_0014F780(p);
     }
 }
-void *operator_new(u32 size);
-void *memcpy(void *dst, const void *src, u32 size);
 extern UnkAttackNames D_00504090;
 extern AngleTable D_004158C0;
 extern void *g_effect_list;
@@ -89,30 +89,22 @@ void anim_stop_in_range(Actor *actor, f32 *y);
 s32 anim_update_in_range(Actor *actor, f32 *y, s32 c, f32 d);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void actor_fade_alpha(Actor *actor, s32 b, s32 c, s32 d, s32 e);
-s32 actor_can_pay_cost(Actor *actor);
-void actor_dim_if_cannot_act(Actor *actor, s32 b);
-f64 sin(f64 x);
-f64 cos(f64 x);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_scale_to(void *a, void *b, s32 c, s32 d);
 u8 actor_spawn(s32 a, s32 b, s32 c);
 void actor_clip_slot_clear(Actor *actor, s32 i);
 void actor_remove(s32 i);
 u16 file_entry_check_small(u16 id);
-void *memset(void *p, s32 value, u32 size);
-s32 actor_find_by_owner(s32 code, s32 start);
 s32 track_check_end(Track *track);
 s32 func_0033AFB0(StageEntry *entry);
 void actor_refresh_dim(Actor *actor);
 void actor_set_card(Actor *actor, s32 id, s32 c);
 s32 actor_element_variant_id(Actor *actor, s32 id);
-void script_start(s32 which);
 void script_vars_free(void);
 s32 script_thread_find_owner(ScriptThreads *threads, s32 owner);
 s32 script_thread_find_same(ScriptThreads *threads, s32 i);
 s32 actor_card_variant_id(Actor *actor, s32 id);
 void actor_clip_slot_set(Actor *actor, s32 slot, void *clip);
-s32 script_jump_switch(s32 n);
 s32 script_vars_alloc(u8 slot, s32 size);
 void script_thread_set_value(ScriptThreads *threads, s32 i, s32 value);
 s32 script_thread_value_reached(ScriptThreads *threads, s32 i, s32 value);
@@ -162,14 +154,12 @@ void mem_set_resource_pool(void *slot);
 s32 stage_clips_loading(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 intlist_get(IntList *list, s32 i);
-u32 scene_is_built(StageEntry *entry);
 void actor_reapply_state(StageEntry *entry);
 s32 pose_follow(Pose *pose, StageEntry *src);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 u32 actor_clip_owner(StageEntry *entry);
-s32 actor_set_clip(StageEntry *entry, s32 anim);
 }
 /* Puts the eight actors of row op[0] (actors 0, 10 or 20 on) on a circle of radius 80 around the
  * origin, 45 degrees apart, the first at the cursor's direction. script_op_actor_ring_turn turns it. */

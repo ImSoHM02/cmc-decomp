@@ -57,7 +57,6 @@ igVec4f *xform_get_angles(Transform *pose);
 s32 anim2d_res_create_2d(Anim2DRes *rec, s32 a, s32 b);
 s32 anim2d_inst_compare_id(const void *a, const void *b);
 void anim2d_link_insts(Anim2D *item);
-void anim2d_release(Anim2D *item);
 void anim2d_step_keys(Anim2D *item);
 void anim2d_step_groups(Anim2D *item);
 void anim2d_update_battle_obj(Anim2D *item);

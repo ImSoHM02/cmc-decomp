@@ -51,8 +51,6 @@ void snd_channel_stop_all(void);
 s32 func_002FF750(u32 sound, s32 a, u8 b, u8 c, u8 d, u16 e);
 void snd_buffer_alloc_reset(void);
 void snd_buffer_free_reset(void);
-s32 snd_voice_is_playing(void);
-s32 snd_voice_stop(void);
 void snd_emitter_add(u32 sound, f32 *pos, u8 a, u8 b, f32 near, f32 far);
 void snd_emitter_remove(u32 sound);
 void snd_positional_add(u32 sound, f32 *pos, s32 a, f32 volume);

@@ -253,12 +253,21 @@ typedef struct MemFile {
     /* 0x2C */ u8 loaded : 1;
 } MemFile;
 
+/* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
+typedef struct EntryLink {
+    /* 0x0 */ s32 flags;
+    /* 0x4 */ char pad4[4];
+    /* 0x8 */ StageEntry *target; /* the next entry (the member at 0x128) */
+} EntryLink;
+
 extern "C" {
 
 extern Stage *g_stage;
 extern MemFile g_memory_files[32];
 extern CamNodes *g_camera_nodes;
 extern CamNode *g_camera;
+s32 stage_entry_stop(Stage *stage, s32 slot);
+s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 
 }
 

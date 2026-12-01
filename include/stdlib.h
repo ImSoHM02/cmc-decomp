@@ -4,6 +4,10 @@
 
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void *malloc(size_t size);
 void *calloc(size_t n, size_t size);
 void *realloc(void *p, size_t size);
@@ -20,5 +24,9 @@ long labs(long x);
 int atoi(const char *s);
 double atof(const char *s);
 double strtod(const char *s, char **end);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

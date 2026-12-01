@@ -100,8 +100,6 @@ extern void *g_scene;
 
 igObjectRef func_002143F0(AttrSetView *owner, s32 index);
 s32 stage_find_id(Stage *stage, const char *name, s32 start);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
-s32 stage_entry_stop(Stage *stage, s32 id);
 void entry_chain_track_setup(UnkEntryLink *link, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(void *link);
 UnkEntryLink *entry_link_next(void *link);
@@ -111,8 +109,6 @@ s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 index);
 void hit_area_delete(HitArea *item, s32 flags);
 
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 IntNode *func_00341B00(IntNode *node, s32 flags);
 IntList *__ct__7IntListFv(IntList *list);
 IntList *__dt__7IntListFv(IntList *list, s32 flags);
@@ -177,7 +173,6 @@ void board_add_terrain_bonus(Board *board);
 void scene_set_clear_color(void *set, ColorRGBA color);
 void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 frames, s32 mode);
 void fogset_set_range(DebugFont *view, s32 frames, s32 mode, f32 fogNear, f32 fogFar);
-s32 board_cell_index_at(Board *board, Vec4 pos);
 extern DebugFont *g_fog_set;
 extern UnkTerrain D_004198EC;
 extern UnkTerrain D_00419908;

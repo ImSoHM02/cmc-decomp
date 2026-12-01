@@ -6,6 +6,9 @@
  * helpers (battle_attack_states_reset, battle_attack_face_actors) and the board cell helpers; the unit ends with actor
  * pose and clip helpers (actor_restore_pose, actor_id_table, actor_clip_release). */
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
+#include <math.h>
+#include <string.h>
 #include "game/scenegraph.h"
 #include "game/scene.h"
 #include "alchemy/igObject.h"
@@ -110,11 +113,7 @@ extern s32 D_004FE878;
 extern f32 D_004FE874;
 extern igMetaField *D_0046EF40;
 
-void *memset(void *dst, s32 value, u32 size);
-f32 sqrtf(f32 x);
 f32 acosf(f32 x);
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void effect_update(Effect *effect);
@@ -176,9 +175,7 @@ void effect_list_update(EffectList *list);
 s32 stage_lights_find_free(UnkLightSet *set);
 void battle_attack_states_reset(void);
 void board_marker_move_entries(s32 index, igVec3f *pos, s32 time, s32 mode);
-void actor_restore_pose(Actor *actor);
 void actor_place(Actor *actor, igVec3f *pos, f32 angle);
-u8 *actor_id_table(Actor *actor, s32 kind);
 }
 
 /* Builds an effect's drawable: an igGeometry and an igAttrSet with a blend function, its
@@ -1306,7 +1303,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", actor_clip_load_step);
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", script_file_load_step);
 
 extern "C" {
-void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void actor_clip_slot_clear(Actor *actor, s32 slot);
 s32 actor_effect_remove(Actor *actor, s32 slot, s32 index);
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);

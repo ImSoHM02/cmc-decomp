@@ -1,4 +1,5 @@
 #include "common.h"
+#include <string.h>
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/ai.h"
@@ -49,7 +50,6 @@ s32 func_0032C5C0(u16 id, s32);
 s32 battle_attack_side(Actor *actor, Actor *target);
 s32 func_0032DE20(s32 arg0);
 void actor_remove(s32 slot);
-s32 actor_resolve_code(s32 code, s32 start);
 s32 ai_test_area_condition(BattleAI *ai, s32 a, s32 b, s32 c, s8 x, s8 z, s8 x2, s8 z2);
 void snd_sound_play(s32 arg0, s32 arg1);
 
@@ -349,9 +349,6 @@ s32 script_op_attack_face_actors(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_attack_show_damage);
 
 extern "C" {
-bool actor_is_idle(Actor *actor);
-void *memcpy(void *dst, const void *src, u32 size);
-void *memset(void *p, s32 value, u32 size);
 }
 /* Removes the actor of code op[0] (actor_resolve_code) behind a stage effect, in steps on
  * g_script_subop; an actor whose info owner is 3 is removed at once (actor_remove). Returns 0x80

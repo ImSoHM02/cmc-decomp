@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/fileload.h"
 #include "game/script.h"
 #include "game/layer2d.h"
 #include "game/battle.h"
@@ -43,7 +44,6 @@ s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
-s32 file_load_done(s32 handle);
 void *xform_move_to(void *obj, igVec4f *pos, s32 time, s32 mode);
 BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);

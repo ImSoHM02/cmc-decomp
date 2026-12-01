@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
 #include "game/scene.h"
 #include "game/actor.h"
 #include "game/color.h"
@@ -819,7 +820,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_update);
 #endif
 
 extern "C" {
-void *operator_new(u32 size);
 void __ct__5SceneFv(Scene *scene);
 void *__ct__6FogSetFv(void *fog);
 void scene_lights_reset(void);

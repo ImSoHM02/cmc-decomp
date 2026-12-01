@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/fileload.h"
+#include "game/sound.h"
 #include "game/scene.h"
 #include "game/script.h"
 #include "game/battle.h"
@@ -68,17 +70,11 @@ s32 script_op_nop_4162D0_4(void); s32 script_op_nop_4162D0_5(void); s32 script_o
 s32 file_entry_size(s32 group, s32 file);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
-s32 file_load_done(s32 handle);
-s32 snd_voice_is_playing(void);
-s32 snd_voice_stop(void);
 void window_menu_setup(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
 void battle_side_set_color(u8 side, u16 x, u16 y, ColorRGBA *color);
 void battle_side_set_sound(u8 side, s32 channel, u16 value);
 void battle_side_clear(u8 side);
 s32 rand_n(s32 range);
-void *operator_new(u32 size);
-void battle_obj_load_msg(BattleObj *obj);
-void scene_light_fade(u8 bit, u16 time);
 s32 func_002A9B80(void);
 s32 scene_objects_delete(void);
 void scene_objects_create(void);

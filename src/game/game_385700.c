@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/fileload.h"
+#include <string.h>
 #include "game/shop.h"
 #include "game/scriptstate.h"
 #include "game/actor.h"
@@ -38,7 +40,6 @@ extern char g_card_records_backup[];
 extern char g_item_records_backup[];
 extern char g_part_records_backup[];
 
-void *operator_new(u32 size);
 inline void release(void *p) {
     if (p != NULL) {
         func_0014F610(p);
@@ -55,10 +56,7 @@ void actor_set_card(Actor *actor, s32 id, s32 mode);
 u16 actor_card_price(Actor *actor);
 void pad_select(Pads *obj, u8 value);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
-void *memset(void *p, s32 value, u32 size);
-void *memcpy(void *dst, const void *src, u32 size);
 s32 file_load_start(s32 a, s32 b, s32 c);
-s32 actor_resolve_code(s32 code, s32 start);
 s32 battle_items_any_within_value_limit(void);
 void actor_mask_cells(s64 *set, u8 *range, s32 on);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
@@ -89,7 +87,6 @@ s32 script_op_script_file_request(void) {
 }
 
 extern "C" {
-s32 file_load_done(s32 handle);
 u8 *file_load_take(s32 handle);
 void *func_0014F490(u32 size, s32 arg1);
 s32 script_file_load_step(Actor *actor, s32 kind, s32 *arg, u8 *data, s32 state, u8 *file);

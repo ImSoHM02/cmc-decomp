@@ -4,6 +4,7 @@
  * layout and page waits, and the glyph sets that show the text as 2D-layer units. The object
  * slot helpers at the start resolve the script's object references. */
 #include "common.h"
+#include "game/sound.h"
 #include "game/options.h"
 #include <string.h>
 #include "game/layer2d.h"
@@ -49,9 +50,7 @@ s32 layer2d_unit_free(Layer2D *layer, s32 index);
 
 extern void *g_pool_set;
 
-void *operator_new(u32 size);
 void *func_0014F460(u32 size, s32 align);
-void func_0014F780(void *p);
 s32 file_load_start(void *dest, s32 table, s32 index);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 
@@ -70,8 +69,6 @@ extern char g_pads[];
 
 void pad_select(void *arg0, s32 arg1);
 void snd_voice_cancel_queued(void);
-s32 snd_voice_is_playing(void);
-s32 snd_voice_stop(void);
 
 int rand(void);
 void srand(unsigned int seed);

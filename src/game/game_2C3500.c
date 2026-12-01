@@ -4,6 +4,8 @@
  * pair (script_op_memfile) and the start of the board-marker and cursor table jtbl_00415500
  * (script_op_marker). */
 #include "common.h"
+#include "game/fileload.h"
+#include "game/scene.h"
 #include <string.h>
 #include "game/script.h"
 #include "game/stage.h"
@@ -23,13 +25,6 @@ void actor_hide_part(StageEntry *entry, u8 part);
 s32 track_check_end(Track *track);
 }
 
-/* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
-typedef struct EntryLink {
-    /* 0x0 */ s32 flags;
-    /* 0x4 */ char pad4[4];
-    /* 0x8 */ StageEntry *target; /* the next entry (the member at 0x128) */
-} EntryLink;
-
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
@@ -40,7 +35,6 @@ extern s32 (*jtbl_00415500[])(void);
 
 
 s32 memfile_free(void *obj, const char *name);
-void actor_restore_pose(Actor *actor);
 s32 script_op_memfile(void);
 s32 script_op_memfile_load(void);
 s32 script_op_memfile_free(void);
@@ -311,7 +305,6 @@ extern "C" s32 script_op_entry_rename(void) {
     return 1;
 }
 
-extern "C" s32 actor_set_clip(StageEntry *entry, s32 anim);
 
 /* Script opcode: actor_set_clip(entry, the third operand) on every stage entry with the id
  * special_id_get maps the first (16-bit) operand to, when the third operand is below 11. */
@@ -830,7 +823,6 @@ extern "C" s32 script_op_entry_face_camera(void) {
 #ifdef NON_MATCHING
 extern "C" {
 s32 actor_clip_owner(StageEntry *entry);
-u32 scene_is_built(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
@@ -973,7 +965,6 @@ extern "C" s32 script_op_entry_track_wait_unless(void) {
 }
 
 extern "C" {
-u32 scene_is_built(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 }
 /* Script opcode: creates a stage entry for the owner (op[5] << 24 | op[2] << 16 | op[3..4]) in a
@@ -1103,12 +1094,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_move_to_node);
 #endif
 
 extern "C" {
-u32 scene_is_built(StageEntry *entry);
 s32 stage_clips_loading(Stage *stage);
 s32 file_load_start(s32 dest, u16 table, u16 index);
 void *file_load_take(s32 handle);
 s32 file_load_size(s32 handle);
-s32 file_load_done(s32 handle);
 s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 arg5, s32 *index);
 void actor_make_lists(StageEntry *entry);
 }
@@ -1211,7 +1200,6 @@ s32 script_op_marker(void) {
 
 extern "C" {
 extern u8 *g_markers_file;
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 }

@@ -5,6 +5,8 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include "game/color.h"
+#include <math.h>
 #include "game/scene.h"
 #include <string.h>
 #include "game/anim.h"
@@ -18,12 +20,6 @@
 #include "alchemy/igMemoryPool.h"
 #include "game/clock.h"
 #include "game/pad.h"
-typedef struct VtxColor {
-    /* 0x00 */ u8 r;
-    /* 0x01 */ u8 g;
-    /* 0x02 */ u8 b;
-    /* 0x03 */ u8 a;
-} VtxColor;
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
@@ -46,7 +42,6 @@ typedef struct UnkVec2f {
 
 extern "C" {
 
-f32 sqrtf(f32 x);
 extern char g_anim_heap_buffer[0x8000];
 /* A tracked value (anim_set_callback sets its callback): the value's address at 0x04. */
 typedef struct AnimNode {
@@ -74,7 +69,6 @@ typedef struct AnimBitMap {
 extern AnimBitMap D_0048F840;
 extern s32 D_0048F844;
 
-void *operator_new(u32 size);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void xform_reset(CamNode *node);
 CamNode *camera_node_init(CamNode *node);
@@ -1363,7 +1357,6 @@ extern "C" void card_init(void);
 extern "C" void anim_init(void);
 extern "C" s32 game_systems_create(void);
 extern "C" s32 snd_init(void);
-extern "C" void script_start(s32 which);
 extern "C" void board_marker_reset(void);
 extern "C" void actors_init(void);
 extern "C" void board_recreate(void);

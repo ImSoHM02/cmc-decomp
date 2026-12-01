@@ -2,6 +2,11 @@
  * timed and animation tracks (time in nanoseconds, speed, pause, sound cues, alpha), the
  * clips of g_stage, the two-light sets of the stage entries and the entries' scene setup. */
 #include "common.h"
+#include "game/scene.h"
+#include "game/anim.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "alchemy/igObject.h"
 #include "alchemy/igMemoryPool.h"
 #include "alchemy/igLightAttr.h"
@@ -30,15 +35,11 @@
 extern "C" {
 extern igMetaObject *_Meta__6igFile;
 extern void *D_00470910;
-int sprintf(char *buf, const char *format, ...);
 void func_00151B50(const char *name, void *data, s32 size);
 igMetaObject *memfile_get_meta(void);
 void *func_001689F0(void *core, const char *name);
 void clip_poll_load(Clip *clip);
 void track_apply_colors(Track *track);
-u32 strlen(const char *s);
-int strncmp(const char *a, const char *b, u32 n);
-int atoi(const char *s);
 igNode *func_00213E60(igGraphPath *path);
 s32 camera_path_compare(igGraphPath **a, igGraphPath **b);
 }
@@ -106,9 +107,7 @@ extern "C" {
 
 extern s64 D_00493380;
 
-void *memset(void *dst, int c, u32 n);
 s64 __divdi3(s64 a, s64 b);
-void func_0014F780(void *p);
 void *func_0014F490(u32 size, s32 arg1);
 void *func_0014F4F0(void *p, u32 size);
 void anim_stop_in_range(u32 start, u32 end);
@@ -150,7 +149,6 @@ void func_00333FB0(Clip *clip, igObjectRef *ref);
 igObjectRef *func_00335130(igObjectRef *ref);
 igObjectRef *func_00335140(igObjectRef *ref);
 void scene_unlink(StageEntry *scene);
-u32 scene_is_built(StageEntry *scene);
 s32 scene_queue_build(StageEntry *scene);
 void scene_build(StageEntry *scene);
 igObjectRef func_003370F0(StageEntry *scene);
@@ -164,11 +162,9 @@ void func_00278E90(void);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 igResult func_00161CD0(void *list, igObject *object, s32 arg);
 s32 lightset_remove_light(EntryLightSet *set, s32 index);
-void *operator_new(u32 size);
 void func_00161B00(void *list, igObject *object);
 s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
 EntryLight *light_init(EntryLight *light, f32 *pos, f32 *color0, f32 *color1);
-s32 anim_value_start(void *value, const void *target, s32 frames, s32 type, s32 mode);
 void lightset_clear_anims(EntryLightSet *set);
 StageEntry *stage_entry_delete(StageEntry *scene, s32 flags);
 void pause__9AnimTrackFv(AnimTrack *track);

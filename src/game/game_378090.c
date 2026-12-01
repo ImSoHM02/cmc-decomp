@@ -1,4 +1,7 @@
 #include "common.h"
+#include "game/scene.h"
+#include "game/sound.h"
+#include <string.h>
 #include "game/scenegraph.h"
 #include "game/options.h"
 #include "game/shop.h"
@@ -15,7 +18,6 @@ extern "C" {
 extern u16 D_00505384;
 extern u8 D_00505387;
 extern u8 D_0050538E;
-s32 snd_voice_is_playing(void);
 s32 script_op_side_script_voice_wait(void);
 }
 
@@ -92,15 +94,10 @@ extern s32 (*jtbl_004171B0[])(void);
 extern s32 (*jtbl_00417480[])(void);
 extern s32 (*jtbl_004174A0[])(void);
 
-void *memset(void *dst, s32 value, u32 size);
-void *memcpy(void *dst, const void *src, u32 size);
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
 s32 snd_channel_play_scaled(u16 sound, s32 pan, s32 delay, f32 volume);
-void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 s32 battle_side_start_script(void *self, u8 a, u8 b);
 void battle_obj_set_msg(BattleObj *obj, s32 arg);
-void battle_obj_clear_texts(BattleObj *obj);
-void battle_obj_load_msg(BattleObj *obj);
 s32 script_op_ring_text(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
@@ -114,7 +111,6 @@ s32 script_op_attack_set_result_flags(void);
 s32 script_op_battle_screen(void);
 s32 script_op_roll_chances(void);
 s32 script_op_turn_order_init(void);
-void *operator_new(u32 size);
 void battle_side_clear(u8 side);
 void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *color);
 void battle_side_set_sound(u8 side, s32 i, s16 v);
@@ -777,7 +773,6 @@ s32 script_op_ring_set_cursor(void) {
 extern "C" s32 D_00504110;
 extern "C" s32 D_00504118;
 extern "C" u16 D_00486652;
-extern "C" void scene_light_fade(u8 bit, u16 time);
 extern "C" bool func_002A9B80(void);
 extern "C" {
 extern s32 D_00504120;

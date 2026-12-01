@@ -3,6 +3,7 @@
  * (g_layer2d_texts); and the battle manager g_battle_mgr with its 0x1470-byte screen objects (create,
  * delete, show, move, fade, scale, layer, message text, edges). */
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
 #include "game/sound.h"
 #include <string.h>
 #include "game/layer2d.h"
@@ -50,7 +51,6 @@ void battle_mgr_create(void);
 void battle_mgr_destroy(void);
 BattleMgr *battle_mgr_init(BattleMgr *mgr);
 BattleMgr *battle_mgr_delete(BattleMgr *mgr, s16 flags);
-void func_0014F780(void *p);
 void battle_obj_remove(BattleMgr *mgr, s32 n);
 BattleObj *battle_obj_init(BattleObj *obj, s32 msgNum);
 BattleObj *battle_obj_delete(BattleObj *obj, s16 flags);
@@ -64,7 +64,6 @@ void battle_mgr_update_turn(void);
 void battle_side_script_update(void *arg);
 /* u16 `n` here: the original's declarations of msg_get disagreed (game_30A050 defines it with s32; game/message.h). */
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-void battle_obj_on_anim_end(void *value, void *obj);
 
 }
 

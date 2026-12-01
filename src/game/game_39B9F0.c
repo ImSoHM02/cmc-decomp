@@ -6,6 +6,7 @@
  * hit points (hit_area_list_add adds one), and the six-by-six cell grid hit_area_init sets up.
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 #include "common.h"
+#include <string.h>
 #include "game/actor.h"
 #include "game/anim.h"
 #include "game/battle.h"
@@ -105,7 +106,6 @@ extern UnkFlags21 D_00505221;
 
 s32 file_entry_size(u16 table, u16 index);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
-void script_start(s32 arg);
 void __dl__FPv(void *p);
 void actor_reset(Actor *actor);
 void actor_set_card(Actor *actor, u16 id, s32 mode);
@@ -114,7 +114,6 @@ s32 script_op_set_attacker_card(void);
 s32 script_op_set_target_card(void);
 s32 battle_pick_side_script(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
-void *memset(void *p, s32 value, u32 size);
 
 s32 battle_card_set_level(s32 index, s32, s32 level, u8 exp);
 s32 file_entry_check_small(s32 index);
@@ -219,7 +218,6 @@ extern "C" {
 extern u16 g_pad_held;
 extern u16 D_00486652;
 extern u8 D_00505200;
-void battle_obj_load_msg(BattleObj *obj);
 }
 
 /* Script opcode: edits a player's points (word 0x0, or the word 0x2 above it with 0x800 held)
@@ -1090,7 +1088,6 @@ void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode)
 void board_highlight_show(Board *board, s32 on);
 void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
-s32 actor_can_pay_cost(Actor *actor);
 }
 
 /* Sets every stage entry of the given id (stage_find_id) to white with the given alpha over the
@@ -1612,14 +1609,11 @@ s32 script_op_board_entry_to_actor(void) {
 
 extern "C" {
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
-u32 scene_is_built(StageEntry *entry);
-s32 actor_set_clip(StageEntry *entry, s32 anim);
 void entry_show(StageEntry *entry, s32 on);
 s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 func_002AE8B0(StageEntry *entry, s32 data);
-s32 stage_entry_stop(Stage *stage, s32 slot);
 }
 #ifdef NON_MATCHING
 /* Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_marker into

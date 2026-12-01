@@ -12,4 +12,18 @@ typedef struct ColorRGBA {
     u8 a;
 } ColorRGBA;
 
+/* The colour as the word scene_set_clear_color takes. */
+typedef union ColorWord {
+    ColorRGBA color;
+    u32 word;
+} ColorWord;
+
+/* A vertex colour, 4 bytes (game_2B2C00's and game_312140's vertex records). */
+typedef struct VtxColor {
+    /* 0x00 */ u8 r;
+    /* 0x01 */ u8 g;
+    /* 0x02 */ u8 b;
+    /* 0x03 */ u8 a;
+} VtxColor;
+
 #endif

@@ -3,6 +3,7 @@
  * and entries 0-25 of jtbl_004157B0 (actor clones and effects, the card and item lists), plus the
  * battle actor's constructor pieces and its deleting destructor. */
 #include "common.h"
+#include <string.h>
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -50,7 +51,6 @@ s32 actor_effect_remove(Actor *actor, u8 kind, u8 index);
 void actor_show(u8 slot, s32 on);
 s32 actor_clip_owner(StageEntry *entry);
 void board_move_range_show(u8 slot);
-void func_0014F780(void *p);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
@@ -61,10 +61,7 @@ void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 actor_find_free(s32 start);
-u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
-s32 actor_set_clip(StageEntry *entry, s32 anim);
-void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 
 extern ShakeAngles g_actor_shake_angles;
@@ -72,7 +69,6 @@ extern u8 D_005098F1;
 extern u8 D_005098F2;
 s32 func_0032D6E0(void);
 s32 actor_step_to_free_cell(u8 slot, f32 range);
-s32 script_jump_switch(s32 n);
 extern u16 D_00486652;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 board_cursor_mark_actor(void);
@@ -98,18 +94,14 @@ void board_cell_from_pos(CellPos *out, void *pos);
 s32 file_load_start(s32 a, s32 b, s32 c);
 s32 file_load_done(s32 handle);
 u8 *file_load_take(s32 index);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
 void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
-u8 *actor_id_table(Actor *actor, s32 kind);
-s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_in_attack(Actor *actor);
 s32 actor_is_visible(Actor *actor);
 s32 script_vars_alloc(u8 slot, s32 size);
-void *memset(void *dst, s32 value, u32 size);
 void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u32 stage_find_clip(Stage *stage, s32 owner);

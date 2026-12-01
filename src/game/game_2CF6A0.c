@@ -37,9 +37,6 @@ void actor_set_alpha(Actor *actor, s32 alpha, s32 b, s32 c);
 f32 *func_00377B90(Actor *actor);
 f32 *xform_get_angles(void *pose);
 
-s32 actor_find_by_owner(s32 owner, s32 start);
-bool actor_is_idle(Actor *actor);
-s32 actor_set_clip(StageEntry *entry, s32 anim);
 void actor_clip_release(Actor *actor, u8 slot);
 void actor_set_current(void);
 void func_0032E6B0(u8 code);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include <stdio.h>
 #include "string.h"
 #include "game/cardman.h"
 #include "game/battle.h"
@@ -24,7 +25,6 @@ s32 mcFormat(s32 port, s32 slot);
 s32 mcMkDir(s32 port, s32 slot, const char *name);
 s32 mcDelete(s32 port, s32 slot, const char *name);
 s32 mcUnformat(s32 port, s32 slot);
-int sprintf(char *buf, const char *fmt, ...);
 
 void *func_0014F4C0(u32 size, s32 arg1, s32 align);
 void iop_load_module(const char *path, const char *args);

@@ -3,6 +3,7 @@
  * render-state attributes to an igAttrSet (attrlist_*), igGeometryAttr creation and the vertex
  * writers that fill a vertex array's positions, colours and uvs. */
 #include "common.h"
+#include "game/color.h"
 #include "game/scene.h"
 #include "game/scenegraph.h"
 #include "alchemy/igBlendStateAttr.h"
@@ -45,12 +46,6 @@ typedef struct VtxPos {
     /* 0x08 */ f32 z;
 } VtxPos;
 
-typedef struct VtxColor {
-    /* 0x00 */ u8 r;
-    /* 0x01 */ u8 g;
-    /* 0x02 */ u8 b;
-    /* 0x03 */ u8 a;
-} VtxColor;
 
 /* A vertex writer: vtxwriter_lock locks the streams of `device`, vtxwriter_put_quad writes a quad,
  * vtxwriter_unlock unlocks them. */

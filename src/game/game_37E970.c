@@ -2,6 +2,8 @@
  * menus, the stage flags, the saved copies of the battle state for the deck screen) and entries 0-31 of
  * the sub-table jtbl_004594B0 (player records, points and costs, script files, actor removal and respawn). */
 #include "common.h"
+#include "game/fileload.h"
+#include "game/scene.h"
 #include "game/modelfit.h"
 #include <string.h>
 #include "game/shop.h"
@@ -56,11 +58,9 @@ extern u8 D_005051CD;
 extern Flags8 D_005051D1;
 extern s32 (*jtbl_004594B0[])(void);
 
-void *operator_new(u32 size);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *xform_move_to(void *pose, f32 *pos, s32 time, s32 mode);
 s32 bitset_test(u8 *bits, u16 bit);
-s32 actor_resolve_code(s32 code, s32 start);
 void board_move_range_show(u8 slot);
 s32 cam_anim_play(u8 index, s16 speed, u8 flags);
 void actors_clear_marks(void);
@@ -877,8 +877,6 @@ s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time);
 s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_show(BattleObj *obj, s32 on);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 time, s32 mode);
-void battle_obj_clear_texts(BattleObj *obj);
-void battle_obj_load_msg(BattleObj *obj);
 void script_op_points_panel(MsgBuf *text, MsgBuf *text2, s32 arg2);
 }
 
@@ -1311,7 +1309,6 @@ s32 script_op_script_file_load(void) {
 extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
 u8 *file_load_take(s32 handle);
-s32 file_load_done(s32 handle);
 s32 actor_clip_load_step(Actor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 arg5);
 extern Actor D_00502FF0;
 extern u8 *D_00504150;
@@ -1533,9 +1530,6 @@ extern "C" {
 void *func_0014F490(u32 size, s32 arg1);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
 u8 *file_load_take(s32 handle);
-s32 file_load_done(s32 handle);
-u8 *actor_id_table(Actor *actor, s32 kind);
-u32 scene_is_built(StageEntry *entry);
 extern Actor D_00502FF0;
 extern u8 *D_00504158;
 extern void *g_script_file_copy;

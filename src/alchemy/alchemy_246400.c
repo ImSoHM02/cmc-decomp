@@ -69,7 +69,6 @@ extern Ps2DrawCtx* D_0047C420;
 extern s64 D_0047C4D8;
 extern s64 D_0047C4E8;
 extern int D_0047C590;
-extern "C" int iSignalSema(int sema);
 extern "C" void func_0024D6B0();
 
 /* Registers a named wait condition: stores `condition` and `name` in the first free one of the 10

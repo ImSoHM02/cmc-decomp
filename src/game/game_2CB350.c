@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/fileload.h"
+#include "game/color.h"
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -21,12 +23,6 @@
  * their operands at code[pos], advance pos and return 1, or 0x80 to be called again; the
  * multi-step ones count their steps in g_script_data.step. */
 
-/* The colour as the word scene_set_clear_color takes. */
-typedef union ColorWord {
-    ColorRGBA color;
-    u32 word;
-} ColorWord;
-
 extern "C" s8 board_cell_height_at(Board *board, Vec4 pos);
 
 
@@ -40,7 +36,6 @@ extern igVec4f D_00493650;
 extern FogSet *g_fog_set;
 
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
-s32 stage_entry_stop(Stage *stage, s32 slot);
 s32 board_cursor_hit_test(void);
 void actor_remove(s32 slot);
 StageEntry *actor_stage_entry(Actor *actor);
@@ -48,7 +43,6 @@ void func_0032E630(s32, s32, s32);
 s32 track_check_end(Track *track);
 void entry_set_flags(StageEntry *entry, u32 value, s32 arg);
 void entry_show(StageEntry *entry, s32 on);
-s32 actor_set_clip(StageEntry *entry, s32 anim);
 void board_clear(Board *board, s32 flags);
 void board_set_grid(Board *board, s32 index);
 void board_show(Board *board, s32 on);
@@ -70,7 +64,6 @@ void fogset_set_range(FogSet *view, s32 frames, s32 mode, f32 fogNear, f32 fogFa
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
 extern void **g_light_set;
-void *operator_new(u32 size);
 void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);
 s32 battle_fit_target_model(void);
@@ -80,10 +73,8 @@ void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 u16 func_0032C5C0(u16 id, s32);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
-u32 scene_is_built(StageEntry *entry);
 void board_attack_range_update(u8 index, s32 mode);
 igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 arg2, s32 arg3, u32 blendFlags, f32 heightOffset);
-void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 mode);
 s32 xform_is_animating(CamNode *node);
 void entry_chain_resume(StageEntry *entry);
@@ -93,7 +84,6 @@ void stage_light_set_direction(void *obj, f32 x, f32 y, f32 z);
 void scene_set_clear_color(void **set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 void actor_show(u8 slot, s32 on);
-s32 actor_find_by_owner(s32 owner, s32 start);
 void actor_show_part(StageEntry *entry, u8 part);
 void actor_hide_part(StageEntry *entry, u8 part);
 void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 frames, s32 mode);
@@ -103,9 +93,7 @@ IntList *__dt__7IntListFv(IntList *list, s32 flags);
 s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 i);
 s32 file_load_start(s32 dest, u16 table, u16 index);
-s32 file_load_done(s32 handle);
 void *file_load_take(s32 handle);
-s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *data, s32 size);
 s32 func_00366360(BoardCell *cell);
 s32 func_003663B0(BoardCell *cell);
 void board_cell_effect_start(f32 *pos, u8 arg);
@@ -349,13 +337,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_parts_load);
  *   range end) on the chained entry (entry_chain_track_setup) and on the entry's own track, then
  *   sets the speed (entry_chain_set_speed, Track::setSpeed). */
 #ifdef NON_MATCHING
-/* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
-typedef struct EntryLink {
-    /* 0x0 */ s32 flags;
-    /* 0x4 */ char pad4[4];
-    /* 0x8 */ StageEntry *target; /* the next entry (the member at 0x128) */
-} EntryLink;
-
 extern "C" {
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(EntryLink *link);

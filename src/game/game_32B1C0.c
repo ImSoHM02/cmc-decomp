@@ -2,6 +2,9 @@
  * actor codes, the per-frame float and update), their effects, and the attack calculation and
  * dice rolls the battle scripts and the battle AI use. */
 #include "common.h"
+#include "game/anim.h"
+#include <math.h>
+#include <string.h>
 #include "alchemy/igObject.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -36,8 +39,6 @@ s32 actor_part_detach(StageEntry *entry, igObject *effect);
 void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
 s32 actor_set_acted(Actor *actor, s32 on); /* returns the flag it stores (game_38C400) */
 int rand(void);
-void *memset(void *dst, int c, u32 n);
-float sinf(float x);
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void __dl__FPv(void *p);
 void __ct__11igMatrix44fFv(void *p);
@@ -51,14 +52,12 @@ s32 actor_clip_owner(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);
 s32 stage_entry_stop_chain(Stage *stage, u16 entry);
 void actor_clip_slot_clear(Actor *actor, s32 index);
-s32 stage_entry_stop(Stage *stage, s32 id);
 void __dt__7IntNodeFv(void *object, s32 arg1);
 IntList *__ct__7IntListFv(void *ref);
 void actor_play_next_clip_object(Actor *actor);
 void actor_sync_entry(Actor *actor);
 void board_actors_frame_update(void);
 s32 xform_is_animating(Actor *actor);
-s32 anim_find_in_range(u32 start, u32 end);
 void ai_rank_attackers(void);
 
 s32 actor_effect_add(Actor *actor, s32 kind, s32 index, s32 matrixIndex);
@@ -87,9 +86,7 @@ void actor_set_current(void);
 void func_0032DFF0(void);
 s32 actor_change_owner(s32 slot, s32 from, s32 to);
 s32 actor_find_free(s32 start);
-s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_resolve_special(s32 code);
-bool actor_is_idle(Actor *actor);
 s32 func_0032E430(void);
 void actors_update(void);
 Actor *board_actors_destroy(Actor *array, s32 flags);

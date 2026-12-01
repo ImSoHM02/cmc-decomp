@@ -8,6 +8,10 @@
  * frame by file_loads_update, the unpacker file_decompress), IOP module loading, the Alchemy
  * configuration path and the camera node's set-up, destructor and flags. */
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
+#include "game/orient.h"
+#include <stdio.h>
+#include <string.h>
 #include "game/anim.h"
 #include "game/stage.h"
 #include "math.h"
@@ -104,7 +108,6 @@ typedef struct FileLoader {
 extern "C" {
 
 void camera_node_free_points(CamNode *strip);
-void func_0014F780(void *block);
 void *func_0014F460(s32 size, s32 align);
 
 extern const char *D_00470C98;
@@ -444,7 +447,6 @@ extern "C" void xform_turn_to_quat(XformQuat *obj, igVec4f *target, s32 time, s3
 }
 
 extern "C" {
-void math_direction_to_angles(igVec4f *out, const igVec4f *q);
 void xform_turn_to_angles(XformAngles *obj, igVec4f *angles, s32 time, s32 mode);
 }
 
@@ -630,8 +632,6 @@ s32 SifInitIopHeap(void);
 void fioExit(void);
 s32 sceCdDiskReady(s32 mode);
 s32 sceCdSearchFile(CdFile *file, const char *name);
-s32 printf(const char *format, ...);
-unsigned int strlen(const char *s);
 }
 extern "C" s32 file_init(void) {
     CdFile file;
@@ -755,7 +755,6 @@ extern u32 D_004877DC;
 extern s32 g_cd_read_retry_delay;
 extern s32 g_cd_read_result;
 s32 sceCdDiskReady(s32 mode);
-s32 printf(const char *format, ...);
 extern char D_00440C80[]; /* "error sceCdRead:%d\n" */
 s32 sceCdRead(u32 lsn, u32 sectors, void *buf, void *mode);
 s32 sceCdSync(s32 mode);
