@@ -106,6 +106,8 @@ typedef struct Fader {
  * part it uses) and the int list at 0x170 (game_341B00). */
 class Track;
 typedef struct IntList IntList;
+class igOverrideAttrSet;
+class igMaterialAttr;
 
 /* The object at a stage entry's 0x11C (0x20 bytes from operator_new, actor_make_lists): two
  * IntLists built by int_list_pair_init and destroyed by int_list_pair_delete; stage_update
@@ -128,7 +130,7 @@ public:
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. The twelve references from 0xA8 to
  * 0xE8 are the ones game_32E630's entry destructor (stage_entry_delete) releases one by one; the
  * other units read 0xB0, 0xB4 and 0xC0 through `operator T *`. game_32E630 uses this type;
- * game_337FF0 keeps one view, UnkActor2 (its comment says why), with the same field names. */
+ * game_337FF0 uses it too. */
 typedef struct StageEntry StageEntry;
 struct StageEntry {
     /* 0x000 */ Pose pose;
@@ -141,13 +143,13 @@ struct StageEntry {
     /* 0x0BC */ igRef<igObject> refBC;
     /* 0x0C0 */ igRef<igNode> root; /* the entry's scene node (scene_build sets it from its clip's ref04) */
     /* 0x0C4 */ igRef<igAttrSet> refC4; /* made by scene_build; holds the model at 0xB4 or the node at 0xC0 */
-    /* 0x0C8 */ igRef<igObject> refC8;
+    /* 0x0C8 */ igRef<igGroup> heldObject; /* a group the node at 0xC0 goes under while a flag-4 request is in (actor_request_anim) */
     /* 0x0CC */ Track *track;
     /* 0x0D0 */ igRef<igObject> refD0;
-    /* 0x0D4 */ s32 unkD4;
-    /* 0x0D8 */ s32 unkD8;
-    /* 0x0DC */ igRef<igObject> refDC;
-    /* 0x0E0 */ igRef<igObject> refE0;
+    /* 0x0D4 */ igNode **unkD4; /* 11 attribute sets, one per clip slot (actor_split_model_groups) */
+    /* 0x0D8 */ igNode **unkD8; /* the 11 children taken under them (actor_switch_clip releases both) */
+    /* 0x0DC */ igRef<igOverrideAttrSet> attrs; /* made by actor_set_blend; holds the blend function and material */
+    /* 0x0E0 */ igRef<igMaterialAttr> material; /* actor_set_blend */
     /* 0x0E4 */ igRef<igObject> refE4;
     /* 0x0E8 */ igRef<igObject> refE8;
     /* 0x0EC */ char pad0EC[4];
@@ -193,11 +195,17 @@ struct StageEntry {
     StageEntry();
 };
 
-/* A link: flags at 0x14, clip number at 0x08. */
+/* A stage slot's link (0x18 bytes; stage_entry_remove makes one with operator_new and
+ * entryref_init): the entry, its slot and clip, a render request (the active byte, then the link
+ * itself; func_0033BD10 posts it to the renderer's slot 0x60) and flags (0x400 removed; 0x800
+ * owns the entry, which request_destroy_owned deletes). */
 typedef struct StageLink {
-    /* 0x00 */ char pad00[8];
+    /* 0x00 */ StageEntry *entry;
+    /* 0x04 */ s32 slot;
     /* 0x08 */ s32 clip;
-    /* 0x0C */ char pad0C[8];
+    /* 0x0C */ u8 active;
+    /* 0x0D */ char pad0D[3];
+    /* 0x10 */ struct StageLink *self;
     /* 0x14 */ u32 flags;
 } StageLink;
 

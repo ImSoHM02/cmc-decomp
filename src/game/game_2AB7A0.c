@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/scenegraph.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igResource.h"
 #include "alchemy/igMetaObject.h"
@@ -176,7 +177,6 @@ s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *data, s32 si
 s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igObject *src);
 s32 clip_load_data(Clip *clip, void *data, s32 size);
 s32 clip_set_content_take_pumps(Clip *clip, igActor *list, igObject *src);
-void func_00214590(void *item, igActor *list);
 void stage_load_queued_clip(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 igRef<igTransform> *func_002AD030(igRef<igTransform> *ref, igTransform *object);
@@ -815,7 +815,7 @@ s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igO
     clip_set_content_take_pumps(clip, list, src);
     n = list->getParentCount();
     for (k = 0; k < n; k++) {
-        func_00214590(list->getParent(0), list);
+        func_00214590((igGroup *)list->getParent(0), list);
     }
     return j;
 }
