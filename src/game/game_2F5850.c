@@ -61,7 +61,7 @@ s32 script_op_sound_queue_wait(void); s32 script_op_sound_queue_ramp_wait(void);
 s32 script_op_sound_emitter_add(void); s32 script_op_sound_emitter_remove(void); s32 script_op_channel_play(void); s32 script_op_channel_stop(void);
 s32 script_op_driver_song_status_wait(void); s32 script_op_voice_song_status_wait(void); s32 script_op_channel_free(void); s32 script_op_voice_song_select(void);
 s32 script_op_song_volume_ramp_kind(void); s32 script_op_nop_416070_28(void); s32 script_op_nop_416070_29(void); s32 script_op_voice_song_set_stereo(void);
-s32 script_op_song_restart(void); s32 func_002F8440(void); s32 script_op_attack_song_start(void); s32 script_op_battle_obj(void);
+s32 script_op_song_restart(void); s32 script_op_attack_song(void); s32 script_op_attack_song_start(void); s32 script_op_battle_obj(void);
 
 }
 
@@ -1248,7 +1248,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_song_restart);
 
 /* Calls the handler for the current sub-opcode from jtbl_004160F0, whose only handler is entry 0,
  * script_op_attack_song_start (the battle song start); entries 1-3 are zero. */
-s32 func_002F8440(void) {
+s32 script_op_attack_song(void) {
     return jtbl_004160F0[g_script_data.args[0]]();
 }
 

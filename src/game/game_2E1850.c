@@ -15,7 +15,7 @@ extern "C" {
 extern u8 g_actor_iter;
 
 s32 script_op_nop_4410D0_50(void); s32 script_op_actors_settle(void); s32 script_op_nop_4410D0_52(void); s32 script_op_stall_4410D0_53(void);
-s32 script_op_nop_4410D0_54(void); s32 script_op_actors_end_turn(void); s32 script_op_nop_4410D0_56(void); s32 script_op_4410D0_57(void);
+s32 script_op_nop_4410D0_54(void); s32 script_op_actors_end_turn(void); s32 script_op_nop_4410D0_56(void); s32 script_op_actor_set_info_scale(void);
 s32 script_op_actor_find_next(void); s32 script_op_4410D0_59(void); s32 script_op_nop_4410D0_60(void); s32 script_op_nop_4410D0_61(void);
 s32 script_op_nop_4410D0_62(void); s32 script_op_nop_4410D0_63(void); s32 script_op_jump_on_hp_left(void); s32 script_op_nop_4410D0_65(void);
 s32 script_op_nop_4410D0_66(void); s32 script_op_nop_4410D0_67(void); s32 script_op_nop_4410D0_68(void); s32 script_op_nop_4410D0_69(void);
@@ -98,7 +98,7 @@ s32 script_op_nop_4410D0_56(void) {
 
 /* Sets actor op[0]'s info scale (the model size in percent) to op[2..3] when op[1] is 0x1E, the only
  * code handled; skips 4 or 2 operand bytes. */
-s32 script_op_4410D0_57(void) {
+s32 script_op_actor_set_info_scale(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[op[0]];
 

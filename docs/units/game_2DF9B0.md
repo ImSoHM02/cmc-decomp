@@ -319,11 +319,11 @@ Removes all 32 actors (actor_remove); returns 0x81.
 
 Listed in `jtbl_004410D0`. Calls in other units [`actor_remove`](game_32B1C0.md#actor_remove).
 
-### `script_op_4410D0_20`
+### `script_op_jump_on_actor_present`
 
 `0x2E0CD0`, 208 bytes, C.
 
-Jumps (script_jump_switch(0)) on bit 0 of the first word of the D_004FEAA8 record the operand names, set or clear by operand bit 7.
+Jumps (script_jump_switch(0)) when actor op[0] & 0x7F is present (op[0] bit 7 set) or absent (clear): D_004FEAA8 is the actor's flags word (g_board_actors + 0x78), whose bit 0 marks a present actor.
 
 Listed in `jtbl_004410D0`. Calls in other units [`script_jump_switch`](game_2D9980.md#script_jump_switch).
 

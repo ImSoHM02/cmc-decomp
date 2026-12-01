@@ -480,7 +480,7 @@ game/game_2BB7A0	script_op_anim2d_borrow_object	stack		492
 game/game_2BB7A0	script_op_cam_board_view,script_op_cam_move_target,script_op_cam_move_to_focus	sched		493
 game/game_3AC190	script_op_hit_area_jump_value,script_op_hit_area_mask_actors,script_op_exp_jump_if_none,script_op_exp_jump_if_below_100	colour		494
 game/game_3AC190	script_op_panel_call,script_op_hit_area_delete,script_op_hit_area_show_entry,script_op_selected_hit	slot		495
-game/game_34A070	func_00351DC0	sched		496
+game/game_34A070	script_op_shop_card_stats	sched		496
 game/game_3AC190	ray_probe_create	stack		497
 game/game_34A070	textbuf_put_digits5	struct		498
 game/game_353BD0	script_op_element_glyph_ring	struct		499

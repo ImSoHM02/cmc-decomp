@@ -506,8 +506,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002DA8E0` | `script_op_4157B0_32` | function | game/game_2D9980 | namefill1 | only reference: entry 32 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
 | `func_002DAF30` | `script_op_4157B0_35` | function | game/game_2D9980 | namefill1 | only reference: entry 35 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
 | `func_002DB9F0` | `script_op_4157B0_39` | function | game/game_2D9980 | namefill1 | only reference: entry 39 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
-| `func_002DBAB0` | `script_op_4157B0_40` | function | game/game_2D9980 | namefill1 | only reference: entry 40 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
-| `func_002DBCD0` | `script_op_4157B0_42` | function | game/game_2D9980 | namefill1 | only reference: entry 42 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
 | `func_002DD1C0` | `script_op_4157B0_53` | function | game/game_2D9980 | namefill1 | only reference: entry 53 of jtbl_004157B0, indexed by g_script_step in func_002D57C0 |
 | `func_002DDF10` | `script_op_4158D8_2` | function | game/game_2D9980 | namefill1 | only reference: entry 2 of jtbl_004158D8, indexed by g_script_step in func_002DDAA0 |
 | `func_002DF9E0` | `script_op_415DF0_0` | function | game/game_2DF9B0 | namefill1 | only reference: entry 0 of jtbl_00415DF0, indexed by g_script_step in func_002DF9B0 |
@@ -515,10 +513,8 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002E0930` | `script_op_4410D0_9` | function | game/game_2DF9B0 | namefill1 | only reference: entry 9 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E09D0` | `script_op_4410D0_10` | function | game/game_2DF9B0 | namefill1 | only reference: entry 10 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E0A20` | `script_op_4410D0_11` | function | game/game_2DF9B0 | namefill1 | only reference: entry 11 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
-| `func_002E0CD0` | `script_op_4410D0_20` | function | game/game_2DF9B0 | namefill1 | only reference: entry 20 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E1050` | `script_op_4410D0_25` | function | game/game_2DF9B0 | namefill1 | only reference: entry 25 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E1480` | `script_op_4410D0_34` | function | game/game_2DF9B0 | namefill1 | only reference: entry 34 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
-| `func_002E1A70` | `script_op_4410D0_57` | function | game/game_2E1850 | namefill1 | only reference: entry 57 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E1C20` | `script_op_4410D0_59` | function | game/game_2E1850 | namefill1 | only reference: entry 59 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E1E30` | `script_op_4410D0_74` | function | game/game_2E1850 | namefill1 | only reference: entry 74 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
 | `func_002E2440` | `script_op_4410D0_94` | function | game/game_2E1850 | namefill1 | only reference: entry 94 of jtbl_004410D0, indexed by g_script_step in func_002E00E0 |
@@ -5570,3 +5566,16 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `WindowMenu.unk00` | `pageCount` | field | - | fieldname9 | CALLS; window_menu_setup stores the count divided by pageSize, rounded up; its only reader, script_op_side_var_copy's ... |
 | `WindowMenu.unk07` | `pageRows` | field | - | fieldname9 | CALLS; window_menu_setup stores pageSize divided by the columns, rounded up: the rows of a page; no reader found |
 | `ActorBase.unk156` | `listMark` | field | - | fieldname9 | CALLS; the mark state of the actor's list line: script_op_menu_actor_toggle_pick sets 1 on a pick or unpick ... |
+| `script_op_4157B0_40` | `script_op_player_read_leader_group` | function | game/game_2D9980 | bigname22 | REASONED; fills registers 0-2 with 1, 0x190 + the turn player's leaderFileGroup (BattlePlayer 0x13) and the player, the ... |
+| `script_op_4157B0_42` | `script_op_jump_if_actor_variant_or_leader` | function | game/game_2D9980 | bigname22 | REASONED; jumps to op[1..2] when actor op[0]'s info bit 3 of 0x10 is set (the actor uses its element-variant stat set ... |
+| `func_0036AA70` | `board_bonus_tile_side_bonus` | function | game/game_3654B0 | bigname22 | CALLS; the body of board_tile_side_bonus with the tile taken from g_battle_state.vars.bonusTile (0x14E); card effect ... |
+| `script_op_4410D0_57` | `script_op_actor_set_info_scale` | function | game/game_2E1850 | bigname22 | REASONED; with op[1] 0x1E (its only case) stores the 16-bit op[2..3] in actor op[0]'s info scale (0x12, the model size ... |
+| `func_00342AD0` | `msg_field_element_power` | function | game/game_341B00 | bigname22 | REASONED; g_msg_field_handlers entry 13: the element glyph of the current side's leader actor (code 0 or 0x10) and that ... |
+| `func_00342BC0` | `msg_field_player0_limits` | function | game/game_341B00 | bigname22 | REASONED; g_msg_field_handlers entry 14: player 0's cardLimit, pointsBound and valueLimit as three numbers, the three ... |
+| `func_00342C10` | `msg_field_side_points_bound` | function | game/game_341B00 | bigname22 | REASONED; g_msg_field_handlers entry 15: the pointsBound (BattlePlayer 0x02) of the side to play (vars.side) |
+| `func_00345340` | `script_op_side_points_bound` | function | game/game_341B00 | bigname22 | REASONED; g_battle_screen_ops entry: the pointsBound of the side to play (vars.side) in 3 digits from glyph 0x70 |
+| `func_00351DC0` | `script_op_shop_card_stats` | function | game/game_34A070 | bigname22 | REASONED; g_battle_screen_ops entry: for the selected g_shop_card_list entry, a glyph code from its id, then its ... |
+| `func_00343DB0` | `script_op_stage_entry_index` | function | game/game_341B00 | bigname22 | REASONED; g_battle_screen_ops entry: the second cursor's value + stage * 5 - 5 as one byte, the stage-list entry index ... |
+| `func_002F8440` | `script_op_attack_song` | function | game/game_2F5850 | bigname22 | REASONED; dispatches g_script_data.args[0] through jtbl_004160F0, whose only handler is script_op_attack_song_start ... |
+| `script_op_4410D0_20` | `script_op_jump_on_actor_present` | function | game/game_2DF9B0 | bigname22 | REASONED; D_004FEAA8 is g_board_actors + 0x78, so it tests Actor.flags bit 0 (the present bit) of actor op[0] & 0x7F ... |
+| `func_0034DC10` | `script_op_selected_actor_exp_gain` | function | game/game_34A070 | bigname22 | REASONED; g_battle_screen_ops entry after script_op_selected_actor_exp: prints the selected actor's expGain (Actor ... |

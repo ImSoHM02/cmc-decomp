@@ -16,11 +16,11 @@ typedef struct CardData {
     /* 0x03 */ char pad03;
     /* 0x04 */ u16 hp; /* the card's HP before level scaling: actor_calc_base_stats starts the
                           * actor's 0x160 (0x13C for the variant record) from it; printed with
-                          * 4 digits (func_00351DC0) */
+                          * 4 digits (script_op_shop_card_stats) */
     /* 0x06 */ u16 attack; /* the card's attack, the same way into 0x162 (or 0x146); added to a
                            * board cell's threatDamage for cards 301-308 (board_add_terrain_bonus) */
     /* 0x08 */ u16 defense; /* the card's defense, into 0x164 (or 0x148); printed with 4 digits
-                          * (func_00351DC0) */
+                          * (script_op_shop_card_stats) */
     /* 0x0A */ u16 cost; /* compared with the player's points (actor_can_pay_cost) */
     /* 0x0C */ u16 gain; /* actor_calc_base_stats starts the actor's gain (0x15A) from it, and
                           * script_op_points_add_from_actors adds it to the owner's points */

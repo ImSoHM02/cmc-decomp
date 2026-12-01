@@ -110,8 +110,8 @@ void board_cell_nearest_free(u8 *x, u8 *z);
 void board_marker_move_to_cell(void *marker, u8 x, u8 z);
 }
 s32 script_op_actor_assign_card(void); s32 script_op_4157B0_35(void); s32 script_op_actor_swap_hp_variant(void); s32 battle_fit_target_model(void);
-s32 script_op_actor_wait_track(void); s32 script_op_4157B0_39(void); s32 script_op_4157B0_40(void); s32 script_op_actor_copy_or_remove(void);
-s32 script_op_4157B0_42(void); s32 script_op_select_unplaced_card(void); s32 script_op_actor_place_on_cell(void);
+s32 script_op_actor_wait_track(void); s32 script_op_4157B0_39(void); s32 script_op_player_read_leader_group(void); s32 script_op_actor_copy_or_remove(void);
+s32 script_op_jump_if_actor_variant_or_leader(void); s32 script_op_select_unplaced_card(void); s32 script_op_actor_place_on_cell(void);
 s32 script_op_menu_cell_from_leader(void); s32 script_op_actors_refresh_dim(void); s32 script_op_actors_fader(void); s32 script_op_actors_effect(void);
 s32 script_op_actor_restore_read_card(void); s32 script_op_actor_clip_slot_set(void); s32 script_op_marked_actors_rotate_z(void); s32 script_op_cards_store_actor_levels(void);
 s32 script_op_4157B0_53(void); s32 script_op_actor_flag_set(void); s32 script_op_jump_if_leader_flag(void); s32 script_op_actor_card_restore(void);
@@ -630,7 +630,7 @@ s32 script_op_4157B0_39(void) {
 
 /* Fills registers 0-2 with 1, 0x190 + the turn player's leader file group, and the player (the group,
  * id and owner script_op_actor_add reads; see script_op_player_read_leader). Takes no operands. */
-s32 script_op_4157B0_40(void) {
+s32 script_op_player_read_leader_group(void) {
     u8 player;
 
     g_script_data.regs[0].w = 1;
@@ -687,7 +687,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2D9980", script_op_actor_copy_or_remove)
 
 /* Jumps to op[1..2] when actor op[0] uses its element-variant stat set (info bit 3 of 0x10) or is a
  * leader (0 or 0x10). */
-s32 script_op_4157B0_42(void) {
+s32 script_op_jump_if_actor_variant_or_leader(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     s32 i = actor_resolve_code(op[0], 0);
     Actor *actor = &g_board_actors[i];

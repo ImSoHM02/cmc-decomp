@@ -89,14 +89,14 @@ void msg_field_attacker_gauge(MsgBuf *pkt);
 void msg_field_element_table(MsgBuf *pkt);
 void msg_field_cell_elements(MsgBuf *pkt);
 void msg_field_cursor_cell(MsgBuf *pkt);
-void func_00342AD0(MsgBuf *pkt);
-void func_00342BC0(MsgBuf *pkt);
-void func_00342C10(MsgBuf *pkt);
+void msg_field_element_power(MsgBuf *pkt);
+void msg_field_player0_limits(MsgBuf *pkt);
+void msg_field_side_points_bound(MsgBuf *pkt);
 s32 func_00343C40(MsgBuf *pkt);
 s32 func_00343C70(MsgBuf *pkt);
 s32 func_00343CE0(MsgBuf *pkt);
 s32 func_00343D10(MsgBuf *pkt);
-s32 func_00343DB0(MsgBuf *pkt);
+s32 script_op_stage_entry_index(MsgBuf *pkt);
 s32 func_00343E00(MsgBuf *pkt);
 s32 func_00343EC0(MsgBuf *pkt);
 s32 func_003444D0(MsgBuf *pkt);
@@ -116,7 +116,7 @@ s32 script_op_player0_name_box(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00344110(MsgBuf *pkt);
 s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text);
-s32 func_00345340(MsgBuf *pkt);
+s32 script_op_side_points_bound(MsgBuf *pkt);
 s32 script_op_points_panel(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_round_number(MsgBuf *pkt);
 void func_003453C0(MsgBuf *pkt, s32, u8 flags, s32 id);
@@ -462,7 +462,7 @@ void msg_field_cursor_cell(MsgBuf *pkt) {
 
 /* Field: the element glyph of the current side's leader actor (code 0 or 0x10), then that
  * player's element power in 3 digits. */
-void func_00342AD0(MsgBuf *pkt) {
+void msg_field_element_power(MsgBuf *pkt) {
     s32 player = g_actor_selection.current == 0 ? 0 : 1;
     Actor *rec;
 
@@ -476,14 +476,14 @@ void func_00342AD0(MsgBuf *pkt) {
 }
 
 /* Field: player 0's card limit, points bound and value limit as three numbers. */
-void func_00342BC0(MsgBuf *pkt) {
+void msg_field_player0_limits(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, g_battle_state.players[0].cardLimit);
     msg_buf_put_u32(pkt, g_battle_state.players[0].pointsBound);
     msg_buf_put_u32(pkt, g_battle_state.players[0].valueLimit);
 }
 
 /* Field: the points bound of the side to play. */
-void func_00342C10(MsgBuf *pkt) {
+void msg_field_side_points_bound(MsgBuf *pkt) {
     msg_buf_put_u32(pkt, g_battle_state.players[g_battle_state.vars.side].pointsBound);
 }
 
@@ -799,7 +799,7 @@ s32 func_00343D10(MsgBuf *pkt) {
 
 /* Screen op: the stage-list entry under the second cursor (its value + stage * 5 - 5, the way
  * vars.stageEntry is formed), one byte. */
-s32 func_00343DB0(MsgBuf *pkt) {
+s32 script_op_stage_entry_index(MsgBuf *pkt) {
     s32 value = g_battle_mgr->menus[7]->cursor;
 
     pkt->data[pkt->writePos++] = value + g_battle_state.vars.stage * 5 - 5;
@@ -1115,7 +1115,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_side_values);
 #endif
 
 /* Screen op: the points bound of the side to play, 3 digits from glyph 0x70. */
-s32 func_00345340(MsgBuf *pkt) {
+s32 script_op_side_points_bound(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0x70, g_battle_state.players[g_battle_state.vars.side].pointsBound, 3);
     return 1;
 }

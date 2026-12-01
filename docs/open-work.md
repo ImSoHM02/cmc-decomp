@@ -275,7 +275,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_353BD0 (4, 3288 bytes)
 - `func_003569F0` 1540 B, commented; bigname7, bigname11, bigname12, bigname13, bigname14, bigname15, bigname16, bigname17, bigname18, bigname20, read32; handoff/read32.md:11
 - `func_00359380` 1120 B, 97.8%, commented; bigname11, bigname12, bigname13, bigname14, bigname15, bigname16, bigname17, bigname18, bigname20, game22, gamebig3, gamebig6, gamebig7, nearmiss5, read32; handoff/read32.md:10
-- `func_00357A50` 412 B, 95.5%, commented; bigname20, game22, nearmiss7; handoff/nearmiss7.md:22
+- `func_00357A50` 412 B, 95.5%, commented; bigname20, bigname22, game22, nearmiss7; handoff/nearmiss7.md:22
 - `func_003597E0` 216 B, 93.7%; bigname18, bigname19; handoff/bigname19.md:18
 
 ### game/game_378090 (2, 3056 bytes)
@@ -366,7 +366,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 
 ### game/game_2F9AF0 (2, 880 bytes)
 - `script_op_choice` 708 B; cdraft5; handoff/cdraft5.md:4
-- `script_op_4162C0_0` 172 B, 98.8%; read14; handoff/read14.md:8
+- `script_op_4162C0_0` 172 B, 98.8%; bigname22, read14; handoff/read14.md:8
 
 ### cw/runtime (6, 836 bytes)
 - `__construct_array` 292 B, 99.6%; cdraft1, cdraft20, ctor1, ctor7; handoff/ctor7.md:20
@@ -396,7 +396,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 
 ### game/game_2E1850 (2, 676 bytes)
 - `script_op_actors_settle` 424 B, 95.8%; refit1; handoff/refit1.md:8
-- `script_op_4410D0_94` 252 B, 96.8%; colsweep1, nearmiss6; handoff/nearmiss6.md:15
+- `script_op_4410D0_94` 252 B, 96.8%; bigname22, colsweep1, nearmiss6; handoff/nearmiss6.md:15
 
 ### game/game_3D6B00 (2, 652 bytes)
 - `actor_mask_rect` 552 B; cdraft1; handoff/cdraft1.md:4
@@ -446,6 +446,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00424160` 0 B; bigname15; handoff/bigname15.md:12
 - `D_004934E5` 0 B; bigname16; handoff/bigname16.md:9
 - `D_00437420` 0 B; bigname20, sig30, sig31, sig32; handoff/sig32.md:14
+- `D_00505221` 0 B; bigname22, gamebig12, read33, read37; handoff/read37.md:20
 - `D_0041AB90` 0 B; cdraft36, fieldname3, game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/rulings.md:788
 - `D_004171A0` 0 B; cdraft38; handoff/cdraft38.md:14
 - `D_00509840` 0 B; cdraft39; handoff/cdraft39.md:8
@@ -461,7 +462,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_0048FD90` 0 B; gamebig8; handoff/gamebig8.md:20
 - `D_0048FF38` 0 B; gamebig9, ruling gamebig9; docs/rulings.md:651
 - `D_00505220` 0 B; gamebig12; handoff/gamebig12.md:19
-- `D_00505221` 0 B; gamebig12, read33, read37; handoff/read37.md:20
 - `D_00424390` 0 B; gamefree13; handoff/gamefree13.md:16
 - `D_004FE8C0` 0 B; gamefree16; handoff/gamefree16.md:11
 - `D_0048FDB4` 0 B; gamemid4; handoff/gamemid4.md:17
@@ -674,4 +674,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 41 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 9 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4066 mentions, 3285 closed (renamed or matched), 215 commented only, 566 open; 415 distinct functions still open.
+Open targets: 4083 mentions, 3298 closed (renamed or matched), 216 commented only, 569 open; 415 distinct functions still open.

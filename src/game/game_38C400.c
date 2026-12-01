@@ -49,7 +49,7 @@ extern const u8 D_004242F8[];
 extern BattleCard g_battle_cards[];
 
 void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
-s32 func_0036AA70(Board *board, s32 side);
+s32 board_bonus_tile_side_bonus(Board *board, s32 side);
 
 s32 script_op_nop_459710_30(void);
 s32 script_op_nop_459710_31(void);
@@ -542,7 +542,7 @@ s32 actor_set_acted(Actor *actor, s32 on) {
  *   left (info 0x15).
  * Targets, by the record's kind (low nibble of byte 0): kinds 1, 2, 7, 8 and 9 need an actor in
  *   range (board_effect_range_show) that passes actor_card_effect_can_target with kind-specific conditions;
- *   kind 6 tests board cell values by a sub-kind (board_cell_side_value, func_0036AA70, below
+ *   kind 6 tests board cell values by a sub-kind (board_cell_side_value, board_bonus_tile_side_bonus, below
  *   100) and may store the side mask and value in D_004934E5/D_004934E6; kinds 0xC and 0xD look
  *   at cell and actor flags. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_can_use_card_effect);
@@ -588,7 +588,7 @@ s32 actor_cell_rule_result(Actor *actor) {
             if (actor->info->level >= g_card_cell_rules[i].level || flag_test(0x4A6)) {
                 ok = 1;
                 for (j = 0; j < 8; j++) {
-                    s32 count = board_cell_side_value(g_board, index, j) + func_0036AA70(g_board, j);
+                    s32 count = board_cell_side_value(g_board, index, j) + board_bonus_tile_side_bonus(g_board, j);
                     if (count < g_card_cell_rules[i].needA[j] || count < g_card_cell_rules[i].needB[j]) {
                         ok = 0;
                         break;
@@ -625,7 +625,7 @@ s32 actor_cell_rule_met(Actor *actor) {
                 if (battle_card_parts_missing(g_card_cell_rules[i].result, actor->info->owner)) {
                     ok = 1;
                     for (j = 0; j < 8; j++) {
-                        s32 count = board_cell_side_value(g_board, index, j) + func_0036AA70(g_board, j);
+                        s32 count = board_cell_side_value(g_board, index, j) + board_bonus_tile_side_bonus(g_board, j);
                         if (count < g_card_cell_rules[i].needA[j] || count < g_card_cell_rules[i].needB[j]) {
                             ok = 0;
                             break;
@@ -1258,7 +1258,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_card_effect_can_target);
  * Record type 1 takes any such actor, type 2 one below its maximum HP (info 0x08 < 0x138),
  *   types 7 and 8 one without an effect counter (info 0x1C).
  * Type 6 (cell values) sets all 32 bits when a range cell's value for the record's sub-kind
- *   qualifies (board_cell_side_value, func_0036AA70; above 0 and below 100 for a positive
+ *   qualifies (board_cell_side_value, board_bonus_tile_side_bonus; above 0 and below 100 for a positive
  *   D_00423A70 entry, above 0 for a negative one). */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_card_effect_target_mask);
 
@@ -1273,7 +1273,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_card_effect_list_targets)
  * Types 1, 2, 7 and 8 test as in actor_card_effect_target_mask, except that a type-1 record of kind 3 lists
  *   every such actor whose own cell has the second effect mark (flag 0x80); type 9 asks info bit 3 clear when its sub is 6,
  *   else no effect counter; type 0xC also needs actor_cell_rule_met.
- * Type 6 counts the cell when its value qualifies (board_cell_side_value_at, func_0036AA70);
+ * Type 6 counts the cell when its value qualifies (board_cell_side_value_at, board_bonus_tile_side_bonus);
  *   type 0xD lists g_current_actor when the cell's byte 0x0E bit 0 is clear.
  * script_op_jump_if_list_at_cursor calls it with the cursor cell. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_card_effect_list_targets_at);

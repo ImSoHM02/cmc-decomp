@@ -41,7 +41,7 @@ s32 script_op_next_player(void); s32 script_op_jump_on_turn(void); s32 script_op
 s32 script_op_jump_on_turn_compare(void); s32 script_op_current_from_selected(void); s32 script_op_actor_mark_acted(void); s32 script_op_4410D0_9(void);
 s32 script_op_4410D0_10(void); s32 script_op_4410D0_11(void); s32 script_op_nop_4410D0_12(void); s32 script_op_jump_on_target_hp(void);
 s32 script_op_actor_save_pose(void); s32 script_op_actor_restore_pose(void); s32 script_op_nop_4410D0_16(void); s32 script_op_nop_4410D0_17(void);
-s32 script_op_nop_4410D0_18(void); s32 script_op_actors_remove_all(void); s32 script_op_4410D0_20(void); s32 script_op_jump_on_actor_hp(void);
+s32 script_op_nop_4410D0_18(void); s32 script_op_actors_remove_all(void); s32 script_op_jump_on_actor_present(void); s32 script_op_jump_on_actor_hp(void);
 s32 script_op_select_current(void); s32 script_op_actor_fade_remove(void); s32 script_op_jump_if_attack_mode_set(void); s32 script_op_4410D0_25(void);
 s32 battle_script_attack(void); s32 script_op_attack_use_target(void); s32 script_op_nop_4410D0_28(void); s32 script_op_nop_4410D0_29(void);
 s32 script_op_stall_4410D0_30(void); s32 script_op_fade_wait_then_clear(void); s32 script_op_jump_on_attack_hit(void); s32 script_op_jump_on_attack_mode(void);
@@ -554,7 +554,7 @@ s32 script_op_actors_remove_all(void) {
 
 /* Jumps (script_jump_switch(0)) when actor op[0] & 0x7F is present (op[0] bit 7 set) or absent (clear):
  * D_004FEAA8 is the actor's flags word (g_board_actors + 0x78), whose bit 0 marks a present actor. */
-s32 script_op_4410D0_20(void) {
+s32 script_op_jump_on_actor_present(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 code;
 

@@ -82,7 +82,7 @@ s32 script_op_target_side_elements(MsgBuf *pkt);
 s32 script_op_side_level_sum_text(MsgBuf *pkt);
 s32 script_op_selected_actor_exp(MsgBuf *pkt);
 s32 script_op_selected_next_level_change(MsgBuf *pkt);
-s32 func_0034DC10(MsgBuf *pkt);
+s32 script_op_selected_actor_exp_gain(MsgBuf *pkt);
 s32 script_op_selected_actor_card(MsgBuf *pkt);
 s32 func_0034DF70(MsgBuf *pkt);
 s32 func_0034F110(MsgBuf *pkt);
@@ -98,7 +98,7 @@ s32 script_op_menu_cursor_pos(MsgBuf *pkt);
 s32 script_op_menu_column_pos(MsgBuf *pkt);
 s32 script_op_player_points_bar(MsgBuf *pkt);
 s32 script_op_player_points_gain(MsgBuf *pkt);
-s32 func_00351DC0(MsgBuf *pkt);
+s32 script_op_shop_card_stats(MsgBuf *pkt);
 s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_part_counts_money(MsgBuf *pkt);
 s32 func_003525C0(MsgBuf *pkt);
@@ -607,7 +607,7 @@ s32 script_op_selected_actor_exp(MsgBuf *pkt) {
 
 /* The experience gain of actor g_board_marker.selectedActor (expGain, the part script_op_selected_actor_exp adds to the
  * exp), with an x of 0x1E, 0x16 or 0xE by its digit count. Returns 1. */
-s32 func_0034DC10(MsgBuf *pkt) {
+s32 script_op_selected_actor_exp_gain(MsgBuf *pkt) {
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
     s32 value = actor->expGain;
     if (value < 0xA) {
@@ -1218,7 +1218,7 @@ s32 script_op_player_points_gain(MsgBuf *pkt) {
  * byte 0, the low byte of its card id less 0xFE, then its card's gain (three digits), hp and defense
  * (four digits each). Returns 1. */
 #ifdef NON_MATCHING
-s32 func_00351DC0(MsgBuf *pkt) {
+s32 script_op_shop_card_stats(MsgBuf *pkt) {
     CardData *card;
     u16 id = g_shop_card_list[g_menu_list.entries[g_actor_set.menu.index]].id;
     pkt->data[pkt->writePos++] = 0;
@@ -1233,7 +1233,7 @@ s32 func_00351DC0(MsgBuf *pkt) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
+INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_shop_card_stats);
 #endif
 
 extern "C" {

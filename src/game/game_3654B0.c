@@ -64,7 +64,7 @@ s32 func_0036A670(Board *board, s32 x, s32 y);
 void board_cell_side_value_add(Board *board, s32 index, s32 side, s8 amount);
 s32 board_cell_side_value_at(Board *board, s32 x, s32 y, s32 side);
 void board_cell_side_value_add_at(Board *board, s32 x, s32 y, s32 side, s8 amount);
-s32 func_0036AA70(void *self, s32 side);
+s32 board_bonus_tile_side_bonus(void *self, s32 side);
 s32 board_tile_solid(void *self, s32 id);
 s32 func_0036BEC0(void *self, s32 id);
 s32 func_0036BF10(void *self, s32 id);
@@ -700,7 +700,7 @@ s32 board_tile_side_bonus(Board *board, s32 tile, s32 side) {
 
 /* Returns `side`'s bonus on the bonus tile (vars.bonusTile) the way board_tile_side_bonus does for a
  * given tile: 0 for none, else kept at 0 or above. */
-s32 func_0036AA70(void *self, s32 side) {
+s32 board_bonus_tile_side_bonus(void *self, s32 side) {
     s32 base = g_tile_side_bonus[g_battle_state.vars.bonusTile][side];
     s32 value;
 
