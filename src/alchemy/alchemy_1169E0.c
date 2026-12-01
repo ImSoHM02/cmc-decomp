@@ -403,7 +403,7 @@ extern "C" void func_00152400(igMemoryPool* pool);
 extern "C" void func_001524F0(igMemoryPool* pool);
 extern "C" int func_00152700(igMemoryPool* pool);
 class igNamedPoolTable;
-extern "C" igNamedPoolTable* func_001593A0(); /* the pool table (alch242: slot 0x54 of the result is igNamedPoolTable's pool lookup) */
+extern "C" igNamedPoolTable* func_001593A0(); /* the pool table (slot 0x54 of the result is igNamedPoolTable's pool lookup) */
 extern "C" igNamedPoolTable* func_001595F0();
 extern "C" void func_0015C5E0(igMetaField* field, igObject* object);
 extern "C" void func_0014F660(void* block);
@@ -444,7 +444,7 @@ extern "C" int iSuspendThread(int threadId);
 extern "C" int ResumeThread(int threadId);
 extern "C" int iResumeThread(int threadId);
 extern "C" void func_0018BAB0(igPsx2Thread* thread, void* result);
-/* (alch240) The node class func_0016BD70 destroys (func_0016B9D0 unlinks it first): a doubly
+/* The node class func_0016BD70 destroys (func_0016B9D0 unlinks it first): a doubly
    linked node with a heap block at 0x10. The name is invented. */
 struct UnkStringPoolTable;
 struct igBufferNode {
@@ -453,14 +453,14 @@ struct igBufferNode {
     igBufferNode* _prev; /* 0x08 */
     unsigned int _size; /* 0x0C: the block size */
     char* _buffer; /* 0x10: freed by func_0016BFD0 */
-    /* (alch262) The rest from the constructor func_0016BD10 (0x24 bytes, allocated by
+    /* The rest from the constructor func_0016BD10 (0x24 bytes, allocated by
        func_0016BDD0 through func_0016C280). */
     char* _unknown14;
-    char* _freeList; /* (alch263) the free list: the end of the first free block */
+    char* _freeList; /* the free list: the end of the first free block */
     int _largestFree; /* the largest free size in bytes, -1 when unknown (new) */
     bool _empty; /* true while the whole block is free */
 };
-/* (alch262) The string block manager func_0014D040 builds: a table, the first block node, the
+/* The string block manager func_0014D040 builds: a table, the first block node, the
    block size and the pool (func_00159600(4), else g_default_mem_pool) everything comes from. The node
    list starts at _first; the names are invented. */
 struct UnkStringPool {
@@ -469,9 +469,9 @@ struct UnkStringPool {
     int _blockSize; /* 0x08: 0x3FC00 */
     igMemoryPool* _pool; /* 0x0C */
 };
-/* (alch262) The manager's 0x18-byte table (constructor func_0016B680): _size pointer slots
+/* The manager's 0x18-byte table (constructor func_0016B680): _size pointer slots
    from the manager's pool. Name invented. */
-/* (alch265) One pooled string: the block node it lives in, a reference count and the text.
+/* One pooled string: the block node it lives in, a reference count and the text.
    The table keeps pointers to these sorted by text (func_0016BAA0 searches them). */
 struct UnkStringPoolEntry {
     igBufferNode* _node; /* 0x00 */
@@ -480,8 +480,8 @@ struct UnkStringPoolEntry {
 };
 struct UnkStringPoolTable {
     UnkStringPool* _owner; /* 0x00 */
-    unsigned int _count; /* (alch265) the entries in use */
-    unsigned int _step; /* (alch265) the binary search start: a power of two <= _count */
+    unsigned int _count; /* the entries in use */
+    unsigned int _step; /* the binary search start: a power of two <= _count */
     int _size; /* 0x0C */
     UnkStringPoolEntry** _slots; /* 0x10: sorted by text */
     int _unknown14;
@@ -10742,7 +10742,7 @@ void igAliasMemoryPool::setPoolIndex(int arg) {
     _poolIndex = arg;
 }
 
-/* Exact in the try (rename31); guarded: the inner `if (block)` repeats the outer test. */
+/* Exact in the try; guarded: the inner `if (block)` repeats the outer test. */
 extern "C" igResult func_00152320(void* block, igMemoryPool* pool);
 extern "C" igResult func_001523A0(void* block, igMemoryPool* pool);
 
@@ -10964,56 +10964,56 @@ extern "C" void func_00135010(igMetaObject** meta, const char* name) {
     ig_meta_object_set_name(*meta, name);
 }
 
-/* (alch125) The object behind vtable 0x460A00 (slot 0x98 makes the ark core's arena pool) keeps
+/* The object behind vtable 0x460A00 (slot 0x98 makes the ark core's arena pool) keeps
    40 named records of 0x90 bytes at 0x14: a key word, then a name. */
 struct igNamedPoolRecord {
-    igMemoryPool* _key; /* (alch128) slots 0x70/0x74 are called on it */
+    igMemoryPool* _key; /* slots 0x70/0x74 are called on it */
     char _name[0x80];
-    igMemoryPoolInfo* _object84; /* (alch128) passed to ig_named_object_set_name with the new name; the pool's info (alch387: func_00154A70 copies its fields) */
-    unsigned int _flags88; /* (alch440) slot 0xC8 (func_001575E0) tests and clears bit 0 (frees the pool's block) and bit 1 (unmaps it through D_00470B60 slot 0x2C) */
+    igMemoryPoolInfo* _object84; /* passed to ig_named_object_set_name with the new name; the pool's info (func_00154A70 copies its fields) */
+    unsigned int _flags88; /* slot 0xC8 (func_001575E0) tests and clears bit 0 (frees the pool's block) and bit 1 (unmaps it through D_00470B60 slot 0x2C) */
     unsigned int _flags8C; /* bit 26: made on first lookup (func_00154050 calls slot 0xC4) */
 };
 
 
-/* (alch128) An igObject subclass with no meta of its own (slot 0x50 is its getMeta); its
+/* An igObject subclass with no meta of its own (slot 0x50 is its getMeta); its
    slots past igObject's are declared from the vtable at 0x460A00. */
 class igNamedPoolTable : public igObject {
 public:
-    virtual igMetaObject* getMeta(); /* 0x50 returns D_0046FAE8 (alch242) */
+    virtual igMetaObject* getMeta(); /* 0x50 returns D_0046FAE8 */
     virtual void deallocateFields();
     virtual void resetFields(bool reset);
     virtual void clean();
-    virtual igMemoryPool* getPool(int index); /* 0x54 the pool at that index, NULL past 40 (alch242) */ /* func_00154050 */ /* hand */
+    virtual igMemoryPool* getPool(int index); /* 0x54 the pool at that index, NULL past 40 */ /* func_00154050 */ /* hand */
     virtual igMemoryPool* getPool(const char* name); /* 0x58 func_00154110 */ /* hand */
-    virtual void setPool(int index, igMemoryPool* pool); /* 0x5C func_00154220: func_00155C00 passes (0, pool) and (3, pool) (alch331) */ /* hand */
+    virtual void setPool(int index, igMemoryPool* pool); /* 0x5C func_00154220: func_00155C00 passes (0, pool) and (3, pool) */ /* hand */
     virtual const char* getPoolName(int index); /* 0x60 */
     virtual const char* getPoolName(igMemoryPool* key); /* 0x64 */
-    virtual void setPoolName(int index, const char* name); /* 0x68 (alch128) */
-    virtual int getPoolIndex(const char* name); /* 0x6C (alch128) */
-    virtual int getHandleIndex(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920; alch442) */ /* func_00154480 */ /* hand */
+    virtual void setPoolName(int index, const char* name); /* 0x68 */
+    virtual int getPoolIndex(const char* name); /* 0x6C */
+    virtual int getHandleIndex(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920) */ /* func_00154480 */ /* hand */
     virtual int getPoolIndex(igMemoryPool* key); /* 0x74 */
     virtual igResult vfunc78(igRegistry* registry, const char* section); /* 0x78 func_001545E0 */ /* hand */
     virtual igResult vfunc7C(igRegistry* registry, int section); /* 0x7C func_001546F0 */ /* hand */
     virtual igResult vfunc80(igMemoryPoolContextInfo* contextInfo); /* 0x80 func_00154800 */ /* hand */
-    virtual igResult vfunc84(igMemoryPoolContextInfo* info, int apply); /* 0x84 func_00154920 (func_001545E0 passes the table's context info and 1; alch462) */ /* hand */
-    virtual igResult vfunc88(int index, igMemoryPoolInfo* info); /* 0x88 copies record index's pool info into info (alch387) */
-    virtual igResult vfunc8C(int index, igMemoryPoolInfo* info, int apply); /* 0x8C sets record index (-1 appends) from info; apply makes its pool through slot 0xC4 (alch387) */
-    virtual void vfunc90(int flags); /* 0x90 (alch128) */
-    virtual void vfunc94(); /* 0x94 (alch128) */
+    virtual igResult vfunc84(igMemoryPoolContextInfo* info, int apply); /* 0x84 func_00154920 (func_001545E0 passes the table's context info and 1) */ /* hand */
+    virtual igResult vfunc88(int index, igMemoryPoolInfo* info); /* 0x88 copies record index's pool info into info */
+    virtual igResult vfunc8C(int index, igMemoryPoolInfo* info, int apply); /* 0x8C sets record index (-1 appends) from info; apply makes its pool through slot 0xC4 */
+    virtual void vfunc90(int flags); /* 0x90 */
+    virtual void vfunc94(); /* 0x94 */
     virtual void vfunc98(); /* 0x98 func_00155950 */ /* hand */
-    virtual void vfunc9C(); /* 0x9C (alch128) */
+    virtual void vfunc9C(); /* 0x9C */
     virtual void vfuncA0(); /* 0xA0 func_00155C00 */ /* hand */
     virtual void vfuncA4(); /* 0xA4 func_00155DF0 */ /* hand */
-    virtual void vfuncA8(); /* 0xA8 func_00155E00; void() confirmed (alch472: no argument read, no result; callers pass only this) */ /* hand */
+    virtual void vfuncA8(); /* 0xA8 func_00155E00; void() confirmed (no argument read, no result; callers pass only this) */ /* hand */
     virtual void vfuncAC(); /* 0xAC func_00155F20 */ /* hand */
-    virtual igResult vfuncB0(); /* 0xB0 returns a result (func_00135790 passes a result slot; alch400) */ /* func_00155FA0 */ /* hand */
+    virtual igResult vfuncB0(); /* 0xB0 returns a result (func_00135790 passes a result slot) */ /* func_00155FA0 */ /* hand */
     virtual void vfuncB4(); /* 0xB4 func_001567F0 */ /* hand */
     virtual igResult vfuncB8(igRegistry* registry, const char* section); /* 0xB8 func_001568F0 */ /* hand */
-    virtual void vfuncBC(); /* 0xBC func_00156E70; void() confirmed by its matched body (alch472) */ /* hand */
+    virtual void vfuncBC(); /* 0xBC func_00156E70; void() confirmed by its matched body */ /* hand */
     virtual igResult vfuncC0(); /* 0xC0 func_00156F00 */ /* hand */
     virtual igResult createPool(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */ /* func_00156F10 */ /* hand */
     virtual void releasePool(int index); /* 0xC8: called for each record */ /* func_001575E0 */ /* hand */
-    virtual void vfuncCC(); /* 0xCC func_00157810; void() confirmed (alch472: a1-a3 written before read, no result on every path) */ /* hand */
+    virtual void vfuncCC(); /* 0xCC func_00157810; void() confirmed (a1-a3 written before read, no result on every path) */ /* hand */
     virtual void vfuncD0(); /* 0xD0 func_00158190 */ /* hand */
     virtual void vfuncD4(); /* 0xD4 func_001585E0 */ /* hand */
     virtual igResult vfuncD8(unsigned int group, int release); /* 0xD8 func_00158780 */ /* hand */
@@ -11024,16 +11024,16 @@ public:
     virtual void vfuncEC(const char* name, const char** previous, int count); /* 0xEC func_00158D30 */ /* hand */
     virtual void vfuncF0(const char** names, int count); /* 0xF0 func_00158E70 */ /* hand */
     virtual void vfuncF4(int id, int x18, const char* x1C); /* 0xF4 func_00158F90 */ /* hand */
-    virtual void printPoolStatistics(const char* title, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool (alch257) */ /* func_00159130 */ /* hand */
-    virtual void printStatistics(const char* title); /* 0xFC: func_00159590 without one (alch257) */ /* func_001592A0 */ /* hand */
+    virtual void printPoolStatistics(const char* title, igMemoryPool* pool); /* 0xF8: func_00159590 with a pool */ /* func_00159130 */ /* hand */
+    virtual void printStatistics(const char* title); /* 0xFC: func_00159590 without one */ /* func_001592A0 */ /* hand */
     virtual ~igNamedPoolTable(); /* 0x100 0x153F90 (func_00136910 deletes the table after slot 0xA8) */ /* hand */
     igNamedPoolTable(); /* 0x153EF0 */ /* hand */
     static void* operator new(size_t size); /* 0x159510 igObject's operator new once the pools are ready, else malloc */ /* hand */
     static void operator delete(void* block); /* 0x159550 */ /* hand */
 
     int _unknown08;
-    int _flags; /* 0x0C (alch128): slot 0x90 sets it, slot 0x94 sets bit 3 */
-    igRef<igMemoryPoolContextInfo> _contextInfo; /* 0x10 (alch361: func_001568F0 rebuilds it) */
+    int _flags; /* 0x0C: slot 0x90 sets it, slot 0x94 sets bit 3 */
+    igRef<igMemoryPoolContextInfo> _contextInfo; /* 0x10 (func_001568F0 rebuilds it) */
     igNamedPoolRecord _records[40];
 };
 
@@ -17641,7 +17641,7 @@ extern "C" void* func_0014D040(void* object) {
     return pool;
 }
 
-/* (alch265) The string pool's deleting destructor: its nodes, then its table. */
+/* The string pool's deleting destructor: its nodes, then its table. */
 extern "C" UnkStringPool* func_0014D0F0(UnkStringPool* pool, short flags) {
     if (pool) {
         func_0014D150(pool);
@@ -18645,7 +18645,7 @@ extern "C" igMemoryPool* func_0014F6B0(void* block) {
     return func_00152580(block);
 }
 
-/* (alch265) Duplicates a heap block: same size, same pool. */
+/* Duplicates a heap block: same size, same pool. */
 extern "C" void* func_0014F6C0(void* block) {
     void* copy = func_0014F3A0(func_0014F670(block), func_0014F6B0(block));
     memcpy(copy, block, func_0014F670(block));
@@ -20555,7 +20555,7 @@ igResult igNamedPoolTable::vfuncB8(igRegistry* registry, const char* section) {
 
 /* igNamedPoolTable slot 0xBC: clears the records' pool infos and releases the context info.
    The loop never steps record, so only record 0's info is cleared; the target keeps the
-   single store and the loop's branch shape (alch472). */
+   single store and the loop's branch shape. */
 void igNamedPoolTable::vfuncBC() {
     int i;
     igNamedPoolRecord* record = this->_records;
@@ -20644,7 +20644,7 @@ extern "C" int func_00158180(const char** a, const char** b) {
 }
 
 #ifdef NON_MATCHING
-/* (alch440) 3 diff lines: the type-count loop keeps its entry test in the target, and the
+/* 3 diff lines: the type-count loop keeps its entry test in the target, and the
    null-tracker branch jumps past the second test (docs/hard-functions.md). */
 extern "C" void qsort(void* base, size_t count, size_t size, int (*compare)(const void*, const void*));
 extern "C" int func_0016C620(igStringTable* table);
@@ -26893,7 +26893,7 @@ extern "C" UnkStringPoolTable* func_0016B680(UnkStringPoolTable* table, UnkStrin
     return table;
 }
 
-/* (alch265) The table's deleting destructor. */
+/* The table's deleting destructor. */
 extern "C" UnkStringPoolTable* func_0016B6E0(UnkStringPoolTable* table, short flags) {
     if (table) {
         func_0014F610(table->_slots);
@@ -26904,7 +26904,7 @@ extern "C" UnkStringPoolTable* func_0016B6E0(UnkStringPoolTable* table, short fl
     return table;
 }
 
-/* (alch265) Creates (nonzero) or releases (zero) the string pool lock D_00470B28. */
+/* Creates (nonzero) or releases (zero) the string pool lock D_00470B28. */
 extern "C" void func_0016B740(int create) {
     if (create) {
         if (!D_00470B28) {
@@ -29518,7 +29518,7 @@ void igArenaMemoryPool::setPoolIndex(int arg) {
 /* Whether pool (whose index is index) may take blocks from pool other: unless pool's own
    index is 0x40 or more, other's must be below 0x40. Inlined in vfunc15C and vfunc160: both
    call vfunc154 before reading _poolIndex and turn the test into a 0/1 word (li 1, not daddiu)
-   before branching on it (alch449, ruling pending). */
+   before branching on it (ruling pending). */
 static inline int UnkArenaCanShare(igArenaMemoryPool* pool, igMemoryPool* other) {
     int index = other->getPoolIndex();
     if (pool->_poolIndex < 0x40 && index >= 0x40) {
@@ -30514,7 +30514,7 @@ void igMallocMemoryPool::activate() {
 
 /* Enables or disables the allocation lock, as igAliasMemoryPool::setAutoLock; the disable path
    clears the reference a second time after the lock's calls (its load, release and store are in
-   the game's code; ruling codekept1). */
+   the game's code). */
 igResult igMallocMemoryPool::setAutoLock(bool enable) {
     if (enable == false) {
         igRef<igSemaphore> lock = _allocationLock;
@@ -32886,7 +32886,7 @@ extern "C" int toupper(int c);
 
 /* Joins a device prefix and a file name into a counted path. A "cdrom0:" prefix gets a
    separator when the name has none, a version suffix, and the part after the device
-   upper-cased with '/' turned into '\\'. Draft (colour1): one function-level `length` for
+   upper-cased with '/' turned into '\\'. Draft: one function-level `length` for
    every append (one variable live at all four sites) gives 16 -> 4 diffs: only the first
    append, inside the separator test, still swaps the string and length registers. */
 extern "C" igStringRef func_00188020(const char* prefix, const char* name) {
@@ -33410,9 +33410,9 @@ extern "C" void func_001895B0(void* packet, void* data) {
 
 /* Handle pool of igPsx2Media (_handlePool): u16 capacity, u16 free-list capacity, u16 free count,
    the free-index list and the 12-byte entries; word 0x8 of an entry is the IOP-side file
-   descriptor. vfunc58 puts an index back on the free list (alch107). */
+   descriptor. vfunc58 puts an index back on the free list. */
 struct igPsx2MediaHandle {
-    igStringRef _path; /* counted copy of the converted path (alch116) */
+    igStringRef _path; /* counted copy of the converted path */
     int _mode;
     int _fd;
 };
@@ -33475,10 +33475,10 @@ extern "C" int DIntr(void);
 extern "C" int EIntr(void);
 extern "C" void* sceSifAddCmdHandler(int cid, void (*handler)(void*, void*), void* data);
 extern "C" void func_001895B0(void* packet, void* data);
-extern "C" char D_0042F098[]; /* "libsd.irx" (alch116) */
+extern "C" char D_0042F098[]; /* "libsd.irx" */
 extern "C" char D_0042F0A8[];
-extern "C" char D_0042EF48[]; /* "host0:" (alch116) */
-extern "C" char D_0042EF50[]; /* "cdrom0:" (alch116) */
+extern "C" char D_0042EF48[]; /* "host0:" */
+extern "C" char D_0042EF50[]; /* "cdrom0:" */
 extern "C" char* D_00470CB0;
 extern "C" unsigned char D_0046E9CC;
 extern "C" igPsx2Media* D_00470CA8;
@@ -33556,7 +33556,7 @@ extern "C" int toupper(int c);
    prefix (D_003F06E0, the first two being cdrom devices) gets the current device (D_00470CB0);
    a cdrom path gets the part after the device upper-cased with '/' turned into '\\' and a
    version suffix (unless it has one). The result goes to handle index's counted path.
-   Draft (colour2): one function-level `length` (also the device prefix length) for the
+   Draft: one function-level `length` (also the device prefix length) for the
    written-out appends, `text` reused for the name: 20 -> 4 diffs; only the last name append
    (appendText) has string and length in swapped registers. */
 extern "C" void func_00189B90(igPsx2Media* media, int index, igStringRef name) {

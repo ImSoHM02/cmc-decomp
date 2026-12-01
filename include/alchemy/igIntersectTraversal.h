@@ -20,7 +20,7 @@ class igVolumeList;
 class igIntersectTraversal : public igTraversal {
 public:
     IG_DECLARE_META(igIntersectTraversal)
-    virtual void endApply(igNode* node); /* hand */ /* node: alch144 */
+    virtual void endApply(igNode* node); /* hand */
     virtual void beginApply(igNode* node); /* hand */ /* hand */
     virtual void tearDown(); /* 0x24 */ /* hand */
     virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand */

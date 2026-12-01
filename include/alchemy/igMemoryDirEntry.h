@@ -18,7 +18,7 @@ class igMemoryDirEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igMemoryDirEntry)
     virtual void vfunc74(igIGBFile* file); /* 0x74 */ /* hand */
-    virtual bool vfunc98(); /* 0x98 */ /* hand: bool: alch308 */
+    virtual bool vfunc98(); /* 0x98 */ /* hand: bool */
     virtual void vfunc80(bool useTypeMeta); /* 0x80 (hand) */
     virtual void vfunc6C(igIGBFile* file); /* 6C: func_00150F00 (hand; file argument) */
     virtual void vfunc94(igIGBFile* file); /* 0x94 override */ /* hand */

@@ -28,8 +28,8 @@ public:
     virtual void vfunc48(void* out);                                /* 0x48 fills a caller's stack record (func_00171D80, func_00178860) */
     virtual unsigned int vfunc4C(void* block);                      /* 0x4C usable size of a block (igMallocMemoryPool alloc, 0xC4, 0xE4, 0xEC) */
     virtual igResult vfunc50(int mode, void* address, int size);   /* 0x50 per-page work over an address range (func_00185FE0); slot 0x7C calls it with 1 */
-    virtual bool vfunc54(unsigned int address, int size);           /* 0x54 range test before mapping (func_00185BA0, alch341) */
-    virtual int vfunc58(int size);                                  /* 0x58 maps size bytes anywhere, -1 on failure (func_00185BA0, alch341) */
+    virtual bool vfunc54(unsigned int address, int size);           /* 0x54 range test before mapping (func_00185BA0) */
+    virtual int vfunc58(int size);                                  /* 0x58 maps size bytes anywhere, -1 on failure (func_00185BA0) */
     virtual void vfunc5C();                                         /* 0x5C placeholder */
     virtual void vfunc60();                                         /* 0x60 placeholder */
     virtual void vfunc64();                                         /* 0x64 placeholder */
@@ -38,7 +38,7 @@ public:
     virtual void vfunc70();                                         /* 0x70 placeholder */
     virtual void vfunc74();                                         /* 0x74 (func_001592A0, after func_00164260) */
     virtual int vfunc78(int arg);                                   /* 0x78 slot 0x30 calls it with 0; 0 there means -1 (hand) */
-    virtual igResult vfunc7C(void* address, int size);             /* 0x7C slot 0x50 with mode 1 (func_001869F0, alch254) */
+    virtual igResult vfunc7C(void* address, int size);             /* 0x7C slot 0x50 with mode 1 (func_001869F0) */
     virtual void* vfunc80(unsigned int size);                       /* 0x80 forwards to slot 0x10 */
     virtual void vfunc84(void* block);                              /* 0x84 forwards to slot 0x20 */
 };

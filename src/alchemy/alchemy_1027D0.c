@@ -221,7 +221,7 @@ extern "C" igMetaEnum* func_00191510(); /* IG_GFX_TEXTURE_COORD_SOURCE */
    slots (0x58) call directly; as `extern "C"` calls on the context. The ones
    with a body in C are declared in igPsx2VisualContext.h. */
 extern "C" {
-/* vtab10: kept by mangled name. As a member call the enum argument is loaded after the
+/* Kept by mangled name. As a member call the enum argument is loaded after the
    context moves to a0 (lw a1,12(s1)); the target loads it first (lw a1,12(a0)). */
 void setAlphaFunc__19igPsx2VisualContextF21IG_GFX_ALPHA_FUNCTION(igVisualContext* context, unsigned int func);
 }
@@ -5300,7 +5300,7 @@ void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
 }
 
 #ifdef NON_MATCHING
-/* Draws the geometry: one strip directly, several through the strip lengths (alch285; 65 diffs, scheduling: hard-functions row). */
+/* Draws the geometry: one strip directly, several through the strip lengths (65 diffs, scheduling: hard-functions row). */
 void igGeometryAttr1_5::apply(igVisualContext* context) {
     igPsx2VisualContext* ctx = (igPsx2VisualContext*)context;
     ctx->igPsx2VisualContext::setVertexArray(_vertexArray);
@@ -5581,7 +5581,7 @@ void igGeometryAttr1_5::setPrimLength(int index, unsigned int length) {
 }
 
 #ifdef NON_MATCHING
-/* alch291: control flow matches; the target computes the lines/triangles/default counts in
+/* Control flow matches; the target computes the lines/triangles/default counts in
    numPrims's register and copies them to count (s0 -> s2), and loads numPrims first. */
 /* Slot 0xA0: the number of vertices the geometry draws. With an index array that is the vertex
    count past the offset; otherwise the sum of the strip lengths for strips, fans and line
@@ -6387,7 +6387,7 @@ extern "C" int sscanf(const char* string, const char* format, ...);
 extern "C" const char D_00426300[]; /* "%s %d %d %d %d %d %d %d %d" */
 extern "C" const char D_004262E8[]; /* "NO_IMAGE" */
 
-/* Parses a texture description and compares it with this attribute and its image name (alch285). */
+/* Parses a texture description and compares it with this attribute and its image name. */
 int igTextureAttr::matchesDescription(const char* desc) {
     char name[0x2000];
     int bColor;
@@ -7012,7 +7012,7 @@ static inline bool isNearZero(float v) {
 }
 
 /* Stores the skeleton transform and its inverse and notes whether the transform is the
-   identity to within 1e-6 per element (alch375). */
+   identity to within 1e-6 per element. */
 extern "C" void func_00115310(igVertexBlendMatrixListAttr* attr, igMatrix44f* transform, igMatrix44f* inverse) {
     if (isNearOne(transform->m[0][0]) && isNearZero(transform->m[0][1]) && isNearZero(transform->m[0][2]) && isNearZero(transform->m[0][3]) &&
         isNearZero(transform->m[1][0]) && isNearOne(transform->m[1][1]) && isNearZero(transform->m[1][2]) && isNearZero(transform->m[1][3]) &&

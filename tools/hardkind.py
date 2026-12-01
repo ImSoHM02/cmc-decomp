@@ -23,7 +23,8 @@ FUNCTION being the first function the row names), kept when the file is written 
 rules: a numbered difference (or `cvt.w.s`, difference 7) in the row's "Left" cell, then in its
 "The diff showed" cell; then, in the Left cell, the diff cell and the whole row, a wait, a delay
 slot or `nop`, the stack, registers, order, types, constructs and dependencies; registers count as `colour` only when the same text names no order, slot,
-stack or type. The table's line numbers move as lanes edit rows: write the file again first.
+stack or type. Register names are read with scratch paths removed (`build/LANE/t4.txt`, a bare try
+file such as `a8.txt`), so a file name is never a register. The table's line numbers move as lanes edit rows: write the file again first.
 --scan [TSV] (default build/kindscan.tsv, from tools/kindscan.py --report): a row the rules leave
 `unknown` takes `compiler N` when one of its functions' targets shows a strict open difference
 (N as kindscan names it, 33b included). The file it writes then depends on a build file: run
@@ -59,6 +60,9 @@ SLOT = re.compile(r"delay[- ]slot|branch slot|\bslot fill|`nop`|\bnops?\b|\bpads
 STACK = re.compile(r"\bstack\b|\bframe\b|\bspill|\$sp\b|\bsp\)|stack slot|slot layout", re.I)
 COLOUR = re.compile(r"\bregisters?\b|colou?r|\bswapped\b|\bswap\b|allocat", re.I)
 REGNAME = re.compile(r"\$?\b[astv][0-9]\b|\$f\d+")
+# Scratch paths a row may still carry (`build/LANE/t4.txt`, a bare try file `a8.txt`, a build
+# object): removed before REGNAME reads the text, so a file named like a register is no register.
+SCRATCH = re.compile(r"`?\bbuild/[^\s`|;,)]*`?|\b[\w-]+\.(?:txt|chk|sh|o)\b")
 SCHED = re.compile(r"schedul|\border\b|\bordering\b|reorder|\bhoist", re.I)
 TYPE = re.compile(r"\btypes?\b|\btyped\b|sign[- ]?ext|zero[- ]?ext|\bextension\b|\bandi\b|\bmask|\bsigned\b|"
                   r"unsigned|\bfield\b|\bname[sd]?\b|signature|prototype|struct (layout|type)", re.I)
@@ -93,7 +97,7 @@ def classify_text(t, left=False):
     has = {k: bool(r.search(t)) for k, r in
            (("slot", SLOT), ("stack", STACK), ("colour", COLOUR), ("sched", SCHED), ("type", TYPE),
             ("struct", STRUCT))}
-    has["colour"] |= left and bool(REGNAME.search(t))
+    has["colour"] |= left and bool(REGNAME.search(SCRATCH.sub(" ", t)))
     for k in ("slot", "stack"):
         if has[k]:
             return k, ""

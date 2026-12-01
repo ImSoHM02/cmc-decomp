@@ -9935,7 +9935,7 @@ extern "C" void func_001FCD90(igAnimationCombiner* combiner, igAnimationState* s
 }
 
 /* Brings the combiner's animation states to a time: local times, blend and tween transitions,
-   blend ratios and the removal of finished states (func_001FF030); the handbook's alch414 bullet
+   blend ratios and the removal of finished states (func_001FF030); the handbook's igAnimationCombiner state-update bullet
    gives the steps. In assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_001FCE90);
 
@@ -12065,7 +12065,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00203AC0);
    (name unknown): func_00204D80 stores the node being drawn in D_00473C60 and registers
    func_00204560 for every geometry class; slot 0x9C draws one geometry under a model-view
    matrix, and 0xB8 is a bit mask with one bit per drawn geometry (set when it is textured).
-   Invented names (alch328). */
+   Invented names. */
 struct UnkGeometryDrawNode : public igNode {
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     virtual void vfunc88(); /* 0x88 placeholder, signature unknown */
@@ -12371,7 +12371,7 @@ extern "C" int func_00205670(igCommonTraversal* traversal, igGeometry* geometry)
 
 /* The common traversal's work for the D_00473560 node (callback 0x20ACC0): stores the node in
    D_00473CA8 while its callback 0x205670 hands the top model-view matrix attribute to the node's
-   slot 0x9C (alch255); in assembly. */
+   slot 0x9C; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00205700);
 
 /* Class-registration callback of igCommonTraversal: gives the new class its slot in the common
@@ -13004,7 +13004,7 @@ extern "C" int func_002094C0(int* value);
 extern "C" int func_002094D0(int* value);
 extern "C" void func_00209470(int unused, igCommonTraversal* traversal);
 
-/* hand. The hierarchy update of igActor::vfunc8C (an inline member, ruling alch357), skipped when the actor cache is off and the
+/* hand. The hierarchy update of igActor::vfunc8C (an inline member), skipped when the actor cache is off and the
    animation system reports the hierarchy up to date. */
 inline void igActor::updateHierarchy(igCommonTraversal* traversal, igMatrix44f* localPose) {
     if (!_actorCacheUsed) {
@@ -13023,7 +13023,7 @@ inline void igActor::updateHierarchy(igCommonTraversal* traversal, igMatrix44f* 
 /* The actor's igCommonTraversal function: when _update is set, builds the bone cache from the
    model-view top and the skin transform, runs the animation system and the hierarchy's bone
    update; when _render is set, it then runs the appearance (func_00200050) and returns its
-   result, else 0 (alch357). */
+   result, else 0. */
 int igActor::vfunc8C(igCommonTraversal* traversal) {
     if (_update) {
         igAttrStackManager* manager = traversal->_attrStack;
@@ -13178,7 +13178,7 @@ struct UnkSelectNode;
 extern "C" igObject* func_0021CE00(UnkSelectNode* node, int index);
 /* The node class of meta D_00473010 (name unknown): an igNode with an object list at 0x1C whose
    entries are UnkSelectNode records, and a slot 0x84 that the callback below calls first.
-   Invented name (nulldef4). */
+   Invented name. */
 struct UnkMatrixSelectNode : public igNode {
     virtual void vfunc84(); /* 0x84 placeholder, signature unknown */
     igObjectList* _list; /* 0x1C */
@@ -13428,7 +13428,7 @@ extern "C" int func_00209FF0(igTraversal* t, igGeometry* geometry) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00209FF0);
 #endif
 
-/* hand. igAttrStackManager's one-attribute push and pop (ruling alch372): the bodies
+/* hand. igAttrStackManager's one-attribute push and pop: the bodies
    of func_00201A90 and func_00201B60, which the compiler also emits out of line. */
 inline void igAttrStackManager::push(igAttr* attr) {
     int index = attr->_cachedUnitID + _attrStackIndexTable[attr->_cachedAttrIndex];
@@ -13627,7 +13627,7 @@ extern "C" int func_0020AA80(igCommonTraversal* traversal, igAttrSet* set) {
 /* View of the level-of-detail group func_0020AB40 traverses (name unknown): squared switch
    distances at 0x20 (ascending), the child shown at 0x24 and its index at 0x28, the squared
    distance band it is valid for at 0x2C/0x30, and per-level hysteresis distances at 0x40.
-   Invented names (alch357). */
+   Invented names. */
 struct UnkLodGroup : public igGroup {
     igFloatList* _ranges; /* 0x20 */
     igRef<igNode> _current; /* 0x24 */
@@ -14106,7 +14106,7 @@ void igCompileTraversal::tearDown() {
 }
 
 /* Fills igCompileTraversal's function for a new class: the common functions first
-   (func_00207370), then the compile versions for the classes it handles itself (alch422). */
+   (func_00207370), then the compile versions for the classes it handles itself. */
 extern "C" void func_0020C020(igTraversalFunctionList* list, igMetaObject* meta) {
     func_00207370(list, meta);
     if (func_0015DE80(meta, D_00472D58)) {
@@ -16139,7 +16139,7 @@ void igGeometry::applyMatrix(const igMatrix44f* m) {
 }
 
 /* Counts the triangles of the geometry's attributes: triangle lists by _numPrims, strips by
-   _numVerts - 2 * _numPrims (alch121). */
+   _numVerts - 2 * _numPrims. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc94__10igGeometryFv);
 
 /* Frees what each attribute and the geometry set attribute keep in the visual context (attribute
@@ -16487,8 +16487,8 @@ extern "C" char D_0043A8E8[]; /* "section" */
 
 /* Loads the interface registry unless one is loaded and reload is false: the implementation's
    "Interface" section names the file ("fileName", the implementation's own file when absent)
-   and the section ("section") to use; the implementation itself when the file is the same
-   (lane alch399). Returns whether an interface is held. */
+   and the section ("section") to use; the implementation itself when the file is the same.
+   Returns whether an interface is held. */
 extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload) {
     if (!reload && factory->_interface) {
         return true;
@@ -16539,8 +16539,7 @@ extern "C" bool func_00214EE0(igIniShaderFactory* factory, bool reload) {
 
 extern "C" char D_0043A8F0[]; /* "configuration" */
 
-/* The "fileName" value of the implementation's "configuration" section, or a null string
-   (lane alch399). */
+/* The "fileName" value of the implementation's "configuration" section, or a null string. */
 extern "C" igStringRef func_002157C0(igIniShaderFactory* factory) {
     if (!func_00214D40(factory, false)) {
         return igStringRef();
@@ -16890,7 +16889,7 @@ extern "C" char D_00437EE8[];
 
 /* The registry loaded from the file name, through the factory's file cache (the global cache
    being the cache of the igShaderInfo factory with the same implementation name); a global or
-   persistent cache hands out a copy (lane alch399). */
+   persistent cache hands out a copy. */
 extern "C" igRef<igRegistry> func_0021B890(igIniShaderFactory* factory, const char* name) {
     igRef<igRegistry> registry(NULL);
     igRef<igRegistry> loaded(NULL);
@@ -17016,7 +17015,7 @@ extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const c
     return text;
 }
 
-/* (rename30) The object at D_00473D98 (read only by ig_resolve_opened_file_name): slot 0x54 resolves a file
+/* The object at D_00473D98 (read only by ig_resolve_opened_file_name): slot 0x54 resolves a file
    name to the path to open. */
 class UnkPathResolver : public igObject {
 public:
@@ -17181,7 +17180,7 @@ void igIntersectTraversal::endApply(igNode* node) {
 }
 
 /* igIntersectTraversal's geometry test: ray-tests each geometry attribute of the node
-   (func_0021D7D0, alch406); in assembly. */
+   (func_0021D7D0); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021D310);
 
 #ifdef NON_MATCHING
@@ -17704,7 +17703,7 @@ extern "C" bool func_0021F110(igMorphInstance* instance, int count) {
 }
 
 /* Applies a morph instance's coefficients to its vertex array when any changed: positions and
-   normals from each coefficient's index lists and displacements (alch402); in assembly. */
+   normals from each coefficient's index lists and displacements; in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021F4D0);
 
 
@@ -17740,12 +17739,12 @@ void igMorphInstance::readFilePostProcess() {
 struct UnkMorphNode {
     unsigned char _unknown00[0x2C];
     igFloatList* _coef; /* 0x2C */
-    igIntList* _active; /* 0x30: indices of the coefficients that are not zero (alch318) */
+    igIntList* _active; /* 0x30: indices of the coefficients that are not zero */
     igMorphSequence* _morphSeq; /* 0x34 */
-    struct UnkMorphTargetSet* _targetSet; /* 0x38 (alch318) */
+    struct UnkMorphTargetSet* _targetSet; /* 0x38 */
 };
 
-/* Views for func_002209F0 (alch318): the object at UnkMorphNode 0x38 keeps a list of targets at
+/* Views for func_002209F0: the object at UnkMorphNode 0x38 keeps a list of targets at
    0x10; each target takes the active coefficient count (slot 0x58), then each active
    coefficient's weight (slot 0x60) and index (slot 0x68). Invented names. */
 struct UnkMorphTargetSet {
@@ -18390,7 +18389,7 @@ void igNode::readFilePostProcess() {
     _handle = getMeta()->_id;
 }
 
-/* The shared shadow-pass attrs, made by the first instance (alch318). */
+/* The shared shadow-pass attrs, made by the first instance. */
 extern igBlendFunctionAttr* D_00473DA8;
 extern igBlendFunctionAttr* D_00473DB0;
 extern igBlendStateAttr* D_00473DB8;
@@ -18402,7 +18401,7 @@ extern igStencilFunctionAttr* D_00473DE0;
 extern igCullFaceAttr* D_00473DE8;
 
 /* After igNode's set-up hook, the first instance makes the shadow pass's shared attributes
-   (blend functions, state attributes and stencil test; alch318). */
+   (blend functions, state attributes and stencil test). */
 void igPlanarShadowShader::setUp(int arg) {
     igNode::setUp(arg);
     if (!func_0015D920(getMeta(), true)) {
@@ -18663,7 +18662,7 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
    counted reference. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_002239D0);
 
-/* type3. A view of an attr class not in the headers: the transform node's objects at 0x98 and
+/* A view of an attr class not in the headers: the transform node's objects at 0x98 and
    0xA8 and D_00473EB0 (func_00224CF0) take the same set-up (words 0x0C, 0x10, 0x14, bool 0x18,
    word 0x24), a counted texture at 0x20 and the size at 0x28/0x2C; 0x98 is pushed like an attr
    (func_00224380). Probably a render-to-texture target. */
@@ -18687,13 +18686,13 @@ struct UnkProjectorSetup : public igAttr {
     int _unknown38; /* 0x38 (0) */
     int _unknown3C; /* 0x3C (0) */
 };
-/* type3. A view of the attrs at the transform node's 0x9C and 0xAC: a counted UnkProjectorSetup
+/* A view of the attrs at the transform node's 0x9C and 0xAC: a counted UnkProjectorSetup
    at 0x0C; pushed around the first (func_00224380). */
 struct UnkProjectorSetupAttr : public igAttr {
     void setSetup(UnkProjectorSetup* setup) { _setup = setup; }
     igRef<UnkProjectorSetup> _setup; /* 0x0C */
 };
-/* type3. A view of the attrs at the transform node's 0xE4 and 0xE8 (sorted by func_00224700):
+/* A view of the attrs at the transform node's 0xE4 and 0xE8 (sorted by func_00224700):
    slot 0x78 takes the texture drawn into. */
 struct UnkTextureTargetAttr : public igAttr {
     virtual void vfunc78(igTextureAttr* texture); /* 0x78 */
@@ -18759,7 +18758,7 @@ struct UnkTransformNode {
     bool _sortExtra; /* 0xEC */
 };
 
-/* type3. Builds the node's render-to-texture set-up: a geometry attr from func_002239D0 for the
+/* Builds the node's render-to-texture set-up: a geometry attr from func_002239D0 for the
    node's size (with a border) on its geometry, the two viewports, the ortho and look-at, then the
    two textures and their targets. */
 extern "C" igRef<igGeometryAttr> func_002239D0(int width, int height, int* border);
@@ -19174,7 +19173,7 @@ extern "C" void func_00224CF0() {
     D_00473F90->setEnabled(true);
 }
 
-/* type4. A view of the counted object at the projector node's 0xA8 (class unknown): a word at
+/* A view of the counted object at the projector node's 0xA8 (class unknown): a word at
    0x0C (3), counted refs to the shared UnkProjectorSetup (0x10), the node's image (0x14) and
    texture (0x18), words 0x1C..0x28 (0) and a size at 0x2C/0x30 (func_002253A0). */
 struct UnkProjectorImageSetup : public igObject {
@@ -19312,7 +19311,7 @@ extern igTraversalFunctionList* D_00473EA0;
 extern igTraversalFunctionList* D_00473EA8;
 extern "C" void func_00160A30(igObject* object, igObject* source, int mode);
 
-/* A class and the traversal function registered for it and its subclasses (alch332). */
+/* A class and the traversal function registered for it and its subclasses. */
 struct UnkMetaFunction {
     igMetaObject* meta;
     igTraversalFunction function;
@@ -20141,7 +20140,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228840);
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_00228D00);
 
 #ifdef NON_MATCHING
-/* hand (from alch456's draft). Sorts the opaque package indices by the packages' sorting
+/* hand. Sorts the opaque package indices by the packages' sorting
    caches (ascending): a bubble sort whose next pass starts one before the first swap of the last. */
 extern "C" void func_00228DB0(igSorter* sorter) {
     int start;
@@ -20534,7 +20533,7 @@ extern "C" void func_0022B060(igObjectPool* pool, igObject* object) {
 /* View of the group class whose children are picked by time (func_0020BB60's node; name
    unknown): the children's start times at 0x20 (ascending, the last one the cycle length),
    the time of the first query at 0x28 (negative until then) and a playback mode at 0x30.
-   Invented names (alch328). */
+   Invented names. */
 struct UnkTimedSwitch : public igGroup {
     igDoubleList* _times; /* 0x20 */
     unsigned char _unknown24[0x4];
@@ -20851,7 +20850,7 @@ void igTransformSequence1_5::setKeyframeTimeOffset(long offset) {
 }
 
 /* Sets key frame index from a matrix (translation row, axis lengths as the scale, the rest as
-   the rotation; alch292); in assembly. */
+   the rotation); in assembly. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5FiP11igMatrix44f);
 
 extern "C" void func_0013A500(igDataList* list, int index, int count, void* items, int size);
@@ -22599,7 +22598,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc90__19igVertexArrayH
 #endif
 
 /* For an indexed triangle list at offset 0, runs slot 0xB0 on the index array and sets the
-   attribute to _numIndices / 3 triangles (alch126). */
+   attribute to _numIndices / 3 triangles. */
 void igVertexArrayHelper::vfuncA4(igGeometryAttr* attr) {
     if (attr->_primType == IG_GFX_DRAW_TRIANGLES && attr->_offset == 0 && attr->_indexArray) {
         vfuncB0(attr->_indexArray);

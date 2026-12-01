@@ -41,9 +41,9 @@ public:
         }
         func_0013A800(this, index, 1, &object);
     }
-    /* hand (ruling alch355). Counts object and inserts it at its place in a list kept
+    /* hand. Counts object and inserts it at its place in a list kept
        sorted by address (func_00147CC0 and func_0014A4A0 build an IGB file's unique-entry
-       list): the search and the insert take the parameter's stack slot. alch379: returns the
+       list): the search and the insert take the parameter's stack slot. It returns the
        index (func_0010F4F0 inserts the attribute pool's new list at the same index). */
     int insertSorted(igObject* object) {
         if (object) {
@@ -66,7 +66,7 @@ public:
         func_0013A800(this, index, 1, &object);
         return index;
     }
-    /* hand (ruling rename21). Stores object at index, counting the new element and
+    /* hand. Stores object at index, counting the new element and
        releasing the old one (igVisualContext::vfunc41C and vfunc424). */
     void setObject(int index, igObject* object) {
         if (object) {
@@ -89,7 +89,7 @@ public:
         func_0013AA20(this, index);
         ((igObject**)_data)[_count] = NULL;
     }
-    /* hand. The search from start, as igTNonRefCountedObjectList's (alch324): the item
+    /* hand. The search from start, as igTNonRefCountedObjectList's: the item
        is a by-value parameter whose address goes to the search, so each search stores its own
        copy to the stack (func_00161DD0). */
     int find(igObject* item, int start) {
@@ -109,7 +109,7 @@ public:
 template <class T> class igTObjectList : public igObjectList {
 public:
     virtual igMetaObject* getElementMeta() { return T::_Meta; }
-    /* hand: colour5. Typed sorted search and sorted insert over igObjectList's (igAttrPool's
+    /* hand. Typed sorted search and sorted insert over igObjectList's (igAttrPool's
        meta lists in func_0010F4F0): one inline level deeper than a direct insert, so their
        stack copies come after the insert's in the frame. */
     int findSorted(T* item) {
@@ -123,7 +123,7 @@ public:
     }
     /* hand: provisional (igHashedUserInfo 0x8C/0x90/0x94): sorted search and unique
        insert. The item is a by-value parameter: the original stores it to the stack just before
-       the search, not at entry, and the insert's copy is taken from that slot. alch412: the
+       the search, not at entry, and the insert's copy is taken from that slot. The
        search forwards to igObjectList's, one inline level deeper (func_00208140's frame puts
        its copy below the one-level insert's). */
     int sortedFind(T* item, int (*compare)(T**, T**)) {

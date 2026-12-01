@@ -32,7 +32,7 @@ public:
     virtual int getc(); /* 0x7C getc */ /* (hand) */
     virtual int ungetc(int c); /* 0x80 override; ungetc(c) (hand) */
     virtual int putc(int c); /* 0x84 override */ /* hand */
-    virtual char* gets(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: name rename18 */
+    virtual char* gets(char* buffer, int size); /* 0x88 line read (igFile) */ /* hand: name */
     virtual int puts(const char* s); /* 0x8C override */ /* hand */
     virtual int seek(int offset, int whence); /* 0x90 seek */ /* hand */
     virtual int tell(); /* 0x94 override; signature from igFile */ /* hand */

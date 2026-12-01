@@ -17,9 +17,9 @@ class igVec3fList;
 class igTransformSequence : public igTransformSource {
 public:
     IG_DECLARE_META(igTransformSequence)
-    virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 */ /* vtab7: in both vtables */
-    virtual bool getRotation(igQuaternionf* q, long time) = 0; /* 0x5C, 0 in the vtable */ /* vtab7 */
-    virtual bool getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time) = 0; /* 0x64, 0 in the vtable */ /* vtab7 */
+    virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 */ /* in both vtables */
+    virtual bool getRotation(igQuaternionf* q, long time) = 0; /* 0x5C, 0 in the vtable */
+    virtual bool getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time) = 0; /* 0x64, 0 in the vtable */
     virtual bool canApplyMatrix(); /* 0x6C override; signature from igTransformSource */ /* hand */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand */
     virtual void vfunc7C(); /* 0x7C override; signature from igTransformSource */ /* hand */
@@ -36,7 +36,7 @@ public:
     virtual void vfuncA8(int index, const igQuaternionf& value) = 0; /* 0xA8 */ /* hand */
     virtual igQuaternionf* vfuncAC(int index) = 0; /* 0xAC */ /* hand */
     virtual igQuaternionfList* getQuatList(); /* 0xB0 */ /* hand */
-    virtual void vfuncB4(int index, const igVec3f& value) = 0; /* 0xB4, pure (0 in the vtable) */ /* hand: signature alch121, from igTransformSequence1_5 */
+    virtual void vfuncB4(int index, const igVec3f& value) = 0; /* 0xB4, pure (0 in the vtable) */ /* hand: signature from igTransformSequence1_5 */
     virtual igQuaternionf* vfuncB8(int index) = 0; /* 0xB8 */ /* hand */
     virtual void vfuncBC(int index, const igVec3f& value) = 0; /* 0xBC */ /* hand */
     virtual igVec3f* vfuncC0(int index) = 0; /* 0xC0 */ /* hand */

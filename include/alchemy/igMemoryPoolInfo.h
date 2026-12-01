@@ -33,7 +33,7 @@ public:
     igStringRef _releaseChecking; /* 0x44 igStringMetaField (hand: counted string) */
     igStringRef _debugMessages; /* 0x48 igStringMetaField (hand: counted string) */
     igStringRef _releaseMessages; /* 0x4C igStringMetaField (hand: counted string) */
-    /* Field setters (alch388: func_00155180 keeps the info pointer and stores at the field's offset). */ /* hand */
+    /* Field setters (func_00155180 keeps the info pointer and stores at the field's offset). */ /* hand */
     void setAliasedTo(const char* value) { _aliasedTo = value; } /* hand */
     void setClass(const char* value) { _class = value; } /* hand */
     void setArenaType(const char* value) { _arenaType = value; } /* hand */

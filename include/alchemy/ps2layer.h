@@ -116,10 +116,10 @@ void ig_ps2_gs_signal_wait(unsigned int target);
    byte from D_0047C4F0), in GIF packets of up to 16. */
 void func_0024D4D0(int count, const int* regs);
 /* Sets texture unit unit's coordinate pointer for the next draw (D_0047A960[unit]);
-   func_001C7050 passes each pass's coordinates (rename28). */ /* hand */
+   func_001C7050 passes each pass's coordinates. */ /* hand */
 void func_00246FF0(int unit, void* texCoords);
 /* Sets the draw arrays for the next draw: positions, normals, colours and unit 0's
-   texture coordinates (func_001B6630) (rename28). */ /* hand */
+   texture coordinates (func_001B6630). */ /* hand */
 void func_00247010(void* positions, void* normals, void* colors, void* texCoords);
 /* Reads the EE timer 0 count with its overflow count in the high half (hand). */
 void ig_ps2_timer_get_ticks(unsigned int* out);
@@ -145,7 +145,7 @@ Ps2VramBlock* p2LoadTexture(int arg0, int w, int h, int z, int kind);
 /* Stores clut as the block's CLUT block (word 0x24) (hand). */ /* hand */
 void func_00260390(Ps2VramBlock* block, Ps2VramBlock* clut);
 /* Ends a render list: the handle is igPsx2VertexStream's int field (the 241750 node it
-   casts back); waits for it, then frees the node chain (rename26). */ /* hand */
+   casts back); waits for it, then frees the node chain. */ /* hand */
 void func_00244D00(int handle);
 void ig_ps2_vram_block_free(Ps2VramBlock* block);
 /* Returns the block's 64-bit word 0x00: the draw sequence that last used it, which
@@ -157,12 +157,11 @@ void func_00260450(Ps2VramBlock* block);
 Ps2VramBlock* ig_ps2_clut_get_block(Ps2ListNode* node);
 void ig_ps2_clut_free(Ps2ListNode* node);
 /* Resets the GS frame setup; igPsx2VisualContext::vfuncB8 calls it when leaving a kind-2
-   render buffer (rename16). */
+   render buffer. */
 void func_0025EDC0();
-/* Sets a block up as the render target; vfuncB8 passes a kind-2 buffer's words 0x28/0x2C
-   (rename16). */
+/* Sets a block up as the render target; vfuncB8 passes a kind-2 buffer's words 0x28/0x2C. */
 void func_0025EA10(Ps2VramBlock* block, int arg1);
-/* Takes a GS memory list node of a kind for data (1911B0's CLUT upload, alch282). */
+/* Takes a GS memory list node of a kind for data (1911B0's CLUT upload). */
 Ps2ListNode* ig_ps2_clut_create(int kind, int format, int mode, void* data);
 /* Called on a CLUT block before func_001B3F80 refills it (hand). */
 void func_002603A0(Ps2VramBlock* block);

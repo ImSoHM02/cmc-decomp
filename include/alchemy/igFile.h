@@ -42,7 +42,7 @@ public:
     virtual int getc() = 0; /* 0x7C getc (hand), pure (0 in the vtable) */ /* hand */ /* int (hand) */
     virtual int ungetc(int c) = 0; /* 0x80 ungetc(c) (hand) (hand) */
     virtual int putc(int c) = 0; /* 0x84 writes the byte c, returns it (unsigned char) or -1 */ /* hand */
-    virtual char* gets(char* buffer, int size) = 0; /* 0x88 line read, as fgets: up to size - 1 bytes, stops after a newline, terminates; returns buffer or NULL (igMemoryFile: always NULL) */ /* hand: name rename18 */
+    virtual char* gets(char* buffer, int size) = 0; /* 0x88 line read, as fgets: up to size - 1 bytes, stops after a newline, terminates; returns buffer or NULL (igMemoryFile: always NULL) */ /* hand: name */
     virtual int puts(const char* s) = 0; /* 0x8C writes strlen(s) bytes, returns the length or -1 */ /* hand */
     virtual int seek(int offset, int whence) = 0; /* 0x90 seek (hand): whence 0 set, 1 current, 2 end; pure (0 in the vtable) */ /* hand */
     virtual int tell() = 0; /* 0x94 tell (hand): the current position */ /* hand */
