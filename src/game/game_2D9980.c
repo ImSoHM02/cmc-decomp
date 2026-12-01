@@ -99,15 +99,11 @@ void actor_refresh_dim(Actor *actor);
 void actor_set_card(Actor *actor, s32 id, s32 c);
 s32 actor_element_variant_id(Actor *actor, s32 id);
 void script_vars_free(void);
-s32 script_thread_find_owner(ScriptThreads *threads, s32 owner);
-s32 script_thread_find_same(ScriptThreads *threads, s32 i);
 s32 actor_card_variant_id(Actor *actor, s32 id);
 void actor_clip_slot_set(Actor *actor, s32 slot, void *clip);
-s32 script_vars_alloc(u8 slot, s32 size);
 void script_thread_set_value(ScriptThreads *threads, s32 i, s32 value);
 s32 script_thread_value_reached(ScriptThreads *threads, s32 i, s32 value);
 void script_thread_set_owner(ScriptThreads *threads, s32 i, u8 owner);
-s32 script_thread_find_free(ScriptThreads *threads, s32 i, s32 end);
 s32 script_op_actor_ring_place(void); s32 script_op_actor_ring_turn(void); s32 script_op_cursor_save(void); s32 script_op_cursor_restore(void);
 s32 script_op_player_read_leader(void); s32 script_op_actor_add_linked_entry(void); s32 script_op_4157B0_32(void); s32 script_op_actor_read_card_group(void);
 typedef struct UnkTime2D9 {

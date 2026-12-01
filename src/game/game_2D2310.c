@@ -3,6 +3,7 @@
  * and entries 0-25 of jtbl_004157B0 (actor clones and effects, the card and item lists), plus the
  * battle actor's constructor pieces and its deleting destructor. */
 #include "common.h"
+#include "game/scriptthreads.h"
 #include "game/camera.h"
 #include <string.h>
 #include "game/shop.h"
@@ -94,7 +95,6 @@ void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
-s32 script_vars_alloc(u8 slot, s32 size);
 void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 s32 rand_n(s32 range);
