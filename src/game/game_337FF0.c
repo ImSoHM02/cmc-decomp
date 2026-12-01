@@ -25,6 +25,7 @@
 #include "alchemy/igLightStateAttr.h"
 #include "alchemy/igIntList.h"
 #include "alchemy/igModelViewMatrixBoneSelect.h"
+#include "alchemy/igAppearance.h"
 #include "alchemy/igMetaField.h"
 #include "alchemy/igPsx2VisualContext.h"
 #include "alchemy/igClut.h"
@@ -42,7 +43,6 @@
 
 extern "C" {
 u32 func_002AC750(Stage *stage, s32 value);
-bool func_002001E0(igAppearance *appearance, igModelViewMatrixBoneSelect *graph);
 }
 
 extern void *g_pool_set;
@@ -646,10 +646,6 @@ extern "C" void actor_show_entry(StageEntry *actor, s32 index) {
     actor->track->pause();
 }
 
-extern "C" {
-void func_002001D0(igAppearance *appearance, igModelViewMatrixBoneSelect *graph);
-}
-
 /* Makes a bone select for matrix `index` (mapped through the entry's table when it has one)
  * holding `node`, adds it to the entry's object list and returns it; NULL for a negative
  * index. */
@@ -662,7 +658,7 @@ extern "C" igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, i
 
         select->_matrixIndex = matrix;
         select->appendChild(node);
-        func_002001D0(entry->model->_appearance, select);
+        entry->model->_appearance->attachGraph(select);
         return (igModelViewMatrixBoneSelect *)select;
     }
     return NULL;
@@ -693,7 +689,7 @@ extern "C" s32 actor_part_detach(StageEntry *actor, igModelViewMatrixBoneSelect 
                 }
             }
         }
-        func_002001E0(actor->model->_appearance, select);
+        actor->model->_appearance->detachGraph(select);
     }
     return 0;
 }

@@ -5,6 +5,7 @@
 #include "alchemy/igTypes.h"
 #include "alchemy/igNamedObject.h"
 
+class igModelViewMatrixBoneSelect;
 class igModelViewMatrixBoneSelectList;
 class igNodeList;
 class igSkin;
@@ -24,6 +25,10 @@ public:
     igRef<igModelViewMatrixBoneSelectList> _attachedGraphs; /* 0x14 igObjectRefMetaField (hand: counted reference) */
     igRef<igStringObjList> _segmentOverrideNameList; /* 0x18 igObjectRefMetaField (hand: counted reference) */
     igRef<igNodeList> _segmentOverrideGraphList; /* 0x1C igObjectRefMetaField (hand: counted reference) */
+    /* hand. Appends graph to _attachedGraphs. */
+    void attachGraph(igModelViewMatrixBoneSelect* graph);
+    /* hand. Removes every occurrence of graph from _attachedGraphs; true when there was one. */
+    bool detachGraph(igModelViewMatrixBoneSelect* graph);
 };
 
 #endif

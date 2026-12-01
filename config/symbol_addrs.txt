@@ -12480,3 +12480,5 @@ script_op_side_level_sum_text = 0x0034D600; // type:func
 appendChild__7igGroupFP6igNode = 0x00214250; // type:func
 removeChild__7igGroupFi = 0x002143F0; // type:func
 removeChild__7igGroupFP6igNode = 0x00214590; // type:func
+attachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect = 0x002001D0; // type:func
+detachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect = 0x002001E0; // type:func

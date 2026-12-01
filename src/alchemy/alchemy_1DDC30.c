@@ -10781,14 +10781,15 @@ extern "C" int func_00200050(igAppearance* appearance, igTraversal* traversal) {
     return result;
 }
 
-/* Adds a skeleton to the database's skeleton list. */
-extern "C" void func_002001D0(igAnimationDatabase* database, igSkeleton* skeleton) {
-    func_00161B00(database->_skeletonList, skeleton);
+/* Appends graph to the appearance's attached graphs (func_00161B00, the list's append). */
+void igAppearance::attachGraph(igModelViewMatrixBoneSelect* graph) {
+    func_00161B00(_attachedGraphs, graph);
 }
 
-/* True when the database's skeleton list holds the skeleton. */
-extern "C" bool func_002001E0(igAnimationDatabase* database, igSkeleton* skeleton) {
-    return func_00161DD0(database->_skeletonList, skeleton, 0) > 0;
+/* Removes every occurrence of graph from the attached graphs (func_00161DD0 returns how many);
+   true when the list held it. */
+bool igAppearance::detachGraph(igModelViewMatrixBoneSelect* graph) {
+    return func_00161DD0(_attachedGraphs, graph, 0) > 0;
 }
 
 /* Frees what each attribute of the set keeps in the visual context (attribute slot 0x68). */
