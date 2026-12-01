@@ -421,8 +421,9 @@ igNode *scene_node_grow_box(igNode *node, igMatrix44f *matrix, igAABox *box) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", scene_node_grow_box);
 #endif
 
-/* A node walker's callback: drops the node's bound, as scene_node_clear_bound does (a second copy
- * the stage script opcodes use). Returns the node. */
+/* A node walker's callback: drops the node's bound and returns the node. A second copy of
+ * scene_node_clear_bound (which script_op_actor_add uses); this one is for stage entries, run by
+ * script_op_board_load, script_op_board_entry_load and script_op_entry_follow_actor. */
 igNode *func_003186D0(igNode *node) {
     node->_bound = NULL;
     return node;

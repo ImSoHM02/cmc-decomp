@@ -135,7 +135,7 @@ s32 camera_state_copy_node(CamNode *cam) {
     return 0;
 }
 
-/* Camera state 7: does nothing; returns 0. */
+/* Camera state 7: an empty handler; returns 0. */
 s32 func_0036DF30(CamNode *cam) {
     return 0;
 }

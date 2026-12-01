@@ -336,8 +336,8 @@ s32 script_op_nop_4410D0_84(void) {
     return 1;
 }
 
-/* Adds each live actor's card value (g_card_data[id] + 0x0C) of the current player to the player's
- * 0x8C8 counter, stopping at its limit 0x8CA; returns 1. */
+/* Adds the card value g_card_data[id].unk0C of each live actor the current player owns (skipping
+ * those with info bit 3 at 0x10) to that player's points, stopping at pointsBound; returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_4410D0_85(void) {
     if (g_battle_state.vars.side < 2) {
@@ -504,7 +504,8 @@ s32 script_op_nop_4410D0_101(void) {
     return 1;
 }
 
-/* Jumps through the table after the opcode by the attack flags' side bits (3-4). */
+/* Jumps through the 16-bit offset table at position 2 by the attack flags' side bits (3-4), the side
+ * of the target the attacker attacks from as battle_attack_side found it. */
 s32 script_op_4410D0_102(void) {
     return script_jump_table(g_attack.flags.side, 2);
 }

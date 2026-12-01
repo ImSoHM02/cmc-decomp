@@ -1491,7 +1491,9 @@ s32 script_op_jump_unless_free_parts(void) {
     return 1;
 }
 
-/* Jumps by op[0..1] when game flags 0x445.. do not read 2 and battle_items_any_within_value_limit returns 0. */
+/* Jumps by op[0..1] when no usable item has a value within the stage's value limit
+ * (battle_items_any_within_value_limit returns 0), except in game mode 2 (flags 0x445.. reading 2),
+ * where it never jumps; else steps over the 2 operand bytes. */
 s32 script_op_4594B0_76(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 

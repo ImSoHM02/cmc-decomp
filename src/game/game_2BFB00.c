@@ -521,8 +521,8 @@ s32 script_op_camera_stop(void) {
  *   (flag 0x200, camera_node_apply_screen_offset) with the two the other way round. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_shake);
 
-/* Script opcode: sets the vector at 0xB0 of the current node's g_cam_anims entry from three s16
- * operands; returns 1. Its use is unknown. */
+/* Script opcode: sets the offset at 0xB0 of the current node's g_cam_anims entry from three s16
+ * operands (w 0); cam_anim_base_matrix adds it to the base matrix's translation. Returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_415300_40(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -541,8 +541,8 @@ s32 script_op_415300_40(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_40);
 #endif
 
-/* Script opcode: sets the vector at 0xC0 of the current node's g_cam_anims entry from three s16
- * operands in thousandths; returns 1. Its use is unknown. */
+/* Script opcode: sets the angles at 0xC0 of the current node's g_cam_anims entry (pitch, yaw and
+ * roll in cam_anim_base_matrix) from three s16 operands in thousandths; returns 1. */
 #ifdef NON_MATCHING
 s32 script_op_415300_41(void) {
     u8 *op = g_script_data.code + g_script_data.pos;

@@ -640,8 +640,11 @@ s32 script_op_jump_on_thread(void) {
     return 1;
 }
 
-/* Steps the battle screen's start (D_0048FD90); the switch table is data the image keeps as
- * assembly. */
+/* Script opcode 30 (g_script_ops): restarts the game. Step 0 turns the sound effects off and the
+ * master volume to 0, steps 1-4 wait a frame each, step 5 sets g_script_data.unk71, and from then
+ * on it stalls (0x80): main leaves its loop when that byte is set, shuts down and reloads the
+ * game's own executable with LoadExecPS2("cdrom0:\SLUS_209.40;1"). The switch table is data the
+ * image keeps as assembly. */
 s32 func_002F6D40(void) {
     switch (g_script_data.step) {
     case 0:

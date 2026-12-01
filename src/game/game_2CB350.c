@@ -482,7 +482,8 @@ s32 script_op_board_slots_set_flags(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slots_set_flags);
 #endif
 
-/* Sets the board byte 0x46 to op[0]; what the byte does is not known yet. */
+/* Stores op[0] as g_board's next camera mode (0x46), which script_op_camera_mode_apply makes the
+ * current one: the board opcode's copy of script_op_camera_mode_store. Returns 1. */
 s32 script_op_415540_9(void) {
     g_board->nextCameraMode = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;

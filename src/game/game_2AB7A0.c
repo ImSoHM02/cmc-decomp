@@ -1425,8 +1425,9 @@ igRef<igActor> func_002AE880(RefArray *array) {
     return array->owner;
 }
 
-/* Searches the entry's root node for an igAttrSet through node_visit_tree with the callback
- * scene_node_set_depth_off and its data (the meaning of the search is not worked out). */
+/* Runs scene_node_set_depth_off over every igAttrSet under the entry's root (node_visit_tree):
+ * with `data` set each gets a disabled igDepthStateAttr, else their igDepthStateAttrs are
+ * removed. Returns node_visit_tree's result. */
 s32 func_002AE8B0(StageEntry *entry, s32 data) {
     return node_visit_tree(entry->root, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, data);
 }
