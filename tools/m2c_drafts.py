@@ -29,6 +29,11 @@ pointed at the function's labels. In a function without a switch table, `jr $reg
 is a tail call (through a vtable or a table of function pointers): it is drafted as
 `jalr $reg` plus a return, so read such a draft's call as `return f(...)`.
 
+With --context (build/m2c_context/context.c from tools/m2c_context.py) the drafts are typed
+by the project's headers and go to build/tools-shared/m2c-typed/; a function the context makes
+m2c fail on is drafted again without it (status `untyped`). --compare counts, per region, what
+the context changed against the untyped drafts (paired by address).
+
 Workers are separate processes in a job object that dies with this script.
 """
 import argparse
