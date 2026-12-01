@@ -38,12 +38,6 @@ extern s32 g_script_file_handle;
 s32 file_load_start(s32 dest, s32 table, u16 index);
 }
 
-/* Six angles in degrees, one per step of script_op_marked_actors_rotate_z, copied to the stack whole
- * (D_004158C0; game_3AC190 has the same shape for g_target_turn_angles). */
-typedef struct AngleTable {
-    f32 values[6];
-} AngleTable;
-
 /* The one-object view of three members of the attack's name block. */
 typedef struct UnkAttackNames {
     /* 0x0 */ u16 unk0;

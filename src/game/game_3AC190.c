@@ -67,10 +67,6 @@ extern UnkPanelFlags g_hit_sides;
 
 
 /* The six angles script_op_target_turn walks through, in degrees. */
-typedef struct AngleTable {
-    f32 v[6];
-} AngleTable;
-
 extern const AngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
@@ -652,7 +648,7 @@ s32 script_op_target_turn(void) {
     f32 x = src->x;
     rot.x = x;
     rot.y = y;
-    rot.z = (3.141592f * table.v[index]) / 180.0f;
+    rot.z = (3.141592f * table.values[index]) / 180.0f;
     rot.w = 1.0f;
     xform_turn_to_angles((CamNode *)actor, &rot, 0, 0);
     if (g_script_data.step == 5) {

@@ -60,6 +60,13 @@ typedef struct ScriptState {
     /* 0x98 */ u8 owner;
 } ScriptState;
 
+/* Six angles in degrees, one per step of a turning opcode, copied to the stack whole
+ * (g_target_turn_angles for script_op_target_turn, D_004158C0 for
+ * script_op_marked_actors_rotate_z). */
+typedef struct AngleTable {
+    f32 values[6];
+} AngleTable;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
