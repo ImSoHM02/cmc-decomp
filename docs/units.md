@@ -27,7 +27,7 @@ The executable has one merged, unnamed load section (`0x100000`–`0x46E800` in 
 
 ### Sony SDK
 
-The `sdk/sdk` unit holds these libraries in link order (lane sdknames1). The banners
+The `sdk/sdk` unit holds these libraries in link order (log: sdknames1). The banners
 `PsIIlib<name>27x0` sit in `.data` in the same order (graph `0x3FE1F0`, dma `0x3FE230`, ipu
 `0x3FE440`, kernl `0x3FE4C0`, cdvd `0x3FFBC0`, pad `0x401780`, sdr `0x4017C8`, mc `0x401808`;
 libkernl, libcdvd, libpad and libmc are the 2.7.1 builds). A cut is placed where the code that

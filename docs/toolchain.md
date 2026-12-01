@@ -458,7 +458,7 @@ An `extern "C"` symbol (and every symbol of a C unit) is named without its types
 - Hoisting `func_0014F610` into alchemy/igMemoryPool.h (29 game copies) and `g_frame_time` into game/clock.h (12) changed no code (decl1). `protocheck.py --hoist --add-include` puts the include after the unit's last `#include`, which can come after a guarded draft's first use (game_33D360: `undefined identifier` in the objdiff object only), and it added a second copy of the line to a header that already held it (game/clock.h).
 - An `s32` that holds a pointer can become `void *` in the struct, the definition and a caller's declaration without code change (game_2AFC10's `FileLoad.data` and `file_load_take`). log: decl1
 
-**Data words in splat 0.50.1 / spimdisasm 1.42.4 (lane relocscan1).** For a word in a data
+**Data words in splat 0.50.1 / spimdisasm 1.42.4 (log: relocscan1).** For a word in a data
 section, spimdisasm's section analysis (`MipsSectionData.analyze`) makes a new label for any
 value inside the program's address range that is not inside a function or a sized symbol, and
 the output (`MipsSymbolBase.getNthWordAsWords`) writes any word equal to a known symbol's address
