@@ -27,6 +27,17 @@ typedef struct RefArray {
     static void operator delete(void *object) { func_0014F780(object); }
 } RefArray;
 
+/* A job for the stage's loader thread: the owner posts it to the stage renderer's slot 0x60
+ * and stage_loader_job_run runs it there. `data` is the owner itself: 0 builds a StageEntry's
+ * scene, 1 tears a StageLink's entry down, 2 opens a Clip's file by name, 3 reads the Clip's
+ * infos and 4 releases the Clip's references at 0x04 and 0x08. A StageLink holds one at 0x0C,
+ * a StageEntry at 0x134 and a Clip at 0x30. */
+typedef struct StageJob {
+    /* 0x00 */ u8 type;
+    /* 0x01 */ char pad01[3];
+    /* 0x04 */ void *data;
+} StageJob;
+
 /* What a clip holds at 0x1C (Clip::ref1C): an object with a node list at 0x0C. */
 class UnkClipObj : public igObject {
 public:
@@ -53,9 +64,7 @@ public:
     /* 0x28 */ u16 wait;
     /* 0x2A */ char pad2A[2];
     /* 0x2C */ void *file; /* the opened memory file (clip_load_data) */
-    /* 0x30 */ u8 active; /* the render request: 2 = load (clip_load_data) */
-    /* 0x31 */ char pad31[3];
-    /* 0x34 */ Clip *self;
+    /* 0x30 */ StageJob job; /* its loader job: 2 opens the file (clip_load_data), 3 reads the infos (clip_poll_load) */
     /* 0x38 */ char name[0x10]; /* "mdl%08x" of the clip address */
     /* 0x48 */ RefArray *refs;
     /* 0x4C */ s32 unk4C;

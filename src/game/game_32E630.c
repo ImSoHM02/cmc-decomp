@@ -1009,9 +1009,9 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
     }
     clip->flags |= 4;
     if (clip->flags & 0x200) {
-        clip->active = 2;
-        clip->self = clip;
-        g_stage->renderer->vfunc60(&clip->active, 1);
+        clip->job.type = 2;
+        clip->job.data = clip;
+        g_stage->renderer->vfunc60(&clip->job, 1);
     } else {
         clip->file = func_001689F0(D_00470910, clip->name);
         clip_poll_load(clip);
@@ -1321,9 +1321,9 @@ u32 scene_is_built(StageEntry *scene) {
 s32 scene_queue_build(StageEntry *scene) {
     if (!(scene->flags & 0x20)) {
         scene->flags |= 8;
-        scene->active = 0;
-        scene->self = scene;
-        g_stage->renderer->vfunc60(&scene->active, 1);
+        scene->job.type = 0;
+        scene->job.data = scene;
+        g_stage->renderer->vfunc60(&scene->job, 1);
         return 0;
     }
     scene_build(scene);

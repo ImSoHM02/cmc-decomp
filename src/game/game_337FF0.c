@@ -1016,9 +1016,9 @@ extern "C" void *func_0033BCC0(void *obj, s32 flags) {
 
 /* Marks a request active and hands it to the stage renderer (slot 0x60). */
 void func_0033BD10(StageLink *request) {
-    request->active = 1;
-    request->self = request;
-    g_stage->renderer->vfunc60(&request->active, 1);
+    request->job.type = 1;
+    request->job.data = request;
+    g_stage->renderer->vfunc60(&request->job, 1);
 }
 
 extern "C" {
@@ -1052,26 +1052,6 @@ s32 request_destroy_owned(StageLink *req) {
     return 0;
 }
 
-/* A job the loader thread runs for the stage (stage_loader_job_run; view). */
-typedef struct UnkStageJob {
-    /* 0x00 */ u8 type;
-    /* 0x01 */ char pad01[3];
-    /* 0x04 */ void *data;
-} UnkStageJob;
-
-/* Jobs 2 and 4's data: a file opened by name, and two references (view). */
-typedef struct UnkFileJob {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ igObject *ref4;
-    /* 0x08 */ igObject *ref8;
-    /* 0x0C */ char pad0C[0x14];
-    /* 0x20 */ u32 flags;
-    /* 0x24 */ char pad24[8];
-    /* 0x2C */ void *file;
-    /* 0x30 */ char pad30[8];
-    /* 0x38 */ char name[1];
-} UnkFileJob;
-
 extern "C" {
 extern void *D_00470910;
 extern void *g_effect_list;
@@ -1081,12 +1061,12 @@ void clip_read_infos(s32 *out, void *data);
 void scene_teardown(StageEntry *entry);
 void scene_build(StageEntry *entry);
 void func_0033C050(void);
-void stage_loader_job_run(igResult *status, UnkStageJob *job);
+void stage_loader_job_run(igResult *status, StageJob *job);
 }
 
 /* The stage's loader-thread job callback (game_objects_create installs it): runs one job with the
  * stage marked busy (unk7618), then sets *status to D_0042B270 (D_0042B278 with no job). */
-void stage_loader_job_run(igResult *status, UnkStageJob *job) {
+void stage_loader_job_run(igResult *status, StageJob *job) {
     if (job == NULL) {
         func_0033C050();
         status->_code = D_0042B278._code;
@@ -1115,10 +1095,10 @@ void stage_loader_job_run(igResult *status, UnkStageJob *job) {
         break;
     }
     case 2: {
-        UnkFileJob *file = (UnkFileJob *)job->data;
+        Clip *clip = (Clip *)job->data;
 
-        file->file = func_001689F0(D_00470910, file->name);
-        file->flags |= 8;
+        clip->file = func_001689F0(D_00470910, clip->name);
+        clip->flags |= 8;
         break;
     }
     case 3: {
@@ -1128,26 +1108,11 @@ void stage_loader_job_run(igResult *status, UnkStageJob *job) {
         break;
     }
     case 4: {
-        UnkFileJob *file = (UnkFileJob *)job->data;
-        igObject *old;
+        Clip *clip = (Clip *)job->data;
 
-        old = file->ref8;
-        if (old != NULL) {
-            old->_refCount--;
-            if ((old->_refCount & 0x7FFFFF) == 0) {
-                ig_object_release(old);
-            }
-        }
-        file->ref8 = NULL;
-        old = file->ref4;
-        if (old != NULL) {
-            old->_refCount--;
-            if ((old->_refCount & 0x7FFFFF) == 0) {
-                ig_object_release(old);
-            }
-        }
-        file->ref4 = NULL;
-        file->flags |= 0x40;
+        clip->ref08 = NULL;
+        clip->ref04 = NULL;
+        clip->flags |= 0x40;
         break;
     }
     }
