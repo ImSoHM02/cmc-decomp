@@ -1606,6 +1606,10 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_003BC390` | `board_grid_build_mesh` | function | game/game_3B8680 | read20 | func_00361BA0(g_board->grids[0]): per cell of width x depth (16-byte cells, height 0xC x 1.25) a top and walls down to ... |
 | `func_003BC060` | `board_mesh_add_top` | function | game/game_3B8680 | read20 | board_grid_build_mesh: one call per cell (buf, x, z, height); writes its vertex data with D_00424BB0-B4 |
 | `func_003BBD10` | `board_mesh_add_wall` | function | game/game_3B8680 | read20 | board_grid_build_mesh: (buf, x, z, height, neighbour height, side 0/1) where the neighbour (0 past the edge) is lower ... |
+| `UnkActorBase.unk136` | `element` | field | - | renamefast1 | read10, read16: CardData.element; the leader record is read at 0x136 + 4 * element + tier (fieldren1's held row) |
+| `UnkActorBase.unk138` | `maxHp` | field | - | renamefast1 | read16: full HP; info->hp * 100 against op * unk138 (game_2DF9B0), left * 100 / unk138 (game_2E1850), hp * 0x1400 / ... |
+| `UnkActorBase.unk140` | `cost` | field | - | renamefast1 | read10: the card's cost (fieldren1's held row; game_34A070's tmp.stats.unk140 is its own view) |
+| `UnkActorBase.unk168` | `power` | field | - | renamefast1 | read16: the actor's attack power (the effect lists, actor_clamp_stats) |
 | `UnkActorInfo.unk18` | `effectFlags` | field | - | renamefast1 | read16: the timed effect at 0x16-0x1D, its kind; actor_element_bonus reads it as flags (element in bits 0-3, 0x40) |
 | `UnkActorInfo.unk1A` | `effectAmount` | field | - | renamefast1 | read16: the timed effect's amount |
 | `UnkActorInfo.unk1C` | `effectCounter` | field | - | renamefast1 | read16: the timed effect's counter |
@@ -3036,6 +3040,8 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `D_00419A40` | `g_card_model_fit` | data | data_416C18 | read44 | per-card model placement: a position at 0x02 (script_op_actor_move_card_pos), scale in hundredths at 0x08 and an offset ... |
 | `UnkCardRec277` | `CardModelFit` | type | - | read44 | the record of D_00419A40 (g_card_model_fit) |
 | `Board.unk44` | `boardNumber` | field | - | read45 | the board number, kept in the battle state at 0x146 (D_0048FF26); script_op_board_load_number |
+| `UnkActorBase.unk152` | `movePattern` | field | - | read46 | board_mark_move_range walks the move pattern indexed by this byte |
+| `UnkActorBase.unk153` | `attackPattern` | field | - | read46 | board_mark_attack_range walks the attack pattern indexed by this byte |
 | `func_002E7DF0` | `script_op_sound_test` | function | game/game_2E7D50 | read45 | g_script_ops 0xF5 (debug range): pad picks a kind 0-2 and a number, 0x4000 plays it through game_2FC0B0, 0x2000 stops |
 | `func_002E8AE0` | `script_op_actor_create_menu` | function | game/game_2E7D50 | read45 | g_script_ops 0xF8: dispatcher of jtbl_00415F00 (reset, pad input, script_op_actor_create) |
 | `script_op_415F00_0` | `script_op_actor_create_menu_reset` | function | game/game_2E7D50 | read45 | slot (register 4) to 0 at 32 or more, card id (5) to 0 at 0x115 or more, level 1, row 0 |
@@ -3706,6 +3712,7 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkUnitBlock.y` | `amplitude` | field | - | read7 | layer2d_draw_wave_unit: the factor of the sine (0x08); unit_wave_set_shape animates it |
 | `UnkUnitBlock.value` | `phase` | field | - | read7 | layer2d_draw_wave_unit: the sine's start angle (0x0C); unit_wave_set_phase animates it |
 | `D_005055C0` | `g_hit_grid` | data | data_46E620 | read40 | the HitGrid (fold16, hitarea.h; tested by hit_grid_test_point) script_op_hit_area_set makes (hit_area_init(1, 2, 8, 9)) ... |
+| `UnkActorBase.unk158` | `value` | field | - | read44 | the base of actor_card_price (scaled by the card's nibble, at most 999); battle_side_items_value sums it; the card-list ... |
 | `script_op_4157B0_11` | `script_op_parts_reset_starting_set` | function | game/game_2D2310 | bigname5 | clears every item slot (0x2D8), card record level and part record (0xF08), g_money = 1000, then with flag 0x461 (all ... |
 | `func_00363BD0` | `board_mark_effect_direction` | function | game/game_35A5E0 | bigname5 | cell flag 0x80 on the chosen direction cell D_004934EF/F0 and the in-range (0x40) cells chained behind it, stopping at ... |
 | `func_00364D60` | `board_effect_direction_update` | function | game/game_35A5E0 | bigname5 | clears cell flag 0x80 and runs board_mark_effect_direction passes 0 and 1 for a card of record kind 3 (the direction ... |
@@ -5415,6 +5422,16 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `__ct__10UnkFloat12Fv` | `__ct__9TransformFv` | function | game/game_2D2310 | typename21 | CXX; the out-of-line default constructor of Transform (empty, returns the object), called by __ct__9ActorBaseFv for ... |
 | `ActorInfo.unk0C` | `variantHp` | field | - | fieldname3 | CALLS; actor_set_card mode 1 fills it from Actor 0x13C (the HP of the element-variant stats, card record 0x116 + byte ... |
 | `ActorInfo.unk0E` | `cardHp` | field | - | fieldname3 | CALLS; actor_set_card modes 1 and 3, script_op_actor_cell_rule_apply and script_op_group_combo_apply fill it from Actor ... |
+| `ActorBase.unk13C` | `variantMaxHp` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores word 0x04 of card record 0x116 + the card's byte 0x11 here and copies it into maxHp ... |
+| `ActorBase.unk13E` | `cardMaxHp` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x160 (the card's word 0x04 scaled by level) here and into maxHp when info bit 3 of ... |
+| `ActorBase.unk142` | `attack` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x14A (the card's) or 0x146 (the variant's) here by info bit 3 of 0x10, both from ... |
+| `ActorBase.unk144` | `defense` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x14C (the card's) or 0x148 (the variant's) here by info bit 3 of 0x10, both from ... |
+| `ActorBase.unk148` | `variantDefense` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores word 0x08 of card record 0x116 + the card's byte 0x11 here ... |
+| `ActorBase.unk14A` | `cardAttack` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x162 here and into 0x142 when info bit 3 of 0x10 is clear ... |
+| `ActorBase.unk14C` | `cardDefense` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x164 here and into 0x144 when info bit 3 of 0x10 is clear ... |
+| `ActorBase.unk160` | `cardBaseHp` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores the card's word 0x04 here (scaled by level; the leader card 0x115 from its player's ... |
+| `ActorBase.unk162` | `cardBaseAttack` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores the card's word 0x06 here (scaled by level; the leader card from its player's ... |
+| `ActorBase.unk164` | `cardBaseDefense` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores the card's word 0x08 here (scaled by level; the leader card from its player's ... |
 | `CardData.unk04` | `hp` | field | - | fieldname3 | CALLS; actor_calc_base_stats starts the actor's 0x160 (into 0x13E and maxHp) from it, and 0x13C from the variant ... |
 | `CardData.unk06` | `attack` | field | - | fieldname3 | CALLS; actor_calc_base_stats starts the actor's 0x162 (into 0x14A and 0x142, the attack battle_attack_calc_at uses) ... |
 | `CardData.unk08` | `defense` | field | - | fieldname3 | CALLS; actor_calc_base_stats starts the actor's 0x164 (into 0x14C and 0x144) from it, and 0x148 from the variant ... |
@@ -5425,6 +5442,8 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkStickDevice` | `igController` | type | - | typename22 | CALLS; app_on_stick and pads_store_stick get the interface manager's controller (app_init installs the callbacks on ... |
 | `UnkSlotOwner` | `igController` | type | - | typename22 | CALLS; pad_on_button_down/up index g_pads with the u16 from slot 0x78, igController::getId, the same device as the ... |
 | `UnkEventWindow` | `igWindow` | type | - | typename22 | CALLS; the mouse event's window at 0x10: slot 0x78 (int *width, int *height) gives the size the handlers scale the ... |
+| `ActorBase.unk15A` | `gain` | field | - | fieldname4 | CALLS; actor_calc_base_stats fills it from the card record's halfword 0x0C scaled by level (then the tile and cell ... |
+| `ActorBase.unk15C` | `expGain` | field | - | fieldname4 | CALLS; actor_add_exp adds the experience a fight gives to it (at least 1, at most 100, 0 at level 9) ... |
 | `CardData.value` | `gain` | field | - | fieldname4 | CALLS; actor_calc_base_stats copies 0x0C into the actor's 0x15A (gain) and 0x0E into 0x158 (value), so the old name and ... |
 | `ActorInfo.unk12` | `scale` | field | - | fieldname4 | CALLS; the actor's model size in percent: actor_spawn and actor_set_card set 100 and give cur.scale x, y and z the ... |
 | `ActorInfo.unk16` | `effectCard` | field | - | fieldname4 | CALLS; the card record id of the timed effect: actor_effect_start stores its first argument here beside ... |

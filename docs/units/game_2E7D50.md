@@ -52,7 +52,7 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 - [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `MenuList`, `UnkBoardMode`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
-- [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkActorVec4`, `Transform`, `UnkPlaceF4`, `UnkFloat2`, `Flags8`, `UnkActorSkill`, `ActorStats`, `UnkPlacement`, `UnkPlacementEx`.
+- [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkActorVec4`, `Transform`, `UnkPlaceF4`, `UnkFloat2`, `Flags8`, `UnkActorSkill`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.

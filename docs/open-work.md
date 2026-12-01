@@ -26,10 +26,6 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 
 ## Field proposals still open
 
-### Actor
-- 0x136 -> `element`, handoff/read10.md:16 (open: offset not declared): Field proposals for other headers (include/game/actor.h, UnkActor): 0x136 `element` (the handbook
-- 0x140 -> `cost`, handoff/read10.md:17 (open: offset not declared): and Element_affinity), 0x140 `cost` (handbook, script_op_4594B0_13). 0x13E/0x142/0x144/0x15A and
-
 ### BattleMgr
 - `texts` -> `layouts`, handoff/fieldren1.md:9: - read8 `UnkBattleMgr.texts`/`texts2` roles (no names proposed; `texts` -> layouts would chain).
 
@@ -662,5 +658,5 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 ## Closed
 
 Symbol proposals: 39 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 7 open.
-Field proposals: 71 lines, 65 closed, 0 with a pending row, 6 open or to check.
+Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
 Open targets: 4039 mentions, 3279 closed (renamed or matched), 215 commented only, 545 open; 404 distinct functions still open.

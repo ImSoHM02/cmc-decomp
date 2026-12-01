@@ -224,7 +224,7 @@ Listed in `jtbl_00424590`. Calls in other units [`__ct__9ActorBaseFv`](game_2D23
 
 `0x3AD980`, 512 bytes, guarded (95.7%).
 
-Script opcode: marks wait entries for the actors whose element bit (1 << actor->stats.element) is in op[1] standing on a board cell whose id is op[2..3]: each such actor takes the next free entry (from where the last one left off), with its cell and the attack id op[0]; then sets bit 0 of g_hit_waits_active.
+Script opcode: marks wait entries for the actors whose element bit (1 << actor->element) is in op[1] standing on a board cell whose id is op[2..3]: each such actor takes the next free entry (from where the last one left off), with its cell and the attack id op[0]; then sets bit 0 of g_hit_waits_active.
 
 Listed in `jtbl_00424590`.
 

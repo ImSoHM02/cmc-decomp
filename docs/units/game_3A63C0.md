@@ -435,7 +435,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`__nw__FUi`](runtime.md#__nw__f
 
 ### `script_op_hit_area_test_current`
 
-`0x3AA6C0`, 320 bytes, guarded (89.3%).
+`0x3AA6C0`, 320 bytes, guarded (84.2%).
 
 Script step: queues sound command 0x9030085 when the hit area g_hit_grid exists, then waits (0x80) for the sound queue to empty; tests the current actor's snapped cell against the hit area (hit_grid_test_point) and plays sound D_0049C030 when it is inside. Returns 1 when done.
 
