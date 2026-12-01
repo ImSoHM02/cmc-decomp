@@ -158,7 +158,92 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_init);
 /* Takes a block of the size rounded up to the heap's alignment: at the top when it fits (packing
  * the slot table first when it is full), else in the first gap between used blocks; returns its
  * address, or 0 with g_heap_error set (1 no room, 2 table full, 5 past the end). */
+#ifdef NON_MATCHING
+extern "C" u8 *heap_alloc(BlockHeap *heap, u32 size) {
+    u32 need = heap->alignMask & (size + heap->alignAdd);
+    HeapBlock *slots;
+    HeapBlock *slot;
+    HeapBlock *block;
+    s32 last;
+    s32 i;
+    s32 j;
+    u8 *data;
+    HeapStats stats;
+
+    if (need == 0) {
+        return NULL;
+    }
+    last = heap->last;
+    if (last < 0) {
+        if ((u32)(heap->end - heap->base) >= need) {
+            heap->last = 0;
+            block = heap->slots;
+            block->data = heap->top;
+            block->size = need;
+            heap->top += need;
+            if (heap->top > heap->end) {
+                g_heap_error = 5;
+                return NULL;
+            }
+            return block->data;
+        }
+    } else if (heap->top + need <= heap->end) {
+        if (last + 1 >= heap->maxSlot && !heap_compact_slots(heap)) {
+            g_heap_error = 2;
+            return NULL;
+        }
+        heap->last++;
+        block = &heap->slots[heap->last];
+        block->data = heap->top;
+        block->size = need;
+        heap->top += need;
+        if (heap->top > heap->end) {
+            g_heap_error = 5;
+            return NULL;
+        }
+        return block->data;
+    } else {
+        slots = heap->slots;
+        for (i = 0; i < last; i++) {
+            slot = &slots[i];
+            if (slot->data == NULL) {
+                continue;
+            }
+            j = i + 1;
+            while (slots[j].data == NULL) {
+                j++;
+            }
+            if (slots[j].data < slot->data + slot->size + need) {
+                i = j - 1;
+                continue;
+            }
+            if (i + 1 != j) {
+                j = i + 1;
+            } else if (!heap_insert_slot(heap, j)) {
+                data = slot->data;
+                if (!heap_compact_slots(heap)) {
+                    g_heap_error = 2;
+                    return NULL;
+                }
+                i = heap_find_slot(heap, data);
+                j = i + 1;
+                if (!heap_insert_slot(heap, j)) {
+                    heap_get_stats(heap, &stats);
+                    g_heap_error = 2;
+                    return NULL;
+                }
+            }
+            slots[j].data = slots[i].data + slots[i].size;
+            slots[j].size = need;
+            return slots[j].data;
+        }
+    }
+    g_heap_error = 1;
+    return NULL;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", heap_alloc);
+#endif
 
 #ifdef NON_MATCHING
 /* Packs the used slots of the heap's slot table to its front, in order, and clears the rest;
