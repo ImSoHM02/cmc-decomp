@@ -259,7 +259,7 @@ Numbers as in MN 2 "Known compiler differences"; rows in HF cite them as `kind: 
 | 19 | original instruction kept after a branch-likely fill | open | 8 |
 | 20 | byte zero-extended to 64 bits | open | 19 |
 | 21 | `nop` after `mtc1` | open | 9 |
-| 22 | `mult1`/`div1` | closed by `p1`: every function checked gets the game's pipes. What is left in them is scheduling, among it a candidate new difference: the game and 2.3.3 put the two-operand `mult` of `/ 205` (the magic number) straight after the pipe-0 three-operand `mult` whose result it uses, then the sign `srl`; 2.3 puts the `srl` first (`colornode_get_color`, probe `o->r * c->r / 205`; log: cpatch14) | |
+| 22 | `mult1`/`div1` | closed by `p1`: every function checked gets the game's pipes. What is left in them is scheduling, among it a candidate new difference: the game and 2.3.3 put the two-operand `mult` of `/ 205` (the magic number) straight after the pipe-0 three-operand `mult` whose result it uses, then the sign `srl`; 2.3 puts the `srl` first (`colornode_get_color`). Smallest probe `a * b / 205`: 2.3.3 issues the three-operand `mult` first and the `srl` after `mfhi`, 2.3 issues `lui` first and the `srl` before the second `mult`; the same with or without the pass, so a scheduling priority, not part of this difference (log: cpatch14) | |
 | 24 | constant reused from a case compare's register | open | 5 |
 | 25 | 0.0f stored from the compare register | open | 3 |
 | 29, 30 | runtime: 16-bit destructor flag, exception-spec landing pad (section 6) | open | |
