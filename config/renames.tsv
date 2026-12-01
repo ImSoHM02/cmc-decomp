@@ -7122,3 +7122,12 @@ func_001DC5D0	ig_vec3f_lerp	function	avname21	REASONED; out = a + t * (b - a) on
 func_001DC620	ig_vec3f_transform_vector	function	avname21	REASONED; out = v times the matrix's upper 3x3, a direction transformed without the translation row
 func_001DD370	ig_vec4f_transform_vector	function	avname21	REASONED; out.xyz = v.xyz times the matrix's upper 3x3, w copied; the igVec4f form of ig_vec3f_transform_vector; the game turns direction vectors by actor and camera matrices through it
 func_001DD3F0	ig_vec4f_transform	function	avname21	REASONED; out = v times the whole 4x4 matrix (row vector, w included)
+func_0014F490	ig_calloc	function	avname21	REASONED; whole body g_default_mem_pool->allocZeroed(count, size), count * size zeroed bytes from the default pool; libc's calloc word as ig_realloc and ig_free take theirs
+func_0014F4C0	ig_calloc_aligned	function	avname21	REASONED; whole body g_default_mem_pool->allocZeroed(count, size, alignment), ig_calloc at an alignment
+func_0014F460	ig_malloc_aligned	function	avname21	REASONED; whole body g_default_mem_pool->alloc(size, alignment), size bytes at an alignment from the default pool (operator_new is the plain form)
+func_0015DB30	ig_meta_object_get_meta_field	function	avname21	META; the reflected igMetaObject::_metaFields; REASONED; whole body returns _metaFields->_data[index]; the style of ig_meta_object_get_children
+func_0015DB50	ig_meta_object_find_meta_field	function	avname21	META; the reflected igMetaObject::_metaFields and igMetaField::_fieldName; REASONED; the field of _metaFields whose _fieldName is name (func_0014CD10), NULL when none; callers pass names such as "_invarianceFunction"
+func_0015E070	ig_meta_object_get_meta_field_count	function	avname21	META; the reflected igMetaObject::_metaFields; REASONED; whole body returns _metaFields->_count
+func_001465F0	ig_float_meta_field_set_default_value	function	avname21	REASONED; whole body field->setDefaultValue(&value) with a float value (igMetaField 0x84 setDefaultValue)
+func_001B8B80	ig_psx2_multi_texture_ext_set_blending_state	function	avname21	META; the reflected igPsx2MultiTextureExt::_blendingState; REASONED; stores state in _blendingState, then sends the blend setting for unit 1 (func_001B8BD0)
+func_001B8B90	ig_psx2_multi_texture_ext_set_blending_function	function	avname21	META; the reflected _blendA, _blendB, _blendC, _blendD, _blendFIX of types BLENDING_FUNCTION_COLOR_PSX2 and BLENDING_FUNCTION_ALPHA_PSX2; REASONED; stores the five GS alpha-blend factors and sends them for unitID when _blendingState is on
