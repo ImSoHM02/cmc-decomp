@@ -27,7 +27,7 @@ typedef struct Image2DRect {
     /* 0x08 */ f32 top;
     /* 0x0C */ f32 right;
     /* 0x10 */ f32 left;
-    /* 0x14 */ u16 unk14;
+    /* 0x14 */ u16 unk14; /* only cleared (image2d_rect_reset) */
     /* 0x16 */ char pad16[2];
     /* 0x18 */ igVec4f corners[4];
     /* 0x58 */ u8 colors[4][4]; /* one RGBA per corner, reset to grey 0xCD with alpha 0x80 */
@@ -371,23 +371,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_blend_colors);
 
 #include "alchemy/igClut.h"
 
-/* A textured quad: four corners, a 0x10-byte block passed to vtx_write_textured_points_2d, its CLUT set. */
-typedef struct UnkClutQuad33D {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ char pad04[0x14];
-    /* 0x18 */ igVec4f corners[4];
-    /* 0x58 */ char unk58[0x10];
-    /* 0x68 */ Texture *cluts;
-} UnkClutQuad33D;
-
 extern "C" {
 void vtx_write_textured_points_2d(void *vertices, u16 start, f32 *uv, f32 *pos, void *arg4, s32 count, s32 arg6, f32 z);
 void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
-DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags);
+DrawCommand *image2d_rect_draw(Image2DRect *quad, s32 list, s32 index, s32 clut, u32 flags);
 }
 /* Draws a rectangle as a CLUT quad: four vertices, the CLUT picked by index, and a type-3 draw
  * command appended with scene_list_append. */
-DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags) {
+DrawCommand *image2d_rect_draw(Image2DRect *quad, s32 list, s32 index, s32 clut, u32 flags) {
     u16 start;
     f32 uv[8];
     f32 pos[8];
@@ -419,8 +410,8 @@ DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     uv[7] = 1.0f;
     pos[6] = quad->corners[3].x;
     pos[7] = quad->corners[3].y;
-    vtx_write_textured_points_2d(vertices, start, uv, pos, quad->unk58, 4, 1, quad->corners[0].z);
-    set = quad->cluts;
+    vtx_write_textured_points_2d(vertices, start, uv, pos, quad->colors, 4, 1, quad->corners[0].z);
+    set = quad->texture;
     if ((set->flags & 6) && clut >= 0 && clut < set->clutCount) {
         igObject *object = ((igObject **)set->cluts->_data)[clut];
         igClut *cast;
@@ -444,8 +435,8 @@ DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 cl
     cmd->firstVertex = start;
     cmd->primCount = 2;
     cmd->flags = flags & 0x60000000;
-    cmd->texture = quad->cluts->texture;
-    cmd->unk24 = quad->cluts->clutHandle;
+    cmd->texture = quad->texture->texture;
+    cmd->unk24 = quad->texture->clutHandle;
     scene_list_append(g_scene, list, cmd);
     return cmd;
 }
@@ -773,7 +764,7 @@ extern "C" void image2d_draw(Image2D *light) {
         i = 0;
         if (flags & 8) {
             for (off = 0; i < light->rectCount; i++) {
-                image2d_rect_draw((UnkClutQuad33D *)((u8 *)light->entries + off), light->level, light->key, light->unk3D, light->flags);
+                image2d_rect_draw((Image2DRect *)((u8 *)light->entries + off), light->level, light->key, light->unk3D, light->flags);
                 off += sizeof(Image2DRect);
             }
         }
@@ -1039,7 +1030,7 @@ extern "C" s32 image2d_bank_draw_quads(Image2DBankBase *rec) {
                     j = 0;
                     if (flags & 8) {
                         for (off = 0; j < drawn->rectCount; j++) {
-                            image2d_rect_draw((UnkClutQuad33D *)((u8 *)drawn->entries + off), drawn->level,
+                            image2d_rect_draw((Image2DRect *)((u8 *)drawn->entries + off), drawn->level,
                                           drawn->key, drawn->unk3D, drawn->flags);
                             off += sizeof(Image2DRect);
                         }

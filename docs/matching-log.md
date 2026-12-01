@@ -10195,3 +10195,7 @@ The score is 0-100: above about 60 the best match is usually a real sibling, und
 - script_op_stage_entry_menu: three more orders and initialisers, still 13 (op/dir swap).
 - script_op_points_panel: a `wide` local and `element` once, 283 words but a 0xC0 frame; draft unchanged.
 - script_op_entry_rotate: the axis step as an inline, same 218; draft unchanged.
+
+## typename18
+
+Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_number` and the two duplicate setter prototypes; its two `(u16)flag_get_number(0x445, 2)` tests are written `flag_get_number(0x445, 2) != 0` (byte-identical, toolchain.md). game_2E7D50 with flags.h differs only in `script_op_flag_change` and `script_op_flag_inc_dec_number` (both pass an `s32` flag unmasked); `u16` locals were worse, so its local `s32` forms stay.

@@ -110,6 +110,8 @@ s32 script_op_anim2d_free(void);
 
 /* Misses on the 0.0f register and two load orders (docs/hard-functions.md). */
 #ifdef NON_MATCHING
+/* A plain two-float vector passed by value; igVec2f, which has a copy constructor, compiles
+ * the calls and the body differently. */
 typedef struct UnkVec2f2B7 {
     f32 x, y;
 } UnkVec2f2B7;

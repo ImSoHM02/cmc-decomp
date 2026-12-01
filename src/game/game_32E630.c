@@ -136,7 +136,7 @@ f32 getTime__9AnimTrackFv(AnimTrack *track);
 f32 setSpeed__9AnimTrackFf(Track *track, f32 speed);
 void func_00331F30(AnimTrack *track);
 void func_001FECE0(igObject *anim);
-igObjectRef func_00332D20(Clip *clip);
+igRef<igSkeleton> func_00332D20(Clip *clip);
 s32 clip_tick(Clip *clip, s32);
 s32 clip_release(Clip *clip, s32);
 s32 clip_update(Clip *clip);
@@ -864,8 +864,8 @@ Clip::~Clip() {
 }
 
 /* Returns a new reference to the clip's object at 0x18 (actor_build_remap uses it). */
-igObjectRef func_00332D20(Clip *clip) {
-    return clip->ref18;
+igRef<igSkeleton> func_00332D20(Clip *clip) {
+    return clip->skeleton;
 }
 
 /* Starts a clip for an owner: stores the owner id at 0x24 and `flags | 1` at 0x20, with flag
@@ -893,7 +893,7 @@ s32 clip_release(Clip *clip, s32) {
         clip->ref0C = NULL;
         clip->ref10 = NULL;
         clip->ref14 = NULL;
-        clip->ref18 = NULL;
+        clip->skeleton = NULL;
         clip->ref1C = NULL;
         if (clip->refs != NULL) {
             delete clip->refs;

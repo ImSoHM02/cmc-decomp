@@ -5,6 +5,7 @@
 #include "alchemy/igObject.h"
 #include "alchemy/igAttrList.h"
 #include "alchemy/igActor.h"
+#include "alchemy/igSkeleton.h"
 #include "alchemy/igSkin.h"
 #include "game/color.h"
 
@@ -51,7 +52,7 @@ public:
     /* 0x0C */ igObjectRef ref0C;
     /* 0x10 */ igObjectRef ref10;
     /* 0x14 */ igObjectRef ref14;
-    /* 0x18 */ igObjectRef ref18; /* the animation database's first igSkeleton (clip_set_content) */
+    /* 0x18 */ igRef<igSkeleton> skeleton; /* the animation database's first igSkeleton (clip_set_content) */
     /* 0x1C */ igRef<igSkin> ref1C; /* the animation database's first skin (clip_set_content) */
     /* 0x20 */ u32 flags;
     /* 0x24 */ u32 owner;
