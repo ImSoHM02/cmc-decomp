@@ -85,7 +85,7 @@ void texture_free_clut_handles(Texture *set) {
                 func_001B3A40(context, set->clutHandles[i]);
             }
             if (set->clutHandles != NULL) {
-                func_0014F610(set->clutHandles);
+                ig_free_block(set->clutHandles);
             }
         }
         set->clutCount = 0;
@@ -865,7 +865,7 @@ Image2DBankBase::~Image2DBankBase() {
             }
         }
         if (usedBits != NULL) {
-            func_0014F610(usedBits);
+            ig_free_block(usedBits);
         }
     }
 }

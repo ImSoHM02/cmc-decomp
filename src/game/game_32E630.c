@@ -198,7 +198,7 @@ void anim_start(void *value, s32 offset, void *base, void *target, s32 type, u16
 /* The array's free: the null test is part of it (refarray_clear, refarray_set). */
 static inline void UnkRefArray_free(void *p) {
     if (p != NULL) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
 }
 
@@ -700,11 +700,11 @@ igObject *anim_track_create_anim(AnimTrack *track, s32 hierarchy, s32 animation)
     boneCount = holder->anim->_animHierarchy->getBoneCount();
     jointCount = holder->anim->_animHierarchy->getJointCount();
     if (holder->buf24 != NULL) {
-        func_0014F610(holder->buf24);
+        ig_free_block(holder->buf24);
         holder->buf24 = NULL;
     }
     if (holder->buf28 != NULL) {
-        func_0014F610(holder->buf28);
+        ig_free_block(holder->buf28);
         holder->buf28 = NULL;
     }
     func_0015B640(D_00473B30, holder, boneCount, g_default_mem_pool);

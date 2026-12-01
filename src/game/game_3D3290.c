@@ -116,7 +116,7 @@ void card_buffer_alloc(void) {
 void card_buffer_free(void) {
     if (g_card_buffer != NULL) {
         if (g_card_buffer != NULL) {
-            func_0014F610(g_card_buffer);
+            ig_free_block(g_card_buffer);
         }
         g_card_buffer = NULL;
     }

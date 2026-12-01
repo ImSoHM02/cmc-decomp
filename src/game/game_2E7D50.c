@@ -1690,7 +1690,7 @@ extern "C" s32 script_op_card_scan_files(void) {
             default:
                 pack = file_load_take(D_0049BB38);
                 if (pack != NULL) {
-                    func_0014F610(pack);
+                    ig_free_block(pack);
                 }
                 return 1;
             }
@@ -1700,7 +1700,7 @@ extern "C" s32 script_op_card_scan_files(void) {
         if (card_is_idle()) {
             pack = file_load_take(D_0049BB38);
             if (pack != NULL) {
-                func_0014F610(pack);
+                ig_free_block(pack);
             }
             return 1;
         }

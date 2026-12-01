@@ -248,10 +248,10 @@ s32 actor_switch_clip(StageEntry *actor, s32 value) {
             *slot = NULL;
         }
         if (actor->unkD4 != NULL) {
-            func_0014F610(actor->unkD4);
+            ig_free_block(actor->unkD4);
         }
         if (actor->unkD8 != NULL) {
-            func_0014F610(actor->unkD8);
+            ig_free_block(actor->unkD8);
         }
         actor->unkD4 = NULL;
         actor->unkD8 = NULL;
@@ -512,7 +512,7 @@ extern "C" s32 actor_build_remap(StageEntry *actor, const char **names, s32 coun
     s32 i;
 
     if (actor->remap != NULL) {
-        func_0014F610(actor->remap);
+        ig_free_block(actor->remap);
     }
     actor->remap = (u16 *)operator_new(count * 2);
     found = 0;
@@ -1117,10 +1117,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", shaderbuf_collect);
 void shaderbuf_free(ShaderBuffers *buffers) {
     if (buffers->count > 0) {
         if (buffers->data4 != NULL) {
-            func_0014F610(buffers->data4);
+            ig_free_block(buffers->data4);
         }
         if (buffers->data0 != NULL) {
-            func_0014F610(buffers->data0);
+            ig_free_block(buffers->data0);
         }
         buffers->unkC = 0;
         buffers->count = 0;

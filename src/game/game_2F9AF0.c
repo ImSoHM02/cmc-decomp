@@ -148,7 +148,7 @@ s32 script_op_msg_load_group(void) {
         key.value = (flag << 24) | (group << 16) | file;
         msg_group_load(g_battle_mgr->msgs, page, data, size, key);
         if (data != NULL) {
-            func_0014F610(data);
+            ig_free_block(data);
         }
         g_script_data.pos += 4;
         return 1;

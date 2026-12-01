@@ -295,7 +295,7 @@ s32 script_op_actors_spawn_from_file(void) {
 
         if (next == 0) {
             if (g_spawn_file != NULL) {
-                func_0014F610(g_spawn_file);
+                ig_free_block(g_spawn_file);
             }
             g_script_data.pos += 5;
             return 0x81;

@@ -1095,7 +1095,7 @@ void scene_draw_object_lists(Scene *scene) {
         scene->others[i] = NULL;
     }
     if (units) {
-        func_0014F610(units);
+        ig_free_block(units);
     }
 }
 

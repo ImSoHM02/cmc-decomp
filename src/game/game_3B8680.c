@@ -151,10 +151,10 @@ s32 file_queue_free(FileQueue *q) {
         return 0;
     }
     if (q->items != NULL) {
-        func_0014F610(q->items);
+        ig_free_block(q->items);
     }
     if (q->bufBlock != NULL) {
-        func_0014F610(q->bufBlock);
+        ig_free_block(q->bufBlock);
     }
     q->state = 0;
     q->loadedCount = 0;
@@ -408,7 +408,7 @@ s32 file_queue_grow(FileQueue *q) {
     }
     memset(items + q->capacity, 0, 0x800);
     if (q->items != NULL) {
-        func_0014F610(q->items);
+        ig_free_block(q->items);
     }
     q->items = items;
     q->capacity += 0x40;
@@ -1019,29 +1019,29 @@ MovieBuffers *movie_buffers_init(MovieBuffers *self) {
 MovieBuffers *movie_buffers_destroy(MovieBuffers *self, s32 flags) {
     if (self != NULL) {
         if (self->unk18 != NULL) {
-            func_0014F610(self->unk18);
+            ig_free_block(self->unk18);
         }
         self->unk18 = NULL;
         if (self->unk20 != NULL) {
-            func_0014F610(self->unk20);
+            ig_free_block(self->unk20);
         }
         self->unk20 = NULL;
         if (self->unk44 != NULL) {
-            func_0014F610(self->unk44);
+            ig_free_block(self->unk44);
         }
         self->unk44 = NULL;
         if (self->unk24 != NULL) {
-            func_0014F610(self->unk24);
+            ig_free_block(self->unk24);
         }
         self->unk24 = NULL;
         if (self->unk2C != NULL) {
-            func_0014F610(self->unk2C);
+            ig_free_block(self->unk2C);
         }
         self->unk2C = NULL;
         func_00289DA8(self->audio);
         self->audio = NULL;
         if (self->unk3C != NULL) {
-            func_0014F610(self->unk3C);
+            ig_free_block(self->unk3C);
         }
         self->unk3C = NULL;
         func_00289DA8(self->zero);

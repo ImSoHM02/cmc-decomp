@@ -48,7 +48,7 @@ Game headers it includes:
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkFloat12`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 
 ## Globals
@@ -243,7 +243,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`cam_
 
 Debug cell editor, apparently for heights: marks a rectangle of cells with the cursor and raises them through board_marked_cells_raise; the overlays are rebuilt as it goes. Not read in full.
 
-Listed in `jtbl_00415F10`. Calls in other units [`__register_global_object`](runtime.md#__register_global_object), `operator_new` (Alchemy), `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles) and 20 more.
+Listed in `jtbl_00415F10`. Calls in other units [`__register_global_object`](runtime.md#__register_global_object), `operator_new` (Alchemy), `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles) and 20 more.
 
 ### `script_op_edit_cell_ids`
 
@@ -543,7 +543,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`flag_test`](game_317E20.md#fla
 
 NonMatching (docs/hard-functions.md): step 5's register choice. Battle opcode: loads the card pack, runs card commands 2 and 6, formats an unformatted card file (error 6), then reads the 27 card files three records at a time into the save image's 0x50-byte entries.
 
-Listed in `jtbl_00415F80`. Calls in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`card_save_reset`](game_3D3290.md#card_save_reset), [`card_sum_write`](game_3D3290.md#card_sum_write) and 4 more.
+Listed in `jtbl_00415F80`. Calls in other units `ig_free_block` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`card_save_reset`](game_3D3290.md#card_save_reset), [`card_sum_write`](game_3D3290.md#card_sum_write) and 4 more.
 
 ### `script_op_card_read_save`
 

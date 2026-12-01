@@ -50,7 +50,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 
@@ -72,7 +72,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 Sets (`on`) or clears in `*mask` the bit of each actor standing on one of the cells listed in `cells` (x, y byte pairs ended by 0xFF 0xFF), using a scratch grid of the board's size; setting takes only the actors with flag bit 0.
 
-Called from 2 functions in other units (game_385700). Calls in other units `func_0014F610` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
+Called from 2 functions in other units (game_385700). Calls in other units `ig_free_block` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
 
 ### `actor_mask_rect`
 
@@ -136,7 +136,7 @@ Called from 2 functions in other units (game_37E970, game_38B320).
 
 Frees the sort table's entry and order tables.
 
-Called from 8 functions in other units (game_2D2310, game_37E970, game_385700, game_38B320 and 1 more). Calls in other units `func_0014F610` (Alchemy).
+Called from 8 functions in other units (game_2D2310, game_37E970, game_385700, game_38B320 and 1 more). Calls in other units `ig_free_block` (Alchemy).
 
 ### `vec3_plane_distance`
 

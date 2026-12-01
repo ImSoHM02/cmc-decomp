@@ -378,7 +378,7 @@ extern "C" void camera_node_free_points(CamNode *strip) {
     if (strip->points) {
         anim_stop_in_range(strip->points, &strip->points[strip->count]);
         if (strip->points) {
-            func_0014F610(strip->points);
+            ig_free_block(strip->points);
         }
         strip->points = NULL;
         strip->count = 0;

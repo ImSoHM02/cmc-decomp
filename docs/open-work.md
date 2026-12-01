@@ -161,7 +161,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00164260` 68 B, commented; alch190, aread10; handoff/aread10.md:7
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
-### alchemy/alchemy_1911B0 (25, 21412 bytes)
+### alchemy/alchemy_1911B0 (24, 20868 bytes)
 - `func_001C1120` 5256 B, commented; aread11, ruling rename46; docs/rulings.md:621
 - `vfuncEC__20igVertexArray2HelperFiibii` 3944 B, 99.2%; rename40; handoff/rename40.md:20
 - `vfunc90__7igImageFP7igImageb` 1908 B, commented; alch19; handoff/alch19.md:15
@@ -172,7 +172,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_001A7940` 696 B, commented; aread7; handoff/aread7.md:8
 - `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` 684 B, 97.5%; alch19; handoff/alch19.md:19
 - `func_001BEC20` 580 B, 99.7%; alch206, alch207, alch208, alch212; handoff/alch212.md:25
-- `vfunc4C__16igVertexArray1_1FP12igMetaObject` 544 B, 90.6%; alch19; handoff/alch19.md:18
 - `vfunc74__15igVisualContextFv` 424 B, 99.0%; asweep1, igref3; handoff/igref3.md:21
 - `func_001A7C10` 396 B, commented; aread7; handoff/aread7.md:8
 - `func_001C9140` 252 B, 95.4%; alchsmall, aread7; handoff/aread7.md:8
@@ -604,7 +603,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/read23.md:15: - `board.h` `UnkBoardColor` -> `BoardColor` (RGBA bytes, four per quad).
 - handoff/read23.md:17: - Data `D_00416570`/`D_00416579`/`D_0041658A`: glyph widths of the digit texture rows (split pieces of one table).
 - handoff/read24.md:19: `value` here; rename it to match when script.h's lane takes it.
-- handoff/read25.md:12: Doubt: `UnkOwner` and `UnkListOwner` are the same igAttrSet view; only `UnkListOwner` has a type row (`AttrSetView`); merging them is a code change for a later lane.
 - handoff/read30.md:16: - Globals shared with other units, left for their lanes: `D_004933B0` (slot list), `D_004934ED` (list sort key 0-4).
 - handoff/read31.md:10: - Data: `D_00509844`-`D_0050984A` (four AI percentages, 100 by default, 0-200 in script_op_415E80_9), `D_005098F0`-`D_005098F2` (AI's chosen target and cell), `D_0048FDD0` (tuning-screen row).
 - handoff/read33.md:14: - `unk00` pageCount (count / rows rounded up), `unk02` count, `unk04` rows, `unk06` columns, `unk07` rowsPerColumn (rows / columns rounded up), `unk0A` cursor, `unk0E` scroll, `unk18`/`unk1A` x/y, `unk1C` color, `unk6C` ...
@@ -639,4 +637,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4013 mentions, 3268 closed (renamed or matched), 221 commented only, 524 open; 395 distinct functions still open.
+Open targets: 4013 mentions, 3269 closed (renamed or matched), 221 commented only, 523 open; 394 distinct functions still open.

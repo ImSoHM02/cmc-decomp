@@ -365,13 +365,13 @@ Called from 1 function in other units (game_2CB350).
 
 Starts loading file `index` of archive table `table` into `dest` (NULL: a new block): takes a free load slot of the 64, searching from D_004877DC, and returns its handle, -1 when none is free (handbook 13.1).
 
-Called from 33 functions in other units (game_2AB7A0, game_2B7750, game_2BB7A0, game_2C3500 and 14 more). Calls in other units `func_0014F610` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
+Called from 33 functions in other units (game_2AB7A0, game_2B7750, game_2BB7A0, game_2C3500 and 14 more). Calls in other units `ig_free_block` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
 
 ### `file_loads_update`
 
 `0x2B1B10`, 912 bytes, guarded (69.5%); no comment yet.
 
-Called from 1 function in other units (game_2B2C00). Calls [`file_decompress`](#file_decompress); in other units `func_0014F610` (Alchemy).
+Called from 1 function in other units (game_2B2C00). Calls [`file_decompress`](#file_decompress); in other units `ig_free_block` (Alchemy).
 
 ### `file_load_take`
 

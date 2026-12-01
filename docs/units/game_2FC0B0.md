@@ -546,7 +546,7 @@ Sound command kind 0x00 (entry 0 of g_snd_cmd_handlers; the song opcodes queue i
 
 - 4: once loaded, frees the file, takes g_snd_buffer back and drops the command.
 
-Listed in `g_snd_cmd_handlers`. Calls [`snd_load_queue_add`](#snd_load_queue_add), [`snd_channel_free`](#snd_channel_free); in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done).
+Listed in `g_snd_cmd_handlers`. Calls [`snd_load_queue_add`](#snd_load_queue_add), [`snd_channel_free`](#snd_channel_free); in other units `ig_free_block` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done).
 
 ### `snd_driver_song_play`
 

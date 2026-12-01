@@ -1137,7 +1137,7 @@ extern "C" s32 script_op_entry_load(void) {
                                              (u8 *)g_script_data.regs[6].w, size, &g_script_data.regs[5].w);
         if (g_script_data.regs[7].w == -1) {
             if ((void *)g_script_data.regs[6].w != NULL) {
-                func_0014F610((void *)g_script_data.regs[6].w);
+                ig_free_block((void *)g_script_data.regs[6].w);
             }
             g_script_data.pos += 5;
             return 1;
@@ -1273,7 +1273,7 @@ extern "C" s32 script_op_markers_load(void) {
     case 4:
         g_board_marker.flags |= 0x20;
         if (g_markers_file != NULL) {
-            func_0014F610(g_markers_file);
+            ig_free_block(g_markers_file);
         }
         g_script_data.pos += 1;
         return 1;

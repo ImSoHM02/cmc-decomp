@@ -538,7 +538,7 @@ s32 memfile_free(Stage *stage, const char *name) {
                 file->name[0] = 0;
                 if (g_memory_files[i].data) {
                     if (g_memory_files[i].data) {
-                        func_0014F610(g_memory_files[i].data);
+                        ig_free_block(g_memory_files[i].data);
                     }
                 }
                 file->name[0] = 0;
@@ -555,7 +555,7 @@ s32 memfile_close(Stage *stage, s32 index, s32 free) {
         if (g_memory_files[index].loaded) {
             if (free) {
                 if (g_memory_files[index].data) {
-                    func_0014F610(g_memory_files[index].data);
+                    ig_free_block(g_memory_files[index].data);
                 }
                 g_memory_files[index].data = NULL;
             }
@@ -1956,7 +1956,7 @@ extern "C" MemFile *func_002AFB80(MemFile *file, s32 flags) {
             file->name[0] = 0;
             if (file->data) {
                 if (file->data) {
-                    func_0014F610(file->data);
+                    ig_free_block(file->data);
                 }
             }
             file->name[0] = 0;

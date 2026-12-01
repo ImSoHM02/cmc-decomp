@@ -191,7 +191,7 @@ extern "C" void* func_001A8930(igVertexArray2* array, int kind, int index);
 extern "C" int func_00244E80(unsigned char* buffer, unsigned char* header);
 extern "C" void* func_00244D90(int handle);
 extern "C" igVisualContext* func_001AFDC0();
-extern "C" void func_0014F610(void* data);
+extern "C" void ig_free_block(void* data);
 extern "C" void func_001A19B0(igImage* image);
 extern "C" void* func_00160CD0(void* owner, void* data, int size, int align); /* hand: resizes owner-pool memory */
 extern "C" bool func_001A33F0(IG_GFX_TEXTURE_FORMAT format);
@@ -274,7 +274,7 @@ extern "C" bool D_0046EA08;
 extern "C" char D_004353A0[];
 extern "C" char D_004353C0[];
 extern "C" char D_00435410[];
-extern "C" void* func_0014F600(void* block, size_t size);
+extern "C" void* ig_realloc_block(void* block, size_t size);
 extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
 extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
 extern "C" bool D_0046EA0C;
@@ -5440,7 +5440,7 @@ void igImage::copy(igImage* other, bool flag) {
     _bitsIdx = other->_bitsIdx;
     _bitsDepth = other->_bitsDepth;
     if (_pImage && _localImage) {
-        func_0014F610(_pImage);
+        ig_free_block(_pImage);
     }
     _pImage = NULL;
     if (_pClut._ptr) {
@@ -5610,7 +5610,7 @@ void igImage::vfunc5C(int width, int height, igImage* source) {
         func_00160D80(this, srcRow);
     }
     if (_pImage && _localImage) {
-        func_0014F610(_pImage);
+        ig_free_block(_pImage);
     }
     _pImage = image;
     _localImage = true;
@@ -5671,7 +5671,7 @@ extern "C" bool func_001A0950(igImage* image, int format, igImage* source) {
     igImageConvertFunc func = convert->vfunc58(source->_order, source->_pfmt, (IG_GFX_TEXTURE_FORMAT)format, image->_px, image->_py);
     if (source != image) {
         if (image->_pImage && image->_localImage) {
-            func_0014F610(image->_pImage);
+            ig_free_block(image->_pImage);
         }
         image->_pImage = NULL;
         if (image->_pClut._ptr) {
@@ -5723,7 +5723,7 @@ extern "C" bool func_001A0950(igImage* image, int format, igImage* source) {
         }
     }
     if (image->_pImage && image->_localImage) {
-        func_0014F610(image->_pImage);
+        ig_free_block(image->_pImage);
     }
     image->_pImage = data;
     image->_localImage = true;
@@ -5734,7 +5734,7 @@ extern "C" bool func_001A0950(igImage* image, int format, igImage* source) {
         func_001A27B0(image, (IG_GFX_TEXTURE_FORMAT)format, image->_px, image->_py, &swizzledSize, &swizzledDepth, &swizzledBytesPerRow);
         unsigned char* swizzled = (unsigned char*)func_00160BE0(image, swizzledSize, 0x80);
         func_001A3C90(image, swizzled);
-        func_0014F610(image->_pImage);
+        ig_free_block(image->_pImage);
         image->_pImage = swizzled;
     }
     if (image->_pClut != clut) {
@@ -5806,7 +5806,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc90__7igImageFP7igIma
    rederives its description. */
 void igImage::vfunc64(unsigned char* image, int size) {
     if (_pImage && _localImage) {
-        func_0014F610(_pImage);
+        ig_free_block(_pImage);
     }
     _pImage = image;
     _localImage = false;
@@ -5867,7 +5867,7 @@ extern "C" void func_001A19B0(igImage* image) {
    that size, freeing the old local one. */
 void igImage::allocImage() {
     if (_pImage && _localImage) {
-        func_0014F610(_pImage);
+        ig_free_block(_pImage);
         _pImage = NULL;
     }
     func_001A19B0(this);
@@ -6025,7 +6025,7 @@ extern "C" bool func_001A2180(igImage* image, igFile* file) {
     unsigned int bitsBlu;
     unsigned int bitsAlpha;
     unsigned int bitsDepth;
-    if (image->vfunc98(file) == false) {
+    if (image->readRaw(file) == false) {
         file->read(&image->_imageSize, 4, 1);
         file->read(&image->_px, 4, 1);
         file->read(&image->_py, 4, 1);
@@ -6063,7 +6063,7 @@ extern "C" bool func_001A2180(igImage* image, igFile* file) {
 }
 
 /* Returns false in the base class. */
-bool igImage::vfunc98(igFile* file) {
+bool igImage::readRaw(igFile* file) {
     return false;
 }
 
@@ -6072,7 +6072,7 @@ bool igImage::vfunc98(igFile* file) {
    image formats by their magic (either byte order), through vfuncA8 or func_001A2180. */
 bool igImage::load(const char* name) {
     if (_pImage && _localImage) {
-        func_0014F610(_pImage);
+        ig_free_block(_pImage);
     }
     _pImage = NULL;
     _bitsInt = 0;
@@ -6129,7 +6129,7 @@ bool igImage::loadFile(const char* name) {
 }
 
 /* Returns 0 in the base class. */
-int igImage::vfunc9C(igFile* file) {
+int igImage::writeRaw(igFile* file) {
     return 0;
 }
 
@@ -6139,7 +6139,7 @@ void igImage::destruct() {
         func_00160D80(this, _pName);
     }
     if (_pImage && _localImage) {
-        func_0014F610(_pImage);
+        ig_free_block(_pImage);
         _pImage = NULL;
     }
 }
@@ -6580,7 +6580,7 @@ extern "C" void func_001A3580(igImage* image) {
             }
             dest += image->_bytesPerRow - rowBytes;
         }
-        func_0014F610(image->_pImage);
+        ig_free_block(image->_pImage);
         image->_pImage = data;
     }
 }
@@ -6690,7 +6690,7 @@ extern "C" void func_001A3980(igImage* image, unsigned char* pixels, IG_GFX_TEXT
         image->_localImage = true;
         func_001A19B0(image);
     }
-    image->vfunc4C(igImage::_Meta);
+    image->convertFromAbstractProxy(igImage::_Meta);
 }
 
 /* Sets an image's size and format and takes its pixels: copies them unless they already are
@@ -7013,7 +7013,7 @@ int igIndexArray::reconfigure(unsigned int numIndices, unsigned int usageFlags, 
                 dst[i] = old16[i];
             }
         }
-        func_0014F610(old16);
+        ig_free_block(old16);
     } else {
         if (dataSize == IG_GFX_INDEX_SIZE_32_BIT) {
             memcpy(_indexData, old32, count * 4);
@@ -7023,7 +7023,7 @@ int igIndexArray::reconfigure(unsigned int numIndices, unsigned int usageFlags, 
                 dst[i] = old32[i];
             }
         }
-        func_0014F610(old32);
+        ig_free_block(old32);
     }
     vfunc88();
     return result;
@@ -7471,7 +7471,7 @@ unsigned int igParticleArray::getMaxNum() {
    extension. */
 void igParticleArray::destruct() {
     if (_particleArray) {
-        func_0014F610(_particleArray);
+        ig_free_block(_particleArray);
     }
     _particleArray = NULL;
     igPointSpriteExt* ext = _pointSpriteInterface;
@@ -7563,7 +7563,7 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
     if (units) {
         bytes = units * (count * 24);
         if (_vertexArray->_vdata[15] != NULL) {
-            func_0014F610(_vertexArray->_vdata[15]);
+            ig_free_block(_vertexArray->_vdata[15]);
             size -= bytes;
             _vertexArray->_vdata[15] = NULL;
         }
@@ -7923,7 +7923,7 @@ extern "C" void func_001A6FA0(igPointSpriteExt* ext, int index, igVec2f size) {
 }
 
 /* Nothing to convert from older versions. */
-void igPrimLengthArray1_1::vfunc4C(igMetaObject* meta) {
+void igPrimLengthArray1_1::convertFromAbstractProxy(igMetaObject* meta) {
 }
 
 /* Clears the seven words of a 0x1C-byte record and returns it (callers: igGeometryAttr1_5 slots
@@ -8028,7 +8028,7 @@ void igVertexArray1_1::vfunc54(unsigned int flags, int count, int access, igVisu
 #ifdef NON_MATCHING
 /* Converts an old vertex type to the 1.1 format: the blend weights and indices move from their
    own per-weight arrays (_vdata[3..6], _vdata[7..10]) into one interleaved array each. */
-void igVertexArray1_1::vfunc4C(igMetaObject* meta) {
+void igVertexArray1_1::convertFromAbstractProxy(igMetaObject* meta) {
     unsigned int format;
     func_001A75C0(&format, _vtype);
     _vertexFormat = format;
@@ -8046,7 +8046,7 @@ void igVertexArray1_1::vfunc4C(igMetaObject* meta) {
             for (unsigned int j = 0; j < numVerts; j++) {
                 _blendWeights[i + weights * j] = src[j];
             }
-            func_0014F610(src);
+            ig_free_block(src);
             _vdata[k] = NULL;
         }
     }
@@ -8059,13 +8059,13 @@ void igVertexArray1_1::vfunc4C(igMetaObject* meta) {
             for (unsigned int j = 0; j < numVerts; j++) {
                 _blendIndices[i + indices * j] = src[j];
             }
-            func_0014F610(src);
+            ig_free_block(src);
             _vdata[k] = NULL;
         }
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc4C__16igVertexArray1_1FP12igMetaObject);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", convertFromAbstractProxy__16igVertexArray1_1FP12igMetaObject);
 #endif
 
 /* Empty. */
@@ -8171,10 +8171,10 @@ int igVertexArray1_1::reconfigure(unsigned int* format, int count, int access, i
         func_001A7020(array, i, this, i, &common);
     }
     array->normalizeBlendWeights();
-    array->vfunc48(_Meta);
-    vfunc48(_Meta);
+    array->convertToWriteProxy(_Meta);
+    convertToWriteProxy(_Meta);
     func_001A7C10(this);
-    func_0014F610(_vdata);
+    ig_free_block(_vdata);
     _numVerts = count;
     _vdata = array->_vdata;
     _blendWeights = array->_blendWeights;
@@ -8188,7 +8188,7 @@ int igVertexArray1_1::reconfigure(unsigned int* format, int count, int access, i
     array->_blendIndices = NULL;
     array->_blendIndex = 0;
     array->_vertexFormat = 0;
-    vfunc4C(_Meta);
+    convertFromAbstractProxy(_Meta);
     vfuncE4();
     return result;
 }
@@ -8253,11 +8253,11 @@ igVec3f* igVertexArray1_1::getTangentPointer(int index) {
 void igVertexArray1_1::vfuncE8() {
     void**& vdata = _vdata;
     if (vdata[16]) {
-        func_0014F610(vdata[16]);
+        ig_free_block(vdata[16]);
         vdata[16] = NULL;
     }
     if (vdata[15]) {
-        func_0014F610(vdata[15]);
+        ig_free_block(vdata[15]);
         vdata[15] = NULL;
     }
 }
@@ -8280,11 +8280,11 @@ int igVertexArray1_1::vfuncF0() {
 void igVertexArray1_1::vfuncEC() {
     void**& vdata = _vdata;
     if (vdata[17]) {
-        func_0014F610(vdata[17]);
+        ig_free_block(vdata[17]);
         vdata[17] = NULL;
     }
     if (vdata[18]) {
-        func_0014F610(vdata[18]);
+        ig_free_block(vdata[18]);
         vdata[18] = NULL;
     }
 }
@@ -9998,7 +9998,7 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
                 n[2] *= scale;
                 copy->setNormal(i, &n);
             }
-            func_0014F610(normalMatrices);
+            ig_free_block(normalMatrices);
         }
         return copy;
     }
@@ -10593,7 +10593,7 @@ bool igFileImagePng::load(const char* name) {
     int rowBufferSize;
     igImageConvertFunc conv;
     if (_pImage && _localImage) {
-        func_0014F610(_pImage);
+        ig_free_block(_pImage);
     }
     _pImage = NULL;
     _file = igFile::instantiateFromPool(func_00160E30(this));
@@ -11182,7 +11182,7 @@ bool igTgaLoader::vfunc54(igStringObj* path, igImage* image) {
             top += bytesPerRow;
             bottom -= bytesPerRow;
         }
-        func_0014F610(tmp);
+        ig_free_block(tmp);
     }
     func_001A4260(this, image, data);
     func_001A3A70(image, data, texFormat, width, height);
@@ -11246,8 +11246,8 @@ extern "C" void func_001B2270(igPsx2VisualContext* context, int keep) {
     if (!keep) {
         igPsx2BufList* list = (igPsx2BufList*)context->_pBufList;
         if (list) {
-            func_0014F610(list->_data);
-            func_0014F610(list->_active);
+            ig_free_block(list->_data);
+            ig_free_block(list->_active);
             ig_free(list);
         }
         context->_pBufList = NULL;
@@ -11266,7 +11266,7 @@ extern "C" char D_00436A80[];
 int igPsx2VisualContext::createRenderDestination(igRenderDestinationFormat* format) {
     igPsx2BufList* list = (igPsx2BufList*)_pBufList;
     if (list->_activeCount <= 0) {
-        list->_data = (igPsx2BufEntry*)func_0014F600(list->_data, (list->_count + 4) * sizeof(igPsx2BufEntry));
+        list->_data = (igPsx2BufEntry*)ig_realloc_block(list->_data, (list->_count + 4) * sizeof(igPsx2BufEntry));
         memset(list->at(list->_count), 0, 4 * sizeof(igPsx2BufEntry));
         IG_REPORT_WARNING(D_0046EA04, D_00436A80, D_004353A0, list->_count);
         if (list->_activeCapacity < 4) {
@@ -11720,8 +11720,8 @@ extern "C" void func_001B3950(igPsx2VisualContext* context, int arg) {
     if (arg == 0) {
         igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
         if (list != NULL) {
-            func_0014F610(list->_data);
-            func_0014F610(list->_free);
+            ig_free_block(list->_data);
+            ig_free_block(list->_free);
             ig_free(list);
         }
         context->_pClutList = NULL;
@@ -11738,7 +11738,7 @@ extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle) {
         }
         slot->_04 = NULL;
         if (slot->_10 != NULL) {
-            func_0014F610(slot->_10);
+            ig_free_block(slot->_10);
         }
         list = (igPsx2ClutList*)context->_pClutList;
         if (handle < list->_count && handle >= 0) {
@@ -11760,7 +11760,7 @@ extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int swizzle
     }
     igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
     if (list->_freeCount <= 0) {
-        list->_data = (igPsx2ClutSlot*)func_0014F600(list->_data, (list->_count + 4) * sizeof(igPsx2ClutSlot));
+        list->_data = (igPsx2ClutSlot*)ig_realloc_block(list->_data, (list->_count + 4) * sizeof(igPsx2ClutSlot));
         memset(list->at(list->_count), 0, 4 * sizeof(igPsx2ClutSlot));
         IG_REPORT_WARNING(D_0046EA0C, D_00436A50, D_004353F0, list->_count);
         if (list->_freeCapacity < 4) {
@@ -11961,7 +11961,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", setUp__19igPsx2VisualCont
    the display when it is open, then runs the base teardown. */
 void igPsx2VisualContext::tearDown() {
     if (_inverseTranspose) {
-        func_0014F610(_inverseTranspose);
+        ig_free_block(_inverseTranspose);
         _inverseTranspose = NULL;
     }
     func_001B2270(this, 0);
@@ -12330,8 +12330,8 @@ extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
     if (!keep) {
         Ps2DListTable* table = (Ps2DListTable*)context->_pDLists;
         if (table) {
-            func_0014F610(table->_entries);
-            func_0014F610(table->_free);
+            ig_free_block(table->_entries);
+            ig_free_block(table->_free);
             ig_free(table);
         }
         context->_pDLists = NULL;
@@ -12342,7 +12342,7 @@ extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
 int igPsx2VisualContext::createRenderList() {
     Ps2DListTable* table = (Ps2DListTable*)_pDLists;
     if (table->_freeCount <= 0) {
-        table->_entries = (Ps2DListEntry**)func_0014F600(table->_entries, (table->_count + 4) * sizeof(Ps2DListEntry*));
+        table->_entries = (Ps2DListEntry**)ig_realloc_block(table->_entries, (table->_count + 4) * sizeof(Ps2DListEntry*));
         memset(table->_entries + table->_count, 0, 4 * sizeof(Ps2DListEntry*));
         IG_REPORT_WARNING(D_0046EA14, D_00436A20, D_00435450, table->_count);
         if (table->_freeCapacity < 4) {
@@ -12909,7 +12909,7 @@ void igPsx2DecalExt::vfunc70(unsigned int offset) {
 
 /* Undoes the GS-side changes of slot 0x4C: the alpha scaling (func_001A37D0) and, for channel
    order 0x66, the channel swap (slot 0x80). */
-void igPsx2Image::vfunc48(igMetaObject* meta) {
+void igPsx2Image::convertToWriteProxy(igMetaObject* meta) {
     func_001A37D0(this);
     if (_order == 0x66) {
         vfunc80();
@@ -12919,7 +12919,7 @@ void igPsx2Image::vfunc48(igMetaObject* meta) {
 /* Prepares the image for the GS: an image in channel order 100 (or 0, taken as 100) has its
    channels swapped through slot 0x80, then its alpha is scaled (func_001A3B40). Slot 0x48 is the
    reverse. */
-void igPsx2Image::vfunc4C(igMetaObject* meta) {
+void igPsx2Image::convertFromAbstractProxy(igMetaObject* meta) {
     if (_order == 0x64 || _order == 0) {
         _order = 0x64;
         vfunc80();
@@ -13073,7 +13073,7 @@ bool igPsx2Image::loadFile(const char* name) {
 
 /* Reads the body of an image in Alchemy's raw format (after the magic word): size, width,
    height, depth, a word, the packed channel bits and the pixels. */
-bool igPsx2Image::vfunc98(igFile* file) {
+bool igPsx2Image::readRaw(igFile* file) {
     int skipped;
     unsigned int bits;
     file->read(&_imageSize, 4, 1);
@@ -13103,7 +13103,7 @@ bool igPsx2Image::vfunc98(igFile* file) {
 
 /* Writes the image in Alchemy's raw format (magic 0x312A57F2), from a copy whose GS alpha
    scaling is undone. */
-int igPsx2Image::vfunc9C(igFile* file) {
+int igPsx2Image::writeRaw(igFile* file) {
     igRef<igImage> image(igImage::instantiateFromPool(func_00160E30(this)), igTakeOver);
     image->copy(this, true);
     func_001A37D0(image);
@@ -13913,12 +13913,12 @@ extern "C" void func_001B9200(igPsx2VisualContext* context, int keep) {
     if (!keep) {
         igPsx2LightList* list = (igPsx2LightList*)context->_pLightList;
         if (list) {
-            func_0014F610(list->_data);
-            func_0014F610(list->_active);
+            ig_free_block(list->_data);
+            ig_free_block(list->_active);
             ig_free(list);
         }
         context->_pLightList = NULL;
-        func_0014F610(D_00471EC8);
+        ig_free_block(D_00471EC8);
         if (context->_currentMaterial) {
             ig_free(context->_currentMaterial);
         }
@@ -13955,7 +13955,7 @@ extern "C" bool D_0046EA20;
 int igPsx2VisualContext::createLight(IG_GFX_LIGHT_TYPE type) {
     igPsx2LightList* list = (igPsx2LightList*)_pLightList;
     if (list->_activeCount <= 0) {
-        list->_data = (igPsx2LightEntry*)func_0014F600(list->_data, (list->_count + 4) * sizeof(igPsx2LightEntry));
+        list->_data = (igPsx2LightEntry*)ig_realloc_block(list->_data, (list->_count + 4) * sizeof(igPsx2LightEntry));
         memset(list->at(list->_count), 0, 4 * sizeof(igPsx2LightEntry));
         IG_REPORT_WARNING(D_0046EA20, D_004369F0, D_00435710, list->_count);
         if (list->_activeCapacity < 4) {
@@ -16191,7 +16191,7 @@ extern "C" int func_001BEC20(igPsx2ParticleArray* array) {
                 ig_ps2_particle_set_texcoords(format, i, particle + 27);
             }
         }
-        func_0014F610(array->_particleArray);
+        ig_free_block(array->_particleArray);
     }
     array->_particleArray = (float*)data;
     return size;
@@ -16201,7 +16201,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001BEC20);
 #endif
 
 /* Copies the hardware particles back into a software array. */
-void igPsx2ParticleArray::vfunc48(igMetaObject* meta) {
+void igPsx2ParticleArray::convertToWriteProxy(igMetaObject* meta) {
     if (_hardwareSupport) {
         float* array = (float*)func_00160E30(this)->allocDefault(_particleDataSize * _maxNum);
         for (unsigned int i = 0; i < _maxNum; i++) {
@@ -16210,7 +16210,7 @@ void igPsx2ParticleArray::vfunc48(igMetaObject* meta) {
             *dst = *src;
         }
         if (_particleArray) {
-            func_0014F610(_particleArray);
+            ig_free_block(_particleArray);
         }
         _particleArray = array;
     }
@@ -16223,7 +16223,7 @@ void igPsx2ParticleArray::destruct() {
         if (_bSynchronize && _lSequence) {
             ig_ps2_packet_wait_sequence(1, _lSequence);
         }
-        func_0014F610(_ps2ParticleFormat);
+        ig_free_block(_ps2ParticleFormat);
     }
     igParticleArray::destruct();
 }
@@ -16849,10 +16849,10 @@ extern "C" void func_001C2930(igPsx2TexEntry* entry) {
         for (unsigned int i = 0; i < entry->_3C; i++) {
             entry->_38[i] = NULL;
         }
-        func_0014F610(entry->_38);
+        ig_free_block(entry->_38);
     }
     if (entry->_48) {
-        func_0014F610(entry->_48);
+        ig_free_block(entry->_48);
     }
     entry->_3C = 0;
 }
@@ -16917,8 +16917,8 @@ extern "C" void func_001C2CC0(igPsx2VisualContext* context, int keep) {
     } else {
         igPsx2TexList* list = (igPsx2TexList*)context->_pTexList;
         if (list) {
-            func_0014F610(list->_data);
-            func_0014F610(list->_free);
+            ig_free_block(list->_data);
+            ig_free_block(list->_free);
             ig_free(list);
         }
         context->_pTexList = NULL;
@@ -16934,15 +16934,15 @@ extern "C" void func_001C2CC0(igPsx2VisualContext* context, int keep) {
         func_001B3A40(context, context->_iCLUT_IA16);
     }
     if (context->_pCLUT_I8) {
-        func_0014F610(context->_pCLUT_I8);
+        ig_free_block(context->_pCLUT_I8);
         context->_pCLUT_I8 = NULL;
     }
     if (context->_pCLUT_A8) {
-        func_0014F610(context->_pCLUT_A8);
+        ig_free_block(context->_pCLUT_A8);
         context->_pCLUT_A8 = NULL;
     }
     if (context->_pCLUT_IA16) {
-        func_0014F610(context->_pCLUT_IA16);
+        ig_free_block(context->_pCLUT_IA16);
         context->_pCLUT_IA16 = NULL;
     }
     func_001C2F50(context, keep);
@@ -17819,12 +17819,12 @@ extern "C" void func_001C5AC0(igPsx2VertexArray1_1* array) {
     array->_pWaitSeqList = NULL;
     if (array->_pBlendedVertsList) {
         for (int i = 0; i < array->_pBlendedVertsList->_count; i++) {
-            func_0014F610(((void**)array->_pBlendedVertsList->_data)[i]);
+            ig_free_block(((void**)array->_pBlendedVertsList->_data)[i]);
         }
     }
     if (array->_pBlendedNormsList) {
         for (int i = 0; i < array->_pBlendedNormsList->_count; i++) {
-            func_0014F610(((void**)array->_pBlendedNormsList->_data)[i]);
+            ig_free_block(((void**)array->_pBlendedNormsList->_data)[i]);
         }
     }
     array->_pBlendedVertsList = NULL;
@@ -17950,7 +17950,7 @@ void igPsx2VertexArray1_1::unlock(igVertexArrayLock* lock, int arg) {
 
 /* Waits for the DMA packet sequence still using the data (usage flag 4), frees the blend lists
    and doubles the colours' alpha back to 0-0xFF. */
-void igPsx2VertexArray1_1::vfunc48(igMetaObject* meta) {
+void igPsx2VertexArray1_1::convertToWriteProxy(igMetaObject* meta) {
     if (_usageFlags & 4) {
         ig_ps2_packet_wait_sequence(1, _lSequence);
     }
@@ -17969,10 +17969,10 @@ void igPsx2VertexArray1_1::vfunc48(igMetaObject* meta) {
 
 /* Runs the base slot 0x4C for igVertexArray's meta, makes the blend lists again and halves the
    colours' alpha for the GS: the reverse of slot 0x48. */
-void igPsx2VertexArray1_1::vfunc4C(igMetaObject* meta) {
+void igPsx2VertexArray1_1::convertFromAbstractProxy(igMetaObject* meta) {
     func_001A74B0(this);
     if (igVertexArray::_Meta == meta) {
-        igVertexArray1_1::vfunc4C(meta);
+        igVertexArray1_1::convertFromAbstractProxy(meta);
     }
     func_001C5980(this);
     if (_vertexFormat & 4) {
@@ -18452,11 +18452,11 @@ void igPsx2VertexStream::vfunc64() {
     _stream = NULL;
     _renderListHandle = 0;
     if (_dmaBuffer) {
-        func_0014F610(_dmaBuffer);
+        ig_free_block(_dmaBuffer);
         _dmaBuffer = NULL;
     }
     if (_dmaBufferStruct) {
-        func_0014F610(_dmaBufferStruct);
+        ig_free_block(_dmaBufferStruct);
         _dmaBufferStruct = NULL;
     }
     igVertexStream::vfunc64();
@@ -18535,10 +18535,10 @@ extern "C" void func_001C8800(igPsx2VertexArray1_1* array, unsigned int blendInd
         sequence = ((long*)array->_pWaitSeqList->_data)[i];
         if (found > -1 && func_002466C0(1, sequence) > 0) {
             func_0013A690(array->_pWaitSeqList, i, 8);
-            func_0014F610(((void**)array->_pBlendedVertsList->_data)[i]);
+            ig_free_block(((void**)array->_pBlendedVertsList->_data)[i]);
             func_0013AA20(array->_pBlendedVertsList, i);
             if (*format & 2) {
-                func_0014F610(((void**)array->_pBlendedNormsList->_data)[i]);
+                ig_free_block(((void**)array->_pBlendedNormsList->_data)[i]);
                 func_0013AA20(array->_pBlendedNormsList, i);
             }
             i--;

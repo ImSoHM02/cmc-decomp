@@ -902,7 +902,7 @@ s32 script_op_camera_set_points(void) {
     }
     camera_node_set_points(g_camera, points, count, time, mode);
     if (points != NULL) {
-        func_0014F610(points);
+        ig_free_block(points);
     }
     g_script_data.pos += count * 4 + 5;
     return 1;

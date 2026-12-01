@@ -22,7 +22,7 @@ alchemy/alchemy_1C9820	func_001DACB0	stack		34
 alchemy/alchemy_1169E0	func_00166020	colour		35
 alchemy/alchemy_1169E0	func_0016C7D0	slot		36
 alchemy/alchemy_1DDC30	vfunc80__22igTransformSequence1_5FiP11igMatrix44f,vfunc84__22igTransformSequence1_5FiP11igMatrix44f	stack		37
-alchemy/alchemy_1DDC30	vfunc58__28igInterpretedShaderProcessorFP14igSimpleShaderPv	struct		38
+alchemy/alchemy_1DDC30	configure__28igInterpretedShaderProcessorFP14igSimpleShaderPv	struct		38
 alchemy/alchemy_1911B0	igCapabilityManager::vfunc58	stack		39
 alchemy/alchemy_1169E0	igStackMemoryPool::allocElement	struct		40
 alchemy/alchemy_1DDC30	func_00228D00	struct		41
@@ -894,7 +894,7 @@ alchemy/alchemy_1DDC30	beginApply__17igCommonTraversalFP6igNode	struct		917
 alchemy/alchemy_1DDC30	func_00201A90	struct		918
 alchemy/alchemy_1DDC30	func_00214650	struct		919
 alchemy/alchemy_1911B0	func_001B2DE0	struct		920
-alchemy/alchemy_1911B0	vfunc4C__16igVertexArray1_1FP12igMetaObject	struct		921
+alchemy/alchemy_1911B0	convertFromAbstractProxy__16igVertexArray1_1FP12igMetaObject	struct		921
 alchemy/alchemy_1911B0	vfunc5C__19igPsx2ParticleArrayFPvUi	struct		922
 alchemy/alchemy_1911B0	lock__20igPsx2VertexArray1_1FP17igVertexArrayLocki	struct		923
 alchemy/alchemy_1911B0	func_001A3C90	struct		924

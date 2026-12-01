@@ -759,7 +759,7 @@ extern char D_00440C80[]; /* "error sceCdRead:%d\n" */
 s32 sceCdRead(u32 lsn, u32 sectors, void *buf, void *mode);
 s32 sceCdSync(s32 mode);
 s32 sceCdGetError(void);
-void func_0014F610(void *block);
+void ig_free_block(void *block);
 u8 *file_decompress(u8 *dest, u8 *src);
 }
 extern "C" s32 file_loads_update(void) {
@@ -814,7 +814,7 @@ extern "C" s32 file_loads_update(void) {
                 u8 *end = file_decompress((u8 *)slot->data, (u8 *)slot->unk08);
 
                 if (slot->unk08 != 0) {
-                    func_0014F610((void *)slot->unk08);
+                    ig_free_block((void *)slot->unk08);
                 }
                 slot->size = end - (u8 *)slot->data;
             }

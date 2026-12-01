@@ -35,7 +35,7 @@ public:
     virtual void fclose() = 0; /* 0x60 pure; fclose-style close, every override calls 0x58 (unnamed, see 0x58); name: fclose, the pair of 0x5C open(name, mode) (the image readers open by name and close here) */
     virtual int read(void* buffer, int size, int count) = 0; /* 0x64 read (hand; fread order): returns items read, -1 if closed */ /* hand */
     virtual int readAsync(void* buffer, int count, int (*callback)(int, int), int arg); /* 0x68 readAsync (hand): the read that reports through a completion callback; igMediaFile passes a binary file's read to igMedia 0x6C readAsync; here it reads count bytes through slot 0x64 and returns callback(read, arg); igPsx2File and the class at 0x460CE8 inherit it */ /* hand */
-    virtual int write(const void* buffer, int size, int count) = 0; /* 0x6C write (hand; fwrite order): igMediaFile/igPsx2File read a1-a3, igPsx2Image::vfunc9C writes its header words as (buffer, 4, 1); -1 if closed */ /* hand */
+    virtual int write(const void* buffer, int size, int count) = 0; /* 0x6C write (hand; fwrite order): igMediaFile/igPsx2File read a1-a3, igPsx2Image::writeRaw writes its header words as (buffer, 4, 1); -1 if closed */ /* hand */
     virtual int scanf(const char* format, ...) = 0; /* 0x70, pure (0 in the vtable) */ /* hand: every override takes a format word and varargs; name: scanf (fscanf on the text buffer, one sscanf per conversion) */
     virtual int printf(const char* format, ...) = 0; /* 0x74, pure (0 in the vtable) */ /* hand: every override takes a format word and varargs; name: printf (fprintf into the text buffer through vsprintf) */
     virtual int flush() = 0; /* 0x78 flush (hand): fflush, writes a text file back; 0 */ /* hand */

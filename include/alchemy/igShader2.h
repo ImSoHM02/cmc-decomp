@@ -20,15 +20,15 @@ public:
     IG_DECLARE_META(igShader2)
     virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
-    virtual bool vfunc8C(); /* 0x8C needsConfigure: true while _configured is clear (igSimpleShader also asks its processor); the traversal callback then runs 0x90 */ /* hand */
-    virtual bool vfunc90(void* arg) = 0; /* 0x90 configure, pure (0 in the vtable): igSimpleShader configures through its processor and keeps the answer in _configured; the argument is the traversal's capability manager */ /* hand */
+    virtual bool needsConfigure(); /* 0x8C needsConfigure: true while _configured is clear (igSimpleShader also asks its processor); the traversal callback then runs 0x90 */ /* hand */
+    virtual bool configure(void* arg) = 0; /* 0x90 configure, pure (0 in the vtable): igSimpleShader configures through its processor and keeps the answer in _configured; the argument is the traversal's capability manager */ /* hand */
     virtual void vfunc94(igTraversal* traversal); /* 0x94 */ /* hand */
     virtual int vfunc98(igTraversal* traversal) = 0; /* 0x98 */ /* hand: returns the traversal result (func_0020B5F0 returns it) */
     virtual bool getIsTransparent(); /* 0x9C */ /* hand */
     virtual void setUseRenderPackage(bool useRenderPackage); /* 0xA0 */ /* hand */
     virtual bool getUseRenderPackage(); /* 0xA4 */ /* hand */
-    virtual void vfuncA8(igShaderData* shaderData) = 0; /* 0xA8 setShaderData: igSimpleShader's override sets _shaderData */ /* hand */
-    virtual void vfuncAC(igShaderProcessor* processor) = 0; /* 0xAC setProcessor, pure (0 in the vtable): igSimpleShader's override sets _processor */ /* hand */
+    virtual void setShaderData(igShaderData* shaderData) = 0; /* 0xA8 setShaderData: igSimpleShader's override sets _shaderData */ /* hand */
+    virtual void setProcessor(igShaderProcessor* processor) = 0; /* 0xAC setProcessor, pure (0 in the vtable): igSimpleShader's override sets _processor */ /* hand */
     bool _isTransparent; /* 0x20 igBoolMetaField */
     bool _configured; /* 0x21 igBoolMetaField */
     bool _useRenderPackage; /* 0x22 igBoolMetaField */

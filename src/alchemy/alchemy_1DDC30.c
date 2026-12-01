@@ -13864,7 +13864,7 @@ extern "C" int func_0020B5F0(igTraversal* t, igObject* o) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
     bool sorted;
     int result;
-    if (shader->vfunc8C() && !shader->vfunc90(traversal->_capabilityManager)) {
+    if (shader->needsConfigure() && !shader->configure(traversal->_capabilityManager)) {
         return func_0022ED40(traversal, shader);
     }
     shader->vfunc94(traversal);
@@ -17061,7 +17061,7 @@ void igInterpretedShader::vfunc74() {
     mask->setCount(0, sizeof(unsigned int));
 }
 
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc58__28igInterpretedShaderProcessorFP14igSimpleShaderPv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", configure__28igInterpretedShaderProcessorFP14igSimpleShaderPv);
 
 struct UnkSelectNode {
     unsigned char _unknown00[0x74];
@@ -19590,7 +19590,7 @@ void igShader2::vfunc74() {
 }
 
 /* True when the shader is not configured yet. */
-bool igShader2::vfunc8C() {
+bool igShader2::needsConfigure() {
     return !_configured;
 }
 
@@ -19796,7 +19796,7 @@ igObject* igShaderInfo::findObject(const char* name) {
 }
 
 /* True when the shader's data has at least one pass (a push list). */
-bool igShaderProcessor::vfunc58(igSimpleShader* shader, void* arg) {
+bool igShaderProcessor::configure(igSimpleShader* shader, void* arg) {
     return shader->_shaderData->_attrPushLists->_count > 0;
 }
 
@@ -19869,9 +19869,9 @@ extern "C" void func_002277B0(igSimpleShader* shader, int pass, int enable);
 
 /* Configures the shader through its processor; on success makes the pass mask cover every
    push list and builds a data pump manager for the shader data's pumps. */
-bool igSimpleShader::vfunc90(void* arg) {
+bool igSimpleShader::configure(void* arg) {
     _dataPumpManager = NULL;
-    _configured = _processor->vfunc58(this, arg);
+    _configured = _processor->configure(this, arg);
     if (_configured) {
         int count = _shaderData->_attrPushLists->_count;
         if ((int)_passMask->_bitCount < count) {
@@ -19906,12 +19906,12 @@ int igSimpleShader::vfunc98(igTraversal* traversal) {
 }
 
 /* Sets the shader's data (a counted reference). */
-void igSimpleShader::vfuncA8(igShaderData* shaderData) {
+void igSimpleShader::setShaderData(igShaderData* shaderData) {
     _shaderData = shaderData;
 }
 
 /* Sets the shader's processor (a counted reference). */
-void igSimpleShader::vfuncAC(igShaderProcessor* processor) {
+void igSimpleShader::setProcessor(igShaderProcessor* processor) {
     _processor = processor;
 }
 
@@ -20621,7 +20621,7 @@ extern "C" int func_0022B3D0(igDoubleList* list, double value) {
 
 /* Upgrades data read as the older igTimeTransform: the scale becomes a float and the bias in
    seconds a long in nanoseconds. */
-void igTimeTransform1_5::vfunc4C(igMetaObject* meta) {
+void igTimeTransform1_5::convertFromAbstractProxy(igMetaObject* meta) {
     if (igTimeTransform::_Meta == meta) {
         _scaleFloat = _scale;
         _biasLong = 1000000000 * _bias;
@@ -20819,7 +20819,7 @@ igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
 /* Upgrades data read as the older igTransformSequence: key times in seconds move to the
    nanosecond list and the start time becomes the key frame offset; then the interpolation
    methods are set to 1, 3 and 1 (translation, rotation, scale). */
-void igTransformSequence1_5::vfunc4C(igMetaObject* meta) {
+void igTransformSequence1_5::convertFromAbstractProxy(igMetaObject* meta) {
     if (igTransformSequence::_Meta == meta) {
         if (_timeList) {
             for (int i = 0; i < _timeList->getCount(); i++) {
@@ -22170,7 +22170,7 @@ extern "C" int func_002317C0(int index, igIntList* list, igVertexArray* va) {
     return ((int*)D_00474028[hash]->_data)[found];
 }
 
-extern "C" void func_0014F610(void* block);
+extern "C" void ig_free_block(void* block);
 /* Frees the vertex hash table D_00474028: releases each of its 9991 bucket lists and the table
    itself. */
 extern "C" void func_00231980() {
@@ -22180,7 +22180,7 @@ extern "C" void func_00231980() {
                 igObjectRef::release(D_00474028[i]);
             }
         }
-        func_0014F610(D_00474028);
+        ig_free_block(D_00474028);
     }
     D_00474028 = NULL;
 }
@@ -23321,7 +23321,7 @@ void igNode::vfunc74() {
 
 /* Base answer of slot 0x54, which igSimpleShader's slot 0x8C adds to its own "needs set-up"
    test: 0. */
-int igShaderProcessor::vfunc54(igSimpleShader* shader) {
+int igShaderProcessor::needsConfigure(igSimpleShader* shader) {
     return 0;
 }
 
@@ -23361,8 +23361,8 @@ igMetaObject* igSimpleShader::getMeta() {
 
 /* True when the shader needs setting up: it is unconfigured, or its processor says so (processor
    slot 0x54). */
-bool igSimpleShader::vfunc8C() {
-    return igShader2::vfunc8C() || _processor->vfunc54(this);
+bool igSimpleShader::needsConfigure() {
+    return igShader2::needsConfigure() || _processor->needsConfigure(this);
 }
 
 /* Slot 0x50: returns igShaderInfo's meta object. */

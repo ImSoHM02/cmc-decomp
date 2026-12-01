@@ -5286,7 +5286,7 @@ int igGeometryAttr1_5::configureVertexArray(unsigned int* format, int count, int
 
 /* Slot 0x4C: after an old igGeometryAttr was read in, rebuilds `_stripLengths` from
    `_primLengths`. */
-void igGeometryAttr1_5::vfunc4C(igMetaObject* meta) {
+void igGeometryAttr1_5::convertFromAbstractProxy(igMetaObject* meta) {
     if (igGeometryAttr::_Meta == meta && _primLengths) {
         if (_stripLengths) {
             igRef<igPrimLengthArray>::release(_stripLengths);

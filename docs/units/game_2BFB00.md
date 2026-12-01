@@ -44,7 +44,7 @@ Game headers it includes:
 - [`game/color.h`](../../include/game/color.h): `ColorRGBA`, `ColorWord`, `VtxColor`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 
 ## Globals
@@ -427,7 +427,7 @@ Listed in `jtbl_004153F0`. Calls in other units [`camera_node_enable`](game_2AFC
 
 Script opcode: gives g_camera op[0] 2D points (s16 pairs after a time and a mode) through camera_node_set_points, in a temporary buffer; returns 1. The points may be the node's screen region.
 
-Listed in `jtbl_004153F0`. Calls in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), [`camera_node_set_points`](game_2B2C00.md#camera_node_set_points).
+Listed in `jtbl_004153F0`. Calls in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), [`camera_node_set_points`](game_2B2C00.md#camera_node_set_points).
 
 ### `script_op_camera_set_flags`
 

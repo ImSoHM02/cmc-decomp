@@ -251,7 +251,7 @@ Called by [`__ct__11Anim2DGroupFv`](#__ct__11anim2dgroupfv).
 
 Frees a group's frame array and empties it.
 
-Called by [`__dt__11Anim2DGroupFv`](#__dt__11anim2dgroupfv). Calls in other units `func_0014F610` (Alchemy).
+Called by [`__dt__11Anim2DGroupFv`](#__dt__11anim2dgroupfv). Calls in other units `ig_free_block` (Alchemy).
 
 ### `anim2d_inst_get_corners`
 
@@ -307,7 +307,7 @@ Called by [`anim2d_key_run_res`](#anim2d_key_run_res), [`anim2d_key_run_group`](
 
 Grows a voice array to `count` entries, constructing the new voices; returns the count.
 
-Called from 1 function in other units (game_373860). Calls in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy).
+Called from 1 function in other units (game_373860). Calls in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy).
 
 ### `anim2d_inst_array_free`
 
@@ -315,7 +315,7 @@ Called from 1 function in other units (game_373860). Calls in other units `opera
 
 Deletes every voice of the array and the array; returns 0 (the old count if there was no array).
 
-Called from 3 functions in other units (game_373860). Calls in other units `func_0014F610` (Alchemy), `ig_free` (Alchemy), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
+Called from 3 functions in other units (game_373860). Calls in other units `ig_free_block` (Alchemy), `ig_free` (Alchemy), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
 
 ### `anim2d_inst_find_id`
 
@@ -419,7 +419,7 @@ Called by [`anim2d_res_request_load`](#anim2d_res_request_load). Calls [`anim2d_
 
 Grows a key array to `count` entries, constructing the new keys (anim2d_inst_array_grow's twin).
 
-Called from 1 function in other units (game_373860). Calls in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy).
+Called from 1 function in other units (game_373860). Calls in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy).
 
 ### `anim2d_key_compare`
 

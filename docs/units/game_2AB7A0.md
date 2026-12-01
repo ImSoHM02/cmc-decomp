@@ -140,7 +140,7 @@ Called from 1 function in other units (game_2C3500). Calls [`memfile_get_meta`](
 
 Frees the memory file of that name; returns its slot, or -1.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `func_0014F610` (Alchemy).
+Called from 1 function in other units (game_2C3500). Calls in other units `ig_free_block` (Alchemy).
 
 ### `memfile_close`
 
@@ -148,7 +148,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 Closes memory file `index` (freeing its data when asked) and restores igFile's proxy.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `func_0014F610` (Alchemy).
+Called from 1 function in other units (game_2C3500). Calls in other units `ig_free_block` (Alchemy).
 
 ### `stage_update`
 
@@ -612,7 +612,7 @@ No callers and no table lists it (unused, or reached through a computed address)
 
 A memory file slot's deleting destructor (memfile_free's release of the slot).
 
-Called by [`func_002AFB60`](#func_002afb60). Calls in other units `func_0014F610` (Alchemy), `ig_free` (Alchemy).
+Called by [`func_002AFB60`](#func_002afb60). Calls in other units `ig_free_block` (Alchemy), `ig_free` (Alchemy).
 
 ### `func_002AFC00`
 
@@ -626,6 +626,7 @@ No callers and no table lists it (unused, or reached through a computed address)
 
 Sections of `docs/game-engine.md` that name the unit:
 
+- [7.2 Tracks and clips](../game-engine.md#72-tracks-and-clips)
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries)
 - [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images)
 
@@ -636,6 +637,6 @@ Other sections that name its functions (most functions first):
 - [7.4 The board](../game-engine.md#74-the-board): 6 functions
 - [3.1 Start-up and the main loop](../game-engine.md#31-start-up-and-the-main-loop): 4 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 4 functions
-- [7.2 Tracks and clips](../game-engine.md#72-tracks-and-clips): 3 functions
 - [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 2 functions
 - [3.3 Game flags and random numbers](../game-engine.md#33-game-flags-and-random-numbers): 1 function
+- [8. Cameras](../game-engine.md#8-cameras): 1 function

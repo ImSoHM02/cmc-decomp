@@ -120,7 +120,7 @@ typedef struct Anim2D {
     /* 0x0C4 */ f32 unkC4;
     /* 0x0C8 */ f32 unkC8;
     /* 0x0CC */ s32 obj; /* an object of g_battle_mgr, -1 when none */
-    /* 0x0D0 */ s32 *vars; /* the animation's own variables while flags 0x20000000 is set; freed with func_0014F610 */
+    /* 0x0D0 */ s32 *vars; /* the animation's own variables while flags 0x20000000 is set; freed with ig_free_block */
     /* 0x0D4 */ s32 unkD4;
     /* 0x0D8 */ u32 unkD8; /* two halves: func_003B9F20 sets 0x4000 low and 0x800 high */
     /* 0x0DC */ s32 dataId;

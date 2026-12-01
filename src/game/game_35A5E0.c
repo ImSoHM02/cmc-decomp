@@ -205,7 +205,7 @@ static inline bool Board_isValid(Board *board, s32 i) {
 /* The board's buffer free: the null test is part of it (board_clear, board_grid_delete). */
 static inline void Board_free(void *p) {
     if (p != NULL) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
 }
 

@@ -73,7 +73,7 @@ extern "C" int sceMtapPortOpen(int port);
 extern "C" int func_00291070(); /* sceMtapInit? */
 /* Memory: an aligned block and its release. */
 extern "C" void* func_0014F460(int size, int align);
-extern "C" void func_0014F610(void* block);
+extern "C" void ig_free_block(void* block);
 /* Loads an IRX module (name, then three words: 1, 0, 0 here). */
 extern "C" igResult func_00188C40(const char* name, int a, int b, int c);
 /* The registry's string lookup (0x1661C0). */
@@ -1053,7 +1053,7 @@ void igPsx2Controller::construct() {
 void igPsx2Controller::destruct() {
     padPortClose(_port, _slot);
     if (_dmaBuffer) {
-        func_0014F610(_dmaBuffer);
+        ig_free_block(_dmaBuffer);
     }
     igController::destruct();
 }
@@ -1478,7 +1478,7 @@ void igPsx2ControllerManager::init(igWindow* window) {
         for (slot = 0; slot < slots; slot++) {
             void* buffer = func_0014F460(0x100, 0x40);
             if (padPortOpen(port, slot, buffer) != 1) {
-                func_0014F610(buffer);
+                ig_free_block(buffer);
                 continue;
             }
             igNewRef<igPsx2Controller> controller(NULL);

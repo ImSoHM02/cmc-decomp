@@ -14,8 +14,8 @@
 class igShaderProcessor : public igObject {
 public:
     IG_DECLARE_META(igShaderProcessor)
-    virtual int vfunc54(igSimpleShader* shader); /* 0x54 needsConfigure: the processor's part of the shader's 0x8C test; 0 here */ /* hand */
-    virtual bool vfunc58(igSimpleShader* shader, void* arg); /* 0x58 configure: the shader's 0x90 stores the answer in _configured; here, whether the shader data has a pass; arg from igSimpleShader::vfunc90 */ /* hand */
+    virtual int needsConfigure(igSimpleShader* shader); /* 0x54 needsConfigure: the processor's part of the shader's 0x8C test; 0 here */ /* hand */
+    virtual bool configure(igSimpleShader* shader, void* arg); /* 0x58 configure: the shader's 0x90 stores the answer in _configured; here, whether the shader data has a pass; arg from igSimpleShader::configure */ /* hand */
     virtual void vfunc5C(igSimpleShader* shader, igTraversal* traversal); /* 0x5C */ /* hand */
     virtual int vfunc60(igSimpleShader* shader, igTraversal* traversal); /* 0x60 */ /* hand: returns 2 when a child traversal stops, else 0 */
 };

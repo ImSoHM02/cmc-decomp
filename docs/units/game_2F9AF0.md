@@ -79,7 +79,7 @@ Listed in `g_script_ops`.
 
 Two-step opcode (step D_0048FD90): loads message file op[3..2] of group op[1] and gives it to the message table as page op[0] & 0x7F. A file number with bit 15 set is relative to g_script_file_id. Skipped when bit 5 of D_00493371 is set.
 
-Listed in `jtbl_00416200`. Calls in other units `func_0014F610` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`msg_group_load`](game_30A050.md#msg_group_load).
+Listed in `jtbl_00416200`. Calls in other units `ig_free_block` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`msg_group_load`](game_30A050.md#msg_group_load).
 
 ### `script_op_msg_show`
 

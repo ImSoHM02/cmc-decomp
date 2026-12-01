@@ -801,7 +801,7 @@ s32 mem_can_alloc(UnkAllocOwner *owner, s32, u32 size, s32 align) {
         return 0;
     }
     if (p) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
     return 1;
 }
@@ -899,7 +899,7 @@ void image_loader_free(igObjectRef *ref0, igObjectRef *ref1, void **buffer) {
         *ref1 = NULL;
     }
     if (buffer && *buffer) {
-        func_0014F610(*buffer);
+        ig_free_block(*buffer);
     }
 }
 
@@ -1154,14 +1154,14 @@ Layer2DModel *layer2d_model_delete(Layer2DModel *model, s32 flags) {
                 model->objectList = NULL;
                 if (model->objects) {
                     if (model->objects) {
-                        func_0014F610(model->objects);
+                        ig_free_block(model->objects);
                     }
                     model->objects = NULL;
                 }
             }
             if (model->records) {
                 if (model->records) {
-                    func_0014F610(model->records);
+                    ig_free_block(model->records);
                 }
                 model->records = NULL;
             }

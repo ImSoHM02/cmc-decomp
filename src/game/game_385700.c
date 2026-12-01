@@ -42,7 +42,7 @@ extern char g_part_records_backup[];
 
 inline void release(void *p) {
     if (p != NULL) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
 }
 extern Pads g_pads;

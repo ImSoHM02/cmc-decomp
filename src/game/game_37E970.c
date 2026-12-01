@@ -85,10 +85,10 @@ s32 script_op_actors_respawn_removed(void); s32 script_op_actors_clear_stats(voi
 
 }
 
-/* Frees a block of func_0014F610's heap (as game_30A050). */
+/* Frees a block of ig_free_block's heap (as game_30A050). */
 static inline void Mem_free(void *p) {
     if (p != NULL) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
 }
 
@@ -1358,7 +1358,7 @@ s32 script_op_script_file_call(void) {
             }
             if (g_script_data.regs[1].w == -1) {
                 if (D_00504150 != NULL) {
-                    func_0014F610(D_00504150);
+                    ig_free_block(D_00504150);
                 }
                 g_script_data.pos++;
                 return 1;
@@ -1372,7 +1372,7 @@ s32 script_op_script_file_call(void) {
 
         memcpy(g_script_data.buf1, g_script_file_copy, 0x1000);
         if (g_script_file_copy != NULL) {
-            func_0014F610(g_script_file_copy);
+            ig_free_block(g_script_file_copy);
         }
         g_script_file_copy = NULL;
         buf = (u8 *)g_script_data.buf1;

@@ -603,7 +603,7 @@ s32 script_op_load_card_models(void) {
         key = g_card_model_id | 0x70000;
         layer2d_unit_create(g_layer2d, g_card_model_slot + 0x34, &key, data, 3);
         if (data != NULL) {
-            func_0014F610(data);
+            ig_free_block(data);
         }
         g_script_data.step++;
     case 4:

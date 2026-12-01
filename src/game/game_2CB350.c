@@ -299,7 +299,7 @@ s32 script_op_board_parts_load(void) {
             break;
         case 4:
             if (g_script_data.regs[3].w != 0) {
-                func_0014F610((void *)g_script_data.regs[3].w);
+                ig_free_block((void *)g_script_data.regs[3].w);
             }
             g_script_data.pos += 4;
             return 0x81;

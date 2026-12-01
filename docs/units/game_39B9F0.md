@@ -57,7 +57,7 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
@@ -232,7 +232,7 @@ Listed in `jtbl_00424320`.
 
 A test screen for one attack: the pad sets four three-digit numbers (D_00504092-D_00504098, 0-999, wrapping) and four switches (bits 0-3 of D_005040DC) on eight rows; returns 0x80 while it runs. Step 0 (g_script_subop) loads the message window of battle object 0 and writes the numbers (msg_buf_put_digits) and the switches (glyph 0x147 on, 0x146 off). Step 1: up/down (0x10/0x40) move the row (0x0A of g_battle_mgr's 0x150 record, wrapping 0-7); the other pad bits change the row's number or flip its switch; start (8) with nothing changed since the last run jumps by the first offset; otherwise the seven models at D_00504050 + 0x54 are freed, the values are kept in D_0050409A-D_005040A0 and bits 4-7 (the cards script_op_set_attacker_card and script_op_set_target_card use), actors 11 and 12 (D_005002F0, D_00500530) become the attacker and target with the first number (300-599 taken back by 300) and the third as their card ids, and the script jumps by the second offset (0x81). What the second and fourth numbers and the switches mean is not read.
 
-Listed in `jtbl_00424320`. Calls in other units `func_0014F610` (Alchemy), [`battle_obj_remove`](game_300F70.md#battle_obj_remove), [`battle_obj_clear_texts`](game_300F70.md#battle_obj_clear_texts), [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16) and 2 more.
+Listed in `jtbl_00424320`. Calls in other units `ig_free_block` (Alchemy), [`battle_obj_remove`](game_300F70.md#battle_obj_remove), [`battle_obj_clear_texts`](game_300F70.md#battle_obj_clear_texts), [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg), [`msg_buf_clear`](game_30A050.md#msg_buf_clear), [`msg_buf_put_u16`](game_30A050.md#msg_buf_put_u16) and 2 more.
 
 ### `script_op_nop_424320_18`
 
@@ -350,7 +350,7 @@ Called from 1 function in other units (game_378090). Calls [`battle_pick_side_sc
 
 Runs one frame of the side's sub-script slot g_side_sub_script (battle_mgr_update calls it while its active byte 0x06 is set): 2D units from a loaded file, a message line and a voice for the side, step by step (step at 0x04, timer f32 at 0x18); returns 1. 0: slides the side's battle object (slot 0x0E) in (battle_obj_move_to, x 0x140). 1-2: loads file 0x08 (file_load_start(0, 5, id); its range 0-3/4-8/9-12 sets bits 5-7 of D_00493372) and makes three 2D units from it (layer2d_unit_create), ids in set 0x0F. 3: places and colours the units (layer2d_unit_setup, xform_move_to, layer2d_unit_set_color). 4: sets the object's message 0x101, or 0x102 for files from 9 (battle_obj_set_msg). 5: after the timer, queues voice 0x0C (snd_queue_command) and shows message 0x0A of group 0xC in the window (msg_get, msg_window_set_text), freeing the previous unit set. 6-7: waits for the window page (msg_window_wait_page) and for the voice to end. 8: battle_pick_side_script picks the next line; found, the unit set flips and step 1 runs again, else 0xA. 0xA-0xC: slides the units and the object out, frees the units, removes the object (battle_obj_remove), then clears the active byte and the step.
 
-Called from 1 function in other units (game_300F70). Calls [`battle_pick_side_script`](#battle_pick_side_script); in other units `func_0014F610` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`snd_queue_command`](game_2FC0B0.md#snd_queue_command) and 19 more.
+Called from 1 function in other units (game_300F70). Calls [`battle_pick_side_script`](#battle_pick_side_script); in other units `ig_free_block` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`snd_queue_command`](game_2FC0B0.md#snd_queue_command) and 19 more.
 
 ### `hit_waits_update`
 
@@ -566,7 +566,7 @@ Step 1 of func_003A55B0's table: switches between the board and the stage entry 
 
 - 0: shows those entries again, fades the stage entry out and the board in, near plane 6.0, board_restore_colors and clears bit 0x10000.
 
-Listed in `jtbl_004243C0`. Calls in other units `func_0014F490` (Alchemy), `func_0014F610` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`camera_node_set_near`](game_2B2C00.md#camera_node_set_near), [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags) and 10 more.
+Listed in `jtbl_004243C0`. Calls in other units `func_0014F490` (Alchemy), `ig_free_block` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`camera_node_set_near`](game_2B2C00.md#camera_node_set_near), [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags) and 10 more.
 
 ### `script_op_markers_to_actor`
 

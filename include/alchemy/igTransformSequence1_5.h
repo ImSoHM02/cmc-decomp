@@ -72,7 +72,7 @@ public:
     virtual void vfunc104(); /* 0x104 */ /* hand */
     virtual void vfunc108(); /* 0x108 */ /* hand */
     virtual int vfunc10C(); /* 0x10C */ /* hand */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand */
+    virtual void convertFromAbstractProxy(igMetaObject* meta); /* 0x4C override */ /* hand */
     igRef<igLongList> _timeListLong; /* 0x38 igObjectRefMetaField (hand: counted reference) */
     igRef<igVec3fList> _interpolationDataTranslation; /* 0x3C igObjectRefMetaField (hand: counted reference) */
     igRef<igVec3fList> _interpolationDataRotation; /* 0x40 igObjectRefMetaField (hand: counted reference) */
