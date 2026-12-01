@@ -107,7 +107,7 @@ public:
         }
         ((T*)_data)[n] = value;
     }
-    /* hand (refs1 ruling). Index of the first element equal to v at or after start,
+    /* hand. Index of the first element equal to v at or after start,
        -1 when absent. Inlined in func_0013AE30. */
     int find(const T& v, int start) {
         for (int i = start; i < _count; i++) {

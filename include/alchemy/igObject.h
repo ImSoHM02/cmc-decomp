@@ -119,8 +119,7 @@ public:
          init__23igPsx2ControllerManagerFP8igWindow); 2.3 emits nothing for it (resetFields__13ParticleTimerFb).
        The tag is written out at each take-over site: no counted initialisation in the original
        has the zero byte, and no zero-byte one is counted. Not every 3.0b52 take-over site
-       stores the byte: func_0016DAA0's instantiateFromPool take-over stores none (ruling
-       alch283). */ /* hand */
+       stores the byte: func_0016DAA0's instantiateFromPool take-over stores none. */ /* hand */
     igRef(T* object) : _ptr(object) {
         if (_ptr) {
             addRef(_ptr);
@@ -151,7 +150,7 @@ public:
         }
         _ptr = T::instantiateFromPool(pool);
     }
-    /* hand (ruling alch384). instantiate with the take-over tag: the sites that store
+    /* hand. instantiate with the take-over tag: the sites that store
        the 3.0b52 zero byte before the release and the creating call (func_001C8C30,
        igPsx2VisualContext vfunc208). */
     void instantiate(igMemoryPool* pool, igTakeReference) {
@@ -173,7 +172,7 @@ public:
             addRef(_ptr);
         }
     }
-    /* hand: game5fix. Adds the new reference before releasing the old one (game_32E630's
+    /* hand. Adds the new reference before releasing the old one (game_32E630's
        setters, after). */
     igRef& operator=(const igRef& other) {
         T* object = other._ptr;
@@ -205,7 +204,7 @@ typedef igRef<igObject> igObjectRef;
 
 /* hand. A reference that holds a new instance from the pool: its constructor makes
    the creating call and takes the reference over with the tag as its own temporary, so 3.0b52
-   places the tag's zero byte after the caller's temporaries (stack-slot order, kdframe1;
+   places the tag's zero byte after the caller's temporaries (stack-slot order;
    init__23igPsx2ControllerManagerFP8igWindow, func_00202F60, func_00135790). A derived class
    because the constructor must pass the tag to igRef's taking constructor (no delegating
    constructors), and a maker returning igRef by value is not inlined. */

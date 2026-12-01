@@ -25,7 +25,7 @@ public:
     virtual int getBoneParent(int index); /* 0x68 */ /* hand */
     virtual int getNextChild(int index, int* iterator); /* 0x6C */ /* hand */
     virtual int getChildCount(int index); /* 0x70 */ /* hand */
-    virtual int getChild(int index, int n); /* 0x74 hand: the class's vtable fills this slot (func_00227D60) */ /* signature alch121 */
+    virtual int getChild(int index, int n); /* 0x74 hand: the class's vtable fills this slot (func_00227D60) */
     igRef<igSkeletonBoneInfoList> _boneInfoList; /* 0x10 igObjectRefMetaField (hand: counted reference) */
     igMatrix44f* _invJointArray; /* 0x14 igMemoryRefMetaField of igMatrix44fMetaField */
     int _jointCount; /* 0x18 igIntMetaField */
