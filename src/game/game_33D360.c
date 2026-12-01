@@ -876,15 +876,15 @@ extern "C" Image2DBankBase *func_0033FF40(Image2DBankBase *rec) {
 }
 
 /* NonMatching: the game pads the loop's join label after a branch-likely (difference 33's open case); see docs/hard-functions.md */
-extern "C" void func_00340150(Image2DBankBase *rec, s32 index);
+extern "C" void image2d_bank_release_slot(Image2DBankBase *rec, s32 index);
 
-/* Releases each item that is set (func_00340150), then frees the block at unk4. */
+/* Releases each item that is set (image2d_bank_release_slot), then frees the block at unk4. */
 Image2DBankBase::~Image2DBankBase() {
     if (items != NULL) {
         s32 i;
         for (i = 0; i < count; i++) {
             if (items[i] != NULL) {
-                func_00340150(this, i);
+                image2d_bank_release_slot(this, i);
             }
         }
         if (usedBits != NULL) {
@@ -931,7 +931,7 @@ extern "C" void image2d_load_or_copy(Image2DBankBase *rec, s32 handle, u32 *id, 
  * clears flag 8 of a live object (flag 1), moves it to stage 1 and returns 0; past stage 2
  * (image2d_bank_step_stages advances the stage) it frees the object (image2d_free) and
  * returns 1; at stages 1 and 2 it returns 0. */
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340150);
+INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_bank_release_slot);
 
 /* Finds a free slot of the bank (anim2d_res_create_2d, anim2d_inst_create_2d), from the last down:
  * one whose object is not live (flag 1) and whose bit in the map is clear; -1 when none is free. */
@@ -958,14 +958,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", func_00340270);
 extern "C" void image2d_update(Image2D *light);
 
 /* Per-frame update of the bank: objects at stage 0 (flags bits 13-15) are updated
- * (image2d_update), objects past stage 2 freed (func_00340150). */
+ * (image2d_update), objects past stage 2 freed (image2d_bank_release_slot). */
 extern "C" void image2d_bank_update(Image2DBankBase *rec) {
     s32 i;
 
     for (i = 0; i < rec->count; i++) {
         Image2D *light = (Image2D *)rec->items[i];
         if ((light->flags & 0xE000) > 0x4000) {
-            func_00340150(rec, i);
+            image2d_bank_release_slot(rec, i);
         } else if ((light->flags & 0xE000) == 0) {
             image2d_update(light);
         }

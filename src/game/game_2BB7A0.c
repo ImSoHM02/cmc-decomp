@@ -21,7 +21,7 @@ typedef union UnkPlayKey {
     /* 0x0 */ u16 id;
 } UnkPlayKey;
 
-/* A 64-bit time in rows of 0x118 bytes: one row per camera node (script_op_415300_5). */
+/* A 64-bit time in rows of 0x118 bytes: one row per camera node (script_op_camera_anim_wait_end). */
 typedef struct UnkClock {
     /* 0x000 */ s64 value;
     /* 0x008 */ char pad008[0x110];
@@ -76,7 +76,7 @@ s32 script_op_anim2d_wait_time(void); s32 func_002BD3B0(void); s32 script_op_415
 s32 script_op_4152E0_2(void); s32 script_op_4152E0_3(void); s32 func_002BE190(void); s32 script_op_nop_4152F0_0(void);
 s32 script_op_nop_4152F0_1(void); s32 script_op_nop_4152F0_2(void); s32 script_op_nop_4152F0_3(void); s32 script_op_camera(void);
 s32 script_op_cam_set_state(void); s32 script_op_nop_415300_1(void); s32 script_op_cam_board_view(void); s32 script_op_nop_415300_3(void);
-s32 script_op_cam_wait_anim(void); s32 script_op_415300_5(void); s32 script_op_cam_load_clips(void); s32 script_op_cam_anim_start(void);
+s32 script_op_cam_wait_anim(void); s32 script_op_camera_anim_wait_end(void); s32 script_op_cam_load_clips(void); s32 script_op_cam_anim_start(void);
 s32 script_op_board_cam_next_view(void); s32 script_op_cam_restore_state(void); s32 script_op_cam_anim_clear_clips(void); s32 script_op_cam_move_target(void);
 s32 script_op_nop_415300_12(void); s32 script_op_415300_13(void); s32 script_op_nop_415300_14(void); s32 script_op_cam_move_to_focus(void);
 s32 script_op_415300_16(void); s32 script_op_cam_anim_play(void); s32 script_op_nop_415300_18(void); s32 script_op_cam_save(void);
@@ -838,7 +838,7 @@ s32 script_op_cam_wait_anim(void) {
  * Test: D_00503450 and D_00503440 are the end (0xA0) and position (0x90) of the node's
  * g_cam_anims entry, in nanoseconds; times 3 / 12500 / 4000 turns them into 60 Hz frames. */
 #ifdef NON_MATCHING
-s32 script_op_415300_5(void) {
+s32 script_op_camera_anim_wait_end(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     f32 limit = (u32)(u16)(op[0] | (op[1] << 8));
     f32 a;
@@ -859,7 +859,7 @@ s32 script_op_415300_5(void) {
     return 0x80;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_415300_5);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_camera_anim_wait_end);
 #endif
 
 /* Loads a camera clip file (file_load_start, file_load_take, file_load_done) and passes it to

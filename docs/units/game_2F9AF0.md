@@ -339,27 +339,27 @@ Clears side op[0]'s two text buffers, creating them when missing.
 
 Listed in `jtbl_00416280`. Calls in other units `operator_new` (Alchemy), [`msg_buf_init`](game_30A050.md#msg_buf_init), [`msg_buf_clear`](game_30A050.md#msg_buf_clear).
 
-### `script_op_416280_1`
+### `script_op_obj_reload_msg`
 
 `0x2FB710`, 96 bytes, C.
 
-Reloads object op[0]'s message text (battle_obj_load_msg). Returns 1.
+Reloads object op[0]'s message (group 0xF, its msgNum) into its text and marks it for a refresh (battle_obj_load_msg sets flag 4). Returns 1.
 
 Listed in `jtbl_00416280`. Calls in other units [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg).
 
-### `script_op_416280_2`
+### `script_op_obj_reload_msg_alt`
 
 `0x2FB770`, 96 bytes, C.
 
-Same body as script_op_416280_1: reloads object op[0]'s message text. Returns 1.
+Same body as script_op_obj_reload_msg: reloads object op[0]'s message text. Returns 1.
 
 Listed in `jtbl_00416280`. Calls in other units [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg).
 
-### `script_op_416280_3`
+### `script_op_obj_rebuild`
 
 `0x2FB7D0`, 96 bytes, C.
 
-Sets bit 1 of object op[0]'s flags. Returns 1.
+Sets flag 2 of object op[0]: on its next battle_obj_update the object is placed again and battle_obj_run_msg frees its old units and builds them anew. Returns 1.
 
 Listed in `jtbl_00416280`.
 

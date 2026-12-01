@@ -51,11 +51,11 @@ void board_set_flags(Board *board, s32 mask, s32 mode);
 void board_highlight_clear(Board *board);
 extern void *g_scene;
 void actor_effect_tick(Actor *record);
-s32 script_op_4243C0_13(void);
-s32 script_op_4243C0_14(void);
+s32 script_op_nop_4243C0_13(void);
+s32 script_op_nop_4243C0_14(void);
 s32 script_op_board_flag15_set(void);
 s32 script_op_jump(void);
-s32 script_op_4243C0_20(void);
+s32 script_op_nop_4243C0_20(void);
 s32 script_op_board_highlight_reset(void);
 s32 script_op_list_next(void);
 s32 script_op_list_effect_tick_next(void);
@@ -268,12 +268,12 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_highlight_fade_
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_highlight_fade_out);
 
 /* Script opcodes 13 and 14: they only skip a one-byte operand. */
-s32 script_op_4243C0_13(void) {
+s32 script_op_nop_4243C0_13(void) {
     g_script_data.pos++;
     return 1;
 }
 
-s32 script_op_4243C0_14(void) {
+s32 script_op_nop_4243C0_14(void) {
     g_script_data.pos++;
     return 1;
 }
@@ -318,7 +318,7 @@ s32 script_op_jump(void) {
 }
 
 /* Script opcode: only skips four operand bytes. */
-s32 script_op_4243C0_20(void) {
+s32 script_op_nop_4243C0_20(void) {
     g_script_data.pos += 4;
     return 1;
 }

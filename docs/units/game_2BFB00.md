@@ -438,11 +438,11 @@ Script opcode: sets (op[2] != 0) or clears the 16 bits op[0..1] in the high half
 
 Listed in `jtbl_004153F0`. Calls in other units [`camera_node_set_flags`](game_2AFC10.md#camera_node_set_flags).
 
-### `script_op_4153F0_4`
+### `script_op_camera_set_color`
 
 `0x2C2A30`, 128 bytes, C.
 
-Script opcode: passes the RGB colour op[0..2] (alpha 0xFF) to camera_node_set_color(g_camera); returns 1. What the colour is for is not known yet.
+Script opcode: sets g_camera's colour (CamNode.color, 0x184) to RGB op[0..2] with alpha 0xFF at once (camera_node_set_color, time 0); returns 1. The twin of script_op_camera_set_border; what the node draws in this colour is not known yet.
 
 Listed in `jtbl_004153F0`. Calls in other units [`camera_node_set_color`](game_2B2C00.md#camera_node_set_color).
 

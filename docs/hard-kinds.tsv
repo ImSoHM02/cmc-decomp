@@ -517,12 +517,12 @@ game/game_2CB350	script_op_board_slot_add_cells	type		529
 game/game_2CB350	script_op_actor_add	type		530
 game/game_2CB350	script_op_actor_state	colour		531
 game/game_2BB7A0	script_op_anim2d_start,script_op_anim2d_wait_end,script_op_anim2d_enable,script_op_anim2d_set_speed,script_op_4152E0_0	colour		532
-game/game_2BB7A0	script_op_cam_wait_anim,script_op_415300_5	compiler	23	533
+game/game_2BB7A0	script_op_cam_wait_anim,script_op_camera_anim_wait_end	compiler	23	533
 game/game_2BB7A0	script_op_anim2d_move_to_actor,script_op_anim2d_fade_color	compiler	7	534
 game/game_2BB7A0	script_op_anim2d_borrow_object	stack		535
 game/game_2BB7A0	script_op_cam_board_view,script_op_cam_move_target,script_op_cam_move_to_focus	sched		536
 game/game_3AC190	script_op_hit_area_jump_value,script_op_hit_area_mask_actors,script_op_exp_jump_if_none,script_op_exp_jump_if_below_100	colour		537
-game/game_3AC190	script_op_panel_call,script_op_hit_area_delete,script_op_424610_9,script_op_selected_hit	slot		538
+game/game_3AC190	script_op_panel_call,script_op_hit_area_delete,script_op_hit_area_show_entry,script_op_selected_hit	slot		538
 game/game_34A070	func_00351DC0	sched		539
 game/game_3AC190	ray_probe_create	stack		540
 game/game_34A070, game/game_353BD0	script_op_part_counts_money,script_op_side_part_counts	compiler	3	541

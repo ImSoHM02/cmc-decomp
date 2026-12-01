@@ -284,11 +284,11 @@ Saves the current actor's position, rotation, scale and flags (cur) into its sav
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_15`
+### `script_op_actor_restore_pose`
 
 `0x2E0C10`, 64 bytes, C.
 
-Calls actor_restore_pose on the current actor; returns 1.
+Puts the current actor back in the pose script_op_actor_save_pose saved (actor_restore_pose); returns 1.
 
 Listed in `jtbl_004410D0`. Calls in other units [`actor_restore_pose`](game_3239B0.md#actor_restore_pose).
 

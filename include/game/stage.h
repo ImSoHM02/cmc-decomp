@@ -26,7 +26,7 @@ typedef struct Pose {
  * states on g_camera). */
 typedef struct CamNode CamNode;
 
-/* A camera state handler: called with the camera, returns 5 (0 for func_0036DEF0). */
+/* A camera state handler: called with the camera, returns 5 (0 for camera_state_copy_node). */
 typedef s32 (*UnkCamHandler)(CamNode *cam);
 
 /* A camera's pose, look-at point and distance from it (0x88 bytes): CamNode's current one at 0x000

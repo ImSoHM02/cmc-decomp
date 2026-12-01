@@ -11,7 +11,7 @@
 extern "C" void func_0014F780(void *p);
 
 /* The bank's base (0xC bytes; func_0033FF40 builds it, image2d_bank_base_init fills it): `count` item
- * pointers at items (func_00340150 releases one) and a bit per item at usedBits, set while the
+ * pointers at items (image2d_bank_release_slot releases one) and a bit per item at usedBits, set while the
  * item is in use (image2d_bank_find_free). */
 struct Image2DBankBase {
     /* 0x0 */ void **items;

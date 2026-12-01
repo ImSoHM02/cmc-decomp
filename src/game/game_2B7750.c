@@ -92,7 +92,7 @@ void image2d_set_level(Image2D *entry, u16 value);
 void image2d_set_color(Image2D *entry, s32 channel, ColorRGBA *color, u16 frames, u16 packed);
 void image2d_set_flags(Image2D *entry, u32 bits, s32 mode);
 s32 image2d_is_animating(Image2D *entry);
-void func_00340150(Image2DBank *bank, s32 index);
+void image2d_bank_release_slot(Image2DBank *bank, s32 index);
 s32 script_op_layer2d(void); s32 script_op_layer2d_load(void); s32 script_op_layer2d_set_flags(void); s32 script_op_layer2d_free(void);
 s32 script_op_layer2d_load_range(void); s32 script_op_layer2d_free_range(void); s32 script_op_layer2d_setup(void); s32 script_op_layer2d_show(void);
 s32 script_op_layer2d_rotate(void); s32 script_op_layer2d_move(void); s32 script_op_layer2d_scale(void); s32 script_op_layer2d_fade_alpha(void);
@@ -844,7 +844,7 @@ s32 script_op_image2d(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_load);
 
 #ifdef NON_MATCHING
-/* Frees the bank entries op[0] to op[1] (below 24) with func_00340150; returns 0x81. */
+/* Frees the bank entries op[0] to op[1] (below 24) with image2d_bank_release_slot; returns 0x81. */
 s32 script_op_image2d_free_range(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 i;
@@ -852,7 +852,7 @@ s32 script_op_image2d_free_range(void) {
 
     last = op[1];
     for (i = op[0]; i <= last && i < 24; i++) {
-        func_00340150(g_image2d_bank, i);
+        image2d_bank_release_slot(g_image2d_bank, i);
     }
     g_script_data.pos += 2;
     return 0x81;

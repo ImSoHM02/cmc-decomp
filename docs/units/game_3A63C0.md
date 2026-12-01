@@ -122,7 +122,7 @@ Script step: lowers g_board's value at 0xF4 by 32 per second (g_frame_time) and 
 
 Listed in `jtbl_004243C0`. Calls in other units [`board_set_flags`](game_35A5E0.md#board_set_flags), [`board_highlight_clear`](game_35A5E0.md#board_highlight_clear).
 
-### `script_op_4243C0_13`
+### `script_op_nop_4243C0_13`
 
 `0x3A71E0`, 32 bytes, C.
 
@@ -130,7 +130,7 @@ Script opcodes 13 and 14: they only skip a one-byte operand.
 
 Listed in `jtbl_004243C0`.
 
-### `script_op_4243C0_14`
+### `script_op_nop_4243C0_14`
 
 `0x3A7200`, 32 bytes, C; no comment yet.
 
@@ -174,7 +174,7 @@ Script opcode: relative jump by a signed 16-bit little-endian operand.
 
 Listed in `jtbl_004243C0`.
 
-### `script_op_4243C0_20`
+### `script_op_nop_4243C0_20`
 
 `0x3A7360`, 32 bytes, C.
 

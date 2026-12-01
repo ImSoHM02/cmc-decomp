@@ -106,7 +106,7 @@ s32 script_op_nop_424590_12(void); s32 script_op_nop_424590_13(void); s32 script
 s32 script_op_nop_424590_16(void); s32 script_op_nop_424590_17(void); s32 script_op_nop_424590_18(void); s32 script_op_nop_424590_19(void);
 s32 script_op_nop_424590_20(void); s32 script_op_hit_area(void); s32 script_op_hit_areas_init(void); s32 script_op_hit_area_add(void);
 s32 script_op_hit_area_actor_load_store(void); s32 script_op_hit_area_jump_value(void); s32 script_op_hit_area_mask_actors(void); s32 script_op_hit_area_assign(void);
-s32 script_op_panel_call(void); s32 script_op_hit_area_delete(void); s32 script_op_hit_area_select(void); s32 script_op_424610_9(void);
+s32 script_op_panel_call(void); s32 script_op_hit_area_delete(void); s32 script_op_hit_area_select(void); s32 script_op_hit_area_show_entry(void);
 s32 script_op_hit_area_move_stage_id(void); void board_cursor_pick_actor(u8 mode, f32 t); s32 board_marker_step(void); s32 script_op_board_cam(void);
 s32 script_op_board_cam_zoom(void); s32 script_op_cam_restore(void); s32 script_op_board_cam_forget(void); s32 script_op_board_cam_mode_save(void);
 s32 script_op_board_cam_mode_restore(void); s32 geom_tri_push_sphere(void); s32 ray_probe_create(void);
@@ -868,7 +868,7 @@ s32 script_op_hit_area_select(void) {
 #ifdef NON_MATCHING
 /* Script opcode: shows the stage entry of the current hit area (g_hit_areas) and the entries
  * chained after it when op[0] is set, else hides them (entry_show 1 or 0); returns 1. */
-s32 script_op_424610_9(void) {
+s32 script_op_hit_area_show_entry(void) {
     HitArea *item = g_hit_areas->items[g_hit_areas->current];
     if (g_script_data.code[g_script_data.pos] != 0) {
         entry_show(UnkPanelList_entry(item->entrySlot), 1);
@@ -879,7 +879,7 @@ s32 script_op_424610_9(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_424610_9);
+INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_hit_area_show_entry);
 #endif
 
 extern "C" {

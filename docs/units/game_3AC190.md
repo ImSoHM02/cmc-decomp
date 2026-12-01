@@ -409,11 +409,11 @@ Script opcode: sets the list's current area from hit_area_list_find_next (op[0] 
 
 Listed in `jtbl_00424610`. Calls in other units [`hit_area_list_find_next`](game_39B9F0.md#hit_area_list_find_next), [`hit_area_list_find_key`](game_39B9F0.md#hit_area_list_find_key).
 
-### `script_op_424610_9`
+### `script_op_hit_area_show_entry`
 
 `0x3AE6C0`, 256 bytes, guarded (77.1%).
 
-Script opcode: calls entry_show on the current area's stage entry with 1 when op[0] is set, else 0.
+Script opcode: shows the stage entry of the current hit area (g_hit_areas) and the entries chained after it when op[0] is set, else hides them (entry_show 1 or 0); returns 1.
 
 Listed in `jtbl_00424610`. Calls in other units [`entry_show`](game_337FF0.md#entry_show).
 

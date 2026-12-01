@@ -195,7 +195,7 @@ Called by [`anim2d_res_construct`](#anim2d_res_construct).
 
 Frees the resource's object (a g_layer2d unit, an image object or an animation) unless it is borrowed (flags bit 1), then clears the slot and the count.
 
-Called by [`anim2d_res_delete`](#anim2d_res_delete). Calls in other units [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`func_00340150`](game_33D360.md#func_00340150), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
+Called by [`anim2d_res_delete`](#anim2d_res_delete). Calls in other units [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
 
 ### `anim2d_res_create_2d`
 
@@ -315,7 +315,7 @@ Called from 1 function in other units (game_373860). Calls in other units `opera
 
 Deletes every voice of the array and the array; returns 0 (the old count if there was no array).
 
-Called from 3 functions in other units (game_373860). Calls in other units `func_0014F610` (Alchemy), `func_0014F780` (Alchemy), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`func_00340150`](game_33D360.md#func_00340150), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
+Called from 3 functions in other units (game_373860). Calls in other units `func_0014F610` (Alchemy), `func_0014F780` (Alchemy), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
 
 ### `anim2d_inst_find_id`
 
@@ -323,7 +323,7 @@ Called from 3 functions in other units (game_373860). Calls in other units `func
 
 Finds the active voice with byte 0x05 equal to `priority` in an array sorted by anim2d_inst_compare_id; the key is a local voice.
 
-Called from 1 function in other units (game_373860). Calls [`anim2d_inst_compare_id`](#anim2d_inst_compare_id); in other units [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`func_00340150`](game_33D360.md#func_00340150), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
+Called from 1 function in other units (game_373860). Calls [`anim2d_inst_compare_id`](#anim2d_inst_compare_id); in other units [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
 
 ### `anim2d_inst_find_order`
 
@@ -331,7 +331,7 @@ Called from 1 function in other units (game_373860). Calls [`anim2d_inst_compare
 
 As anim2d_inst_find_id on byte 0x06, in an array sorted by anim2d_inst_compare_order.
 
-Called from 1 function in other units (game_373860). Calls [`anim2d_inst_compare_order`](#anim2d_inst_compare_order); in other units [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`func_00340150`](game_33D360.md#func_00340150), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
+Called from 1 function in other units (game_373860). Calls [`anim2d_inst_compare_order`](#anim2d_inst_compare_order); in other units [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
 
 ### `anim2d_inst_compare_id`
 
@@ -371,7 +371,7 @@ Called from 1 function in other units (game_373860). Calls [`key_store_slot`](#k
 
 Runs a key on a voice of the item's own sounds: type 0 stops the voice and its sound, type 1 starts sound arg.b[0] on it, every type except 0 then goes to anim2d_inst_apply_key. Voices with mode bit 2, and type 1 with sound 0xFF, go to anim2d_key_run_group. Returns the voice, 0, or -1 when the sound can't start. The game inlines anim2d_res_release here. The item comes in untyped: the game copies it to its saved register only after the first test, as a cast into a local does (a typed parameter is copied at entry); the same in anim2d_key_run_group and anim2d_key_run_sub.
 
-Called from 1 function in other units (game_373860). Calls [`anim2d_res_acquire`](#anim2d_res_acquire), [`anim2d_res_request_load`](#anim2d_res_request_load), [`anim2d_inst_create_2d`](#anim2d_inst_create_2d), [`anim2d_inst_apply_key`](#anim2d_inst_apply_key), [`anim2d_key_run_group`](#anim2d_key_run_group); in other units [`layer2d_unit_set_sprite_id`](game_317E20.md#layer2d_unit_set_sprite_id), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`func_00340150`](game_33D360.md#func_00340150), [`anim2d_find_inst_id`](game_373860.md#anim2d_find_inst_id), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
+Called from 1 function in other units (game_373860). Calls [`anim2d_res_acquire`](#anim2d_res_acquire), [`anim2d_res_request_load`](#anim2d_res_request_load), [`anim2d_inst_create_2d`](#anim2d_inst_create_2d), [`anim2d_inst_apply_key`](#anim2d_inst_apply_key), [`anim2d_key_run_group`](#anim2d_key_run_group); in other units [`layer2d_unit_set_sprite_id`](game_317E20.md#layer2d_unit_set_sprite_id), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_find_inst_id`](game_373860.md#anim2d_find_inst_id), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
 
 ### `anim2d_key_run_group`
 
@@ -379,7 +379,7 @@ Called from 1 function in other units (game_373860). Calls [`anim2d_res_acquire`
 
 anim2d_key_run_res for sound groups: type 0 releases every sound of the voice's group, type 1 checks that the whole group arg.b[1] can start, starts it last member first and puts the voice on the first member (mode bit 2); every type except 0 then goes to anim2d_inst_apply_key.
 
-Called by [`anim2d_key_run_res`](#anim2d_key_run_res). Calls [`anim2d_res_acquire`](#anim2d_res_acquire), [`anim2d_res_request_load`](#anim2d_res_request_load), [`anim2d_inst_create_2d`](#anim2d_inst_create_2d), [`anim2d_inst_apply_key`](#anim2d_inst_apply_key); in other units [`layer2d_unit_set_sprite_id`](game_317E20.md#layer2d_unit_set_sprite_id), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`func_00340150`](game_33D360.md#func_00340150), [`anim2d_find_inst_id`](game_373860.md#anim2d_find_inst_id), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
+Called by [`anim2d_key_run_res`](#anim2d_key_run_res). Calls [`anim2d_res_acquire`](#anim2d_res_acquire), [`anim2d_res_request_load`](#anim2d_res_request_load), [`anim2d_inst_create_2d`](#anim2d_inst_create_2d), [`anim2d_inst_apply_key`](#anim2d_inst_apply_key); in other units [`layer2d_unit_set_sprite_id`](game_317E20.md#layer2d_unit_set_sprite_id), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_find_inst_id`](game_373860.md#anim2d_find_inst_id), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
 
 ### `anim2d_key_run_sub`
 
@@ -387,7 +387,7 @@ Called by [`anim2d_key_run_res`](#anim2d_key_run_res). Calls [`anim2d_res_acquir
 
 anim2d_key_run_res for the item's sub-items (kind 2 sounds at 0x108): type 0 stops the voice and its sound, type 1 starts sub-item arg.b[0], other types go to anim2d_inst_apply_key.
 
-Called from 1 function in other units (game_373860). Calls [`anim2d_res_acquire`](#anim2d_res_acquire), [`anim2d_res_request_load`](#anim2d_res_request_load), [`anim2d_inst_create_anim`](#anim2d_inst_create_anim), [`anim2d_inst_apply_key`](#anim2d_inst_apply_key), [`anim2d_can_acquire_all`](#anim2d_can_acquire_all); in other units [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`func_00340150`](game_33D360.md#func_00340150), [`anim2d_find_inst_id`](game_373860.md#anim2d_find_inst_id), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
+Called from 1 function in other units (game_373860). Calls [`anim2d_res_acquire`](#anim2d_res_acquire), [`anim2d_res_request_load`](#anim2d_res_request_load), [`anim2d_inst_create_anim`](#anim2d_inst_create_anim), [`anim2d_inst_apply_key`](#anim2d_inst_apply_key), [`anim2d_can_acquire_all`](#anim2d_can_acquire_all); in other units [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_find_inst_id`](game_373860.md#anim2d_find_inst_id), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
 
 ### `anim2d_res_on_loaded`
 

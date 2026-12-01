@@ -84,7 +84,7 @@ s32 script_op_name_entry_text(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_name_entry_cursor(MsgBuf *pkt);
 s32 func_0034C5D0(MsgBuf *pkt);
 s32 script_op_target_side_elements(MsgBuf *pkt);
-s32 func_0034D600(MsgBuf *pkt);
+s32 script_op_side_level_sum_text(MsgBuf *pkt);
 s32 script_op_selected_actor_exp(MsgBuf *pkt);
 s32 script_op_selected_next_level_change(MsgBuf *pkt);
 s32 func_0034DC10(MsgBuf *pkt);
@@ -473,7 +473,7 @@ s32 script_op_nop_417200_43(void) {
 
 /* Writes g_side_level_sum, the sum script_op_side_level_sum_transfer hands out to the side's
  * actors, as a three-digit number with glyph base 0x56. Returns 1. */
-s32 func_0034D600(MsgBuf *pkt) {
+s32 script_op_side_level_sum_text(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 0x56, g_side_level_sum, 3);
     return 1;
 }

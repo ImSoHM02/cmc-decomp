@@ -32,7 +32,7 @@ CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 
 void camera_set_state(s32 mode, u8 index);
-s32 func_0036DEF0(CamNode *cam);
+s32 camera_state_copy_node(CamNode *cam);
 s32 func_0036DF30(CamNode *cam);
 s32 func_0036DF40(CamNode *cam);
 s32 func_0036DF50(CamNode *cam);
@@ -86,7 +86,7 @@ void camera_set_state(s32 mode, u8 index) {
         break;
     case 6:
         g_camera->unk2C0.index = index;
-        g_camera->handler = func_0036DEF0;
+        g_camera->handler = camera_state_copy_node;
         break;
     case 7:
         g_camera->handler = func_0036DF30;
@@ -130,7 +130,7 @@ void camera_set_state(s32 mode, u8 index) {
 
 /* Camera state 6: copies the current pose of camera node `cam->unk2C0.index` into this node
  * each frame (cam_pose_copy), so the node follows the other one; returns 0. */
-s32 func_0036DEF0(CamNode *cam) {
+s32 camera_state_copy_node(CamNode *cam) {
     cam_pose_copy(&cam->cur, &camera_nodes_get(g_camera_nodes, cam->unk2C0.index)->cur);
     return 0;
 }

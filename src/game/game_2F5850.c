@@ -63,14 +63,14 @@ s32 script_op_var_read_mem(void); s32 script_op_mem_print_pools(void); s32 scrip
 s32 script_op_thread_end(void); s32 script_op_thread_set_value(void); s32 script_op_thread_wait_value(void); s32 script_op_thread_set_owner(void);
 s32 script_op_thread_wait_owner(void); s32 script_op_thread_end_owner(void); s32 script_op_thread_start_5D(void); s32 script_op_thread_start_5E(void);
 s32 script_op_jump_on_thread_same(void); s32 script_op_thread_end_same_owner(void); s32 script_op_jump_on_thread(void); s32 func_002F6D40(void);
-s32 script_op_audio(void); s32 script_op_song_start(void); s32 script_op_song_volume_ramp(void); s32 script_op_416070_2(void);
+s32 script_op_audio(void); s32 script_op_song_start(void); s32 script_op_song_volume_ramp(void); s32 script_op_song_set_volume(void);
 s32 script_op_song_pause_stop(void); s32 script_op_sound_play(void); s32 script_op_sound_play_if_loaded(void); s32 script_op_sound_stop(void);
 s32 script_op_sound_stop_all(void); s32 script_op_snd_buffer_alloc_reset(void); s32 script_op_snd_buffer_free_reset(void); s32 script_op_voice_play(void);
 s32 script_op_voice_play_skippable(void); s32 script_op_voice_wait(void); s32 script_op_voice_cancel(void); s32 script_op_sound_queue_delay(void);
 s32 script_op_sound_queue_wait(void); s32 script_op_sound_queue_ramp_wait(void); s32 script_op_416070_17(void); s32 script_op_sound_play_at(void);
 s32 script_op_sound_emitter_add(void); s32 script_op_sound_emitter_remove(void); s32 script_op_channel_play(void); s32 script_op_channel_stop(void);
 s32 script_op_driver_song_status_wait(void); s32 script_op_voice_song_status_wait(void); s32 script_op_channel_free(void); s32 script_op_voice_song_select(void);
-s32 script_op_song_volume_ramp_kind(void); s32 script_op_nop_416070_28(void); s32 script_op_nop_416070_29(void); s32 script_op_416070_30(void);
+s32 script_op_song_volume_ramp_kind(void); s32 script_op_nop_416070_28(void); s32 script_op_nop_416070_29(void); s32 script_op_voice_song_set_stereo(void);
 s32 script_op_song_restart(void); s32 func_002F8440(void); s32 script_op_attack_song_start(void); s32 script_op_battle_obj(void);
 
 }
@@ -736,7 +736,7 @@ s32 script_op_song_volume_ramp(void) {
 /* Queues sound command kind 0x04 (snd_cmd_loaded_song_volume) with the volume op[0], kept at
  * 0x7E or below: the loaded song's volume, on the voice set or the driver song by its group.
  * Returns 1. */
-s32 script_op_416070_2(void) {
+s32 script_op_song_set_volume(void) {
     u8 volume = g_script_data.code[g_script_data.pos];
 
     if (volume >= 0x7F) {
@@ -1206,7 +1206,7 @@ s32 script_op_nop_416070_29(void) {
 
 /* Queues sound command kind 0x15 (snd_cmd_voice_song) with the stereo bit of g_settings in byte 1:
  * sub-command 0 (mono) or 1 (stereo) on the current voice song. Takes no operand; returns 1. */
-s32 script_op_416070_30(void) {
+s32 script_op_voice_song_set_stereo(void) {
     snd_queue_command((g_settings.bit0 << 8) + 0x15000000);
     return 1;
 }

@@ -57,7 +57,7 @@ s32 script_op_side_set_color(void); s32 script_op_side_list_input(void); s32 scr
 s32 script_op_side_set_channels(void); s32 script_op_side_var_copy(void); s32 script_op_416240_7(void); s32 script_op_timer(void);
 s32 script_op_choice(void); s32 script_op_timer_set(void); s32 script_op_timer_wait(void); s32 script_op_timer_jump_if_nonneg(void);
 s32 script_op_timer_jump_if_below(void); s32 script_op_timer_set_random(void); s32 func_002FB5F0(void); s32 script_op_textbuf_clear(void);
-s32 script_op_416280_1(void); s32 script_op_416280_2(void); s32 script_op_416280_3(void); s32 script_op_nop_416280_4(void);
+s32 script_op_obj_reload_msg(void); s32 script_op_obj_reload_msg_alt(void); s32 script_op_obj_rebuild(void); s32 script_op_nop_416280_4(void);
 s32 script_op_nop_416280_5(void); s32 script_op_nop_416280_6(void); s32 script_op_nop_416280_7(void); s32 script_op_textbuf_put_byte(void);
 s32 script_op_textbuf_put_u16(void); s32 script_op_textbuf_put_u32(void); s32 script_op_nop_416280_11(void); s32 script_op_nop_416280_12(void);
 s32 script_op_nop_416280_13(void); s32 script_op_nop_416280_14(void); s32 script_op_nop_416280_15(void); s32 script_op_options(void);
@@ -791,14 +791,14 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F9AF0", script_op_textbuf_clear);
 
 /* Reloads object op[0]'s message (group 0xF, its msgNum) into its text and marks it for a
  * refresh (battle_obj_load_msg sets flag 4). Returns 1. */
-s32 script_op_416280_1(void) {
+s32 script_op_obj_reload_msg(void) {
     battle_obj_load_msg(g_battle_mgr->objs[g_script_data.code[g_script_data.pos]]);
     g_script_data.pos += 1;
     return 1;
 }
 
-/* Same body as script_op_416280_1: reloads object op[0]'s message text. Returns 1. */
-s32 script_op_416280_2(void) {
+/* Same body as script_op_obj_reload_msg: reloads object op[0]'s message text. Returns 1. */
+s32 script_op_obj_reload_msg_alt(void) {
     battle_obj_load_msg(g_battle_mgr->objs[g_script_data.code[g_script_data.pos]]);
     g_script_data.pos += 1;
     return 1;
@@ -806,7 +806,7 @@ s32 script_op_416280_2(void) {
 
 /* Sets flag 2 of object op[0]: on its next battle_obj_update the object is placed again and
  * battle_obj_run_msg frees its old units and builds them anew. Returns 1. */
-s32 script_op_416280_3(void) {
+s32 script_op_obj_rebuild(void) {
     g_battle_mgr->objs[g_script_data.code[g_script_data.pos]]->flags |= 2;
     g_script_data.pos += 1;
     return 1;

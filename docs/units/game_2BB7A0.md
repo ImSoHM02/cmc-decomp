@@ -27,7 +27,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | Type | Size | Comment |
 |---|---|---|
 | `UnkPlayKey` | 0x4 | A sound id with its group and kind bytes, passed by value (script_op_anim2d_borrow_object). |
-| `UnkClock` | 0x118 | A 64-bit time in rows of 0x118 bytes: one row per camera node (script_op_415300_5). |
+| `UnkClock` | 0x118 | A 64-bit time in rows of 0x118 bytes: one row per camera node (script_op_camera_anim_wait_end). |
 
 Game headers it includes:
 
@@ -437,11 +437,11 @@ Waits (0x80) until the current camera node's animation is done (cam_anim_is_done
 
 Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select), [`cam_anim_is_done`](game_3654B0.md#cam_anim_is_done).
 
-### `script_op_415300_5`
+### `script_op_camera_anim_wait_end`
 
 `0x2BE5A0`, 416 bytes, guarded (94.9%).
 
-Keeps the node current at the first step selected and waits (0x80) until the difference of its two clocks in D_00503450 and D_00503440, scaled by 3 / 12500 / 4000, is at most op[0..1]; what the clocks count is not known yet.
+Waits (0x80) until the current camera node's animation is at most op[0..1] frames from its end, then steps over the operand and returns 1. First step: saves the current camera node in register 0; later steps select that node again. Test: D_00503450 and D_00503440 are the end (0xA0) and position (0x90) of the node's g_cam_anims entry, in nanoseconds; times 3 / 12500 / 4000 turns them into 60 Hz frames.
 
 Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select).
 
@@ -563,10 +563,10 @@ Listed in `jtbl_00415300`. Calls in other units [`cam_pose_copy`](game_2B2C00.md
 
 Sections of `docs/game-engine.md` that name the unit:
 
+- [8. Cameras](../game-engine.md#8-cameras)
 - [10.1 The 2D layer, models, units and images](../game-engine.md#101-the-2d-layer-models-units-and-images)
 - [10.2 2D animations](../game-engine.md#102-2d-animations)
 
 Other sections that name its functions (most functions first):
 
 - [7.4 The board](../game-engine.md#74-the-board): 1 function
-- [8. Cameras](../game-engine.md#8-cameras): 1 function

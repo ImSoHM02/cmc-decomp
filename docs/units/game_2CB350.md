@@ -414,11 +414,11 @@ Switches the board to grid size op[0] when that size exists.
 
 Listed in `jtbl_00415540`. Calls in other units [`board_set_grid`](game_35A5E0.md#board_set_grid).
 
-### `script_op_415540_41`
+### `script_op_cam_anim_from_board`
 
 `0x2CE2A0`, 128 bytes, C.
 
-Passes op[1], the clip of the board's stage entry (unkD8) and op[0] to cam_anim_set_clip.
+Puts the clip of the board's stage entry (g_stage->entries[g_board->entrySlot]) with its animation set op[0] in clip slot op[1] of the current camera node's animation (cam_anim_set_clip), as script_op_cam_anim_from_actor does with an actor's clip; returns 1.
 
 Listed in `jtbl_00415540`. Calls in other units [`cam_anim_set_clip`](game_3654B0.md#cam_anim_set_clip).
 

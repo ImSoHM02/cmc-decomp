@@ -70,7 +70,7 @@ extern s16 g_anim2d_sub_bases[256];
 
 void func_0014F780(void *p);
 s32 image2d_texture_bytes(void *arg);
-void func_00340150(Image2DBank *bank, u16 handle);
+void image2d_bank_release_slot(Image2DBank *bank, u16 handle);
 s32 layer2d_unit_free(Layer2D *bank, u16 handle);
 s32 layer2d_unit_create(Layer2D *bank, s32 handle, u32 *id, s32 data, u32 flags);
 s32 anim2d_texture_bytes(void *item, s32 arg1);
@@ -208,7 +208,7 @@ static inline void UnkVoice_Destroy(Anim2DInst *voice) {
                 layer2d_unit_free(g_layer2d, voice->index);
                 break;
             case 1:
-                func_00340150(g_image2d_bank, voice->index);
+                image2d_bank_release_slot(g_image2d_bank, voice->index);
                 break;
             case 2:
                 anim2d_mgr_free(g_anim2d, voice->index);
@@ -956,7 +956,7 @@ inline void anim2d_res_release(Anim2DRes *sound) {
             layer2d_unit_free(g_layer2d, handle);
             break;
         case 1:
-            func_00340150(g_image2d_bank, handle);
+            image2d_bank_release_slot(g_image2d_bank, handle);
             break;
         case 2:
             anim2d_mgr_free(g_anim2d, handle);

@@ -123,7 +123,7 @@ s32 script_op_fog_off(void); s32 script_op_nop_415540_24(void); s32 script_op_bo
 s32 script_op_board_set_alpha(void); s32 script_op_board_set_rgb(void); s32 script_op_board_flagged_alpha(void); s32 script_op_board_show_part(void);
 s32 script_op_board_slots_show_part(void); s32 script_op_board_slots_move(void); s32 script_op_board_slots_set_color(void); s32 script_op_board_slots_set_alpha(void);
 s32 script_op_nop_415540_35(void); s32 script_op_nop_415540_36(void); s32 script_op_board_apply_size(void); s32 script_op_nop_415540_38(void);
-s32 script_op_board_highlight(void); s32 script_op_board_set_grid(void); s32 script_op_415540_41(void); s32 script_op_board_slot_clip(void);
+s32 script_op_board_highlight(void); s32 script_op_board_set_grid(void); s32 script_op_cam_anim_from_board(void); s32 script_op_board_slot_clip(void);
 s32 script_op_board_slot_add_cells(void); s32 script_op_actor(void); s32 script_op_actor_add(void); s32 script_op_actor_place(void);
 s32 script_op_actor_show(void); s32 script_op_actor_snap_to_cell(void); s32 script_op_actor_state(void); s32 script_op_actor_wait(void);
 s32 script_op_actor_set_flags(void); s32 script_op_actor_remove(void); s32 script_op_actor_track_run(void); s32 script_op_4155F0_9(void);
@@ -982,7 +982,7 @@ s32 script_op_board_set_grid(void) {
 /* Puts the clip of the board's stage entry (g_stage->entries[g_board->entrySlot]) with its
  * animation set op[0] in clip slot op[1] of the current camera node's animation
  * (cam_anim_set_clip), as script_op_cam_anim_from_actor does with an actor's clip; returns 1. */
-s32 script_op_415540_41(void) {
+s32 script_op_cam_anim_from_board(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     cam_anim_set_clip(op[1], g_stage->entries[g_board->entrySlot]->clip, op[0], 0);

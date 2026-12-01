@@ -95,10 +95,10 @@ s32 movie_read_for(void *owner);
 s32 movie_read_pump(void *owner, s32 wait);
 /* Messages 0xB0-0xB5, 0xB8-0xBD, 0xC0-0xC5, 0xC8-0xCD (this and the next three): pass value
  * and t to camera node owner - base of g_camera_nodes when time <= 0. */
-s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t);
-s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t);
-s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t);
-s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t);
+s32 anim2d_key_msg_camera_offset_x(s32 owner, u32 value, s32 time, f32 t);
+s32 anim2d_key_msg_camera_offset_y(s32 owner, u32 value, s32 time, f32 t);
+s32 anim2d_key_msg_camera_points_offset_x(s32 owner, u32 value, s32 time, f32 t);
+s32 anim2d_key_msg_camera_points_offset_y(s32 owner, u32 value, s32 time, f32 t);
 s32 file_queue_free(FileQueue *q);
 s32 file_queue_drop_all(FileQueue *q);
 s32 file_queue_grow(FileQueue *q);
@@ -120,7 +120,7 @@ s32 file_queue_get_waiting(FileQueue *q, FileReq *out, s32 n); s32 file_queue_fi
  * 1. */
  s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_window_flags(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_battle_objs_move(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t);
  s32 func_003B9F20(Anim2D *owner, u32 value, u32 arg, s32 time, f32 t); s32 anim2d_key_msg_fade_color(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_color(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t);
-s32 func_003BA1B0(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_screen_rect(s32 msg, u32 value, s32 time, f32 t);  
+s32 anim2d_key_msg_camera_color(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_screen_rect(s32 msg, u32 value, s32 time, f32 t);  
   s32 anim2d_key_msg_sound(s32 msg, u32 value, s32 time, f32 t); s32 anim2d_key_msg_music(s32 code, u32 msg, s32 value, f32 t);
 s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value); MovieBuffers *movie_buffers_init(MovieBuffers *self);  
  void movie_video_mode_set(igPsx2VideoMode *out); s32 movie_play(void); 
@@ -511,7 +511,7 @@ s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     case 0x83:
     case 0x84:
     case 0x85:
-        return func_003BA1B0(msg, value, time, t);
+        return anim2d_key_msg_camera_color(msg, value, time, t);
     case 0x88:
     case 0x89:
     case 0x8A:
@@ -525,28 +525,28 @@ s32 anim2d_key_message(Anim2D *owner, s32 msg, u32 value, s32 time, f32 t) {
     case 0xB3:
     case 0xB4:
     case 0xB5:
-        return func_003BA450(msg, value, time, t);
+        return anim2d_key_msg_camera_offset_x(msg, value, time, t);
     case 0xB8:
     case 0xB9:
     case 0xBA:
     case 0xBB:
     case 0xBC:
     case 0xBD:
-        return func_003BA4C0(msg, value, time, t);
+        return anim2d_key_msg_camera_offset_y(msg, value, time, t);
     case 0xC0:
     case 0xC1:
     case 0xC2:
     case 0xC3:
     case 0xC4:
     case 0xC5:
-        return func_003BA530(msg, value, time, t);
+        return anim2d_key_msg_camera_points_offset_x(msg, value, time, t);
     case 0xC8:
     case 0xC9:
     case 0xCA:
     case 0xCB:
     case 0xCC:
     case 0xCD:
-        return func_003BA5A0(msg, value, time, t);
+        return anim2d_key_msg_camera_points_offset_y(msg, value, time, t);
     case 0x10:
     case 0x11:
     case 0x12:
@@ -693,7 +693,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_color);
 /* Messages 0x80-0x85: when time <= 0, fades camera node msg - 0x80 of g_camera_nodes to the
  * packed RGBA in value over t frames (camera_node_set_color), with the colour bytes scaled by
  * 205/255 and the alpha by 128/255 as anim2d_key_msg_color does; returns 1. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA1B0);
+INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_camera_color);
 
 /* Messages 0x88-0x8D: when time <= 0, a full-screen 640x448 rectangle in layer msg - 0x88 with
  * the colour packed in value. */
@@ -732,7 +732,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_screen_rect);
 
 /* Messages 0xB0-0xB5: when time <= 0, moves the screen x offset of camera node msg - 0xB0
  * (camera_node_set_offset_x) to the signed low half of value over t frames; returns 1. */
-s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
+s32 anim2d_key_msg_camera_offset_x(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xB0;
     if (time <= 0) {
@@ -744,7 +744,7 @@ s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
 }
 
 /* Messages 0xB8-0xBD: the same for the y offset (camera_node_set_offset_y); returns 1. */
-s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t) {
+s32 anim2d_key_msg_camera_offset_y(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xB8;
     if (time <= 0) {
@@ -757,7 +757,7 @@ s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t) {
 
 /* Messages 0xC0-0xC5: the same for the x offset the node's points are drawn at
  * (camera_node_set_points_offset_x); returns 1. */
-s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t) {
+s32 anim2d_key_msg_camera_points_offset_x(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xC0;
     if (time <= 0) {
@@ -770,7 +770,7 @@ s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t) {
 
 /* Messages 0xC8-0xCD: the same for the points' y offset (camera_node_set_points_offset_y);
  * returns 1. */
-s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
+s32 anim2d_key_msg_camera_points_offset_y(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xC8;
     if (time <= 0) {

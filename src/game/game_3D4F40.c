@@ -101,8 +101,8 @@ void *memset(void *dst, int value, unsigned int size);
 void resetFields__12ParticleInfoFb(ParticleInfo *self, bool reset);
 void resetFields__13ParticleTimerFb(ParticleTimer *self);
 void resetFields__13ParticleArrayFb(ParticleArray *self);
-int func_003D69C0(igCommonTraversal *traversal, ParticleTimer *timer);
-int func_003D69D0(ParticleTimer *self, igCommonTraversal *traversal);
+int particle_timer_trav_proc(igCommonTraversal *traversal, ParticleTimer *timer);
+int particle_timer_visit(ParticleTimer *self, igCommonTraversal *traversal);
 
 void particle_module_register(void);
 void particle_module_init(void);
@@ -124,7 +124,7 @@ igMetaEnum *getMetaEnum_IG_PARTICLE_EMITTER_TYPE(void);
 void registerClass__12ParticleInfoFv(void);
 igObjectRef arkRegister__12ParticleInfoFv(void);
 igMetaObject *getClassMeta__12ParticleInfoFv(void);
-igMetaObject *func_003D5B80(void);
+igMetaObject *ig_scene_info_get_static_meta(void);
 void arkRegisterFields__12ParticleInfoFv(void);
 
 }
@@ -269,7 +269,7 @@ void registerClass__12ParticleInfoFv(void) {
 /* Registers ParticleInfo (a subclass of igSceneInfo). */
 igObjectRef arkRegister__12ParticleInfoFv(void) {
     particle_module_init();
-    igObjectRef meta = func_0015E830(0, &ParticleInfo::_Meta, arkRegister__11igSceneInfoFv, func_003D5B80,
+    igObjectRef meta = func_0015E830(0, &ParticleInfo::_Meta, arkRegister__11igSceneInfoFv, ig_scene_info_get_static_meta,
                                          getClassMeta__12ParticleInfoFv, D_0045A1C0, sizeof(ParticleInfo),
                                          instantiateVtable__12ParticleInfoFv, 0, arkRegisterFields__12ParticleInfoFv, 0, D_00424FA8);
     return meta;
@@ -286,7 +286,7 @@ inline igMetaObject *getClassMeta__12ParticleInfoFv(void) {
 /* igSceneInfo's static meta getter, an out-of-line inline copy: arkRegister__12ParticleInfoFv
  * passes it to func_0015E830 as the parent's meta getter, where the other two classes pass
  * ig_geometry_get_static_meta and ig_particle_array_get_static_meta. */
-igMetaObject *func_003D5B80(void) {
+igMetaObject *ig_scene_info_get_static_meta(void) {
     return _Meta__11igSceneInfo;
 }
 
@@ -349,13 +349,13 @@ igMetaObject *ParticleTimer::getMeta() {
 }
 
 /* ParticleTimer's slot 0x30: the base's, then registers the timer's traversal function
- * func_003D69C0 for ParticleTimer with the traversal ig_common_traversal_instantiate_from_pool returns. */
+ * particle_timer_trav_proc for ParticleTimer with the traversal ig_common_traversal_instantiate_from_pool returns. */
 void resetFields__13ParticleTimerFb(ParticleTimer *self) {
     resetFields__6igNodeFb(self);
     igRef<UnkTraversalHolder> traversal(ig_common_traversal_instantiate_from_pool(0), igTakeReference());
     igTraversalFunctionList *list = traversal._ptr->_travProcs;
 
-    func_0022EC60(list, getClassMeta__13ParticleTimerFv(), func_003D69C0);
+    func_0022EC60(list, getClassMeta__13ParticleTimerFv(), particle_timer_trav_proc);
 }
 
 igMetaObject *ParticleArray::getMeta() {
@@ -389,8 +389,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3D4F40", update__13ParticleArrayFUiUiPif
 
 /* ParticleTimer's entry in the common traversal's function list (resetFields__13ParticleTimerFb
  * registers it through func_0022EC60): runs the visit below with its arguments swapped. */
-int func_003D69C0(igCommonTraversal *traversal, ParticleTimer *timer) {
-    return func_003D69D0(timer, traversal);
+int particle_timer_trav_proc(igCommonTraversal *traversal, ParticleTimer *timer) {
+    return particle_timer_visit(timer, traversal);
 }
 
 /* Advances the timer to the traversal's time and pushes the elapsed time as a time
@@ -402,7 +402,7 @@ int func_003D69C0(igCommonTraversal *traversal, ParticleTimer *timer) {
  * (pushTimeLong__17igCommonTraversalFl) around the children's visit (func_00209FF0), then both
  * are popped and the visit's result returned. NON_MATCHING:the pool test
  * compares into $at where the game uses $v0 (docs/hard-functions.md). */
-int func_003D69D0(ParticleTimer *self, igCommonTraversal *traversal) {
+int particle_timer_visit(ParticleTimer *self, igCommonTraversal *traversal) {
     long now = traversal->getTimeLong();
     long elapsed;
     igAttrStackManager *stack;

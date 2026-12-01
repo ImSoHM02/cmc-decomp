@@ -87,7 +87,7 @@ s32 script_op_camera_set_near_far(void); s32 script_op_camera_shift_target(void)
 s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s32 script_op_camera_turn_relative_to_actor(void); s32 script_op_camera_apply_preset(void);
 s32 script_op_camera_turn_side(void); s32 script_op_camera_add_distance(void); s32 script_op_camera_target_actor_cell(void);
 s32 script_op_camera_node(void); s32 script_op_camera_reset_nodes(void); s32 script_op_camera_enable(void); s32 script_op_camera_set_points(void);
-s32 script_op_camera_set_flags(void); s32 script_op_4153F0_4(void); s32 script_op_camera_set_border(void); s32 script_op_camera_move_offset(void);
+s32 script_op_camera_set_flags(void); s32 script_op_camera_set_color(void); s32 script_op_camera_set_border(void); s32 script_op_camera_move_offset(void);
 s32 script_op_camera_points_split(void); s32 script_op_light(void); s32 script_op_stall_415410_0(void); s32 script_op_nop_415410_1(void);
 s32 script_op_nop_415410_2(void); s32 script_op_nop_415410_3(void); s32 script_op_nop_415410_4(void); s32 script_op_nop_415410_5(void);
 s32 script_op_light_remove(void); s32 script_op_set_clear_color(void); s32 script_op_light_set_color(void); s32 script_op_nop_415410_9(void);
@@ -941,7 +941,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_set_flags);
 /* Script opcode: sets g_camera's colour (CamNode.color, 0x184) to RGB op[0..2] with alpha 0xFF
  * at once (camera_node_set_color, time 0); returns 1. The twin of script_op_camera_set_border;
  * what the node draws in this colour is not known yet. */
-s32 script_op_4153F0_4(void) {
+s32 script_op_camera_set_color(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 color[4];
     color[0] = op[0];

@@ -49,7 +49,7 @@ s32 script_op_quit(void); s32 script_op_battle(void); s32 battle_script_begin(vo
 s32 script_op_next_player(void); s32 script_op_jump_on_turn(void); s32 script_op_jump_if_attack_actor(void); s32 script_op_jump_if_attack_pair(void);
 s32 script_op_jump_on_turn_compare(void); s32 script_op_current_from_selected(void); s32 script_op_actor_mark_acted(void); s32 script_op_4410D0_9(void);
 s32 script_op_4410D0_10(void); s32 script_op_4410D0_11(void); s32 script_op_nop_4410D0_12(void); s32 script_op_jump_on_target_hp(void);
-s32 script_op_actor_save_pose(void); s32 script_op_4410D0_15(void); s32 script_op_nop_4410D0_16(void); s32 script_op_nop_4410D0_17(void);
+s32 script_op_actor_save_pose(void); s32 script_op_actor_restore_pose(void); s32 script_op_nop_4410D0_16(void); s32 script_op_nop_4410D0_17(void);
 s32 script_op_nop_4410D0_18(void); s32 script_op_actors_remove_all(void); s32 script_op_4410D0_20(void); s32 script_op_jump_on_actor_hp(void);
 s32 script_op_select_current(void); s32 script_op_actor_fade_remove(void); s32 script_op_4410D0_24(void); s32 script_op_4410D0_25(void);
 s32 battle_script_attack(void); s32 script_op_4410D0_27(void); s32 script_op_nop_4410D0_28(void); s32 script_op_nop_4410D0_29(void);
@@ -534,7 +534,7 @@ s32 script_op_actor_save_pose(void) {
 
 /* Puts the current actor back in the pose script_op_actor_save_pose saved (actor_restore_pose);
  * returns 1. */
-s32 script_op_4410D0_15(void) {
+s32 script_op_actor_restore_pose(void) {
     actor_restore_pose(&g_board_actors[g_actor_selection.current]);
     return 1;
 }

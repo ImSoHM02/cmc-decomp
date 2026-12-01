@@ -86,7 +86,7 @@ s32 script_op_actor_clear_effects(void);
 s32 script_op_actor_card_mark_first_side(void);
 s32 script_op_jump_if_pick_count_below_max(void);
 s32 script_op_card_store_level(void);
-s32 script_op_424660_28(void);
+s32 script_op_find_card_combos(void);
 s32 script_op_group_cycle_selected(void);
 s32 script_op_jump_by_group_size(void);
 s32 script_op_nop_424660_33(void);
@@ -347,7 +347,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum);
  *   whose level (info 0x05) is below 9, its byte 0x15C up to the sum (for level 8 at most
  *   100 - its exp byte 0x06) over a share of those frames;
  * - 1: runs those animations (anim_update_in_range); while the sum moves, plays sound 0x1001 and
- *   refreshes the battle manager's three panels at 0x1C-0x24 (func_0034D600,
+ *   refreshes the battle manager's three panels at 0x1C-0x24 (script_op_side_level_sum_text,
  *   script_op_player_first_actor_level, script_op_player_field_actor_list, battle_obj_load_msg),
  *   returning 0x80; when it has ended, sets each such actor's 0x15C to its share, clears the sum,
  *   refreshes the panels and returns 0x81. */
@@ -773,7 +773,7 @@ s32 script_op_card_store_level(void) {
 
 /* Script opcode: lists the moving side's card combination groups in g_actor_groups
  * (battle_find_card_combos); takes no operand and returns 1. */
-s32 script_op_424660_28(void) {
+s32 script_op_find_card_combos(void) {
     battle_find_card_combos();
     return 1;
 }
