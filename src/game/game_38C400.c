@@ -319,9 +319,9 @@ void actor_add_tile_bonus(Actor *actor, s32 id, s32 setElement) {
     actor_add_tile_bonus_mode(actor, id, setElement, 0);
 }
 
+/* Adds board tile bonuses (ten board_tile_side_bonus lookups) to the actor's stats 0x13E-0x168.
  * `id` is the tile id board_tile_side_bonus takes; with `setElement` 1 it may set the actor's
  * element (0x136); `mode` non-zero skips clearing its eight local counters first. */
- * `id` is the tile id board_tile_side_bonus takes; `setElement` 1 lets it set the actor's element (0x136); a non-zero `mode` keeps the bonus bytes it would clear. */
 INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_add_tile_bonus_mode);
 
 /* Two signed counts per entry, indexed by a card record's byte 7: D_00423AC0 holds the first of
