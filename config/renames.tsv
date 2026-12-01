@@ -6924,3 +6924,6 @@ script_op_jump_unless_attack_hit	script_op_jump_unless_counter_damage	function	f
 D_004FD820	g_snd_load_dma_id	data	cdraft41	CALLS; snd_load_queue_update stores sceSifSetDma's id for the load chunk here and waits on it with sceSifDmaStat; cleared on the first call
 D_004FD828	g_snd_load_dma_ready	data	cdraft41	REASONED; byte set to 1 by snd_load_queue_update the first time it runs, after it clears g_snd_load_dma_id
 D_004FD830	g_snd_load_dma	data	cdraft41	CALLS; the sceSifDmaData descriptor snd_load_queue_update fills (source, IOP destination, size at most 0x10000, mode 0) and passes to sceSifSetDma
+UnkStickDevice	igController	type	typename22	CALLS; app_on_stick and pads_store_stick get the interface manager's controller (app_init installs the callbacks on g_interface_mgr); slot 0x78 masked to 16 bits is igController::getId, the g_pads index
+UnkSlotOwner	igController	type	typename22	CALLS; pad_on_button_down/up index g_pads with the u16 from slot 0x78, igController::getId, the same device as the stick callback's
+UnkEventWindow	igWindow	type	typename22	CALLS; the mouse event's window at 0x10: slot 0x78 (int *width, int *height) gives the size the handlers scale the pointer by, igWindow's slot 0x78 (640x448 in igPsx2Window)

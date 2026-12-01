@@ -10,6 +10,8 @@
 
 extern "C" void ig_free(void *p);
 
+struct Texture;
+
 /* The bank's base (0xC bytes; func_0033FF40 builds it, image2d_bank_base_init fills it): `count` item
  * pointers at items (image2d_bank_release_slot releases one) and a bit per item at usedBits, set while the
  * item is in use (image2d_bank_find_free). */
@@ -22,6 +24,21 @@ struct Image2DBankBase {
     ~Image2DBankBase();
     void operator delete(void *p) { ig_free(p); }
 };
+
+/* A rectangle of an Image2D (0x6C bytes, Image2D.entries): a textured rectangle, its bounds and
+ * four corners (image2d_rect_setup); image2d_rect_reset resets it while flags bit 0 is clear. */
+typedef struct Image2DRect {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ f32 bottom; /* the bounds, copied from the RectF image2d_rect_setup cuts */
+    /* 0x08 */ f32 top;
+    /* 0x0C */ f32 right;
+    /* 0x10 */ f32 left;
+    /* 0x14 */ u16 unk14; /* only cleared (image2d_rect_reset) */
+    /* 0x16 */ char pad16[2];
+    /* 0x18 */ igVec4f corners[4];
+    /* 0x58 */ u8 colors[4][4]; /* one RGBA per corner, reset to grey 0xCD with alpha 0x80 */
+    /* 0x68 */ struct Texture *texture;
+} Image2DRect;
 
 /* A 2D image object (0xA8 bytes; image2d_init constructs it, `__dt__7Image2DFv` destroys it):
  * a pose 2D units can hang from, four colour channels, textured rectangles loaded from an id,
@@ -40,7 +57,7 @@ struct Image2D {
     /* 0x40 */ u16 width;  /* the image's size: the largest right bound of its rectangles (image2d_load) */
     /* 0x42 */ u16 height; /* and the largest bottom bound */
     /* 0x44 */ ColorChannel channels[4];
-    /* 0x74 */ struct Image2DRect *entries; /* rectCount of them, 0x6C bytes each */
+    /* 0x74 */ Image2DRect *entries; /* rectCount of them, 0x6C bytes each */
     /* 0x78 */ s32 key; /* sort key (script_op_image2d_set_key) */
     /* 0x7C */ char pad7C[4];
     /* 0x80 */ s32 unk80;

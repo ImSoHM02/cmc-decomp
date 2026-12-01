@@ -4,6 +4,7 @@
  * load and save battles (through game_3D3290's command queue). Several opcodes are dispatchers
  * that call one handler from a table by their sub-opcode g_script_data.args[0]. */
 #include "common.h"
+#include "game/clock.h"
 #include "game/random.h"
 #include "game/message.h"
 #include "game/keymgr.h"
@@ -1234,7 +1235,6 @@ extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 extern "C" void func_002AA810(void *slot);
 extern "C" void image2d_bank_create(void);
 extern "C" u8 g_pads;
-extern "C" s64 D_00493380;
 
 /* Multi-step opcode (g_script_data.step): step 0 calls five subsystem routines and stage_entry_stop_chain
  * on the 256 stage slots, step 1 waits until no clip has flags bit 0, step 7 calls the seven

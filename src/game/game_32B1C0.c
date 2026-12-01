@@ -407,7 +407,7 @@ void actors_init(void) {
         actor->unk108[1] = NULL;
         actor->unk108[2] = NULL;
         actor->unk108[3] = NULL;
-        actor->unk118 = 0;
+        actor->unk118 = 0.0f;
         for (j = 0; j < 8; j++) {
             actor->ids1.v[j] = 0xFF;
             actor->ids2.v[j] = 0xFF;

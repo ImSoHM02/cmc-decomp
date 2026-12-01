@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/clock.h"
 #include <stdio.h>
 #include "string.h"
 #include "game/cardman.h"
@@ -48,7 +49,6 @@ void card_sum_write(SaveChecksum *sum, u16 *data, s32 size);
 s32 card_sum_check(SaveChecksum *sum, u16 *data, s32 size);
 void card_queue_clear(void);
 
-extern s64 D_00493380;
 extern u16 D_00509932;
 extern s32 (*g_card_commands[])(void);
 extern s32 g_card_icon_bg_colors[16];
