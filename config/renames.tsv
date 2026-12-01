@@ -6857,3 +6857,8 @@ func_002AE8B0	entry_set_depth_off	function	bigname21	CALLS; node_visit_tree(entr
 func_002B1770	file_load_slot_size	function	bigname21	REASONED; returns g_file_loader.slots[slot].size, the value file_load_size returns after its handle check
 func_003663B0	board_cell_is_solid	function	bigname21	CALLS; board_tile_solid(g_board, cell.id) > 0 for a BoardCell
 script_op_415540_9	script_op_board_camera_mode_store	function	bigname21	REASONED; same body as script_op_camera_mode_store (g_board->nextCameraMode = op[0], skips 1 byte) under the board opcode script_op_board (jtbl_00415540 entry 9), named by its table (ruling bigname20)
+script_op_4243C0_16	script_op_nop_4243C0_16	function	bigname21	REASONED; body only returns 1, g_script_pos untouched; entry 16 of jtbl_004243C0 (word at 0x424400) (ruling read18)
+script_op_4243C0_18	script_op_nop_4243C0_18	function	bigname21	REASONED; body only returns 1, g_script_pos untouched; entry 18 of jtbl_004243C0 (ruling read18)
+script_op_4243C0_35	script_op_nop_4243C0_35	function	bigname21	REASONED; body only returns 1, g_script_pos untouched; entry 35 of jtbl_004243C0 (word at 0x42444C) (ruling read18)
+script_op_4243C0_67	script_op_nop_4243C0_67	function	bigname21	REASONED; body only returns 1, g_script_pos untouched; entry 67 of jtbl_004243C0 (ruling read18)
+script_op_4243C0_68	script_op_nop_4243C0_68	function	bigname21	REASONED; body only returns 1, g_script_pos untouched; entry 68 of jtbl_004243C0 (ruling read18)
