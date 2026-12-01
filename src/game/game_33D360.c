@@ -50,7 +50,6 @@ void texture_free_clut_handles(Texture *set);
 }
 /* Frees the context handles of a texture's CLUT set through the visual context
  * (igPsx2VisualContext) and drops the set's CLUT references. */
-#ifdef NON_MATCHING
 void texture_free_clut_handles(Texture *set) {
     igPsx2VisualContext *cast;
     igVisualContext *current;
@@ -81,9 +80,6 @@ void texture_free_clut_handles(Texture *set) {
         set->flags &= ~2;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_33D360", texture_free_clut_handles);
-#endif
 
 #include "alchemy/igClut.h"
 #include "game/clock.h"

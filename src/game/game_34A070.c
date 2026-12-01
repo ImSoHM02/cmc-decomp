@@ -1263,7 +1263,6 @@ s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text) {
 /* The part counts (g_part_counts: slotted and free totals, then each element's slotted and free count),
  * player 0's two colour glyphs and its money in five digits. script_op_side_part_counts writes the counts for player
  * vars.side without the money. Returns 1. */
-#ifdef NON_MATCHING
 s32 script_op_part_counts_money(MsgBuf *pkt) {
     s32 i;
     msg_buf_put_digits(pkt, g_part_counts->slottedTotal, 3);
@@ -1277,9 +1276,6 @@ s32 script_op_part_counts_money(MsgBuf *pkt) {
     msg_buf_put_number(pkt, 9, g_battle_state.players[0].money, 5);
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_part_counts_money);
-#endif
 
 /* The shop's part counts (g_part_counts): the slotted and the free totals, the byte 0x29, then the count
  * marked for sale from glyph 0x56. func_00353100 writes the same line with 0x38 in the middle. Returns 1. */
