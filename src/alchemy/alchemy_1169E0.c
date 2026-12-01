@@ -21870,7 +21870,7 @@ extern "C" void func_0015B730(igMemoryRefMetaField* field, const char* name) {
 }
 
 /* hand: adds a memory block to a directory as an igMemoryDirEntry; returns its index or -1 */
-extern "C" int func_0013BF90(igDirectory* directory, void* memory, igMetaField* type, int alignment, int arg4, int arg5, bool refCounted);
+extern "C" int func_0013BF90(igDirectory* directory, void* memory, igMetaField* type, int alignment, int name, int resolveMethod, bool refCounted);
 
 /* Adds the object's memory block to a directory as a memory entry (func_0013BF90), and for a
    block of memory references each block it holds too; returns the block's entry index, or -1 for
