@@ -19,7 +19,7 @@ public:
     IG_DECLARE_META(igViewportAttr)
     virtual void apply(igVisualContext* context); /* 0x58 */ /* hand */
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
-    virtual void vfunc78(int x, int y, int w, int h, float nearZ, float farZ); /* 0x78 setViewport: stores the six fields that apply hands to igVisualContext::setViewport */ /* hand */
+    virtual void setViewport(int x, int y, int w, int h, float nearZ, float farZ); /* 0x78 setViewport: stores the six fields that apply hands to igVisualContext::setViewport */ /* hand */
     int _x; /* 0x0C igIntMetaField */
     int _y; /* 0x10 igIntMetaField */
     int _w; /* 0x14 igIntMetaField */

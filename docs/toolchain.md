@@ -511,7 +511,7 @@ symbol per rule, from `config/symbol_addrs.txt`:
 - Built-in types: `i` int, `Ui` unsigned int, `Us` unsigned short, `c` char, `b` bool, `f` float
   (`wait__15igPsx2SemaphoreFb`, `getJoystick__16igPsx2ControllerFUsPfPf`).
 - Pointer `P` and reference `R` come before the type and `C` (const) after them:
-  `setName__12igPsx2WindowFPCc` (`const char*`), `vfunc34C__15igVisualContextFR11igMatrix44f`.
+  `setName__12igPsx2WindowFPCc` (`const char*`), `getViewMatrixHint__15igVisualContextFR11igMatrix44f`.
   A class parameter is its length and name, as for the owner
   (`instantiateFromPool__19ssBlendFunctionAttrFP12igMemoryPool`).
 - A const member function has `CF` in place of `F` (`CFv`). No symbol in this game has one yet,

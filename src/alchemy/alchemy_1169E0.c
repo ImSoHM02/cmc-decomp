@@ -27318,7 +27318,7 @@ extern "C" void ig_string_table_set_hash_capacity(igStringTable* table, int capa
 /* Applies the string table's capacities: grows the character list, then rebuilds the hash. */
 extern "C" void func_0016C4E0(igStringTable* table) {
     table->_strings->setCapacity(table->_capacity, 1);
-    table->vfunc5C(table->_hashCapacity);
+    table->rebuildHashIndex(table->_hashCapacity);
 }
 
 /* Empties the string table: frees its character list and, when there is one, its hash index. */
@@ -27366,7 +27366,7 @@ extern "C" igResult func_0016C670(igStringTable* table, int count) {
     found = 0;
     if (count == 0) {
         strings->setCount(0, sizeof(char));
-        table->vfunc5C(table->_hashCapacity);
+        table->rebuildHashIndex(table->_hashCapacity);
         return D_0042B270;
     }
     for (i = 0; i < size; i++) {
@@ -27420,7 +27420,7 @@ extern "C" int func_0016C8F0(igStringTable* table, const char* string) {
         int entry;
         int count;
         int i;
-        index = table->vfunc54(string);
+        index = table->getHashBucket(string);
         i = 0;
         count = table->_hashIndex->_count;
         do {
@@ -27469,7 +27469,7 @@ extern "C" int func_0016CA40(igStringTable* table, int offset) {
 
 /* The hash bucket of a string: 0 for no string or no buckets. */
 #ifdef NON_MATCHING
-int igStringTable::vfunc54(const char* string) {
+int igStringTable::getHashBucket(const char* string) {
     unsigned int hash = 0;
     unsigned int count = _hashIndex ? _hashIndex->_count : 0;
     if (string && count) {
@@ -27481,18 +27481,18 @@ int igStringTable::vfunc54(const char* string) {
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc54__13igStringTableFPCc);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", getHashBucket__13igStringTableFPCc);
 #endif
 
 /* Enters a string's offset in the first free hash slot from its hash (linear probing). After
    probing half the table without room it rebuilds the index at twice the size and returns false. */
-bool igStringTable::vfunc58(char* string, int offset) {
+bool igStringTable::addToHashIndex(char* string, int offset) {
     int i = 0;
     int capacity = _hashIndex->_count;
     int half = capacity / 2;
     int bucket;
     if (capacity != 0) {
-        bucket = vfunc54(string);
+        bucket = getHashBucket(string);
         for (;;) {
             if (((int*)_hashIndex->_data)[bucket] == -1) {
                 _hashIndex->set(bucket, offset);
@@ -27502,7 +27502,7 @@ bool igStringTable::vfunc58(char* string, int offset) {
                 bucket = 0;
             }
             if (++i >= half) {
-                vfunc5C(capacity * 2);
+                rebuildHashIndex(capacity * 2);
                 return false;
             }
         }
@@ -27513,7 +27513,7 @@ bool igStringTable::vfunc58(char* string, int offset) {
 extern "C" const int D_003F0410;
 /* Rebuilds the hash index at hashCapacity slots: creates the int list when missing, fills it
    with -1 and enters every stored string again. A capacity of 0 releases the index. */
-void igStringTable::vfunc5C(int hashCapacity) {
+void igStringTable::rebuildHashIndex(int hashCapacity) {
     ig_string_table_set_hash_capacity(this, hashCapacity);
     if (hashCapacity) {
         if (!_hashIndex) {
@@ -27533,7 +27533,7 @@ void igStringTable::vfunc5C(int hashCapacity) {
         string = begin;
         end = begin + _strings->_count;
         while (string < end) {
-            if (!vfunc58(string, string - begin)) {
+            if (!addToHashIndex(string, string - begin)) {
                 return;
             }
             string += strlen(string) + 1;
@@ -34239,7 +34239,7 @@ igResult igPsx2Thread::vfunc9C(bool wait, void** result) {
 }
 
 /* Sets _isDeferred (deferred == 1) and succeeds; fails for the master thread. */
-igResult igPsx2Thread::vfuncD8(int deferred) {
+igResult igPsx2Thread::setDeferred(int deferred) {
     if (!_isMaster) {
         _isDeferred = deferred == 1;
         return D_0042B270;

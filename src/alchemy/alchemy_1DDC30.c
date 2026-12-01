@@ -15407,7 +15407,7 @@ extern "C" void func_0020FF70(igObject* a, igObject* b) {
                 node->_dirty = false;
             }
             igVec4f colour;
-            vc->vfunc2C0(&colour);
+            vc->getClearColor(&colour);
             float depth = vc->getClearDepth();
             igClearAttr* clear = D_00473CC0;
             clear->_color = colour;
@@ -18773,8 +18773,8 @@ extern "C" void func_00223E80(UnkTransformNode* node) {
     node->_geometry->setFlagBits(4, true);
     node->_attr98->setSize(node->_width, node->_height);
     node->_attrA8->setSize(node->_width, node->_height);
-    node->_attrC0->vfunc78(0, 0, node->_width, node->_height, 0.0f, 1.0f);
-    node->_attrC4->vfunc78(border, border, node->_width - border * 2, node->_height - border * 2, 0.0f, 1.0f);
+    node->_attrC0->setViewport(0, 0, node->_width, node->_height, 0.0f, 1.0f);
+    node->_attrC4->setViewport(border, border, node->_width - border * 2, node->_height - border * 2, 0.0f, 1.0f);
     if (node->_nearestFilter) {
         node->_textureA0->setMagFilter(IG_GFX_TEXTURE_FILTER_NEAREST);
         node->_textureA0->setMinFilter(IG_GFX_TEXTURE_FILTER_NEAREST);

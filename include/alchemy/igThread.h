@@ -75,7 +75,7 @@ public:
     virtual igResult vfuncCC(); /* 0xCC */ /* hand */
     virtual igResult vfuncD0(); /* 0xD0 */ /* hand */
     virtual void vfuncD4() = 0; /* 0xD4 placeholder, pure (0 in the vtable) */
-    virtual igResult vfuncD8(int deferred) = 0; /* 0xD8 setDeferred: sets _isDeferred (true for argument 1), pure (0 in the vtable) */ /* hand */
+    virtual igResult setDeferred(int deferred) = 0; /* 0xD8 setDeferred: sets _isDeferred (true for argument 1), pure (0 in the vtable) */ /* hand */
     virtual void vfuncDC() = 0; /* 0xDC placeholder, pure (0 in the vtable) */
     virtual void destruct(); /* 2C: func_0018BEA0 (hand) */
     virtual void construct(); /* 28: func_0018C840 (hand) */

@@ -46,7 +46,7 @@ public:
     virtual igResult vfuncC0(Priority priority); /* 0xC0 */ /* hand */
     virtual igResult vfuncC4(Priority priority); /* 0xC4 */ /* hand */
     virtual void vfuncD4(); /* 0xD4 placeholder, signature unknown */
-    virtual igResult vfuncD8(int deferred); /* 0xD8 */ /* hand */
+    virtual igResult setDeferred(int deferred); /* 0xD8 */ /* hand */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
     virtual void construct(); /* 28: func_0018AED0 (hand) */
     igRef<igSemaphore> _threadDoneSema; /* 0x30 igObjectRefMetaField (hand: counted reference) */

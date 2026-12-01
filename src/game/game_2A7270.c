@@ -1162,7 +1162,7 @@ extern "C" void scene_draw_light_pass(Scene *scene, s32 light) {
     if (light == -1 || ((1 << light) & scene->lightMask)) {
         scene_apply_frame_state(scene);
         if (light == -1) {
-            scene->context->vfunc2B4(2);
+            scene->context->clear(2);
         }
         scene_load_matrices(scene);
         g_scene->context->setClippingEnable(false);

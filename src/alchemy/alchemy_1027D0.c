@@ -4958,7 +4958,7 @@ int igBlendFunctionAttr::getUnitCount(igCapabilityManager* manager) {
 /* Slot 0x58 (apply): hands `_currentMatrixCount` and `_matrixCache` to the visual context
    (igPsx2VisualContext's setters, called directly). */
 void igBlendMatricesAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc308(_currentMatrixCount, _matrixCache);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setBlendMatrices(_currentMatrixCount, _matrixCache);
 }
 
 /* Slot 0x60 (readFromContext): empty; igBlendMatricesAttr has nothing to read back from the
@@ -4969,7 +4969,7 @@ void igBlendMatricesAttr::readFromContext(igVisualContext* context) {
 /* Slot 0x58 (apply): hands `_currentMatrixCount` and `_matrixCache` to the visual context
    (igPsx2VisualContext's setters, called directly). */
 void igBlendMatrixPaletteAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc308(_currentMatrixCount, _matrixCache);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setBlendMatrices(_currentMatrixCount, _matrixCache);
 }
 
 /* Slot 0x60 (readFromContext): empty; igBlendMatrixPaletteAttr has nothing to read back from the
@@ -4997,10 +4997,10 @@ void igBlendStateAttr::setEnabled(bool enabled) {
    `_clearMode` names, when it names any. */
 void igClearAttr::apply(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::setClearDepth(_depthF);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2BC(_colorPacked);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setClearColor(_colorPacked);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::setClearStencil(_stencil);
     if (_clearMode) {
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2B4(_clearMode);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::clear(_clearMode);
     }
 }
 
@@ -5011,7 +5011,7 @@ void igClearAttr::readFromContext(igVisualContext* context) {
     float depth = context->getClearDepth();
     _depth = depth;
     _depthF = depth;
-    _colorPacked = context->vfunc2C4();
+    _colorPacked = context->getClearColor();
 }
 
 /* Slot 0x28: igObject's 0x28, then packs `_color` into `_colorPacked` and copies `_depth` to
@@ -5061,12 +5061,12 @@ void igColorAttr::readFilePostProcess() {
 /* Slot 0x58 (apply): hands `_colorPacked` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igColorAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfuncFC(_colorPacked);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setColor(_colorPacked);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back into `_colorPacked`. */
 void igColorAttr::readFromContext(igVisualContext* context) {
-    _colorPacked = context->vfunc104();
+    _colorPacked = context->getColor();
 }
 
 /* Field callback for `_color`: packs it into `_colorPacked` (0x1DC8D0). */
@@ -5085,13 +5085,13 @@ void igColorMaskAttr::setMask(bool red, bool green, bool blue, bool alpha) {
 /* Slot 0x58 (apply): hands `_red`, `_green`, `_blue` and `_alpha` to the visual context
    (igPsx2VisualContext's setters, called directly). */
 void igColorMaskAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc378(_red, _green, _blue, _alpha);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setColorMask(_red, _green, _blue, _alpha);
 }
 
 /* Slot 0x60 (readFromContext): reads the four channel write masks back from the context. */
 void igColorMaskAttr::readFromContext(igVisualContext* context) {
     bool red, green, blue, alpha;
-    context->vfunc37C(&red, &green, &blue, &alpha);
+    context->getColorMask(&red, &green, &blue, &alpha);
     _red = red;
     _green = green;
     _blue = blue;
@@ -5188,7 +5188,7 @@ void igAttr::vfunc6C(igVisualContext* context) {
 void igFogAttr::apply(igVisualContext* context) {
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogMode(_mode);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogDensity(_density);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc3D0(_color);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogColor(_color);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogNear(_nearVal);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::setFogFar(_farVal);
 }
@@ -5199,7 +5199,7 @@ void igFogAttr::readFromContext(igVisualContext* context) {
     _mode = context->getFogMode();
     _density = context->getFogDensity();
     igVec4f color;
-    context->vfunc3D4(color);
+    context->getFogColor(color);
     _color = color;
     float farVal = context->getFogFar();
     _nearVal = context->getFogNear();
@@ -5862,36 +5862,36 @@ void igGeometrySetAttr::readFromContext(igVisualContext* context) {
    position (handbook 2.5). */
 void igLightAttr::apply(igVisualContext* context) {
     if (_lightId == -1) {
-        _lightId = ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc128(_lightType);
+        _lightId = ((igPsx2VisualContext*)context)->igPsx2VisualContext::createLight(_lightType);
         _vc = context;
         _changed = true;
     }
     if (!_cacheable || _changed) {
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc144(_lightId, _ambient);
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc13C(_lightId, _diffuse);
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc14C(_lightId, _specular);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightAmbient(_lightId, _ambient);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightDiffuse(_lightId, _diffuse);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightSpecular(_lightId, _specular);
         switch (_lightType) {
         case 1:
-            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc174(_lightId, _attenuation);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightAttenuation(_lightId, _attenuation);
             break;
         case 2:
-            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc164(_lightId, _cutoff);
-            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc16C(_lightId, _falloff);
-            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc174(_lightId, _attenuation);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightCutoff(_lightId, _cutoff);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightFalloff(_lightId, _falloff);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightAttenuation(_lightId, _attenuation);
             break;
         }
         _changed = false;
     }
     switch (_lightType) {
     case 0:
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc15C(_lightId, _direction);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightDirection(_lightId, _direction);
         break;
     case 1:
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc154(_lightId, _position);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightPosition(_lightId, _position);
         break;
     case 2:
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc15C(_lightId, _direction);
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc154(_lightId, _position);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightDirection(_lightId, _direction);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightPosition(_lightId, _position);
         break;
     }
 }
@@ -5900,7 +5900,7 @@ void igLightAttr::apply(igVisualContext* context) {
    unplaced and changed. */
 void igLightAttr::releaseContextData() {
     if (_lightId != -1 && _vc) {
-        _vc->vfunc12C(_lightId);
+        _vc->deleteLight(_lightId);
     }
     _lightId = -1;
     _vc = NULL;
@@ -5982,14 +5982,14 @@ void igLightStateAttr::apply(igVisualContext* context) {
         if (_light->_lightId == -1) {
             _light->apply(context);
         }
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc130(_light->_lightId, _enabled);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::setLightEnabled(_light->_lightId, _enabled);
     }
 }
 
 /* Slot 0x60 (readFromContext): reads back whether `_light`'s id is enabled. */
 void igLightStateAttr::readFromContext(igVisualContext* context) {
     if (_light) {
-        setEnabled(context->vfunc134(_light->_lightId));
+        setEnabled(context->getLightEnabled(_light->_lightId));
     }
 }
 
@@ -6203,12 +6203,12 @@ float igParticleArray::getParticleLifeEnd() {
 /* Slot 0x58 (apply): hands `_pipelineMode` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igPixelPipelineModeAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc23C(_pipelineMode);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setPixelPipelineMode(_pipelineMode);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back into `_pipelineMode`. */
 void igPixelPipelineModeAttr::readFromContext(igVisualContext* context) {
-    _pipelineMode = context->vfunc240();
+    _pipelineMode = context->getPixelPipelineMode();
 }
 
 /* Stores the point-sprite size (`_spriteSize`). */
@@ -6294,11 +6294,11 @@ void igPointSpriteExt::setSpriteSizeSpace(IG_GFX_SPRITE_SIZE_SPACE arg) {
    `_func`, `_readMask` and `_writeMask` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igStencilFunctionAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc288(_stenFailOp, _stenPassZPassOp, _stenPassZFailOp);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setStencilOperation(_stenFailOp, _stenPassZPassOp, _stenPassZFailOp);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::setStencilRefVal(_refVal);
     ((igPsx2VisualContext*)context)->igPsx2VisualContext::setStencilFunc(_func);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc290(_readMask);
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc298(_writeMask);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setStencilReadMask(_readMask);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setStencilWriteMask(_writeMask);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setRefVal` and
@@ -6321,12 +6321,12 @@ void igStencilFunctionAttr::setRefVal(unsigned int refVal) {
 /* Slot 0x58 (apply): hands `_enabled` to the visual context (igPsx2VisualContext's setters,
    called directly). */
 void igStencilStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc270(_enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setStencilState(_enabled);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igStencilStateAttr::readFromContext(igVisualContext* context) {
-    setEnabled(context->vfunc274());
+    setEnabled(context->getStencilState());
 }
 
 /* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
@@ -6482,18 +6482,18 @@ void igTextureBindAttr::vfunc6C(igVisualContext* context) {
 
 /* Slot 0x78: binds `_texture`'s id (or -1 for none) to `_unitID` without applying the texture. */
 void igTextureBindAttr::vfunc78(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(_texture ? _texture->_texId : -1, _unitID);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::bindTexture(_texture ? _texture->_texId : -1, _unitID);
 }
 
 /* Slot 0x58 (apply): applies `_texture` and binds its id to `_unitID`; with no texture it unbinds
    the unit. */
 void igTextureBindAttr::apply(igVisualContext* context) {
     if (!_texture) {
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(-1, _unitID);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::bindTexture(-1, _unitID);
     } else {
         _texture->apply(context);
         if (_texture->_texId >= 0) {
-            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1F0(_texture->_texId, _unitID);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::bindTexture(_texture->_texId, _unitID);
         }
     }
 }
@@ -6534,7 +6534,7 @@ extern "C" void func_001141C0() {
 /* Slot 0x58 (apply): hands `_unitID`, `_mode` and `_texCoordIndex` to the visual context
    (igPsx2VisualContext's setters, called directly). */
 void igTextureCoordSourceAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc24C(_unitID, _mode, _texCoordIndex);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setTexCoordSource(_unitID, _mode, _texCoordIndex);
 }
 
 /* Slot 0x74: asks the capability manager whether the context supports the attribute (capability
@@ -6565,7 +6565,7 @@ void igTextureCoordSourceAttr::setCachedUnitID(short unitID) {
 void igTextureCoordSourceAttr::readFromContext(igVisualContext* context) {
     IG_GFX_TEXTURE_COORD_SOURCE mode = _mode;
     int texCoordIndex;
-    context->vfunc250(_unitID, &mode, &texCoordIndex);
+    context->getTexCoordSource(_unitID, &mode, &texCoordIndex);
     _mode = mode;
     _texCoordIndex = texCoordIndex;
 }
@@ -6678,7 +6678,7 @@ igMetaObject* igTextureFunctionAttr::getMeta() {
 /* Slot 0x60 (readFromContext): reads `_unitID`'s texture function back, and looks up the
    context's "igMultiTextureExt" the first time. */
 void igTextureFunctionAttr::readFromContext(igVisualContext* context) {
-    _mode = context->vfunc248(_unitID);
+    _mode = context->getTexStageFunc(_unitID);
     if (!sMultiTextureExt) {
         sMultiTextureExt = (igMultiTextureExt*)context->getExtension("igMultiTextureExt");
     }
@@ -6702,7 +6702,7 @@ void igTextureFunctionAttr::apply(igVisualContext* context) {
     if (sMultiTextureExt) {
         TEXTURE_FUNCTION_TYPE functionType = _functionType;
         if (_call_state == 2) {
-            ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc244(_unitID, _mode);
+            ((igPsx2VisualContext*)context)->igPsx2VisualContext::setTexStageFunc(_unitID, _mode);
         } else {
             if (_unitID > 0) {
                 sMultiTextureExt->vfunc74(_unitID, functionType, _mode);
@@ -6710,7 +6710,7 @@ void igTextureFunctionAttr::apply(igVisualContext* context) {
             sMultiTextureExt->vfunc70(_unitID, functionType, _type);
         }
     } else {
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc244(_unitID, _mode);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::setTexStageFunc(_unitID, _mode);
     }
 }
 
@@ -6842,7 +6842,7 @@ void igTextureMatrixStateAttr::unitIDInvariance(igTextureMatrixStateAttr* attr) 
 /* Slot 0x58 (apply): hands `_unitID` and `_enabled` to the visual context (igPsx2VisualContext's
    setters, called directly). */
 void igTextureMatrixStateAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc338(_unitID, _enabled);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setTextureMatrixState(_unitID, _enabled);
 }
 
 /* Slot 0x40: igAttr's 0x40, then sets `_cachedUnitID` from `_unitID`. */
@@ -6859,7 +6859,7 @@ void igTextureMatrixStateAttr::setCachedUnitID(short unitID) {
 
 /* Slot 0x60 (readFromContext): reads the context's current state back through `setEnabled`. */
 void igTextureMatrixStateAttr::readFromContext(igVisualContext* context) {
-    setEnabled(context->vfunc33C(_unitID));
+    setEnabled(context->getTextureMatrixState(_unitID));
 }
 
 /* Stores `_enabled`; the next apply (slot 0x58) hands it to the visual context. */
@@ -6916,7 +6916,7 @@ int igTextureStateAttr::getUnitCount(igCapabilityManager* manager) {
 /* Slot 0x58 (apply): frees `_texture`'s id in the context when it has one. */
 void igTextureUnloadAttr::apply(igVisualContext* context) {
     if (_texture && _texture->_texId != -1) {
-        ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc1FC(_texture->_texId);
+        ((igPsx2VisualContext*)context)->igPsx2VisualContext::unloadTexture(_texture->_texId);
     }
 }
 
@@ -7052,7 +7052,7 @@ void igVertexBlendMatrixListAttr::apply(igVisualContext* context) {
             func_001D9F90(&((igMatrix44f*)_matrixCache)[i], (igMatrix44f*)((char*)((igObject**)_matrixList->_data)[i] + igMatrixObject_k_m->_offset));
         }
     }
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc308(count, (igMatrix44f*)_matrixCache);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setBlendMatrices(count, (igMatrix44f*)_matrixCache);
 }
 
 /* Slot 0x60 (readFromContext): empty; igVertexBlendMatrixListAttr has nothing to read back from
@@ -7085,14 +7085,14 @@ void igVertexBlendStateAttr::setEnabled(bool enabled) {
 /* Slot 0x58 (apply): hands `_x`, `_y`, `_w`, `_h`, `_nearZ` and `_farZ` to the visual context
    (igPsx2VisualContext's setters, called directly). */
 void igViewportAttr::apply(igVisualContext* context) {
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc2D8(_x, _y, _w, _h, _nearZ, _farZ);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setViewport(_x, _y, _w, _h, _nearZ, _farZ);
 }
 
 /* Slot 0x60 (readFromContext): reads the viewport rectangle and depth range back. */
 void igViewportAttr::readFromContext(igVisualContext* context) {
     int x, y, w, h;
     float nearZ, farZ;
-    context->vfunc2E0(&x, &y, &w, &h, &nearZ, &farZ);
+    context->getViewport(&x, &y, &w, &h, &nearZ, &farZ);
     _x = x;
     _y = y;
     _w = w;
@@ -7131,7 +7131,7 @@ igMetaObject* igViewportAttr::getMeta() {
 }
 
 /* Slot 0x78: sets the viewport rectangle and depth range. */
-void igViewportAttr::vfunc78(int x, int y, int w, int h, float nearZ, float farZ) {
+void igViewportAttr::setViewport(int x, int y, int w, int h, float nearZ, float farZ) {
     _x = x;
     _y = y;
     _w = w;

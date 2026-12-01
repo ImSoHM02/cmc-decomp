@@ -304,4 +304,4 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
-- [2.1 Alchemy's reflection system (lane types1)](../game-engine.md#21-alchemys-reflection-system-lane-types1): 2 functions
+- [2.1 Alchemy's reflection system (log: types1)](../game-engine.md#21-alchemys-reflection-system-log-types1): 2 functions

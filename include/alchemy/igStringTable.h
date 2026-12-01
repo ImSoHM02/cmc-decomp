@@ -16,9 +16,9 @@ class igIntListNoClean;
 class igStringTable : public igObject {
 public:
     IG_DECLARE_META(igStringTable)
-    virtual int vfunc54(const char* string); /* 0x54 getHashBucket: the string's bucket in _hashIndex (hash modulo its count) */ /* hand */
-    virtual bool vfunc58(char* string, int offset); /* 0x58 addToHashIndex: enters the offset of a string in _strings in the first free slot from its bucket; false after it had to rebuild the index at twice the size */ /* hand */
-    virtual void vfunc5C(int hashCapacity); /* 0x5C rebuildHashIndex: sets the hash capacity and enters every stored string in a fresh _hashIndex (hand) */
+    virtual int getHashBucket(const char* string); /* 0x54 getHashBucket: the string's bucket in _hashIndex (hash modulo its count) */ /* hand */
+    virtual bool addToHashIndex(char* string, int offset); /* 0x58 addToHashIndex: enters the offset of a string in _strings in the first free slot from its bucket; false after it had to rebuild the index at twice the size */ /* hand */
+    virtual void rebuildHashIndex(int hashCapacity); /* 0x5C rebuildHashIndex: sets the hash capacity and enters every stored string in a fresh _hashIndex (hand) */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
     igRef<igCharListNoClean> _strings; /* 0x10 igObjectRefMetaField (hand: counted reference) */

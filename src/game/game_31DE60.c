@@ -550,7 +550,7 @@ void scene_draw_command(DrawCommand *state) {
         g_scene_blend_bits = state->flags & 0x60000000;
     }
     if (state->texture != -1) {
-        renderer->vfunc1F0(state->texture, 0);
+        renderer->bindTexture(state->texture, 0);
         {
             igObjectRef context = UnkScene_psx2Context(renderer);
             if (state->unk24 >= 0) {
@@ -973,7 +973,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", scene_traversal_set_mode0);
 #ifdef NON_MATCHING
 void scene_apply_frame_state(Scene *scene) {
     igVisualContext *renderer = scene->context;
-    renderer->vfunc2BC(scene->clear.r | (scene->clear.g << 8) | (scene->clear.b << 16) |
+    renderer->setClearColor(scene->clear.r | (scene->clear.g << 8) | (scene->clear.b << 16) |
                        (scene->clear.a << 24));
     if (!anim_find_value(&scene->clear)) {
         scene->flags18468 &= ~0x80000000;

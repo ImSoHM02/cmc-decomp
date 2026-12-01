@@ -9882,7 +9882,7 @@ extern "C" void func_001DA0B0(igMatrix44f* matrix, const igVec3f* translation);
 /* Sets the blend (skinning) matrices, grows the _inverseTranspose buffer to count when needed
    and fills it with each matrix's inverse (func_001DB2E0) with the translation cleared,
    transposed (func_001D9A70), then bumps _blendIndex. */
-void igVisualContext::vfunc308(unsigned int count, igMatrix44f* matrices) {
+void igVisualContext::setBlendMatrices(unsigned int count, igMatrix44f* matrices) {
     _blendMatricesCount = count;
     _blendMatrices = matrices;
     if (_inverseTransposeCount < count) {
@@ -10029,7 +10029,7 @@ void igVisualContext::vfunc354(int flags) {
     }
     if (flags & 2) {
         igVec4f white(1.0f, 1.0f, 1.0f, 1.0f);
-        vfuncF8(&white);
+        setColor(&white);
         setMaterialShininess(0.0f);
         igVec4f diffuse(1.0f, 1.0f, 1.0f, 1.0f);
         setMaterialDiffuse(diffuse);
@@ -10050,9 +10050,9 @@ void igVisualContext::vfunc354(int flags) {
         units = units <= 0 ? 1 : units;
         for (unit = 0; unit < units; unit++) {
             setTexEnable(unit, false);
-            vfunc244(unit, 1);
-            vfunc24C(unit, 0, 0);
-            vfunc338(unit, false);
+            setTexStageFunc(unit, 1);
+            setTexCoordSource(unit, 0, 0);
+            setTextureMatrixState(unit, false);
         }
     }
     if (flags & 8) {
@@ -10060,19 +10060,19 @@ void igVisualContext::vfunc354(int flags) {
         setBlendFunction(4, 5);
     }
     if (flags & 0x80) {
-        vfunc270(false);
+        setStencilState(false);
         setStencilRefVal(0);
         setStencilFunc(IG_GFX_STENCIL_FUNCTION_ALWAYS);
-        vfunc290(0xFFFFFFFF);
-        vfunc298(0xFFFFFFFF);
-        vfunc288(IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_KEEP);
+        setStencilReadMask(0xFFFFFFFF);
+        setStencilWriteMask(0xFFFFFFFF);
+        setStencilOperation(IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_KEEP, IG_GFX_STENCIL_OPERATION_KEEP);
     }
     if (flags & 0x10) {
         setFogEnable(false);
         setFogDensity(0.0f);
         setFogMode(2);
         igVec4f fogColor(0.0f, 0.0f, 0.0f, 1.0f);
-        vfunc3D0(fogColor);
+        setFogColor(fogColor);
         setFogNear(1.0f);
         setFogFar(1000.0f);
     }
@@ -10081,12 +10081,12 @@ void igVisualContext::vfunc354(int flags) {
         mask = 0xFFFFFFFF;
         vfunc108(&mask);
         igVec4f clearColor(0.0f, 0.0f, 0.0f, 1.0f);
-        vfunc2B8(&clearColor);
+        setClearColor(&clearColor);
         setClearDepth(1.0f);
         setClearStencil(0);
         setVertexBlendingEnabled(false);
         setClippingEnable(true);
-        vfunc378(true, true, true, true);
+        setColorMask(true, true, true, true);
         setShadingMode(shadingMode);
     }
     if (flags & 0x40) {
@@ -10103,7 +10103,7 @@ void igVisualContext::vfunc354(int flags) {
         setDepthWrite(true);
         setRenderMode(mode);
         setDitherState(false);
-        vfunc2EC(IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT);
+        setScissorType(IG_GFX_SCISSOR_TYPE_EQUALS_VIEWPORT);
         setVertexArray2(NULL, 0);
         for (int i = 1; i < 16; i++) {
             setVertexArray2(NULL, i);
@@ -10249,11 +10249,11 @@ int igVisualContext::vfunc234() {
 }
 
 /* Sets the pixel pipeline mode; ignored in the base class. */
-void igVisualContext::vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode) {
+void igVisualContext::setPixelPipelineMode(IG_GFX_PIXEL_PIPELINE_MODE mode) {
 }
 
 /* Returns the pixel pipeline mode; always the default in the base class. */
-IG_GFX_PIXEL_PIPELINE_MODE igVisualContext::vfunc240() {
+IG_GFX_PIXEL_PIPELINE_MODE igVisualContext::getPixelPipelineMode() {
     return IG_GFX_PIXEL_PIPELINE_MODE_DEFAULT;
 }
 
@@ -10291,19 +10291,19 @@ igVertexArray2* igVisualContext::getVertexArray2(int index) {
 }
 
 /* Stores the view matrix hint and marks its cached inverse stale. */
-void igVisualContext::vfunc348(const igMatrix44f& m) {
+void igVisualContext::setViewMatrixHint(const igMatrix44f& m) {
     _viewMatrixHint = m;
     _viewMatrixDirty = true;
 }
 
 /* Copies the view matrix hint into m. */
-void igVisualContext::vfunc34C(igMatrix44f& m) {
+void igVisualContext::getViewMatrixHint(igMatrix44f& m) {
     m = _viewMatrixHint;
 }
 
 /* Copies the view matrix hint's cached inverse into m, recomputing the inverse (func_001DB2E0)
    when the hint changed. */
-void igVisualContext::vfunc350(igMatrix44f& m) {
+void igVisualContext::getViewMatrixInverse(igMatrix44f& m) {
     if (_viewMatrixDirty) {
         func_001DB2E0(&_viewMatrixInverse, &_viewMatrixHint);
         _viewMatrixDirty = false;
@@ -11385,7 +11385,7 @@ void igPsx2VisualContext::vfuncBC(int index, int* handle) {
             entry = ((igPsx2TexList*)_pTexList)->at(*handle);
         }
         if (buffer->_28) {
-            vfunc1FC(buffer->_24);
+            unloadTexture(buffer->_24);
         }
         if (buffer->_0C > 0) {
             int depthFormat;
@@ -11459,7 +11459,7 @@ extern "C" void func_001B2B80(igPsx2VisualContext* context, int mode) {
 
 /* Clears the buffers whose bits are set in mask (1 and 2 are passed on, probably colour and
    depth) with the stored clear colour and depth. */
-void igPsx2VisualContext::vfunc2B4(int mask) {
+void igPsx2VisualContext::clear(int mask) {
     int flags = 0;
     if (mask & 1) {
         flags |= 1;
@@ -11515,7 +11515,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001B2DE0);
 
 /* Sets the viewport rectangle and depth range and sends them to the PS2 layer, updating the
    scissor too when it follows the viewport. */
-void igPsx2VisualContext::vfunc2D8(int x, int y, int w, int h, float nearZ, float farZ) {
+void igPsx2VisualContext::setViewport(int x, int y, int w, int h, float nearZ, float farZ) {
     _iViewportX = x;
     _iViewportY = y;
     _iViewportW = w;
@@ -11529,7 +11529,7 @@ void igPsx2VisualContext::vfunc2D8(int x, int y, int w, int h, float nearZ, floa
 }
 
 /* Returns the viewport rectangle. */
-void igPsx2VisualContext::vfunc2DC(int* x, int* y, int* w, int* h) {
+void igPsx2VisualContext::getViewport(int* x, int* y, int* w, int* h) {
     *x = _iViewportX;
     *y = _iViewportY;
     *w = _iViewportW;
@@ -11537,7 +11537,7 @@ void igPsx2VisualContext::vfunc2DC(int* x, int* y, int* w, int* h) {
 }
 
 /* Returns the viewport rectangle and depth range. */
-void igPsx2VisualContext::vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ, float* farZ) {
+void igPsx2VisualContext::getViewport(int* x, int* y, int* w, int* h, float* nearZ, float* farZ) {
     *x = _iViewportX;
     *y = _iViewportY;
     *w = _iViewportW;
@@ -11549,7 +11549,7 @@ void igPsx2VisualContext::vfunc2E0(int* x, int* y, int* w, int* h, float* nearZ,
 /* Sets the clear colour from a float colour, keeping the packed form with alpha halved for the
    GS in _uiClearColor. */
 #ifdef NON_MATCHING
-void igPsx2VisualContext::vfunc2B8(const igVec4f* colour) {
+void igPsx2VisualContext::setClearColor(const igVec4f* colour) {
     _clearColor.x = colour->x;
     _clearColor.y = colour->y;
     _clearColor.z = colour->z;
@@ -11559,23 +11559,23 @@ void igPsx2VisualContext::vfunc2B8(const igVec4f* colour) {
                     ((unsigned int)(255.0f * (128.0f * _clearColor.w / 255.0f)) << 24);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc2B8__19igPsx2VisualContextFPC7igVec4f);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", setClearColor__19igPsx2VisualContextFPC7igVec4f);
 #endif
 
 /* Sets the clear colour from a packed colour, halving its alpha for the GS. */
-void igPsx2VisualContext::vfunc2BC(unsigned int rgba) {
+void igPsx2VisualContext::setClearColor(unsigned int rgba) {
     _uiClearColor = (rgba & 0xFFFFFF) | (((rgba >> 1) & 0x7F000000) + (rgba & 0x1000000));
 }
 
 /* Returns the packed clear colour with its alpha doubled back to 0-0xFF. */
-unsigned int igPsx2VisualContext::vfunc2C4() {
+unsigned int igPsx2VisualContext::getClearColor() {
     unsigned int color = _uiClearColor;
     unsigned int high = (color & 0x80000000) >> 7;
     return (color & 0xFFFFFF) | (high + (((color & 0xFF000000) - high) << 1));
 }
 
 /* Returns the clear colour as floats. */
-void igPsx2VisualContext::vfunc2C0(igVec4f* colour) {
+void igPsx2VisualContext::getClearColor(igVec4f* colour) {
     func_001DCC60(colour, 1, _uiClearColor);
 }
 
@@ -11650,7 +11650,7 @@ extern "C" void func_001B34C0(igPsx2VisualContext* context) {
 }
 
 /* Sets the scissor rectangle; it reaches the GS only while the scissor type is INDEPENDENT. */
-void igPsx2VisualContext::vfunc2E4(int x, int y, int w, int h) {
+void igPsx2VisualContext::setScissor(int x, int y, int w, int h) {
     _scissorX = x;
     _scissorY = y;
     _scissorW = w;
@@ -11661,7 +11661,7 @@ void igPsx2VisualContext::vfunc2E4(int x, int y, int w, int h) {
 }
 
 /* Returns the scissor rectangle. */
-void igPsx2VisualContext::vfunc2E8(int* x, int* y, int* w, int* h) {
+void igPsx2VisualContext::getScissor(int* x, int* y, int* w, int* h) {
     *x = _scissorX;
     *y = _scissorY;
     *w = _scissorW;
@@ -11669,7 +11669,7 @@ void igPsx2VisualContext::vfunc2E8(int* x, int* y, int* w, int* h) {
 }
 
 /* Sets the scissor type and updates the GS scissor (func_001B34C0). */
-void igPsx2VisualContext::vfunc2EC(IG_GFX_SCISSOR_TYPE type) {
+void igPsx2VisualContext::setScissorType(IG_GFX_SCISSOR_TYPE type) {
     _scissorType = type;
     func_001B34C0(this);
 }
@@ -12556,7 +12556,7 @@ void igPsx2DisableExt::vfunc74(int which, bool value) {
 
 /* Sets the current vertex colour from a float colour (alpha halved for the GS), counting a
    redundant set in D_00471F10. */
-void igPsx2VisualContext::vfuncF8(const igVec4f* color) {
+void igPsx2VisualContext::setColor(const igVec4f* color) {
     unsigned int packed = func_001DC8D0(color, 1);
     if (_currentColor == (packed & 0xFFFFFF) | ((packed >> 1) & 0x7F000000) + (packed & 0x1000000)) {
         D_00471F10++;
@@ -12567,7 +12567,7 @@ void igPsx2VisualContext::vfuncF8(const igVec4f* color) {
 
 /* Sets the current vertex colour from a packed colour (alpha halved for the GS) and sends it to
    the PS2 layer. */
-void igPsx2VisualContext::vfuncFC(unsigned int color) {
+void igPsx2VisualContext::setColor(unsigned int color) {
     if (_currentColor == (color & 0xFFFFFF) | ((color >> 1) & 0x7F000000) + (color & 0x1000000)) {
         D_00471F10++;
     }
@@ -12576,7 +12576,7 @@ void igPsx2VisualContext::vfuncFC(unsigned int color) {
 }
 
 /* Returns the current vertex colour as floats (alpha scaled from the GS's 0-0x80 range). */
-void igPsx2VisualContext::vfunc100(igVec4f* colour) {
+void igPsx2VisualContext::getColor(igVec4f* colour) {
     colour->x = 0.0078125f * (float)((_currentColor >> 24) & 0xFF);
     colour->y = 0.003921569f * (float)((_currentColor >> 16) & 0xFF);
     colour->z = 0.003921569f * (float)((_currentColor >> 8) & 0xFF);
@@ -12584,7 +12584,7 @@ void igPsx2VisualContext::vfunc100(igVec4f* colour) {
 }
 
 /* Returns the current vertex colour packed, alpha doubled back to 0-0xFF. */
-unsigned int igPsx2VisualContext::vfunc104() {
+unsigned int igPsx2VisualContext::getColor() {
     unsigned int color = _currentColor;
     unsigned int high = (color & 0x80000000) >> 7;
     return (color & 0xFFFFFF) | (high + (((color & 0xFF000000) - high) << 1));
@@ -13701,7 +13701,7 @@ void igPsx2MultiTextureExt::attachToContext(igContext* context) {
 /* Sets texture unit unitID's texture function on the context (slot 0x244) to the function for
    stageType from the table D_004356C0; functionType is unused. */
 void igPsx2MultiTextureExt::vfunc70(int unitID, int functionType, unsigned int stageType) {
-    _context->vfunc244(unitID, D_004356C0[stageType]);
+    _context->setTexStageFunc(unitID, D_004356C0[stageType]);
 }
 
 /* Stores mode as the stage's blend function and sends the GS alpha-blend setting for unitID
@@ -13805,7 +13805,7 @@ void igPsx2ScissorExt::setScissorEnable(bool enable) {
         int y = 0;
         int w = 640;
         int h = 448;
-        _context->vfunc2DC(&x, &y, &w, &h);
+        _context->getViewport(&x, &y, &w, &h);
         vfunc78(x, y, w, h);
     }
 }
@@ -13905,7 +13905,7 @@ extern "C" void func_001B8FF0(igPsx2VisualContext* context) {
 extern "C" void func_001B9200(igPsx2VisualContext* context, int keep) {
     for (int i = ((igPsx2LightList*)context->_pLightList)->_count - 1; i > -1; i--) {
         if (((igPsx2LightList*)context->_pLightList)->isUsed(i)) {
-            context->vfunc12C(i);
+            context->deleteLight(i);
         }
     }
     if (!keep) {
@@ -13950,7 +13950,7 @@ extern "C" bool D_0046EA20;
 
 /* Creates a light of type and returns its id, growing the light list by four entries (with a
    warning) when no entry is free. */
-int igPsx2VisualContext::vfunc128(IG_GFX_LIGHT_TYPE type) {
+int igPsx2VisualContext::createLight(IG_GFX_LIGHT_TYPE type) {
     igPsx2LightList* list = (igPsx2LightList*)_pLightList;
     if (list->_activeCount <= 0) {
         list->_data = (igPsx2LightEntry*)func_0014F600(list->_data, (list->_count + 4) * sizeof(igPsx2LightEntry));
@@ -13986,12 +13986,12 @@ int igPsx2VisualContext::vfunc128(IG_GFX_LIGHT_TYPE type) {
 }
 
 /* Marks a light id free again (pushes it on the list's free ids), first switching the light off if it is on. The two light tests are both kept by the target. */
-void igPsx2VisualContext::vfunc12C(int lightId) {
+void igPsx2VisualContext::deleteLight(int lightId) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
         if (light) {
             if (light->_enabled) {
-                vfunc130(lightId, false);
+                setLightEnabled(lightId, false);
             }
             igPsx2LightList* list = (igPsx2LightList*)_pLightList;
             if (lightId < list->_count && lightId >= 0) {
@@ -14010,7 +14010,7 @@ void igPsx2VisualContext::vfunc12C(int lightId) {
 /* Turns light lightId on or off: turning on takes a free hardware light slot (of D_00471EC0),
    sends the light and enables the slot; turning off frees the slot. True when the light ends in
    the wanted state, false when no slot is free. */
-bool igPsx2VisualContext::vfunc130(int lightId, bool enabled) {
+bool igPsx2VisualContext::setLightEnabled(int lightId, bool enabled) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (!light) {
         return false;
@@ -14041,17 +14041,17 @@ bool igPsx2VisualContext::vfunc130(int lightId, bool enabled) {
 }
 
 /* Returns whether light lightId is on. */
-bool igPsx2VisualContext::vfunc134(int lightId) {
+bool igPsx2VisualContext::getLightEnabled(int lightId) {
     return ((igPsx2LightList*)_pLightList)->at(lightId)->_enabled;
 }
 
 /* Returns light lightId's type. */
-int igPsx2VisualContext::vfunc138(int lightId) {
+int igPsx2VisualContext::getLightType(int lightId) {
     return ((igPsx2LightList*)_pLightList)->at(lightId)->_08;
 }
 
 /* Sets the colour at light entry 0x2C of light lightId (read back by slot 0x140). */
-void igPsx2VisualContext::vfunc13C(int lightId, const igVec4f& color) {
+void igPsx2VisualContext::setLightDiffuse(int lightId, const igVec4f& color) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
         if (light->_2C == color) {
@@ -14066,7 +14066,7 @@ void igPsx2VisualContext::vfunc13C(int lightId, const igVec4f& color) {
 }
 
 /* Sets the colour at light entry 0x3C of light lightId (read back by slot 0x150). */
-void igPsx2VisualContext::vfunc14C(int lightId, const igVec4f& color) {
+void igPsx2VisualContext::setLightSpecular(int lightId, const igVec4f& color) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
         if (light->_3C == color) {
@@ -14090,7 +14090,7 @@ void igPsx2VisualContext::vfunc14C(int lightId, const igVec4f& color) {
 }
 
 /* Sets the colour at light entry 0x1C of light lightId (read back by slot 0x148). */
-void igPsx2VisualContext::vfunc144(int lightId, const igVec4f& color) {
+void igPsx2VisualContext::setLightAmbient(int lightId, const igVec4f& color) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
         if (light->_1C == color) {
@@ -14108,7 +14108,7 @@ extern "C" void func_001DC620(igVec3f* out, const igVec3f* in, igMatrix44f* matr
 extern int D_00471F50;
 
 /* Sets light lightId's direction. */
-void igPsx2VisualContext::vfunc15C(int lightId, const igVec3f& direction) {
+void igPsx2VisualContext::setLightDirection(int lightId, const igVec3f& direction) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
         if (light->_4C == direction) {
@@ -14142,7 +14142,7 @@ void igPsx2VisualContext::vfunc15C(int lightId, const igVec3f& direction) {
 }
 
 /* Sets light lightId's position. */
-void igPsx2VisualContext::vfunc154(int lightId, const igVec3f& position) {
+void igPsx2VisualContext::setLightPosition(int lightId, const igVec3f& position) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
         if (light->_0C == position) {
@@ -14161,7 +14161,7 @@ void igPsx2VisualContext::vfunc154(int lightId, const igVec3f& position) {
 }
 
 /* Sets light lightId's spot cutoff. */
-void igPsx2VisualContext::vfunc164(int lightId, float cutoff) {
+void igPsx2VisualContext::setLightCutoff(int lightId, float cutoff) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
         int flags = light->_88;
@@ -14182,7 +14182,7 @@ void igPsx2VisualContext::vfunc164(int lightId, float cutoff) {
 }
 
 /* Sets light lightId's spot exponent, stored times 128. */
-void igPsx2VisualContext::vfunc16C(int lightId, float value) {
+void igPsx2VisualContext::setLightFalloff(int lightId, float value) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
         float scaled = 128.0f * value;
@@ -14200,7 +14200,7 @@ extern int D_00471F60; /* counts redundant linear attenuation sets */
 extern int D_00471F64; /* counts redundant quadratic attenuation sets */
 
 /* Sets light lightId's attenuation factors. */
-void igPsx2VisualContext::vfunc174(int lightId, const igVec3f& attenuation) {
+void igPsx2VisualContext::setLightAttenuation(int lightId, const igVec3f& attenuation) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     if (light) {
         if (light->_60.x == attenuation.x) {
@@ -14228,11 +14228,11 @@ void igPsx2VisualContext::vfunc174(int lightId, const igVec3f& attenuation) {
     }
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc174__19igPsx2VisualContextFiRC7igVec3f);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", setLightAttenuation__19igPsx2VisualContextFiRC7igVec3f);
 #endif
 
 /* Returns the colour at light entry 0x2C of light lightId. */
-void igPsx2VisualContext::vfunc140(int lightId, igVec4f& color) {
+void igPsx2VisualContext::getLightDiffuse(int lightId, igVec4f& color) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     color.x = light->_2C.x;
     color.y = light->_2C.y;
@@ -14241,7 +14241,7 @@ void igPsx2VisualContext::vfunc140(int lightId, igVec4f& color) {
 }
 
 /* Returns the colour at light entry 0x1C of light lightId. */
-void igPsx2VisualContext::vfunc148(int lightId, igVec4f& color) {
+void igPsx2VisualContext::getLightAmbient(int lightId, igVec4f& color) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     color.x = light->_1C.x;
     color.y = light->_1C.y;
@@ -14250,7 +14250,7 @@ void igPsx2VisualContext::vfunc148(int lightId, igVec4f& color) {
 }
 
 /* Returns the colour at light entry 0x3C of light lightId. */
-void igPsx2VisualContext::vfunc150(int lightId, igVec4f& color) {
+void igPsx2VisualContext::getLightSpecular(int lightId, igVec4f& color) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     color.x = light->_3C.x;
     color.y = light->_3C.y;
@@ -14259,7 +14259,7 @@ void igPsx2VisualContext::vfunc150(int lightId, igVec4f& color) {
 }
 
 /* Returns light lightId's position. */
-void igPsx2VisualContext::vfunc158(int lightId, igVec3f& position) {
+void igPsx2VisualContext::getLightPosition(int lightId, igVec3f& position) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     position.x = light->_0C.x;
     position.y = light->_0C.y;
@@ -14267,7 +14267,7 @@ void igPsx2VisualContext::vfunc158(int lightId, igVec3f& position) {
 }
 
 /* Returns light lightId's direction. */
-void igPsx2VisualContext::vfunc160(int lightId, igVec3f& direction) {
+void igPsx2VisualContext::getLightDirection(int lightId, igVec3f& direction) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     direction.x = light->_4C.x;
     direction.y = light->_4C.y;
@@ -14280,13 +14280,13 @@ float igPsx2VisualContext::vfunc170() {
 }
 
 /* Returns light lightId's attenuation factors. */
-void igPsx2VisualContext::vfunc178(int lightId, igVec3f& attenuation) {
+void igPsx2VisualContext::getLightAttenuation(int lightId, igVec3f& attenuation) {
     igPsx2LightEntry* light = ((igPsx2LightList*)_pLightList)->at(lightId);
     attenuation.set(light->_60.x, light->_60.y, light->_60.z);
 }
 
 /* Returns light lightId's spot cutoff. */
-float igPsx2VisualContext::vfunc168(int lightId) {
+float igPsx2VisualContext::getLightCutoff(int lightId) {
     return ((igPsx2LightList*)_pLightList)->at(lightId)->_5C;
 }
 
@@ -15096,7 +15096,7 @@ extern "C" void func_001BCAC0(igPsx2VisualContext* context, int index, igMatrix4
 }
 
 /* Turns the texture matrix on or off (PS2 state 0xD). */
-void igPsx2VisualContext::vfunc338(int unitID, bool enabled) {
+void igPsx2VisualContext::setTextureMatrixState(int unitID, bool enabled) {
     if (_textureMatrixState == enabled) {
         D_00471F8C++;
     }
@@ -15115,7 +15115,7 @@ extern "C" void func_001BCB80(igPsx2VisualContext* context) {
     context->setMatrixStackDepth(0, 4);
     context->setMatrixStackDepth(1, 4);
     context->setMatrixStackDepth(2, 4);
-    context->vfunc2D8(0, 0, context->_iDisplayWidth, context->_iDisplayHeight, 0.0f, 1.0f);
+    context->setViewport(0, 0, context->_iDisplayWidth, context->_iDisplayHeight, 0.0f, 1.0f);
     context->vfunc354(-1);
     ig_psx2_visual_context_set_matrix_optimization_enable(context, true);
 }
@@ -15137,7 +15137,7 @@ extern "C" void func_001BD440(igPsx2VisualContext* context, int on);
 void igPsx2VisualContext::vfunc354(int mask) {
     igVisualContext::vfunc354(mask);
     if (mask & 4) {
-        func_001C5090(this, vfunc248(0), true);
+        func_001C5090(this, getTexStageFunc(0), true);
     }
     if (mask & 0x40) {
         igDecalExt* decal = (igDecalExt*)getExtension("igDecalExt");
@@ -15432,7 +15432,7 @@ extern "C" void func_001BD440(igPsx2VisualContext* context, int on) {
 }
 
 /* Sets the colour write mask per channel and sends it to the PS2 layer. */
-void igPsx2VisualContext::vfunc378(bool red, bool green, bool blue, bool alpha) {
+void igPsx2VisualContext::setColorMask(bool red, bool green, bool blue, bool alpha) {
     _colorMaskR = red;
     _colorMaskG = green;
     _colorMaskB = blue;
@@ -15441,7 +15441,7 @@ void igPsx2VisualContext::vfunc378(bool red, bool green, bool blue, bool alpha) 
 }
 
 /* Returns the colour write mask. */
-void igPsx2VisualContext::vfunc37C(bool* red, bool* green, bool* blue, bool* alpha) {
+void igPsx2VisualContext::getColorMask(bool* red, bool* green, bool* blue, bool* alpha) {
     *red = _colorMaskR;
     *green = _colorMaskG;
     *blue = _colorMaskB;
@@ -15575,7 +15575,7 @@ extern "C" void func_001BD8A0(igPsx2VisualContext* context) {
 }
 
 /* Turns the stencil test on or off (PS2 state 4, left off while the function is 7). */
-void igPsx2VisualContext::vfunc270(bool enabled) {
+void igPsx2VisualContext::setStencilState(bool enabled) {
     if (_stencilState == enabled) {
         D_00472028++;
     }
@@ -15588,7 +15588,7 @@ void igPsx2VisualContext::vfunc270(bool enabled) {
 }
 
 /* Returns whether the stencil test is on. */
-bool igPsx2VisualContext::vfunc274() {
+bool igPsx2VisualContext::getStencilState() {
     return _stencilState != 0;
 }
 
@@ -15637,7 +15637,7 @@ IG_GFX_STENCIL_FUNCTION igPsx2VisualContext::getStencilFunc() {
 }
 
 /* Stencil operations; ignored on the PS2. */
-void igPsx2VisualContext::vfunc288(IG_GFX_STENCIL_OPERATION stenFail, IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail) {
+void igPsx2VisualContext::setStencilOperation(IG_GFX_STENCIL_OPERATION stenFail, IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail) {
 }
 
 /* Empty on the PS2. */
@@ -15645,20 +15645,20 @@ void igPsx2VisualContext::vfunc28C() {
 }
 
 /* Stencil read mask; ignored on the PS2. */
-void igPsx2VisualContext::vfunc290(unsigned int readMask) {
+void igPsx2VisualContext::setStencilReadMask(unsigned int readMask) {
 }
 
 /* Returns -1 (no stencil read mask on the PS2). */
-int igPsx2VisualContext::vfunc294() {
+int igPsx2VisualContext::getStencilReadMask() {
     return -1;
 }
 
 /* Stencil write mask; ignored on the PS2. */
-void igPsx2VisualContext::vfunc298(unsigned int writeMask) {
+void igPsx2VisualContext::setStencilWriteMask(unsigned int writeMask) {
 }
 
 /* Returns -1 (no stencil write mask on the PS2). */
-int igPsx2VisualContext::vfunc29C() {
+int igPsx2VisualContext::getStencilWriteMask() {
     return -1;
 }
 
@@ -15742,7 +15742,7 @@ IG_GFX_FOG_MODE igPsx2VisualContext::getFogMode() {
 }
 
 /* Sets the fog colour. */
-void igPsx2VisualContext::vfunc3D0(const igVec4f& color) {
+void igPsx2VisualContext::setFogColor(const igVec4f& color) {
     if (_fogColor == color) {
         D_00472048++;
     }
@@ -15754,7 +15754,7 @@ void igPsx2VisualContext::vfunc3D0(const igVec4f& color) {
 }
 
 /* Returns the fog colour. */
-void igPsx2VisualContext::vfunc3D4(igVec4f& color) {
+void igPsx2VisualContext::getFogColor(igVec4f& color) {
     color.x = _fogColor.x;
     color.y = _fogColor.y;
     color.z = _fogColor.z;
@@ -15877,7 +15877,7 @@ extern "C" void ig_psx2_visual_context_set_alpha_blending_correction(igPsx2Visua
 
 /* Sets the pixel pipeline mode; mode 3 with more than one pass turns PS2 state 0x17 on, any
    other turns it off. */
-void igPsx2VisualContext::vfunc23C(IG_GFX_PIXEL_PIPELINE_MODE mode) {
+void igPsx2VisualContext::setPixelPipelineMode(IG_GFX_PIXEL_PIPELINE_MODE mode) {
     if (_pixelPipelineMode == mode) {
         D_00472068++;
     }
@@ -17134,8 +17134,8 @@ void igPsx2VisualContext::vfunc1E8(int texture, int* a, int* b, int* c, int* d, 
 }
 
 /* Binds texture through slot 0x1F0 with second argument 0. */
-void igPsx2VisualContext::vfunc1F4(int texture) {
-    vfunc1F0(texture, 0);
+void igPsx2VisualContext::bindTexture(int texture) {
+    bindTexture(texture, 0);
 }
 
 extern "C" void func_00260420(int bit);
@@ -17148,7 +17148,7 @@ extern "C" bool func_001C3C50(igPsx2VisualContext* context, void* texture, int u
    missing, finds its CLUT handle (word 0x68, else 0x64), re-uploads a kind-2 entry's image when
    flagged, and rebinds (func_001C3C50, func_0025F770) only when the texture, unit, CLUT or image
    changed. */
-bool igPsx2VisualContext::vfunc1F0(int texture, int unitID) {
+bool igPsx2VisualContext::bindTexture(int texture, int unitID) {
     if (texture == -1) {
         func_00260420(unitID);
         return false;
@@ -17317,7 +17317,7 @@ int igPsx2VisualContext::getCurrentTex() {
 
 /* Unloads texture texId from VRAM: unbinds it, frees its CLUT block and its VRAM blocks (all mip
    levels). */
-void igPsx2VisualContext::vfunc1FC(int texId) {
+void igPsx2VisualContext::unloadTexture(int texId) {
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texId);
     _currentTex = -1;
     if (entry->_68 >= 0) {
@@ -17355,7 +17355,7 @@ extern int D_003F3960[]; /* the factor for formats 0x10000-0x10003, after D_003F
    puts the slot on the free list. */
 void igPsx2VisualContext::freeTexture(int texture) {
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
-    vfunc1FC(texture);
+    unloadTexture(texture);
     if (entry->_68 >= 0) {
         igPsx2Clut* clut = (igPsx2Clut*)(igClut*)entry->_34->_pClut;
         if (clut != NULL && clut->_refCount == 0) {
@@ -17392,7 +17392,7 @@ void igPsx2VisualContext::freeTexture(int texture) {
 
 /* Loads image into texture as its base level (slot 0x208, level 0); returns its success. */
 bool igPsx2VisualContext::loadTexture(int texture, igImage* image) {
-    return vfunc208(texture, image, 0);
+    return loadTexture(texture, image, 0);
 }
 
 /* Points a type 2 texture's image at caller pixels and marks it for upload. Returns 1, or 0 for
@@ -17411,14 +17411,14 @@ int igPsx2VisualContext::vfunc404(int texture, unsigned char* image) {
    converts a copy to the slot's format, resamples it to the slot's size (false for a size
    that is not a power of two), keeps the references, and gets a CLUT handle for a paletted
    image. */
-bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
+bool igPsx2VisualContext::loadTexture(int texture, igImage* image, int level) {
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
     igRef<igImage> temp((igImage*)NULL);
     if ((unsigned int)level > 6) {
         return false;
     }
     if (entry->_48[0]) {
-        vfunc1FC(texture);
+        unloadTexture(texture);
     }
     if (level == 0) {
         entry->_34 = image;
@@ -17502,7 +17502,7 @@ bool igPsx2VisualContext::vfunc208(int texture, igImage* image, int level) {
 }
 
 /* Returns texture's image (entry 0x30). */
-igImage* igPsx2VisualContext::vfunc210(int texture) {
+igImage* igPsx2VisualContext::getTextureImage(int texture) {
     return ((igPsx2TexList*)_pTexList)->at(texture)->_30;
 }
 
@@ -17594,7 +17594,7 @@ extern "C" bool ig_psx2_visual_context_get_current_texture_projective_state(igVi
 }
 
 /* Sets the texture function of texture unit unitID. */
-void igPsx2VisualContext::vfunc244(int unitID, int function) {
+void igPsx2VisualContext::setTexStageFunc(int unitID, int function) {
     unitID = unitID < 15 ? unitID : 15;
     if (unitID < 8) {
         if (_texStageFunc[unitID] == function) {
@@ -17634,13 +17634,13 @@ extern "C" void func_001C50B0(igPsx2VisualContext* context, int unitID, int func
 }
 
 /* Returns the texture function of texture unit unitID. */
-int igPsx2VisualContext::vfunc248(int unitID) {
+int igPsx2VisualContext::getTexStageFunc(int unitID) {
     unitID = unitID < 15 ? unitID : 15;
     return _texStageFunc[unitID];
 }
 
 /* Sets texture unit unitID's texture coordinate source and coordinate set. */
-void igPsx2VisualContext::vfunc24C(int unitID, unsigned int mode, int texCoordIndex) {
+void igPsx2VisualContext::setTexCoordSource(int unitID, unsigned int mode, int texCoordIndex) {
     unitID = unitID < 15 ? unitID : 15;
     if (unitID < 8) {
         if (_texCoordSource[unitID] == mode) {
@@ -17681,7 +17681,7 @@ void igPsx2VisualContext::vfunc24C(int unitID, unsigned int mode, int texCoordIn
 }
 
 /* Returns texture unit unitID's texture coordinate source and coordinate set. */
-void igPsx2VisualContext::vfunc250(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex) {
+void igPsx2VisualContext::getTexCoordSource(int unitID, IG_GFX_TEXTURE_COORD_SOURCE* mode, int* texCoordIndex) {
     unitID = unitID < 15 ? unitID : 15;
     *mode = (IG_GFX_TEXTURE_COORD_SOURCE)_texCoordSource[unitID];
     *texCoordIndex = _texCoordIndex[unitID];
@@ -18391,7 +18391,7 @@ void igPsx2VertexStream::readFilePostProcess() {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7DE0);
 
 /* Returns the pixel pipeline mode. */
-IG_GFX_PIXEL_PIPELINE_MODE igPsx2VisualContext::vfunc240() {
+IG_GFX_PIXEL_PIPELINE_MODE igPsx2VisualContext::getPixelPipelineMode() {
     return _pixelPipelineMode;
 }
 
@@ -18471,7 +18471,7 @@ extern "C" void func_001C86C0(igPsx2VertexStream* stream) {
 
 /* Sets the blend matrices, marks their inverse transposes for rebuilding, and loads the matrices
    into the PS2 layer. */
-void igPsx2VisualContext::vfunc308(unsigned int count, igMatrix44f* matrices) {
+void igPsx2VisualContext::setBlendMatrices(unsigned int count, igMatrix44f* matrices) {
     _blendMatricesCount = count;
     _blendMatrices = matrices;
     _inverseTransposeNeedValidation = true;
@@ -18814,7 +18814,7 @@ void igPsx2VisualContext::vfunc1D8() {
 }
 
 /* Returns whether the texture matrix is on (one state for all units). */
-bool igPsx2VisualContext::vfunc33C(int unitID) {
+bool igPsx2VisualContext::getTextureMatrixState(int unitID) {
     return _textureMatrixState != 0;
 }
 
