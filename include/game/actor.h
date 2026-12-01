@@ -186,7 +186,12 @@ struct ActorBase {
             u8 : 4;
         } fields155;
     };
-    /* 0x156 */ u16 unk156;
+    /* 0x156 */ u16 unk156; /* a list line's mark state: 0 none; 1 when the actor is picked or
+                           * unpicked (script_op_menu_actor_toggle_pick, script_op_pick_list_build)
+                           * or reaches 100 exp (script_op_side_exp_commit); the line ops draw
+                           * the mark's extra text at 1 and set 2 (script_op_player_first_actor_level,
+                           * script_op_card_list_rows), and list lines open with byte 0 above 0,
+                           * else 1; cleared for all 32 actors by script_op_side_level_sum */
     /* 0x158 */ u16 value;
     /* 0x15A */ s16 gain; /* from the card record's 0x0C scaled by level (actor_calc_base_stats);
                             * script_op_points_add_actor_gain adds it to the owner's gain */
@@ -207,7 +212,8 @@ struct ActorBase {
     /* 0x166 */ char pad166[2];
     /* 0x168 */ u16 power;
     /* 0x16A */ char pad16A[2];
-    /* 0x16C */ f32 unk16C; /* grows by g_frame_time each frame while the actor is live (board_actors_frame_update) */
+    /* 0x16C */ f32 unk16C; /* grows by g_frame_time each frame while the actor is live
+                          * (board_actors_frame_update); no reader found */
     /* 0x170 */ UnkActorSkill skills[1];
     /* 0x178 */ igMatrix44f unk178;
     /* 0x1B8 */ s32 unk1B8;
