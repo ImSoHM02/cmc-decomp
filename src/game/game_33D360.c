@@ -19,8 +19,8 @@ extern "C" void ig_free(void *p);
 
 extern "C" void ig_free(void *p);
 
-/* An object image2d_rect_reset resets while flags bit 0 is clear (view): a textured rectangle,
- * its bounds and four corners (image2d_rect_setup). */
+/* A rectangle of an Image2D (0x6C bytes, Image2D.entries): a textured rectangle, its bounds and
+ * four corners (image2d_rect_setup); image2d_rect_reset resets it while flags bit 0 is clear. */
 typedef struct Image2DRect {
     /* 0x00 */ u32 flags;
     /* 0x04 */ f32 bottom; /* the bounds, copied from the RectF image2d_rect_setup cuts */
@@ -258,26 +258,19 @@ extern "C" void image2d_rect_setup(Image2DRect *slot, igImage *image, RectF *rec
     }
 }
 
-/* A rectangle with its corners and a counted reference at 0x68 (image2d_rect_copy's view). */
-typedef struct UnkRectRef33D {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ f32 top;
-    /* 0x08 */ f32 bottom;
-    /* 0x0C */ f32 right;
-    /* 0x10 */ f32 left;
-    /* 0x14 */ char pad14[4];
-    /* 0x18 */ igVec4f corners[4];
-    /* 0x58 */ char pad58[0x10];
-    /* 0x68 */ igObject *ref;
-} UnkRectRef33D;
+extern "C" {
+void vtx_write_textured_points_2d(void *vertices, u16 start, f32 *uv, f32 *pos, void *colors, s32 count, s32 step, f32 z);
+void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
+DrawCommand *image2d_rect_draw(Image2DRect *quad, s32 list, s32 index, s32 clut, u32 flags);
+}
 
 /* Copies src into dst unless dst is in use (flags bit 0), marking it in use and counting the
  * reference. */
-extern "C" void image2d_rect_copy(UnkRectRef33D *dst, UnkRectRef33D *src) {
+extern "C" void image2d_rect_copy(Image2DRect *dst, Image2DRect *src) {
     if (!(dst->flags & 1)) {
         dst->flags = src->flags | 1;
-        dst->top = src->top;
         dst->bottom = src->bottom;
+        dst->top = src->top;
         dst->right = src->right;
         dst->left = src->left;
         dst->corners[0].x = src->corners[0].x;
@@ -296,8 +289,8 @@ extern "C" void image2d_rect_copy(UnkRectRef33D *dst, UnkRectRef33D *src) {
         dst->corners[3].y = src->corners[3].y;
         dst->corners[3].z = src->corners[3].z;
         dst->corners[3].w = src->corners[3].w;
-        dst->ref = src->ref;
-        dst->ref->_refCount++;
+        dst->texture = src->texture;
+        dst->texture->refs++;
     }
 }
 
@@ -371,11 +364,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", image2d_rect_blend_colors);
 
 #include "alchemy/igClut.h"
 
-extern "C" {
-void vtx_write_textured_points_2d(void *vertices, u16 start, f32 *uv, f32 *pos, void *colors, s32 count, s32 step, f32 z);
-void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
-DrawCommand *image2d_rect_draw(Image2DRect *quad, s32 list, s32 index, s32 clut, u32 flags);
-}
 /* Draws a rectangle as a CLUT quad: four vertices, the CLUT picked by index, and a type-3 draw
  * command appended with scene_list_append. */
 DrawCommand *image2d_rect_draw(Image2DRect *quad, s32 list, s32 index, s32 clut, u32 flags) {
@@ -476,8 +464,10 @@ extern "C" bool image2d_is_animating(Image2D *entry) {
 
 extern "C" void image2d_update_pose(Image2D *light);
 
-/* Copies the corner of each entry that sits at a corner of the light's area (0x40 by 0x42) to
- * that corner's slot of out. */
+/* Meant to copy the corner of each entry that sits at a corner of the image (width by height) to
+ * that corner's slot of out. Bug: each test pairs an entry's left with its bottom, where the
+ * corners need left or right with top or bottom, so only out[2] (left 0, bottom = height) can
+ * find a non-empty entry; out[0], out[1] and out[3] keep what the caller had there. */
 extern "C" void image2d_get_corners(Image2D *light, igVec4f *out) {
     Image2DRect *e;
     s32 i;
@@ -491,17 +481,17 @@ extern "C" void image2d_get_corners(Image2D *light, igVec4f *out) {
                 out[0].y = e->corners[0].y;
                 out[0].z = e->corners[0].z;
                 out[0].w = e->corners[0].w;
-            } else if (e->left == (f32)light->unk40 && e->bottom == 0.0f) {
+            } else if (e->left == (f32)light->width && e->bottom == 0.0f) {
                 out[1].x = e->corners[1].x;
                 out[1].y = e->corners[1].y;
                 out[1].z = e->corners[1].z;
                 out[1].w = e->corners[1].w;
-            } else if (e->left == 0.0f && e->bottom == (f32)light->unk42) {
+            } else if (e->left == 0.0f && e->bottom == (f32)light->height) {
                 out[2].x = e->corners[2].x;
                 out[2].y = e->corners[2].y;
                 out[2].z = e->corners[2].z;
                 out[2].w = e->corners[2].w;
-            } else if (e->left == (f32)light->unk40 && e->bottom == (f32)light->unk42) {
+            } else if (e->left == (f32)light->width && e->bottom == (f32)light->height) {
                 out[3].x = e->corners[3].x;
                 out[3].y = e->corners[3].y;
                 out[3].z = e->corners[3].z;
@@ -612,8 +602,8 @@ void image2d_reset(Image2D *light) {
         light->level = 0;
         light->unk3D = 0;
         light->rectCount = 0;
-        light->unk40 = 0;
-        light->unk42 = 0;
+        light->width = 0;
+        light->height = 0;
         light->entries = NULL;
         light->unk88 = 0;
         light->unk8C = 0;
@@ -687,8 +677,8 @@ extern "C" void image2d_copy(Image2D *light, Image2D *from) {
         light->unk94 = from->unk94;
         light->unk98 = from->unk98;
         light->unk90 = from->unk90;
-        light->unk40 = from->unk40;
-        light->unk42 = from->unk42;
+        light->width = from->width;
+        light->height = from->height;
         light->rectCount = from->rectCount;
         n = light->rectCount;
         light->entries = (Image2DRect *)func_001003A0(operator_new(n * sizeof(Image2DRect) + 0x10), image2d_rect_init,
@@ -697,7 +687,7 @@ extern "C" void image2d_copy(Image2D *light, Image2D *from) {
         light->channels[0].bits |= 1;
         i = 0;
         for (off = 0; i < light->rectCount; i++) {
-            image2d_rect_copy((UnkRectRef33D *)((u8 *)light->entries + off), (UnkRectRef33D *)((u8 *)from->entries + off));
+            image2d_rect_copy((Image2DRect *)((u8 *)light->entries + off), (Image2DRect *)((u8 *)from->entries + off));
             off += sizeof(Image2DRect);
         }
         g_image2d_live_count++;
