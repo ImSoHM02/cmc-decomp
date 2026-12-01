@@ -432,11 +432,11 @@ extern BattleAttack g_attack;
 
 
 /* Computes an attack of `actor` on `target` from cell (x, z) into `state`. */
-void battle_attack_calc_at(AttackSideState *state, Actor *actor, Actor *target, s32 attack, s32 arg4, s16 x,
+void battle_attack_calc_at(AttackSideState *state, Actor *actor, Actor *target, s32 attack, s32 mode, s16 x,
                    s16 z);
 void battle_attack_settle(AttackSideState *state, Actor *actor);
 /* battle_attack_calc_at from the attacker's own cell. */
-void battle_attack_calc(AttackSideState *state, Actor *actor, Actor *target, s32 attack, s32 arg4);
+void battle_attack_calc(AttackSideState *state, Actor *actor, Actor *target, s32 attack, s32 mode);
 /* battle_attack_roll_hits; the callers pass the attack id and 0, which it does not use. */
 void battle_attack_roll(AttackSideState *state, Actor *actor, Actor *other, s32 attack, s32);
 void battle_attack_roll_hits(AttackSideState *state, Actor *actor, Actor *other);
