@@ -505,10 +505,6 @@ s32 actor_clip_owner(StageEntry *actor) {
 }
 
 #ifdef NON_MATCHING
-extern "C" {
-igRef<igSkeleton> func_00332D20(Clip *clip);
-}
-
 /* Makes the actor's remap table: for each of the `count` bone names, the bone's index in the
  * skeleton of the actor's clip (0xFFFF: none). Returns how many were found. */
 extern "C" s32 actor_build_remap(StageEntry *actor, const char **names, s32 count) {

@@ -136,7 +136,6 @@ f32 getTime__9AnimTrackFv(AnimTrack *track);
 f32 setSpeed__9AnimTrackFf(Track *track, f32 speed);
 void func_00331F30(AnimTrack *track);
 void func_001FECE0(igObject *anim);
-igRef<igSkeleton> func_00332D20(Clip *clip);
 s32 clip_tick(Clip *clip, s32);
 s32 clip_release(Clip *clip, s32);
 s32 clip_update(Clip *clip);

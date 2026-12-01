@@ -468,8 +468,8 @@ void board_clear(Board *board, s32 flags) {
     stage_lights_remove(g_light_set, board->lightIndex);
     if (board->refE4 != NULL) {
         scene_attrset_remove_node(g_scene, 6, board->refE4);
-        for (i = 0; i < (board->refE4->list != NULL ? board->refE4->list->count : 0); i++) {
-            ((igGroup *)board->refE4._ptr)->removeChild(i);
+        for (i = 0; i < board->refE4->getChildCount(); i++) {
+            board->refE4->removeChild(i);
         }
         board->refE4 = NULL;
     }

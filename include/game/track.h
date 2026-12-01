@@ -70,6 +70,17 @@ public:
     static void operator delete(void *object) { ig_free(object); }
 };
 
+/* Returns a new reference to the clip's skeleton (game_32E630; actor_build_remap uses it). */
+extern "C" igRef<igSkeleton> func_00332D20(Clip *clip);
+
+/* Whether the clip is ready to show: its content is set (flag 2, which clip_set_content sets
+ * last) and flag 0x20 is clear (clip_update gives 0 for such a clip). game_2AB7A0 has six
+ * copies of the test. */
+static inline bool clip_is_ready(Clip *clip) {
+    u32 flags = clip->flags;
+    return (flags & 2) && !(flags & 0x20);
+}
+
 /* The shader buffers at a track's 0x54 (game_337FF0's shaderbuf_collect fills them,
  * shaderbuf_free frees them; game_317E20's scene_shader_collect walks them). */
 typedef struct ShaderBuffers {
