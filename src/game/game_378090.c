@@ -103,7 +103,7 @@ s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
 void actor_play_next_clip_object(Actor *actor);
-void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear);
+void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 byte08, u8 byte09, u8 clear);
 s32 script_op_side_sync_menu(void);
 s32 script_op_turn_timer_reset(void);
 s32 script_op_actor_menu_skip_flagged(void);
@@ -172,7 +172,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", actor_play_next_clip_object);
 /* Sets up the list on side record `side` (optionally cleared first): entry count, rows and
  * columns, with the page count (0x00) and the rows per column (0x07) rounded up, two bytes at
  * 0x08/0x09 and the list position at 0x18/0x1A; marks the side's object shown (0x1464-0x1466). */
-void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg6, u8 arg7, u8 clear) {
+void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 byte08, u8 byte09, u8 clear) {
     BattleObj *obj = g_battle_mgr->objs[side];
     WindowMenu *rec = g_battle_mgr->menus[side];
     if (clear != 0) {
@@ -185,8 +185,8 @@ void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 arg
     if (count % rows != 0) {
         rec->unk00 += 1;
     }
-    rec->unk08 = arg6;
-    rec->unk09 = arg7;
+    rec->unk08 = byte08;
+    rec->unk09 = byte09;
     rec->columns = cols;
     rec->unk07 = rows / cols;
     obj->unk1465 = 1;
