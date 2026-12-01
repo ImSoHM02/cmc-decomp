@@ -180,6 +180,8 @@ void msg_glyphs_show(GlyphSet *set, u8 on);
 void msg_window_place_glyphs(MsgWindow *win);
 
 void *operator_new(u32 size);
+void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
+void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/message.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/script.h"
 #include "game/battle.h"
@@ -16,7 +17,6 @@ u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
 
-void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 s32 func_0035A270(MsgBuf *pkt, MsgBuf *text);
 s32 func_0035A3A0(MsgBuf *pkt, MsgBuf *text);

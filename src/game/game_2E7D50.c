@@ -4,6 +4,7 @@
  * load and save battles (through game_3D3290's command queue). Several opcodes are dispatchers
  * that call one handler from a table by their sub-opcode g_script_data.args[0]. */
 #include "common.h"
+#include "game/message.h"
 #include "game/keymgr.h"
 #include "game/layer2d.h"
 #include "game/fileload.h"
@@ -119,7 +120,6 @@ BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
-void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 bool func_002A9B80(void);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 }
@@ -361,7 +361,6 @@ extern "C" s32 script_op_nop_415F10_4(void) {
 extern "C" {
 extern u16 g_pad_held;
 extern u16 D_00486652;
-void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 extern s32 D_0049B948;
 extern s32 D_0049B950;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
@@ -584,7 +583,6 @@ extern "C" {
 extern u16 D_00486652;
 extern u8 g_tile_side_value[][8];
 s32 board_cell_tile_at(void *board, u16 x, u16 y);
-void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 void script_op_cell_side_values(MsgBuf *a, MsgBuf *b, s32 unused);
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/message.h"
 #include "game/shop.h"
 #include "game/battle.h"
 #include "game/actor.h"
@@ -30,7 +31,6 @@ extern u8 g_battle_player;
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value. */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
-void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 
 extern u8 *g_shop_card_list;
 extern Flags8 g_settings;

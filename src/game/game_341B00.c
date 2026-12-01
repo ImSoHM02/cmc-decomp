@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/message.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/shop.h"
 #include "game/script.h"
@@ -121,7 +122,6 @@ s32 script_op_points_panel(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_round_number(MsgBuf *pkt);
 void func_003453C0(MsgBuf *pkt, s32, u8 flags, s32 id);
 void func_003455E0(MsgBuf *pkt, s32, u8 flags, s32 id, s32 pos);
-void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 }
 

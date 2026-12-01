@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/message.h"
 #include "alchemy/igObject.h"
 #include <string.h>
 #include "game/actor.h"
@@ -111,7 +112,6 @@ void hit_area_delete(HitArea *item, s32 flags);
 IntNode *func_00341B00(IntNode *node, s32 flags);
 IntList *__ct__7IntListFv(IntList *list);
 IntList *__dt__7IntListFv(IntList *list, s32 flags);
-void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 void *func_003A5010(void *p, s32 flags);
 
 Board *board_init(Board *board);
