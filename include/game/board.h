@@ -97,7 +97,8 @@ typedef struct Board {
     /* 0x044 */ u8 boardNumber;
     /* 0x045 */ u8 cameraMode; /* the camera state camera_set_state applies (11, 12, 13: game_2BB7A0) */
     /* 0x046 */ u8 nextCameraMode; /* copied to cameraMode by script_op_camera_mode_apply */
-    /* 0x047 */ u8 unk47;
+    /* 0x047 */ u8 unk47; /* cameraMode as script_op_board_cam_mode_save left it, for
+                         * script_op_board_cam_mode_restore */
     /* 0x048 */ u8 unk48;
     /* 0x049 */ char pad49[3];
     /* 0x04C */ s32 unk4C;
@@ -112,10 +113,14 @@ typedef struct Board {
     /* 0x070 */ igRef<igObject> ref70;
     /* 0x074 */ igRef<igObject> ref74;
     /* 0x078 */ igRef<igObject> ref78;
-    /* 0x07C */ s32 unk7C;
+    /* 0x07C */ s32 unk7C; /* board_mark_move_range, board_mark_attack_range and
+                          * board_mark_effect_range add 1 for each cell they mark (flags bit 0);
+                          * board_init clears it; no reader found */
     /* 0x080 */ igRef<igObject> ref80;
     /* 0x084 */ igRef<igObject> group84; /* the board's geometry group, one geometry per cell (board_cell_geometry_update) */
-    /* 0x088 */ s32 unk88;
+    /* 0x088 */ s32 unk88; /* script_op_board_load keeps the file_load_start handle here, then
+                          * the data file_load_take returns before it calls board_load; -1 after
+                          * board_init */
     /* 0x08C */ char pad8C[0x20];
     /* 0x0AC */ IntList listAC;
     /* 0x0B4 */ IntList **cellLists; /* 16 per cell, one per layer (board_load) */
@@ -123,7 +128,8 @@ typedef struct Board {
     /* 0x0BC */ igRef<igObject> attackRangeTemplate;
     /* 0x0C0 */ igRef<igObject> moveRangeHighlight;
     /* 0x0C4 */ igRef<igObject> moveRangeTemplate;
-    /* 0x0C8 */ s32 unkC8;
+    /* 0x0C8 */ s32 unkC8; /* the stage entry (g_stage->entries index, -1 none) that
+                          * script_op_board_stage_entry_switch fades the board into */
     /* 0x0CC */ IntList stageEntries; /* stage entries the script opcode script_op_board_parts_load adds */
     /* 0x0D4 */ u8 unkD4;
     /* 0x0D5 */ u8 unkD5;
@@ -136,9 +142,14 @@ typedef struct Board {
     /* 0x0EC */ igRef<igObject> refEC;
     /* 0x0F0 */ igRef<igObject> refF0;
     /* 0x0F4 */ f32 highlightAlpha; /* raised 0 to 255 and lowered by script_op_move_range_fade_in and its counterpart (game_2D2310) */
-    /* 0x0F8 */ s32 unkF8;
-    /* 0x0FC */ u8 unkFC;
-    /* 0x0FD */ u8 unkFD;
+    /* 0x0F8 */ s32 unkF8; /* board_update keeps an f32 here, the alpha of the top view's actor
+                          * squares (refEC, refF0): raised by 6 times g_frame_time to 255 and
+                          * lowered to 0 the same way */
+    /* 0x0FC */ u8 unkFC; /* the step of that fade in board_update: 0 fading in (then 2), 2-4
+                         * set to 255 and counted up, 0xFF (board_top_view_leave) fading out */
+    /* 0x0FD */ u8 unkFD; /* 1 from board_top_view_enter until board_update ends the fade-out and
+                         * removes the squares; while it is 0, board_actors_frame_update pulses
+                         * the actors' colour */
     /* 0x0FE */ BoardTimer timers[128];
     /* 0x4FE */ char pad4FE[2];
     Board();

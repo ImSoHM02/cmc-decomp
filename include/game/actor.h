@@ -31,7 +31,7 @@ inline Vec4::Vec4(const UnkActorVec4 &v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
 /* The card data an actor points to at 0x130: entry `index` of the 0x28-byte records at
  * g_battle_state + 0x3A0 (actor_reset). */
 typedef struct ActorInfo {
-    /* 0x00 */ u16 unk00;
+    /* 0x00 */ u16 unk00; /* actor_reset sets 0xFFFF after clearing the record; no reader found */
     /* 0x02 */ u16 id;
     /* 0x04 */ u8 owner;
     /* 0x05 */ u8 level;
@@ -63,16 +63,22 @@ typedef struct ActorInfo {
         } fields11b;
     };
     /* 0x12 */ s16 scale; /* the model size in percent: cur.scale is this / 100 */
-    /* 0x14 */ u8 unk14;
+    /* 0x14 */ u8 unk14; /* cleared by actor_set_card modes 1 and 3; the AI's criterion 12
+                        * (ai_crit12_value) scores 5 times it, at most 15; no other writer found */
     /* 0x15 */ u8 evolvesLeft;
     /* 0x16 */ u16 effectCard;
     /* 0x18 */ u16 effectFlags;
     /* 0x1A */ u16 effectAmount;
     /* 0x1C */ u8 effectCounter;
-    /* 0x1D */ u8 unk1D;
+    /* 0x1D */ u8 unk1D; /* actor_effect_start's fourth argument: script_op_card_effect_result
+                        * passes the effect card form's byte 0x07 (the D_00423AC0 index);
+                        * no reader through the info pointer found */
     /* 0x1E */ u8 x; /* the board position, cells of ten units (script_op_actors_save_layout) */
     /* 0x1F */ u8 z;
-    /* 0x20 */ u16 unk20;
+    /* 0x20 */ u16 unk20; /* 0x20, 0x22: the first two values of the actor's int list (0x210,
+                         * the ids its stage entries are created from), saved by
+                         * script_op_actors_save_layout and appended back with bit 16 set by
+                         * script_op_actors_restore_layout */
     /* 0x22 */ u16 unk22;
     /* 0x24 */ char pad24[4];
 } ActorInfo;
