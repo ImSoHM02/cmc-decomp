@@ -28,6 +28,13 @@ typedef struct BlockHeap {
     /* 0x28 */ s32 unk28; /* heap_init sets it to -1 when its last argument is non-zero */
 } BlockHeap;
 
+/* What heap_get_stats fills in. */
+typedef struct HeapStats {
+    /* 0x0 */ s32 used;    /* the number of used blocks */
+    /* 0x4 */ u32 freeBytes; /* the gaps and the space above the top */
+    /* 0x8 */ u32 largest; /* the largest of them */
+} HeapStats;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -37,7 +44,10 @@ extern s16 g_heap_error;
 
 void heap_init(BlockHeap *heap, void *start, void *end, s32 slotCount, HeapBlock *slots, s32 align, s32 flag);
 s32 heap_find_slot(BlockHeap *heap, void *data);
+u8 *heap_alloc(BlockHeap *heap, u32 size);
 s32 heap_compact_slots(BlockHeap *heap);
+s32 heap_insert_slot(BlockHeap *heap, s32 index);
+void heap_get_stats(BlockHeap *heap, HeapStats *stats);
 void heap_free(BlockHeap *heap, void *data);
 u8 *heap_move_down(BlockHeap *heap, void *data);
 

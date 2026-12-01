@@ -24,7 +24,8 @@ typedef struct Pad {
     /* 0x112 */ char pad112[4];
     /* 0x116 */ u16 unk116;
     /* 0x118 */ u16 unk118;
-    /* 0x11A */ char pad11A[0x1E];
+    /* 0x11A */ char pad11A[0x1A];
+    /* 0x134 */ u8 sticks[2][2]; /* x, y of sticks 0 and 1: 0-255, centre 0x80 (pads_store_stick) */
     /* 0x138 */ PadMotor slots[2];
 } Pad;
 

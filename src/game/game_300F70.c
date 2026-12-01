@@ -39,6 +39,8 @@ extern Layer2DText g_layer2d_texts[64];
 extern BattleMgr *g_battle_mgr;
 
 void xform_scale_to(void *item, igVec4f *scale, s32 time, s32 mode);
+void xform_move_x_to(void *item, s32 time, s32 mode, f32 target);
+void xform_move_y_to(void *item, s32 time, s32 mode, f32 target);
 void anim_set_callback(void *value, void (*callback)(void *, void *), void *arg);
 s32 snd_cmd_wait_song_ramp(void);
 s32 snd_cmd_wait_voice_set_ramp(void);
@@ -917,7 +919,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_update);
  * (-x, -y), less half the width or height of the object's window (the manager's window of the
  * same index) when flags 0x10000 or 0x20000 centre it; each axis through xform_move_x_to or
  * xform_move_y_to only when it changed. */
+#ifdef NON_MATCHING
+extern "C" void battle_obj_apply_position(BattleObj *obj) {
+    s32 i = 0;
+    while (g_battle_mgr->objs[i] != obj) {
+        i++;
+    }
+    MsgWindow *window = g_battle_mgr->msgs->windows[i];
+    f32 x = -(f32)obj->posX;
+    f32 y = -(f32)obj->posY;
+
+    if (-x != obj->xformPos.x) {
+        xform_move_x_to(obj->scale, 0, 0, -x);
+    }
+    if (-y != obj->xformPos.y) {
+        xform_move_y_to(obj->scale, 0, 0, -y);
+    }
+    if (obj->flags & 0x10000) {
+        x -= window->width / 2;
+    }
+    if (obj->flags & 0x20000) {
+        y -= window->height / 2;
+    }
+    if (x != obj->unitPos.x) {
+        xform_move_x_to(obj->unit, 0, 0, x);
+    }
+    if (y != obj->unitPos.y) {
+        xform_move_y_to(obj->unit, 0, 0, y);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_apply_position);
+#endif
 
 /* Runs the codes of an object's message (obj 0x1A4, set by battle_obj_set_msg) when flag 2 or 4
  * is set, building its 2D units and its message window's text, then clears both flags.

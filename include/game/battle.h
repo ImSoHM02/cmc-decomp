@@ -275,10 +275,23 @@ typedef struct BattleObj {
     /* 0x003C */ u16 msg; /* message number in group 0xF (battle_obj_set_msg) */
     /* 0x003E */ char pad003E;
     /* 0x003F */ u8 layer; /* the units' layer base (battle_obj_set_layer) */
-    /* 0x0040 */ u8 unit[0x38]; /* starts with the parent of the 2D-layer units of this type
-                                      * (layer2d_unit_attach_obj) */
-    /* 0x0078 */ char scale[0x20]; /* animated scale, set by xform_scale_to */
-    /* 0x0098 */ char anim098[0x25];
+    /* 0x0040 */ union {
+        u8 unit[0x38]; /* starts with the parent of the 2D-layer units of this type
+                        * (layer2d_unit_attach_obj) */
+        struct {
+            f32 x, y;
+        } unitPos; /* that parent's position (battle_obj_apply_position) */
+    };
+    /* 0x0078 */ union {
+        char scale[0x20]; /* a transform whose scale (at 0x98) xform_scale_to animates */
+        struct {
+            f32 x, y;
+        } xformPos; /* its position, moved by xform_move_x_to and xform_move_y_to */
+    };
+    /* 0x0098 */ char anim098[0x18];
+    /* 0x00B0 */ s16 posX; /* the object's position (battle_obj_apply_position moves it there) */
+    /* 0x00B2 */ s16 posY;
+    /* 0x00B4 */ char animB4[9];
     /* 0x00BD */ u8 alpha; /* faded by battle_obj_fade_to */
     /* 0x00BE */ char animBE[0xD6];
     /* 0x0194 */ MsgBuf text; /* the message text (battle_obj_set_text); destroyed by battle_obj_delete */

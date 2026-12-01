@@ -10258,3 +10258,17 @@ Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_n
   (the 0xFF compare of the signed cell byte is re-extended). Header prototype now
   `s32 (BattleAI *ai, u8 side, s32 prev)`; AIMove 0x06 is a `score`/`kind` union.
 - Not reached: game_frame's inlining question, cam_anim_base_matrix, script_op_attack_pair_place.
+
+## cdraft40
+
+- battle_obj_apply_position (game_300F70): guarded draft, colour only (x and y swap `$f20`/`$f21`). BattleObj
+  gains `unitPos` (0x40) and `xformPos` (0x78) as union views and `posX`/`posY` at 0xB0. Declaration order
+  (declsweep, all 24 orders) does not move FPR colours here.
+- pads_store_stick (game_2A7270): guarded draft, difference 19 (kept slot-fill copies); Pad gains `sticks[2][2]` at
+  0x134. behav SOFT read in soft-triage.md.
+- heap_alloc (game_2B7750): guarded draft, colour and one inverted branch; blockheap.h gains HeapStats and three
+  prototypes. The game's three placement cases share the error-1 tail (if / else if / else falling through).
+- snd_channel_free (game_2FC0B0): stays assembly, the game unrolls the slot loop by 8 (difference 16); unit prototype
+  now `void (u8)`.
+- anim2d_set_sort_key (game_373860): stays assembly, the game inlines its own recursion once (difference 13).
+- snd_cmd_driver_song_ramp (game_300F70): stays assembly, first draft far off (per-case queue drop).
