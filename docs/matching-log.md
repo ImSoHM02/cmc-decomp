@@ -10310,3 +10310,12 @@ Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_n
   squares). Byte operands held in `s32` locals fixed the masking.
 - battle_obj_apply_position (game_300F70): three more colour tries (array local, declaration order, split negation),
   no change.
+
+## refit1
+
+Rechecked the 45 hard-function rows that named a closed compiler difference (2, 5, 7, 8, 9, 28, 31, 32) with the patched game compiler: every guarded body of those rows tried bare in one try.sh run per unit.
+- `byte_rect_contains` (game_39B9F0, 80 bytes) exact and linked: one `&&` chain returning 1, then 0.
+- `ai_crit10_score`, `ai_crit26_score`, `ai_crit38_score`, `ai_crit49_score`: the score test spelled `>=` with the score inside the block; `ai_crit40_score`: the cell byte as a `u8` local and one condition with the card test. All five now differ only in the cell index's register colouring (2-4 lines); guarded, equiv_check and behav_check OK.
+- Tried without a match: the cell index of `ai_crit11_score` (term order, operand order, a grid local, `g_board` read directly, declsweep with split initialisers: 3 lines each time); `msg_window_center_x`/`_y` (`data + start`, `start + data`); `board_entry_link` (declaration order, slot local); `script_op_camera_add_distance` (`op[2] + (op[3] << 8)`, `op[3] * 256 + op[2]`); `board_set_grid` (re-reading `grids[index]` in place); the three table getters of game_38C400 (one condition; the global directly).
+- `script_op_camera_anim_time` is exact in the objdiff base object but differs in 4 lines in the full build; it stays guarded.
+- Rows re-fitted with their kind now (colour, sched, stack, type, compiler 4, 6, 16 and one unnamed `compiler` for the table getters' address register); only `hit_area_list_find_flagged` (still assembly) keeps `compiler 32`.
