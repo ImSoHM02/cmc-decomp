@@ -1,7 +1,7 @@
 # fieldname9 hand-off (placeholder fields: Anim2D, WindowMenu, CardData, ScriptState)
-Rows: `config/renames.tsv` block `# fieldname9, 2026-12-02` (4 field rows, pending), test-applied, OK build,
+Rows: `config/renames.tsv` block `# fieldname9, 2026-12-02` (5 field rows, pending), test-applied, OK build,
 `--check` clean, scores unchanged: Anim2D 0xD4 `onRefresh`; WindowMenu 0x00 `pageCount`, 0x04 `pageSize`,
-0x07 `pageRows`. Handbook: the window menu page fact after the fold10 `WindowMenu` line (the redraw in
+0x07 `pageRows`; ActorBase 0x156 `listMark` (0 none, 1 to draw, 2 drawn). Handbook: the window menu page fact after the fold10 `WindowMenu` line (the redraw in
 script_op_side_var_copy passes the page count as the page size).
 tools/rename.py now reads function-pointer members (`void (*name)(...)`, DECLARATOR's `fp` branch) and renames
 `x->name(...)` calls for them; test class `FunctionPointerField` in tools/rename_test.py.
