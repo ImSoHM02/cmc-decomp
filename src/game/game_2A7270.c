@@ -6,6 +6,7 @@
 #include "game/color.h"
 #include "game/pad.h"
 #include "alchemy/igController.h"
+#include "alchemy/igWindow.h"
 #include "string.h"
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igVertexArray.h"
@@ -108,45 +109,11 @@ typedef struct ViewInput {
     /* 0x6C */ f32 turnScale;
 } ViewInput;
 
-/* The window an event comes from: its virtual at 0x78 gives its width and height. */
-class UnkEventWindow {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void getSize(s32 *width, s32 *height);
-};
-
 typedef struct UnkEvent {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ s16 x;
     /* 0x0E */ s16 y;
-    /* 0x10 */ UnkEventWindow *window;
+    /* 0x10 */ igWindow *window; /* its slot 0x78 gives its width and height */
     /* 0x14 */ u8 scaled; /* nx and ny are set */
     /* 0x18 */ f32 nx;    /* x across the window, -1 to 1 */
     /* 0x1C */ f32 ny;
@@ -282,7 +249,7 @@ static inline void scaleEvent(UnkEvent *event) {
         s32 width;
         s32 height;
 
-        event->window->getSize(&width, &height);
+        event->window->vfunc78(&width, &height);
         event->nx = 2.0f * ((f32)event->x / (f32)width - 0.5f);
         event->ny = 2.0f * ((f32)event->y / (f32)height - 0.5f);
         event->scaled = 1;
