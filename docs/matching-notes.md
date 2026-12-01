@@ -233,7 +233,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
   - To get the original order, include the header of the instance that should come last first, before the `alchemy_twins.py` block (238790, 1911B0).
   - Copies that sit before their first caller come right before a class block whose ... (log: link3)
   - The missing `instantiateFromPool` is not the user: written in the siblings' form ... (log: link4)
-- Where MWCC 3.0b52 puts a deferred copy (order1, scratch files with the Alchemy flags; matching-log "## order1"):
+- Where MWCC 3.0b52 puts a deferred copy (tested on scratch files with the Alchemy flags; log: order1):
   - A template member reached only through vtables goes to the tail. (log)
   - That block comes out in reverse order of marking.
   - When `vfunc44`'s in-class body uses `TDL<T>::vfunc54()`, the instance pairs split: every `vfunc54`, then every `vfunc44` in the reverse order. (log)
