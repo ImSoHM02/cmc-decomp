@@ -219,7 +219,10 @@ def worker(m2c_dir):
             sys.stdin = NamedStringIO(task["asm"])
             with redirect_stdout(out), redirect_stderr(err):
                 ctx = ["--context", task["context"]] if task.get("context") else []
-                rc = run(parse_flags(["--target", task["target"], "--no-cache", *ctx, "-"]))
+                # with a context, m2c keeps its parse in a .m2c file beside it (build output): without
+                # it, every function would parse the context again (about 1.5 s each)
+                cache = [] if ctx else ["--no-cache"]
+                rc = run(parse_flags(["--target", task["target"], *cache, *ctx, "-"]))
         except SystemExit as e:
             rc = 1
             err.write(f"m2c exited ({e.code})")
@@ -444,6 +447,7 @@ def main():
                 unit, name, task = tasks.get_nowait()
             except queue.Empty:
                 break
+            fname = re.sub(r'[<>:"/\\|?*]', "_", name)  # a template name is no Windows file name
             reply = w.ask(task, args.timeout)
             status, reason = classify(reply)
             if reply in ("timeout", None):
@@ -463,11 +467,11 @@ def main():
             d = args.out / unit
             d.mkdir(parents=True, exist_ok=True)
             for ext in (".c", ".txt"):
-                (d / f"{name}{ext}").unlink(missing_ok=True)
+                (d / f"{fname}{ext}").unlink(missing_ok=True)
             if status in ("ok", "partial", "untyped"):
-                (d / f"{name}.c").write_text(reply["out"], encoding="utf-8", newline="\n")
+                (d / f"{fname}.c").write_text(reply["out"], encoding="utf-8", newline="\n")
             else:
-                (d / f"{name}.txt").write_text(f"{status}: {reason}\n", encoding="utf-8", newline="\n")
+                (d / f"{fname}.txt").write_text(f"{status}: {reason}\n", encoding="utf-8", newline="\n")
             with lock:
                 results.append((unit, name, status, reason))
                 if len(results) % 1000 == 0:

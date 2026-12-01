@@ -553,8 +553,8 @@ the split):
   `python tools/m2c_context.py --check` writes the context (`build/m2c_context/context.c`
   and `fields.json`, from clang's view of every header, see "Field references from clang")
   and checks m2c's own layout of each struct against clang's; then `python
-  tools/m2c_drafts.py --context --jobs 2 [--region game]` (about 1 s a function per
-  worker). A function the context makes m2c fail on is drafted again without it, marked
+  tools/m2c_drafts.py --context --jobs 2 [--region game]` (Alchemy's 584 functions in
+  150 s; m2c keeps its parse of the context in `context.c.m2c` beside it). A function the context makes m2c fail on is drafted again without it, marked
   `/* untyped: ... */` at the top and `untyped` in `summary.tsv`; `--compare [--against
   DIR]` counts, per region, raw offset accesses, named members, guessed prototypes and
   `?` types before and after. The context is not a text rewrite of the headers (pycparser
