@@ -45,7 +45,7 @@ extern "C" {
 
 extern char D_004934C0[];
 void func_00364D50(u8 index);
-void actor_card_effect_target_mask(Actor *actor, char *arg1);
+void actor_card_effect_target_mask(Actor *actor, char *mask);
 
 void board_set_flags(Board *board, s32 mask, s32 mode);
 void board_highlight_clear(Board *board);
@@ -1453,8 +1453,8 @@ extern "C" {
 void actor_set_card(Actor *actor, u16 id, s32 mode);
 void board_cells_keep_flags(Board *board, s32 mask);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
-igRef<igObject> board_move_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, u32 arg4, f32 arg5);
-igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 arg2, s32 arg3, u32 blendFlags, f32 heightOffset);
+igRef<igObject> board_move_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
+igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
 }
 /* Script opcode: the actor in the list slot at the cursor takes owner slot / 16 and the level and
  * card of g_battle_state.cards[slot]; then the board view is switched on (flag 0x100000) and
