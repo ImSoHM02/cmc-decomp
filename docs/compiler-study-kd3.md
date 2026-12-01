@@ -4,7 +4,7 @@ Written 2026-12-02 from `091c6955` (log: kd3). A study only: no compiler, `src/`
 
 Probes were compiled with the game's flags (`-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`), one build at a time, on 2.3-991202, the game build (`2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3`), 2.3.3-000906, 2.4-001213, 3.0-011126, 3.0.1-020123, 3.0.3-020716, 3.0b38, 3.0b50, 3.0b52 and 3.0.1b44, b51, b74, b75, b87, b95 and b103. Compiler addresses are virtual addresses in each build's `mwccps2.exe` (file offset + `0x400C00` in both 2.3 and 2.3.3). Dump stages are `tools/mwdump.py` stage names.
 
-In short: difference 3 has two halves. The pointer walk (2.3 advances the array pointer where the game adds a byte offset to the base) was closed by `lc` (cpatch8); the rows that still cite it for that are stale. What is left is the start of a strength-reduced offset in a loop that contains a call: 2.3 starts it with `sll sN, zero, k`, the game with a move of zero. That comes from 2.3's IR copy and constant propagation, which refuses to propagate into a variable carrying flag `0x4000`; 2.3.3 removed that refusal. Removing it in the game build fixes the start but moves 18 exact functions, and 2.3.3, 2.4 and 3.0-011126 propagate in those functions too, so the game's rule is narrower than any public build's. Difference 20 has no donor build (as kd20 found); its count is unchanged.
+In short: difference 3 has two halves. The pointer walk (2.3 advances the array pointer where the game adds a byte offset to the base) was closed by the `lc` patch; the rows that still cite it for that are stale. What is left is the start of a strength-reduced offset in a loop that contains a call: 2.3 starts it with `sll sN, zero, k`, the game with a move of zero. That comes from 2.3's IR copy and constant propagation, which refuses to propagate into a variable carrying flag `0x4000`; 2.3.3 removed that refusal. Removing it in the game build fixes the start but moves 18 exact functions, and 2.3.3, 2.4 and 3.0-011126 propagate in those functions too, so the game's rule is narrower than any public build's. Difference 20 has no donor build (as the earlier study found, `docs/compiler-study-kd20.md`); its count is unchanged.
 
 ## Difference 3: loop induction, byte offset
 
@@ -18,7 +18,7 @@ In short: difference 3 has two halves. The pointer walk (2.3 advances the array 
 | the same loop with no call | | both zero | both zero | | | |
 | a call before the loop only | | both zero | both zero | | | |
 
-The pointer walk turns into base + offset between `-pcrel` and `-pcrel-lc` (the same probe on both builds), so cpatch8's `loopinv_reset` closed it. `anim2d_mgr_find_free` and `anim2d_mgr_update`'s row, and any row that names a pointer walk (`addiu aN, aN, size`) as difference 3, should be rechecked.
+The pointer walk turns into base + offset between `-pcrel` and `-pcrel-lc` (the same probe on both builds), so the `lc` patch (`loopinv_reset`) closed it. `anim2d_mgr_find_free` and `anim2d_mgr_update`'s row, and any row that names a pointer walk (`addiu aN, aN, size`) as difference 3, should be rechecked.
 
 The remaining shape needs a call inside the loop: with the call removed, or moved before the loop, 2.3 starts the offset with a move of zero as the game does.
 
@@ -43,15 +43,15 @@ The difference is in `IRO_CopyAndConstantPropagation` (2.3 `0x4c4cc0`, 2.3.3 `0x
 ### Port estimate and risk
 
 - **Size**: a jump around the `0x4000` test when the copy's source is a constant: about 20 to 30 bytes in the `.cpat` cave, one 6-byte jump at `0x4c50ee`, maybe the same at `0x4c5568`. Not written in this lane.
-- **Touches**: no current patch. `lc` (cpatch8) clears an IR invariance mark in the loop module and `bh` (cpatch9) is the back end's invariance test; this is the propagation pass that runs after both, so the two interact only through the code they leave.
+- **Touches**: no current patch. `lc` clears an IR invariance mark in the loop module and `bh` is the back end's invariance test; this is the propagation pass that runs after both, so the two interact only through the code they leave.
 - **Risk**: medium. The blanket removal moves 18 exact functions; the constants-only variant has to be scored on the full build (exact lost, closer, gates) before anyone proposes it. Changing the offset start also changes register pressure and the scheduler's picks in the loop's function.
 - **Would unblock**: kindscan has no rule for difference 3 (the game's form is ordinary code), so the count comes from the rows. Of the 23 `docs/hard-kinds.tsv` rows citing it, 8 functions show the `sll sN, zero, k` start: `scene_prefix_textures`, `layer2d_model_delete`, `script_op_part_counts_money`, `script_op_side_part_counts`, `texture_free_clut_handles`, `image2d_update` (its `sll v0, zero, 1` did not change in the study build: another shape), `shaderbuf_restore_transparent`, `shaderbuf_set_transparent`. One becomes exact with the start alone (`texture_free_clut_handles`); the others have one more difference each (the `addu` order, the compare register, colouring). The other rows cite the pointer walk (closed), invariant motion with a `break` (`script_op_card_find_record`, difference 32's family) or nothing specific; they need a recheck rather than a compiler change.
 
 ## Difference 20: a byte zero-extended to 64 bits
 
-Nothing new on the builds: kd20 compiled the cast spellings on the allowed builds (not every probe on every build) and none emits the game's `lbu`, `dsll32`, `dsrl32` (`docs/compiler-study-kd20.md`). The rule that removes it is in 2.3's peephole (`0x49ed50`), and every later build has it, so there is no build to copy a pass from; a port would remove or narrow a rule, and the game keeps `lwu` elsewhere (`script_op_money_after_pay`, exact), so the boundary is unknown.
+Nothing new on the builds: the earlier study compiled the cast spellings on the allowed builds (not every probe on every build) and none emits the game's `lbu`, `dsll32`, `dsrl32` (`docs/compiler-study-kd20.md`). The rule that removes it is in 2.3's peephole (`0x49ed50`), and every later build has it, so there is no build to copy a pass from; a port would remove or narrow a rule, and the game keeps `lwu` elsewhere (`script_op_money_after_pay`, exact), so the boundary is unknown.
 
-Counts at `091c6955` (`tools/kindscan.py --report`): difference 20 in 24 functions, 21 with nothing else (19 ignored), as kd20 found. `docs/hard-kinds.tsv` has 19 rows citing it.
+Counts at `091c6955` (`tools/kindscan.py --report`): difference 20 in 24 functions, 21 with nothing else (19 ignored), the same as the earlier study. `docs/hard-kinds.tsv` has 19 rows citing it.
 
 The two differences share a pattern: in both, the game's compiler keeps code that 2.3 and every later public build optimise (a zero-extension of a known-narrow value, a copy across a call), while it does fold a constant into a loop offset where 2.3 does not. A build between 2.3-991202 and 2.3.3-000906 (a 2.3.x not in hand) would fit both [guess].
 
