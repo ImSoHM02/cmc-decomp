@@ -201,24 +201,24 @@ void actor_set_card(Actor *actor, s32 id, s32 mode) {
 
     actor->info->id = id;
     if (mode != 2) {
-        actor->stats.element = card->element;
+        actor->element = card->element;
     }
     if (id == 0x115) {
-        actor->stats.element = g_battle_state.players[actor->info->owner & 1].element;
+        actor->element = g_battle_state.players[actor->info->owner & 1].element;
     }
     actor_recalc_stats(actor);
     if (mode == 3) {
         actor->info->variantHp = actor->info->hp;
-        actor->info->hp = actor->info->cardHp = actor->stats.maxHp;
-        actor->info->unk0A = actor->stats.unk13A;
+        actor->info->hp = actor->info->cardHp = actor->maxHp;
+        actor->info->unk0A = actor->unk13A;
         actor->info->unk14 = 0;
     } else if (mode == 1) {
         CardForm *form;
 
-        actor->info->hp = actor->stats.maxHp;
-        actor->info->unk0A = actor->stats.unk13A;
-        actor->info->variantHp = actor->stats.variantMaxHp;
-        actor->info->cardHp = actor->stats.cardMaxHp;
+        actor->info->hp = actor->maxHp;
+        actor->info->unk0A = actor->unk13A;
+        actor->info->variantHp = actor->variantMaxHp;
+        actor->info->cardHp = actor->cardMaxHp;
         form = &D_0041AB90[Actor_cardId(actor)];
         actor->info->evolvesLeft = form->evolveLimit;
         actor->info->unk14 = 0;
@@ -238,38 +238,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_set_card);
 /* Clamps the actor's stats to their minimums (10, 1 or 20) and its current HP (info unk08) and
  * the info values unk0C and unk0E to their maximums unk138, unk13C and unk13E. */
 void actor_clamp_stats(Actor *actor) {
-    if ((u16)actor->stats.attack < 10) {
-        actor->stats.attack = 10;
+    if ((u16)actor->attack < 10) {
+        actor->attack = 10;
     }
-    if (actor->stats.cardAttack < 10) {
-        actor->stats.cardAttack = 10;
+    if (actor->cardAttack < 10) {
+        actor->cardAttack = 10;
     }
-    if (actor->stats.defense <= 0) {
-        actor->stats.defense = 1;
+    if (actor->defense <= 0) {
+        actor->defense = 1;
     }
-    if (actor->stats.cardDefense <= 0) {
-        actor->stats.cardDefense = 1;
+    if (actor->cardDefense <= 0) {
+        actor->cardDefense = 1;
     }
-    if (actor->stats.variantDefense <= 0) {
-        actor->stats.variantDefense = 1;
+    if (actor->variantDefense <= 0) {
+        actor->variantDefense = 1;
     }
-    if (actor->stats.maxHp < 20) {
-        actor->stats.maxHp = 20;
+    if (actor->maxHp < 20) {
+        actor->maxHp = 20;
     }
-    if (actor->stats.cardMaxHp < 20) {
-        actor->stats.cardMaxHp = 20;
+    if (actor->cardMaxHp < 20) {
+        actor->cardMaxHp = 20;
     }
-    if (actor->stats.variantMaxHp < 20) {
-        actor->stats.variantMaxHp = 20;
+    if (actor->variantMaxHp < 20) {
+        actor->variantMaxHp = 20;
     }
-    if (actor->info->hp > actor->stats.maxHp) {
-        actor->info->hp = actor->stats.maxHp;
+    if (actor->info->hp > actor->maxHp) {
+        actor->info->hp = actor->maxHp;
     }
-    if (actor->info->variantHp > actor->stats.variantMaxHp) {
-        actor->info->variantHp = actor->stats.variantMaxHp;
+    if (actor->info->variantHp > actor->variantMaxHp) {
+        actor->info->variantHp = actor->variantMaxHp;
     }
-    if (actor->info->cardHp > actor->stats.cardMaxHp) {
-        actor->info->cardHp = actor->stats.cardMaxHp;
+    if (actor->info->cardHp > actor->cardMaxHp) {
+        actor->info->cardHp = actor->cardMaxHp;
     }
 }
 
@@ -346,35 +346,35 @@ void actor_effect_apply(Actor *actor) {
         switch (kind) {
         case 1: {
             u16 n = v;
-            actor->stats.attack += n;
-            actor->stats.cardAttack += n;
+            actor->attack += n;
+            actor->cardAttack += n;
             if (D_0041AB90[Actor_cardRecordId(actor)].type == 1) {
                 if (D_0041AB90[Actor_cardRecordId(actor)].sub == 4 ||
                     D_0041AB90[Actor_cardRecordId(actor)].sub == 1) {
-                    actor->stats.power += n;
+                    actor->power += n;
                 }
             }
             break;
         }
         case 2: {
             u16 n = v;
-            if ((u16)actor->stats.attack - v > 0) {
-                actor->stats.attack -= n;
+            if ((u16)actor->attack - v > 0) {
+                actor->attack -= n;
             } else {
-                actor->stats.attack = 0;
+                actor->attack = 0;
             }
-            if (actor->stats.cardAttack - v > 0) {
-                actor->stats.cardAttack -= n;
+            if (actor->cardAttack - v > 0) {
+                actor->cardAttack -= n;
             } else {
-                actor->stats.cardAttack = 0;
+                actor->cardAttack = 0;
             }
             if (D_0041AB90[Actor_cardRecordId(actor)].type == 1) {
                 if (D_0041AB90[Actor_cardRecordId(actor)].sub == 4 ||
                     D_0041AB90[Actor_cardRecordId(actor)].sub == 1) {
-                    if (actor->stats.power - v < 0) {
-                        actor->stats.power = 0;
+                    if (actor->power - v < 0) {
+                        actor->power = 0;
                     } else {
-                        actor->stats.power += n;
+                        actor->power += n;
                     }
                 }
             }
@@ -382,71 +382,71 @@ void actor_effect_apply(Actor *actor) {
         }
         case 3: {
             u16 n = v;
-            actor->stats.defense += n;
-            actor->stats.cardDefense += n;
-            actor->stats.variantDefense += n;
+            actor->defense += n;
+            actor->cardDefense += n;
+            actor->variantDefense += n;
             break;
         }
         case 4: {
             u16 n = v;
-            if (actor->stats.defense - v > 0) {
-                actor->stats.defense -= n;
+            if (actor->defense - v > 0) {
+                actor->defense -= n;
             } else {
-                actor->stats.defense = 0;
+                actor->defense = 0;
             }
-            if (actor->stats.cardDefense - v > 0) {
-                actor->stats.cardDefense -= n;
+            if (actor->cardDefense - v > 0) {
+                actor->cardDefense -= n;
             } else {
-                actor->stats.cardDefense = 0;
+                actor->cardDefense = 0;
             }
-            if (actor->stats.variantDefense - v > 0) {
-                actor->stats.variantDefense -= n;
+            if (actor->variantDefense - v > 0) {
+                actor->variantDefense -= n;
             } else {
-                actor->stats.variantDefense = 0;
+                actor->variantDefense = 0;
             }
             break;
         }
         case 8: {
             u16 n = v;
-            actor->stats.cost += n;
+            actor->cost += n;
             break;
         }
         case 9: {
             u16 n = v;
-            if ((u16)actor->stats.cost - v > 0) {
-                actor->stats.cost -= n;
+            if ((u16)actor->cost - v > 0) {
+                actor->cost -= n;
             } else {
-                actor->stats.cost = 0;
+                actor->cost = 0;
             }
             break;
         }
         case 5: {
             v = D_00423AC0[pair].value;
-            if (v + (u16)actor->stats.attack > 0) {
-                actor->stats.attack += v;
+            if (v + (u16)actor->attack > 0) {
+                actor->attack += v;
             } else {
-                actor->stats.attack = 0;
+                actor->attack = 0;
             }
-            if (v + actor->stats.cardAttack > 0) {
-                actor->stats.cardAttack += v;
+            if (v + actor->cardAttack > 0) {
+                actor->cardAttack += v;
             } else {
-                actor->stats.cardAttack = 0;
+                actor->cardAttack = 0;
             }
             v = D_00423AC2[pair].value;
-            if (v + actor->stats.defense > 0) {
-                actor->stats.defense += v;
+            if (v + actor->defense > 0) {
+                actor->defense += v;
             } else {
-                actor->stats.defense = 0;
+                actor->defense = 0;
             }
-            if (v + actor->stats.cardDefense > 0) {
-                actor->stats.cardDefense += v;
+            if (v + actor->cardDefense > 0) {
+                actor->cardDefense += v;
             } else {
-                actor->stats.cardDefense = 0;
+                actor->cardDefense = 0;
             }
-            if (v + actor->stats.variantDefense > 0) {
-                actor->stats.variantDefense += v;
+            if (v + actor->variantDefense > 0) {
+                actor->variantDefense += v;
             } else {
-                actor->stats.variantDefense = 0;
+                actor->variantDefense = 0;
             }
             break;
         }
@@ -662,12 +662,12 @@ s32 actor_card_variant_id_pct(Actor *actor, s32 id, s32 percent) {
     id &= 0xFFFF;
     if (id == 0x115) {
         sound = (u16)(g_battle_state.players[(u16)owner].leaderFileIndex + (g_battle_state.players[(u16)owner].leaderFileGroup * 8 + 0xC00));
-        if (actor->stats.maxHp != 0 && percent < 0x32) {
+        if (actor->maxHp != 0 && percent < 0x32) {
             sound = (u16)(sound + 0x80);
         }
     } else {
         sound = (u16)(id + ((u8)owner << 9));
-        if (actor->stats.maxHp != 0 && percent < 0x32) {
+        if (actor->maxHp != 0 && percent < 0x32) {
             sound = (u16)(sound + 0x800);
         }
     }
@@ -684,12 +684,12 @@ u16 actor_card_variant_id(Actor *actor, s32 id) {
     id &= 0xFFFF;
     if (id == 0x115) {
         sound = g_battle_state.players[(u16)owner].leaderFileIndex + (g_battle_state.players[(u16)owner].leaderFileGroup * 8 + 0xC00);
-        if (actor->stats.maxHp != 0 && (u16)(info->hp * 100 / actor->stats.maxHp) < 0x32) {
+        if (actor->maxHp != 0 && (u16)(info->hp * 100 / actor->maxHp) < 0x32) {
             sound += 0x80;
         }
     } else {
         sound = id + (owner << 9);
-        if (actor->stats.maxHp != 0 && (u16)(info->hp * 100 / actor->stats.maxHp) < 0x32) {
+        if (actor->maxHp != 0 && (u16)(info->hp * 100 / actor->maxHp) < 0x32) {
             sound += 0x800;
         }
     }
@@ -703,7 +703,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_card_variant_id);
 s32 actor_element_variant_id_pct(Actor *actor, u16 id, s32 percent) {
     s32 sound = (u16)(g_card_data[id].element * 3 + 0xCC0);
 
-    if (actor->stats.maxHp > 0 && actor->info->hp > 0 && percent < 0x32) {
+    if (actor->maxHp > 0 && actor->info->hp > 0 && percent < 0x32) {
         sound = (u16)(sound + 2);
     }
     return (u16)sound;
@@ -715,8 +715,8 @@ s32 actor_element_variant_id_pct(Actor *actor, u16 id, s32 percent) {
 u16 actor_element_variant_id(Actor *actor, u16 id) {
     u16 sound = g_card_data[id].element * 3 + 0xCC0;
 
-    if (actor->stats.maxHp > 0 && actor->info->hp > 0) {
-        u16 percent = actor->info->hp * 100 / actor->stats.maxHp;
+    if (actor->maxHp > 0 && actor->info->hp > 0) {
+        u16 percent = actor->info->hp * 100 / actor->maxHp;
 
         if (percent < 0x14) {
             sound += 2;
@@ -768,7 +768,7 @@ s32 battle_side_items_value(u8 side) {
                 actor->info->id = item->id;
                 actor->info->level = g_battle_state.items[i].level;
                 actor_set_card(actor, item->id, 1);
-                total += actor->stats.value;
+                total += actor->value;
             }
         }
     } else {
@@ -1136,7 +1136,7 @@ s32 actor_can_act(Actor *actor) {
     if (info->bits11.bit0) {
         return 0;
     }
-    return g_battle_state.players[(u8)owner].points >= (u16)actor->stats.cost;
+    return g_battle_state.players[(u8)owner].points >= (u16)actor->cost;
 }
 
 extern "C" {
@@ -1177,7 +1177,7 @@ void board_actors_frame_update(void) {
             if (actor->unk1B8 != 0) {
                 actor_attached_node_update(actor);
             }
-            actor->stats.unk16C += g_frame_time;
+            actor->unk16C += g_frame_time;
             if (g_board->topView == 0) {
                 func_00396840(actor);
                 if (actor->info->fields11.state != 0) {
@@ -1237,7 +1237,7 @@ s32 actor_card_mask_allows(Actor *actor, Actor *other) {
     CardForm *form = &D_0041AB90[Actor_cardId(actor)];
     u8 mask = form->mask;
 
-    if (mask != 0 && !(mask & (1 << other->stats.element))) {
+    if (mask != 0 && !(mask & (1 << other->element))) {
         return 0;
     }
     return 1;
@@ -1330,9 +1330,9 @@ s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count) {
 
     if (D_0041AB90[Actor_cardId(actor)].type == 1) {
         if (D_0041AB90[Actor_cardId(actor)].sub == 3) {
-            limit = (count + actor->stats.power - 1) / count;
+            limit = (count + actor->power - 1) / count;
         } else {
-            limit = (s16)actor->stats.power;
+            limit = (s16)actor->power;
         }
         for (i = 0; i < count; i++) {
             Actor *target = &g_board_actors[list[i]];
@@ -1398,12 +1398,12 @@ void actor_add_exp(Actor *actor, s32 amount) {
         if (amount == 0) {
             amount = 1;
         }
-        actor->stats.expGain += (u8)amount;
-        if (actor->stats.expGain > 100) {
-            actor->stats.expGain = 100;
+        actor->expGain += (u8)amount;
+        if (actor->expGain > 100) {
+            actor->expGain = 100;
         }
     } else {
-        actor->stats.expGain = 0;
+        actor->expGain = 0;
     }
 }
 #else
@@ -1413,7 +1413,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_add_exp);
 /* The actor's value at 0x158 scaled by its card's high nibble at 0x01 (kinds 0 and 3 lower it
  * by a fifth and a tenth, 1 and 5/6 raise it by a quarter and a half), at most 999. */
 extern "C" u16 actor_card_price(Actor *actor) {
-    u16 value = actor->stats.value;
+    u16 value = actor->value;
 
     switch (g_card_data[actor->info->id].unk01_4) {
     case 0:

@@ -319,7 +319,7 @@ extern "C" s32 script_op_side_level_sum(void) {
         end += 16;
     }
     for (i = 0; i < 32; i++) {
-        g_board_actors[i].stats.unk156 = 0;
+        g_board_actors[i].unk156 = 0;
     }
     g_side_level_sum = D_004242E0[g_battle_state.vars.stage];
     for (i = start + 1; i < end; i++) {
@@ -382,10 +382,10 @@ s32 script_op_side_exp_commit(void) {
     case 0:
         for (D_00505630 = start; D_00505630 < end; D_00505630++) {
             Actor *actor = &g_board_actors[D_00505630];
-            actor->stats.unk156 = 0;
+            actor->unk156 = 0;
             if (actor->flags & 1) {
-                actor->info->exp += actor->stats.expGain;
-                actor->stats.expGain = 0;
+                actor->info->exp += actor->expGain;
+                actor->expGain = 0;
             }
         }
         D_00505630 = start;
@@ -397,7 +397,7 @@ s32 script_op_side_exp_commit(void) {
             Actor *actor = &g_board_actors[D_00505630];
             if ((actor->flags & 1) && actor->info->exp >= 100 && (D_00505630 == 0 || D_00505630 == 16)) {
                 snd_channel_play_scaled(0x700, 0x40, 0, 120.0f);
-                actor->stats.unk156 = 1;
+                actor->unk156 = 1;
                 if (level != NULL) {
                     battle_obj_clear_texts(level);
                     script_op_player_first_actor_level(g_battle_mgr->texts[8], g_battle_mgr->texts2[8], 0);
@@ -594,10 +594,10 @@ s32 script_op_menu_actor_toggle_pick(void) {
     s32 i;
     s32 id;
 
-    if (actor->stats.bits134.bit1) {
+    if (actor->bits134.bit1) {
         snd_channel_play_scaled(2, 0x40, 0, 120.0f);
-        actor->stats.bits134.bit1 = 0;
-        actor->stats.unk156 = 1;
+        actor->bits134.bit1 = 0;
+        actor->unk156 = 1;
         g_menu_pick_count--;
         g_script_data.pos += 6;
         return 1;
@@ -612,7 +612,7 @@ s32 script_op_menu_actor_toggle_pick(void) {
         }
         for (i = 0; i < g_actor_set.menu.count; i++) {
             Actor *other = &g_board_actors[g_menu_list.entries[i]];
-            if (other->stats.bits134.bit1 && other->info->id == id) {
+            if (other->bits134.bit1 && other->info->id == id) {
                 count++;
             }
         }
@@ -623,8 +623,8 @@ s32 script_op_menu_actor_toggle_pick(void) {
         }
         if (g_menu_pick_count < g_menu_pick_max) {
             snd_channel_play_scaled(1, 0x40, 0, 120.0f);
-            actor->stats.bits134.bit1 = 1;
-            actor->stats.unk156 = 1;
+            actor->bits134.bit1 = 1;
+            actor->unk156 = 1;
             g_menu_pick_count++;
             if (g_menu_pick_count >= g_menu_pick_max || g_menu_pick_count >= g_actor_set.menu.count) {
                 g_script_data.pos += 2;
@@ -700,16 +700,16 @@ s32 script_op_actor_cell_rule_apply(void) {
     actor = &g_board_actors[g_board_marker.selectedActor];
     id = actor_cell_rule_result(actor);
     side = g_battle_player;
-    D_005051AC = actor->stats.cost;
+    D_005051AC = actor->cost;
     found = false;
     actor->info->level = 1;
     actor->info->exp = 0;
     actor_set_card(actor, id, 1);
     actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 0);
     actor_add_cell_bonus(actor, 1);
-    actor->info->variantHp = actor->stats.variantMaxHp;
-    actor->info->cardHp = actor->stats.cardMaxHp;
-    actor->info->hp = actor->stats.maxHp;
+    actor->info->variantHp = actor->variantMaxHp;
+    actor->info->cardHp = actor->cardMaxHp;
+    actor->info->hp = actor->maxHp;
     actor->info->bits10.bit6 = 0;
     actor->info->effectCard = 0;
     actor->info->effectFlags = 0;
@@ -932,8 +932,8 @@ s32 script_op_group_combo_apply(void) {
     actor_set_card(actor, id, 1);
     actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 0);
     actor_add_cell_bonus(actor, 1);
-    actor->info->hp = actor->stats.maxHp;
-    actor->info->cardHp = actor->stats.cardMaxHp;
+    actor->info->hp = actor->maxHp;
+    actor->info->cardHp = actor->cardMaxHp;
     actor->info->bits10.bit6 = 0;
     actor->info->effectCard = 0;
     actor->info->effectFlags = 0;
@@ -1354,7 +1354,7 @@ extern "C" s32 script_op_jump_if_top_ranked_down(void) {
 /* Script opcode: restores the operand actor's hp to its maximum and clears its state. */
 s32 script_op_actor_heal(void) {
     Actor *actor = &g_board_actors[actor_resolve_code(g_script_data.code[g_script_data.pos], 0)];
-    actor->info->hp = actor->stats.maxHp;
+    actor->info->hp = actor->maxHp;
     actor->info->fields11.state = 0;
     g_script_data.pos += 1;
     return 1;

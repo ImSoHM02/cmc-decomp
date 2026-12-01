@@ -1097,7 +1097,7 @@ s32 board_cursor_hit_test(void) {
             u16 z = (u32)(actor->cur.pos.z / 10.0f);
             s32 size;
 
-            switch (actor->stats.fields154.size) {
+            switch (actor->fields154.size) {
             case 1:
                 size = 2;
                 break;

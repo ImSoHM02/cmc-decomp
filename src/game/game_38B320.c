@@ -258,14 +258,14 @@ s32 script_op_side_actor_list_sort(void) {
                 sort_add(i, special, info->level, id);
                 break;
             case 1:
-                sort_add(i, special, 8 - actor->stats.element, id);
+                sort_add(i, special, 8 - actor->element, id);
                 break;
             case 2:
-                sort_add(i, special, actor->stats.maxHp, id);
+                sort_add(i, special, actor->maxHp, id);
                 break;
             case 3:
             default:
-                sort_add(i, special, (u16)actor->stats.cost, id);
+                sort_add(i, special, (u16)actor->cost, id);
                 break;
             }
         }
@@ -316,24 +316,24 @@ extern "C" s32 script_op_shop_card_list_sort(void) {
         temp.info->bits10.bit3 = 0;
         actor_set_card(&temp, id, 1);
         if (mode < 8) {
-            sort_add(i, 8 - (temp.stats.element + 8 - mode) % 8, temp.stats.value, id);
+            sort_add(i, 8 - (temp.element + 8 - mode) % 8, temp.value, id);
         } else {
             switch (mode) {
             case 8:
-                sort_add(i, temp.stats.value, id, 0);
+                sort_add(i, temp.value, id, 0);
                 break;
             case 9:
-                sort_add(i, temp.stats.cost, temp.stats.value, id);
+                sort_add(i, temp.cost, temp.value, id);
                 break;
             case 10:
-                sort_add(i, temp.stats.cardAttack, temp.stats.value, id);
+                sort_add(i, temp.cardAttack, temp.value, id);
                 break;
             case 11:
-                sort_add(i, temp.stats.cardDefense, temp.stats.value, id);
+                sort_add(i, temp.cardDefense, temp.value, id);
                 break;
             case 12:
             default:
-                sort_add(i, temp.stats.cardMaxHp, temp.stats.value, id);
+                sort_add(i, temp.cardMaxHp, temp.value, id);
                 break;
             }
         }
@@ -394,24 +394,24 @@ extern "C" s32 script_op_part_list_sort(void) {
         actor->info->bits10.bit3 = 0;
         actor_set_card(actor, card, 1);
         if (mode < 8) {
-            sort_add(part, 8 - (actor->stats.element + 8 - mode) % 8, actor_card_price(actor), card);
+            sort_add(part, 8 - (actor->element + 8 - mode) % 8, actor_card_price(actor), card);
         } else {
             switch (mode) {
             case 8:
                 sort_add(part, actor_card_price(actor), card, 0);
                 break;
             case 9:
-                sort_add(part, (u16)actor->stats.cost, actor_card_price(actor), card);
+                sort_add(part, (u16)actor->cost, actor_card_price(actor), card);
                 break;
             case 10:
-                sort_add(part, actor->stats.cardAttack, actor_card_price(actor), card);
+                sort_add(part, actor->cardAttack, actor_card_price(actor), card);
                 break;
             case 11:
-                sort_add(part, actor->stats.cardDefense, actor_card_price(actor), card);
+                sort_add(part, actor->cardDefense, actor_card_price(actor), card);
                 break;
             default:
             case 12:
-                sort_add(part, actor->stats.cardMaxHp, actor_card_price(actor), card);
+                sort_add(part, actor->cardMaxHp, actor_card_price(actor), card);
                 break;
             }
         }

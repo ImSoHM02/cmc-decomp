@@ -507,15 +507,15 @@ s32 script_op_4157B0_35(void) {
             Actor *actor = &g_board_actors[i];
 
             if ((actor->flags & 1) && actor_can_pay_cost(actor) != 0) {
-                actor->stats.fields155.mode = 1;
+                actor->fields155.mode = 1;
             }
         }
     } else {
         for (i = 0; i < 0x20; i++) {
             Actor *actor = &g_board_actors[i];
 
-            if ((actor->flags & 1) && actor_can_pay_cost(actor) != 0 && actor->stats.fields155.mode != 0) {
-                actor->stats.fields155.mode = 3;
+            if ((actor->flags & 1) && actor_can_pay_cost(actor) != 0 && actor->fields155.mode != 0) {
+                actor->fields155.mode = 3;
             }
         }
     }
@@ -658,7 +658,7 @@ s32 script_op_actor_copy_or_remove(void) {
 
         actor_spawn((u8)i, src->entry, src->info->owner);
         dst = &g_board_actors[i];
-        memcpy(&dst->stats.pad134, &src->stats.pad134, 0x3C);
+        memcpy(&dst->pad134, &src->pad134, 0x3C);
         memcpy(dst->info, src->info, 0x24);
         xform_move_to(dst, src, 0, 0);
         g_script_data.pos += 3;
@@ -937,7 +937,7 @@ s32 script_op_actor_restore_read_card(void) {
             } else {
                 rank = 3;
             }
-            card = rank + (actor->stats.element << 2) + 0x136;
+            card = rank + (actor->element << 2) + 0x136;
         }
         if (D_0041AB90[card].sub == 0) {
             actor_set_card(actor, g_battle_state.cards[id].word.id, 1);

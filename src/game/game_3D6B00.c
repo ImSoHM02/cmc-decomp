@@ -208,7 +208,7 @@ void actor_mask_sides(u64 *mask, u8 sides, s32 set) {
 
     if (set) {
         for (i = 0; i < 32; i++, actor++) {
-            if ((actor->flags & 1) && (sides & (1 << actor->stats.element))) {
+            if ((actor->flags & 1) && (sides & (1 << actor->element))) {
                 *mask |= 1 << i;
             }
         }
@@ -216,7 +216,7 @@ void actor_mask_sides(u64 *mask, u8 sides, s32 set) {
         for (i = 0; i < 32; i++, actor++) {
             s32 bit = 1 << i;
 
-            if ((*mask & bit) && (sides & (1 << actor->stats.element))) {
+            if ((*mask & bit) && (sides & (1 << actor->element))) {
                 *mask &= ~bit;
             }
         }

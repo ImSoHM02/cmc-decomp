@@ -176,7 +176,7 @@ s32 script_op_jump_on_hp_left(void) {
     if (left < 0) {
         left = 0;
     }
-    if (left * 100 / actor->stats.maxHp < op[2]) {
+    if (left * 100 / actor->maxHp < op[2]) {
         g_script_data.pos = (s16)((op[4] << 8) | op[3]);
         g_script_data.pos += 5;
     } else {
@@ -373,7 +373,7 @@ s32 script_op_jump_if_move_pattern(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[g_actor_selection.current];
 
-    if (actor->stats.movePattern == op[2]) {
+    if (actor->movePattern == op[2]) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }

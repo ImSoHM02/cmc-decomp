@@ -560,7 +560,7 @@ s32 script_op_hit_waits_run(void) {
 }
 
 #ifdef NON_MATCHING
-/* Script opcode: marks wait entries for the actors whose element bit (1 << actor->stats.element) is in op[1] standing on a
+/* Script opcode: marks wait entries for the actors whose element bit (1 << actor->element) is in op[1] standing on a
  * board cell whose id is op[2..3]: each such actor takes the next free entry (from where the last
  * one left off), with its cell and the attack id op[0]; then sets bit 0 of g_hit_waits_active. */
 s32 script_op_hit_waits_mark(void) {
@@ -581,7 +581,7 @@ s32 script_op_hit_waits_mark(void) {
     cell = (u16)((op[3] << 8) | op[2]);
     for (i = 0; i < 32; i++, actor++) {
         if (actor->flags & 1) {
-            if (mask & (1 << actor->stats.element)) {
+            if (mask & (1 << actor->element)) {
                 x = (u8)(actor->cur.pos.x / 10.0f);
                 z = (u8)(actor->cur.pos.z / 10.0f);
 
@@ -1339,14 +1339,14 @@ s32 script_op_exp_award(void) {
             g_script_data.pos += 1;
             return 1;
         }
-        actor->stats.expGain = 0;
+        actor->expGain = 0;
     } else if (which == 2) {
         Actor *actor = g_attack.target;
         if (actor == NULL) {
             g_script_data.pos += 1;
             return 1;
         }
-        actor->stats.expGain = 0;
+        actor->expGain = 0;
     }
     g_script_data.pos += 1;
     return 1;
@@ -1367,7 +1367,7 @@ s32 script_op_exp_jump_if_none(void) {
     if (which == 0) {
         Actor *actor = g_attack.attacker;
         g_board_marker.selectedActor = actor - g_board_actors;
-        if (actor->stats.expGain == 0 || !(actor->flags & 1)) {
+        if (actor->expGain == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
             return 1;
@@ -1375,14 +1375,14 @@ s32 script_op_exp_jump_if_none(void) {
     } else if (which == 1) {
         Actor *actor = g_attack.target;
         g_board_marker.selectedActor = actor - g_board_actors;
-        if (actor->stats.expGain == 0 || !(actor->flags & 1)) {
+        if (actor->expGain == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
             return 1;
         }
     } else {
         Actor *actor = &g_board_actors[g_board_marker.selectedActor];
-        if (actor->stats.expGain == 0 || !(actor->flags & 1)) {
+        if (actor->expGain == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
             return 1;
@@ -1425,8 +1425,8 @@ s32 script_op_exp_commit(void) {
     } else if (which != 0) {
         actor = &g_board_actors[g_board_marker.selectedActor];
     }
-    actor->info->exp += actor->stats.expGain;
-    actor->stats.expGain = 0;
+    actor->info->exp += actor->expGain;
+    actor->expGain = 0;
     g_script_data.pos += 1;
     return 1;
 }

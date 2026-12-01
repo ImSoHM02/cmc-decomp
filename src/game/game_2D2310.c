@@ -1456,19 +1456,19 @@ s32 script_op_card_list_sort(void) {
         actor_add_cell_bonus_at(actor, 0, g_board_marker.cell.x, g_board_marker.cell.z, 0);
         switch (D_004934ED.value) {
         case 0:
-            sort_add(slot, actor->stats.value, actor->info->id, actor->info->level);
+            sort_add(slot, actor->value, actor->info->id, actor->info->level);
             break;
         case 1:
-            sort_add(slot, actor->info->level, actor->stats.value, actor->info->id);
+            sort_add(slot, actor->info->level, actor->value, actor->info->id);
             break;
         case 2:
-            sort_add(slot, actor->stats.element, actor->stats.value, actor->info->id);
+            sort_add(slot, actor->element, actor->value, actor->info->id);
             break;
         case 3:
-            sort_add(slot, actor->stats.cardMaxHp, actor->stats.value, actor->info->id);
+            sort_add(slot, actor->cardMaxHp, actor->value, actor->info->id);
             break;
         default:
-            sort_add(slot, actor->stats.cost, actor->stats.value, actor->info->id);
+            sort_add(slot, actor->cost, actor->value, actor->info->id);
             break;
         }
     }
@@ -1677,7 +1677,7 @@ s32 script_op_actor_card_reload(void) {
         actor->info->level = card->word.level;
         actor->info->exp = g_battle_state.cards[index].exp;
         actor->info->bits10.bit4 = 0;
-        actor->stats.fields155.mode = 3;
+        actor->fields155.mode = 3;
         actor->info->bits10.bit3 = 0;
         actor->info->fields11b.kind = D_00503120->fields11b.kind;
         actor_set_card(actor, card->word.id, 3);
@@ -1707,13 +1707,13 @@ s32 script_op_actor_card_reload(void) {
             } else {
                 step = 3;
             }
-            id = step + actor->stats.element * 4 + 0x136;
+            id = step + actor->element * 4 + 0x136;
         }
         if (D_0041AB90[id].sub == 1) {
             card->word.unk6_5 = 0;
             card->word.flag4 = 0;
             actor->info->bits10.bit4 = 0;
-            actor->stats.fields155.mode = 3;
+            actor->fields155.mode = 3;
             actor->info->bits10.bit3 = 0;
             actor_set_card(actor, card->word.id, 3);
         }
@@ -1833,19 +1833,19 @@ s32 script_op_item_list_sort(void) {
         actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 0);
         switch (D_004934ED.value) {
         case 0:
-            sort_add(slot, actor->stats.value, actor->info->id, actor->info->level);
+            sort_add(slot, actor->value, actor->info->id, actor->info->level);
             break;
         case 1:
-            sort_add(slot, actor->info->level, actor->stats.value, actor->info->id);
+            sort_add(slot, actor->info->level, actor->value, actor->info->id);
             break;
         case 2:
-            sort_add(slot, actor->stats.element, actor->stats.value, actor->info->id);
+            sort_add(slot, actor->element, actor->value, actor->info->id);
             break;
         case 3:
-            sort_add(slot, actor->stats.maxHp, actor->stats.value, actor->info->id);
+            sort_add(slot, actor->maxHp, actor->value, actor->info->id);
             break;
         default:
-            sort_add(slot, actor->stats.cost, actor->stats.value, actor->info->id);
+            sort_add(slot, actor->cost, actor->value, actor->info->id);
             break;
         }
     }
@@ -1915,7 +1915,7 @@ s32 script_op_item_list_toggle(void) {
     actor->info->level = item->level;
     actor->info->owner = side;
     actor_set_card(actor, item->id, 1);
-    total += actor->stats.value;
+    total += actor->value;
     for (i = 0; i < 50; i++) {
         if (g_battle_state.items[i].present && g_battle_state.items[i].selected) {
             count++;
