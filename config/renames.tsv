@@ -6803,3 +6803,5 @@ func_002001D0	attachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect	functio
 func_002001E0	detachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect	function	alchsrc1	REASONED; body removes every occurrence of its argument from 0x14 (func_00161DD0) and returns count > 0; actor_part_detach passes model->_appearance and the bone select it takes back
 func_0014F4F0	ig_realloc	function	alchsrc1	REASONED; body: NULL block is a new default-pool block (operator_new), else reallocBlock(block, size) on the pool that owns it (func_00152580), NULL without one; game_32E630, game_3B8680 and alchemy_1169E0 store the returned block over the old one
 func_0014F780	ig_free	function	alchsrc1	REASONED; whole body func_0014F610(block), the free to the owning pool that ignores NULL; the operator delete of the game classes and Alchemy helpers calls it
+# avname17, 2026-12-01
+func_00161DD0	removeAll__12igObjectListFP8igObjecti	function	avname17	REASONED; body: find(item, start) then removeAt until find fails, counting; returns the count. Callers: the memory-file unregister (one entry by name) and igAppearance::detachGraph (count > 0)

@@ -5346,3 +5346,4 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002001E0` | `detachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect` | function | alchemy/alchemy_1DDC30 | alchsrc1 | REASONED; body removes every occurrence of its argument from 0x14 (func_00161DD0) and returns count > 0 ... |
 | `func_0014F4F0` | `ig_realloc` | function | alchemy/alchemy_1169E0 | alchsrc1 | REASONED; body: NULL block is a new default-pool block (operator_new), else reallocBlock(block, size) on the pool that ... |
 | `func_0014F780` | `ig_free` | function | alchemy/alchemy_1169E0 | alchsrc1 | REASONED; whole body func_0014F610(block), the free to the owning pool that ignores NULL; the operator delete of the ... |
+| `func_00161DD0` | `removeAll__12igObjectListFP8igObjecti` | function | alchemy/alchemy_1169E0 | avname17 | REASONED; body: find(item, start) then removeAt until find fails, counting; returns the count. |

@@ -309,7 +309,6 @@ extern "C" void func_00161B00(void* list, igObject* item);
 extern "C" void func_00161A50(igDataList* list);
 extern "C" int func_00213F20(igGraphPath* path);
 extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix, long time);
-extern "C" int func_00161DD0(void* list, igObject* item, int start);
 extern "C" void func_00200C80(igAttrStackManager* manager, igNonRefCountedAttrList* list);
 extern "C" void func_00201C10(igAttrStackManager* manager, igMetaObject* meta);
 extern "C" void func_00220EE0(igMorphSequence* sequence, igFloatList* coef, long time);
@@ -10786,10 +10785,10 @@ void igAppearance::attachGraph(igModelViewMatrixBoneSelect* graph) {
     func_00161B00(_attachedGraphs, graph);
 }
 
-/* Removes every occurrence of graph from the attached graphs (func_00161DD0 returns how many);
+/* Removes every occurrence of graph from the attached graphs (removeAll returns how many);
    true when the list held it. */
 bool igAppearance::detachGraph(igModelViewMatrixBoneSelect* graph) {
-    return func_00161DD0(_attachedGraphs, graph, 0) > 0;
+    return _attachedGraphs->removeAll(graph, 0) > 0;
 }
 
 /* Frees what each attribute of the set keeps in the visual context (attribute slot 0x68). */

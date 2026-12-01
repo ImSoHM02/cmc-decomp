@@ -19252,15 +19252,13 @@ extern "C" void func_00151C10(const char* name, void** buffer, int* size) {
     }
 }
 
-extern "C" int func_00161DD0(igObjectList* list, igObject* item, int start);
-
-/* Unregisters a memory file: removes the entry of that name from D_00470A88 (func_00161DD0),
+/* Unregisters a memory file: removes the entry of that name from D_00470A88 (removeAll),
    releasing it. */
 extern "C" void func_00151C80(const char* name) {
     if (D_00470A88) {
         igObject* entry = func_00161F90(D_00470A88, igNamedObject_k_name, name);
         if (entry) {
-            func_00161DD0(D_00470A88, entry, 0);
+            D_00470A88->removeAll(entry, 0);
         }
     }
 }
@@ -24007,11 +24005,11 @@ extern "C" void func_00161BB0(igObjectList* list, int count) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161CD0);
 
 /* Removes every occurrence of item at or after start, releasing each; returns the count. */
-extern "C" int func_00161DD0(igObjectList* list, igObject* item, int start) {
+int igObjectList::removeAll(igObject* item, int start) {
     int count = 0;
     int index;
-    for (index = list->find(item, start); index >= 0; index = list->find(item, index)) {
-        list->removeAt(index);
+    for (index = find(item, start); index >= 0; index = find(item, index)) {
+        removeAt(index);
         count++;
     }
     return count;
