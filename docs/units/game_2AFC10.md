@@ -317,7 +317,7 @@ Called from 3 functions in other units (game_2C3500, game_2E7D50). Calls in othe
 
 ### `file_init`
 
-`0x2B13D0`, 752 bytes, guarded (71.5%); no comment yet.
+`0x2B13D0`, 752 bytes, guarded (72.0%); no comment yet.
 
 Called from 1 function in other units (game_2B2C00).
 

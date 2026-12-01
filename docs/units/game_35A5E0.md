@@ -136,7 +136,7 @@ Called from 1 function in other units (game_2CB350). Calls [`board_build_grids`]
 
 ### `board_clear`
 
-`0x35CD70`, 2064 bytes, guarded (96.3%).
+`0x35CD70`, 2064 bytes, guarded (96.7%).
 
 Clears the board: deletes the objects of g_hit_areas, the cell lists, the stage entries it made, the grids and the references, and releases the references through g_scene.
 

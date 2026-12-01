@@ -174,7 +174,7 @@ Listed in `jtbl_00424320`.
 
 ### `script_op_pad_edit_element`
 
-`0x39C280`, 848 bytes, guarded (89.2%); no comment yet.
+`0x39C280`, 848 bytes, guarded (92.4%); no comment yet.
 
 Listed in `jtbl_00424320`. Calls in other units [`battle_obj_load_msg`](game_300F70.md#battle_obj_load_msg), [`actor_set_card`](game_38C400.md#actor_set_card).
 

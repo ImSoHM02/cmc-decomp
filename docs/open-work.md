@@ -360,6 +360,19 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_choice` 708 B; cdraft5; handoff/cdraft5.md:4
 - `script_op_4162C0_0` 172 B, 98.8%; read14; handoff/read14.md:8
 
+### game/game_33D360 (2, 820 bytes)
+- `image2d_update` 708 B; cpatch15; handoff/cpatch15.md:16
+- `func_00340270` 112 B, commented; game36, read15; handoff/read15.md:5
+
+### game/game_337FF0 (3, 804 bytes)
+- `entry_chain_set_own_color` 464 B, 55.2%; cpatch14; handoff/cpatch14.md:15
+- `shaderbuf_set_transparent` 172 B, 99.8%; cpatch15; handoff/cpatch15.md:15
+- `shaderbuf_restore_transparent` 168 B, 99.8%; cpatch15; handoff/cpatch15.md:15
+
+### game/game_317E20 (2, 788 bytes)
+- `layer2d_model_delete` 644 B, 99.8%; cpatch15; handoff/cpatch15.md:15
+- `flag_get_number` 144 B, 65.7%; read3; handoff/read3.md:6
+
 ### game/game_3B8680 (3, 760 bytes)
 - `anim2d_key_msg_screen_rect` 376 B, 62.4%; cdraft7; handoff/cdraft7.md:11
 - `anim2d_key_msg_color` 256 B, 59.9%; cpatch14; handoff/cpatch14.md:15
@@ -390,9 +403,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `anim2d_step_groups` 408 B, 80.4%; cdraft7, cdraft8, cdraft9; handoff/cdraft9.md:10
 - `func_00376870` 124 B, 98.9%; game34, game35, gamenear4, gamenear5, gamenear6, gametwin1, gametwin8, nearmiss4; handoff/nearmiss4.md:17
 
-### game/game_337FF0 (1, 464 bytes)
-- `entry_chain_set_own_color` 464 B, 55.2%; cpatch14; handoff/cpatch14.md:15
-
 ### game/game_2F5850 (1, 432 bytes)
 - `script_op_song_start` 432 B, 90.5%; read24; handoff/read24.md:9
 
@@ -412,12 +422,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_2AB7A0 (2, 144 bytes)
 - `func_002AC750` 80 B, 85.0%; read3; handoff/read3.md:8
 - `func_002AD130` 64 B; cdraft2, gametwin6; handoff/gametwin6.md:27
-
-### game/game_317E20 (1, 144 bytes)
-- `flag_get_number` 144 B, 65.7%; read3; handoff/read3.md:6
-
-### game/game_33D360 (1, 112 bytes)
-- `func_00340270` 112 B, commented; game36, read15; handoff/read15.md:5
 
 ### game/game_2DF9B0 (1, 68 bytes)
 - `script_op_4410D0_10` 68 B, 99.4%; colsweep1, gametwin6, nearmiss2; handoff/nearmiss2.md:17
@@ -665,4 +669,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 39 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 7 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4053 mentions, 3281 closed (renamed or matched), 215 commented only, 557 open; 408 distinct functions still open.
+Open targets: 4057 mentions, 3281 closed (renamed or matched), 215 commented only, 561 open; 412 distinct functions still open.

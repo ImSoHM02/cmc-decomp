@@ -265,7 +265,7 @@ Called from 18 functions in other units (game_2AB7A0, game_2C3500, game_2CB350, 
 
 ### `actor_build_remap`
 
-`0x33A790`, 352 bytes, guarded (91.9%).
+`0x33A790`, 352 bytes, guarded (94.1%).
 
 Makes the actor's remap table: for each of the `count` bone names, the bone's index in the skeleton of the actor's clip (0xFFFF: none). Returns how many were found.
 
@@ -477,7 +477,7 @@ Called from 1 function in other units (game_317E20). Calls in other units `func_
 
 ### `shaderbuf_set_transparent`
 
-`0x33C210`, 176 bytes, guarded (98.4%).
+`0x33C210`, 176 bytes, guarded (99.8%).
 
 Sets each collected shader's _isTransparent byte to whether `transparent` is set.
 
@@ -485,7 +485,7 @@ Called from 1 function in other units (game_32E630). Calls in other units `func_
 
 ### `shaderbuf_restore_transparent`
 
-`0x33C2C0`, 176 bytes, guarded (98.3%).
+`0x33C2C0`, 176 bytes, guarded (99.8%).
 
 Puts back each collected shader's _isTransparent byte from the saved table.
 

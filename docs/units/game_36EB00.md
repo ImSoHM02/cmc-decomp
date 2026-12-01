@@ -376,7 +376,7 @@ Called from 1 function in other units (game_373860). Calls [`anim2d_res_acquire`
 
 ### `anim2d_key_run_group`
 
-`0x372750`, 1504 bytes, guarded (95.8%).
+`0x372750`, 1504 bytes, guarded (96.0%).
 
 anim2d_key_run_res for sound groups: type 0 releases every sound of the voice's group, type 1 checks that the whole group arg.b[1] can start, starts it last member first and puts the voice on the first member (mode bit 2); every type except 0 then goes to anim2d_inst_apply_key.
 

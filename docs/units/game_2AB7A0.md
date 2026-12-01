@@ -129,7 +129,7 @@ Called from 33 functions in other units (game_2B7750, game_2C3500, game_2D2310, 
 
 ### `memfile_add`
 
-`0x2AC070`, 400 bytes, guarded (96.8%).
+`0x2AC070`, 400 bytes, guarded (99.4%).
 
 Registers a memory file: its name, data and size; returns its slot, or -1.
 
@@ -153,7 +153,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `ig_fr
 
 ### `stage_update`
 
-`0x2AC3B0`, 800 bytes, guarded (90.8%).
+`0x2AC3B0`, 800 bytes, guarded (96.1%).
 
 The stage's update: clips, entries (faders, scene updates), links that finished, then the entries waiting to be shown.
 

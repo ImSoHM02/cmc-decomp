@@ -277,7 +277,7 @@ Called from 1 function in other units (game_3B8680). Calls [`gfx_build_block_upl
 
 ### `gfx_build_block_upload`
 
-`0x3D82D0`, 608 bytes, guarded (79.1%).
+`0x3D82D0`, 608 bytes, guarded (80.7%).
 
 Builds the DMA chain that uploads a width x height image to the GS at x, y (32-bit pixels, buffer width 640) in 16 x 16 blocks, column by column, each block `stride` bytes after the previous one in `src`; returns its size in bytes.
 
