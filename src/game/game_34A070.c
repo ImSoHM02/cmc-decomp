@@ -42,7 +42,8 @@ extern u8 g_turn_order_page;
 }
 typedef struct UnkShopItem {
     /* 0x0 */ u16 id;
-    /* 0x2 */ char pad2[4];
+    /* 0x2 */ Flags8 mark; /* bit 1 marked, bit 2 newly changed (script_op_element_choice_list_rows) */
+    /* 0x3 */ char pad3[3];
 } UnkShopItem;
 
 extern "C" {
@@ -110,7 +111,7 @@ s32 script_op_target_status(void); s32 script_op_nop_417200_42(void); s32 script
 s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(void); s32 script_op_level_up_stats(MsgBuf *pkt);
 s32 battle_screen_points_setup_panel(void); s32 script_op_nop_417200_55(void); s32 script_op_points_edit_status(void); s32 script_op_nop_417200_59(void);
 s32 script_op_nop_417200_63(void); s32 script_op_card_list_rows(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
-s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 script_op_element_choice_list_rows(void);
+s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 script_op_element_choice_list_rows(MsgBuf *pkt);
 s32 script_op_shop_card_list_rows(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
 
 }
@@ -1235,6 +1236,12 @@ s32 func_00351DC0(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
 #endif
 
+extern "C" {
+extern u16 D_004934D2;
+extern u16 D_004934D4;
+extern u16 D_004934D6;
+}
+
 /* Message text (entry 79 of the 0x417200 table): the same four rows of g_shop_card_list as
  * script_op_shop_card_list_rows (top row D_004934D4, cursor D_004934D2, count D_004934D6, "cursor + 1 / count",
  * arrows 0x8A 0x8B over four, the cursor row's gaps and tint, the 3 digits at g_card_data 0x0E and
@@ -1244,8 +1251,94 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", func_00351DC0);
  * The ids from 0x11C are the element choice's entries: script_op_element_choice_apply takes the
  * entry with bit 1 (this mark) and sets g_player_element to its id - 0x11C, and
  * script_op_selected_choice_element writes the cursor entry's id - 0x11C. Whether other ids from
- * 0x11C (g_card_data has 29 records past it) ever reach this list is not checked. */
+ * 0x11C (g_card_data has 29 records past it) ever reach this list is not checked. Fewer than four
+ * rows are padded with a byte 1 each. Returns 1. */
+#ifdef NON_MATCHING
+s32 script_op_element_choice_list_rows(MsgBuf *pkt) {
+    s32 row = D_004934D4;
+    s32 i;
+    CardData *card;
+    s32 rows;
+    s32 entry;
+    u16 id;
+
+    if (D_004934D6 < 4) {
+        rows = D_004934D6;
+    } else {
+        rows = 4;
+    }
+    pkt->data[pkt->writePos++] = 2;
+    msg_buf_put_digits(pkt, D_004934D2 + 1, 3);
+    msg_buf_put_digits(pkt, D_004934D6, 0x203);
+    if (D_004934D6 > 4) {
+        pkt->data[pkt->writePos++] = 0x8A;
+        pkt->data[pkt->writePos++] = 0x8B;
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    for (i = 0; i < rows; i++, row++) {
+        pkt->data[pkt->writePos++] = 0;
+        if (row >= D_004934D6) {
+            row = 0;
+        }
+        entry = g_menu_list.entries[row];
+        id = g_shop_card_list[entry].id;
+        card = &g_card_data[id];
+        if (row == D_004934D2) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0;
+            pkt->data[pkt->writePos++] = (id - 0x11C) % 56 + 0x10;
+            pkt->data[pkt->writePos++] = 0x14;
+        } else {
+            pkt->data[pkt->writePos++] = (id - 0x11C) % 56 + 0x10;
+            pkt->data[pkt->writePos++] = 0x14;
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0;
+        }
+        msg_buf_put_u16(pkt, id + 0x5E);
+        if (row == D_004934D2) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0x70;
+        } else {
+            pkt->data[pkt->writePos++] = 0x40;
+            pkt->data[pkt->writePos++] = 0x40;
+            pkt->data[pkt->writePos++] = 0x40;
+            pkt->data[pkt->writePos++] = 0x80;
+        }
+        msg_buf_put_digits(pkt, card->price, 3);
+        pkt->data[pkt->writePos++] = g_element_glyph[card->element];
+        if (g_shop_card_list[entry].mark.bit2 == 1) {
+            if (g_shop_card_list[entry].mark.bit1 == 1) {
+                pkt->data[pkt->writePos++] = 0x2A;
+                pkt->data[pkt->writePos++] = 2;
+                msg_buf_put_u16(pkt, 0x260);
+            } else {
+                pkt->data[pkt->writePos++] = 0x2A;
+                pkt->data[pkt->writePos++] = 2;
+                msg_buf_put_u16(pkt, 0x261);
+            }
+            g_shop_card_list[entry].mark.bit2 = 0;
+        } else if (g_shop_card_list[entry].mark.bit1 == 1) {
+            pkt->data[pkt->writePos++] = 0x2A;
+            pkt->data[pkt->writePos++] = 2;
+            msg_buf_put_u16(pkt, 0xFFF0);
+        } else {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 2;
+            msg_buf_put_u16(pkt, 0xFFF0);
+        }
+    }
+    for (; i < 4; i++, row++) {
+        pkt->data[pkt->writePos++] = 1;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_element_choice_list_rows);
+#endif
 
 /* Player 0's name (g_battle_state.unk8A0) as text after command 0x3F when switch 0x445 is 2, else the halfword 1.
  * Returns 1. */
