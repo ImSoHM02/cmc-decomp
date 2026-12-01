@@ -52,7 +52,7 @@ s32 actor_clip_owner(StageEntry *entry);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);
 s32 stage_entry_stop_chain(Stage *stage, u16 entry);
 void actor_clip_slot_clear(Actor *actor, s32 index);
-void __dt__7IntNodeFv(void *object, s32 arg1);
+void __dt__7IntNodeFv(void *object, s32 flags);
 IntList *__ct__7IntListFv(void *ref);
 void actor_play_next_clip_object(Actor *actor);
 void actor_sync_entry(Actor *actor);
@@ -67,8 +67,8 @@ s32 actor_in_attack(Actor *actor);
 s32 actor_is_visible(Actor *actor);
 s32 func_0032C5C0(void);
 void actors_end_turn(void);
-void board_mark_sides_around(s32 arg0);
-s32 battle_attack_side(Actor *actor, s32 arg1);
+void board_mark_sides_around(s32 actor);
+s32 battle_attack_side(Actor *actor, s32 target);
 void actors_init(void);
 void actor_reset(Actor *actor);
 u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags);
@@ -282,8 +282,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", battle_attack_settle);
 
 /* Works out the attack with the attacker on its own board cell (its position / 10), through
  * battle_attack_calc_at. */
-void battle_attack_calc(AttackSideState *state, Actor *actor, Actor *target, s32 attack, s32 arg4) {
-    battle_attack_calc_at(state, actor, target, attack, arg4, (s16)(s32)(actor->cur.pos.x / 10.0f), (s16)(s32)(actor->cur.pos.z / 10.0f));
+void battle_attack_calc(AttackSideState *state, Actor *actor, Actor *target, s32 attack, s32 mode) {
+    battle_attack_calc_at(state, actor, target, attack, mode, (s16)(s32)(actor->cur.pos.x / 10.0f), (s16)(s32)(actor->cur.pos.z / 10.0f));
 }
 
 /* The roll half of an attack, called with battle_attack_calc's arguments: battle_attack_roll_hits with the
@@ -393,10 +393,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", board_mark_sides_around);
 /* Marks the cell kinds round the target (board_mark_sides_around) and returns the kind of the attacker's cell,
  * which the attack setup stores as g_attack.flags.side (0, 1 or 2, the scripts jump on it). */
 #ifdef NON_MATCHING
-s32 battle_attack_side(Actor *actor, s32 arg1) {
+s32 battle_attack_side(Actor *actor, s32 target) {
     s32 cell;
 
-    board_mark_sides_around(arg1);
+    board_mark_sides_around(target);
     cell = actor_cell_index(actor);
     return g_board->cells[cell].bits.kind;
 }
