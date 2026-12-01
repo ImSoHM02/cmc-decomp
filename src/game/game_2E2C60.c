@@ -41,6 +41,7 @@ extern u8 D_005098AD;
 extern u8 D_005098EE;
 extern u8 D_005098EF;
 extern u8 D_005098F0;
+extern u8 g_current_actor;
 
 void battle_attack_states_reset(void);
 void battle_attack_face_actors(void);
@@ -773,12 +774,97 @@ s32 script_op_415E80_7(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_7);
 #endif
 
-/* Lets the AI pick side 1's next actor, one AI stage per frame (g_script_subop 0-6, returning 0x80):
- * step 7 asks four choosers in turn (ai_decide_exchange_move, ai_decide_queued_order, ai_decide_target_attack, ai_decide_tied_actors);
- * with no choice it destroys the AI and goes to op[0..1], else the choice becomes the current actor
- * and step 8 loads registers D_0048FDB8-D_0048FDC4 with its four AI scores scaled by the
- * percentages D_00509844-D_0050984A, then moves on (0x81). */
+/* Lets the AI pick side 1's next actor (actor 16 is side 1's master), one AI stage per frame
+ * (g_script_data.step 0-6, returning 0x80): step 7 passes the first decision
+ * (ai_decide_actor_action) through ai_decide_exchange_move, ai_decide_queued_order,
+ * ai_decide_target_attack and ai_decide_tied_actors, each asked only while there is no choice or
+ * the choice is a bare actor (below 0x8000). With no choice it destroys the AI and goes to op[0..1]
+ * (0x81); else the actor, or the actor of move choice & 0xFFF, becomes the current actor. Step 8
+ * (actor 16 for an index of 32 or more) selects it on the board, puts it in register 0 and its four
+ * second action scores, scaled by the percentages D_00509844-D_0050984A, in registers 1-4, clears
+ * register 7 and moves on (0x81).
+ * NonMatching: scheduling of step 8's four scaled scores; see docs/hard-functions.md */
+#ifdef NON_MATCHING
+s32 script_op_ai_pick_actor(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+
+    switch (g_script_data.step) {
+    case 0:
+        ai_create();
+        ai_reset(g_battle_ai);
+        ai_build_threat_map(g_battle_ai, 0x10, 0);
+        g_script_data.step++;
+        break;
+    case 1:
+        ai_weigh_criteria(g_battle_ai);
+        g_script_data.step++;
+        break;
+    case 2:
+        ai_build_side1_moves(g_battle_ai);
+        g_script_data.step++;
+        break;
+    case 3:
+        ai_weigh_attack_criteria(g_battle_ai);
+        g_script_data.step++;
+        break;
+    case 4:
+        ai_weigh_walk_criteria(g_battle_ai);
+        g_script_data.step++;
+        break;
+    case 5:
+        func_003C45C0(g_battle_ai);
+        g_script_data.step++;
+        break;
+    case 6:
+        ai_build_threat_map(g_battle_ai, 0x10, 0);
+        ai_update_setting_kinds(g_battle_ai, 0x10);
+        g_script_data.step++;
+        break;
+    case 7: {
+        u16 choice = ai_decide_exchange_move(g_battle_ai, 0x10, ai_decide_actor_action(g_battle_ai));
+
+        if (choice == 0xFFFF || choice < 0x8000) {
+            choice = ai_decide_queued_order(g_battle_ai, 0x10, choice);
+        }
+        if (choice == 0xFFFF || choice < 0x8000) {
+            choice = ai_decide_target_attack(g_battle_ai, 0x10, choice);
+        }
+        if (choice == 0xFFFF || choice < 0x8000) {
+            choice = ai_decide_tied_actors(g_battle_ai, 0x10, choice);
+        }
+        if (choice == 0xFFFF) {
+            ai_destroy();
+            g_script_data.pos = (s16)(op[1] << 8 | op[0]);
+            g_script_data.pos += 2;
+            return 0x81;
+        }
+        if (choice < 0x8000) {
+            g_current_actor = choice;
+        } else {
+            g_current_actor = g_battle_ai->moves[choice & 0xFFF].actor;
+        }
+        g_script_data.step++;
+        break;
+    }
+    case 8:
+        if (g_current_actor >= 0x20) {
+            g_current_actor = 0x10;
+        }
+        g_board_marker.selectedActor = g_current_actor;
+        g_script_data.regs[0].w = g_current_actor;
+        g_script_data.regs[1].w = g_battle_ai->actionScores[g_current_actor].none[1] * D_00509844 / 100;
+        g_script_data.regs[2].w = g_battle_ai->actionScores[g_current_actor].attack[1] * D_00509846 / 100;
+        g_script_data.regs[3].w = g_battle_ai->actionScores[g_current_actor].walk[1] * D_00509848 / 100;
+        g_script_data.regs[4].w = g_battle_ai->actionScores[g_current_actor].effect[1] * D_0050984A / 100;
+        g_script_data.regs[7].w = 0;
+        g_script_data.pos += 2;
+        return 0x81;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_pick_actor);
+#endif
 
 /* A pad-driven AI tuning screen over five rows (row in D_0048FDD0), on the buttons just pressed
  * D_00486652: 0x10/0x40 change the row; 0x80/0x20 cycle the live actor in D_0048FDB4 on row 0 and

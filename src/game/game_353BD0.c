@@ -86,7 +86,7 @@ s32 func_00358AD0(MsgBuf *pkt);
 s32 func_003597E0(MsgBuf *pkt);
 s32 script_op_element_relation(MsgBuf *pkt);
 s32 script_op_element_relation_reverse(MsgBuf *pkt);
- s32 script_op_part_list_page(void);  s32 script_op_part_list_status(MsgBuf *pkt);
+ s32 script_op_part_list_page(MsgBuf *pkt);  s32 script_op_part_list_status(MsgBuf *pkt);
 s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *pkt); s32 script_op_slot_row_first_half(MsgBuf *pkt); s32 script_op_slot_row_second_half(MsgBuf *pkt);
  s32 script_op_ring_text_ids(MsgBuf *pkt); s32 script_op_ring_text_ids_two_before(void); s32 script_op_nop_417200_108(void);
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
@@ -172,14 +172,80 @@ s32 func_00353E80(MsgBuf *pkt) {
 }
 
 /* Message text (entry 95 of the 0x417200 table) of one page of 30 entries of g_part_list, the page
- * that holds the cursor D_004934D2. Returns 1.
- * - A frame of 17 glyphs that alternate the colours D_004934E5 + 0x28 and + 0x30.
- * - Each entry below the count D_004934D6 whose part record (g_battle_state parts[], bit 0
+ * that holds the list cursor (g_actor_set.menu.index). Returns 1.
+ * - A frame of 17 glyphs that alternate the colours menu value 0 + 0x28 and + 0x30.
+ * - Each entry below the list's count whose part record (g_battle_state parts[], bit 0
  *   present) is set as the glyph pair of its card (part / 5: % 56, / 56 + 0x14), else 0x1B 3; the
  *   gap 0xF0 3 goes before the cursor's entry and after the others.
  * - The page number (from 1) and the page count (count + 29) / 30, each plus 0xE, then 0x22,
- *   or 0x23 when g_battle_player is set. */
+ *   or 0x23 when g_battle_player is set.
+ * NonMatching: register colouring; see docs/hard-functions.md */
+#ifdef NON_MATCHING
+s32 script_op_part_list_page(MsgBuf *pkt) {
+    u8 colour = g_actor_set.menu.values[0];
+    u8 who = g_battle_player;
+    s8 dark = colour + 0x28;
+    s8 light = colour + 0x30;
+    s32 i;
+    s32 index;
+
+    pkt->data[pkt->writePos++] = dark;
+    pkt->data[pkt->writePos++] = light;
+    pkt->data[pkt->writePos++] = dark;
+    pkt->data[pkt->writePos++] = light;
+    pkt->data[pkt->writePos++] = dark;
+    pkt->data[pkt->writePos++] = light;
+    pkt->data[pkt->writePos++] = dark;
+    pkt->data[pkt->writePos++] = light;
+    pkt->data[pkt->writePos++] = dark;
+    pkt->data[pkt->writePos++] = light;
+    pkt->data[pkt->writePos++] = dark;
+    pkt->data[pkt->writePos++] = light;
+    pkt->data[pkt->writePos++] = dark;
+    pkt->data[pkt->writePos++] = light;
+    pkt->data[pkt->writePos++] = dark;
+    pkt->data[pkt->writePos++] = light;
+    pkt->data[pkt->writePos++] = dark;
+    index = g_actor_set.menu.index / 30 * 30;
+    for (i = 0; i < 30; i++, index++) {
+        s32 part;
+
+        if (index == g_actor_set.menu.index) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 3;
+        }
+        part = g_part_list[index];
+        if (index < g_actor_set.menu.count && part != 0xFFFF) {
+            if (g_battle_state.parts[part].present) {
+                s32 card = part / 5;
+
+                pkt->data[pkt->writePos++] = card % 56;
+                pkt->data[pkt->writePos++] = card / 56 + 0x14;
+            } else {
+                pkt->data[pkt->writePos++] = 0x1B;
+                pkt->data[pkt->writePos++] = 3;
+            }
+        } else {
+            pkt->data[pkt->writePos++] = 0x1B;
+            pkt->data[pkt->writePos++] = 3;
+        }
+        if (index != g_actor_set.menu.index) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 3;
+        }
+    }
+    pkt->data[pkt->writePos++] = index / 30 + 0xE;
+    pkt->data[pkt->writePos++] = (g_actor_set.menu.count + 29) / 30 + 0xE;
+    if (who == 0) {
+        pkt->data[pkt->writePos++] = 0x22;
+    } else {
+        pkt->data[pkt->writePos++] = 0x23;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_part_list_page);
+#endif
 
 /* Five element glyphs centred on the element in menu value 0 (from two before to two after, wrapping over
  * the eight elements), then 0x1E for side 0 (vars.side) or 0x1F. Returns 1. */
