@@ -261,9 +261,18 @@ typedef struct EntryLink {
     /* 0x8 */ StageEntry *target; /* the next entry (the member at 0x128) */
 } EntryLink;
 
+/* A one-entry list of bone names for actor_build_remap, copied whole from one of the game's
+ * constant lists (D_00415170, D_004158B8, D_00417628, D_00417630: each the address of the
+ * bone name "sc_off"). */
+typedef struct BoneNameList {
+    const char *names[1];
+} BoneNameList;
+
 extern "C" {
 
 extern Stage *g_stage;
+/* Builds the entry's remap table from `count` bone names (game_337FF0); returns how many were found. */
+s32 actor_build_remap(StageEntry *entry, const char **names, s32 count);
 extern MemFile g_memory_files[32];
 extern CamNodes *g_camera_nodes;
 extern CamNode *g_camera;

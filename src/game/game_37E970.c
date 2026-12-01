@@ -41,17 +41,11 @@ extern u8 g_item_records_backup[];
 extern u8 g_part_records_backup[];
 extern "C" {
 }
-/* A one-entry list of bone names for actor_build_remap, copied whole from a constant list
- * (D_00417628, D_00417630: a pointer to the bone name "sc_off"). */
-typedef struct BoneNameList {
-    const char *names[1];
-} BoneNameList;
 extern "C" {
 extern const BoneNameList D_00417630;
 extern igMatrix44f D_004FE880;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
-s32 actor_build_remap(StageEntry *entry, const char **names, s32 count);
 }
 extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;
