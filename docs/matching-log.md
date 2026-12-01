@@ -10211,3 +10211,21 @@ Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_n
   as fine in soft-triage). The prototype in the unit now has its four parameters.
 - game_frame (game_2B2C00): read, not drafted; the calls pass arguments their callees' drafts do not take
   (actors_update, card_update) and several callees have no header prototype. Row written.
+
+## cdraft38
+- game_frame (game_2B2C00): under the cdraft37 ruling, `actors_update(Actor *unused)` and `card_update(s32 unused)`
+  (card_update still exact; the full build stays byte-identical), and header prototypes for the other callees
+  (pad.h, board.h, light.h, sound.h, script.h, scriptthreads.h, filequeue.h, fileload.h, scene.h). The draft
+  (292 diff, 307 vs 281) stays out: 2.3 inlines `anim_update_in_range`, defined earlier in the unit, where the game
+  calls it, so trycheck gives WARN and HIT. Also the clamp compare and a scheduling swap that points at the frame
+  clock being ScriptOptions members. `g_light_set` stays undeclared in light.h (game_32E630 types it `Light **`).
+- script_op_attack_pair_place (game_37E970): guarded draft, 254 diff (283 vs 285). `s32 id` from the card info
+  and one `f32 size` for the three axes fixed the registers and the stores; left are the frame order (`copy` below
+  the position arrays in the game), z converted first, and two `li a0` repeats (difference 19). equiv NOTE,
+  behav SOFT (stack only).
+- cam_anim_base_matrix (game_3654B0): guarded draft, 193 diff (296 vs 283). Scalar locals for the entry's position
+  and angles (f20-f27), `m` declared after the lookup, `entries` read once, the 0.5 loaded from D_004171A0.
+  Left: the six wrap loops, which the game enters by a jump to the bottom test (the shape of
+  xform_turn_to_angles_wrapped); `for (;;)` with a top `break` was further off. equiv NOTE, behav SOFT.
+- `acos` added to include/math.h.
+- Not reached: stage_lights_build_scene, ai_decide_queued_order (both about 300 lines, many callee prototypes).
