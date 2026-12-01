@@ -533,7 +533,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`card_queue`](game_3D3290.md#ca
 
 `0x2F3180`, 3104 bytes, asm.
 
-Draft kept out of the build (equiv_check WARN on the unrolled stores; the body is in commit ddc97346, game101; hard-functions.md): the card-error returns' blocks (as script_op_card_load_battle), the switch bodies' placement and the game's 8-way unrolled loops. Battle opcode: saves the battle state to card record unk010 (file unk010 / 3): checks the file's records (command 12 for an empty file, else 8), formats it on error 2 or 6, restores the saved state for flag 0x445 (2 or 3), writes the record and its save-image entry, then rewrites the save image around command 9 with the file's rounds set aside (steps 5-7).
+Draft kept out of the build (equiv_check WARN on the unrolled stores; the body is in commit ddc97346; hard-functions.md): the card-error returns' blocks (as script_op_card_load_battle), the switch bodies' placement and the game's 8-way unrolled loops. Battle opcode: saves the battle state to card record unk010 (file unk010 / 3): checks the file's records (command 12 for an empty file, else 8), formats it on error 2 or 6, restores the saved state for flag 0x445 (2 or 3), writes the record and its save-image entry, then rewrites the save image around command 9 with the file's rounds set aside (steps 5-7).
 
 Listed in `jtbl_00415F80`. Calls in other units [`flag_test`](game_317E20.md#flag_test), [`flag_set_number`](game_317E20.md#flag_set_number), [`flag_get_number`](game_317E20.md#flag_get_number), [`card_save_time`](game_3D3290.md#card_save_time), [`card_sum_write`](game_3D3290.md#card_sum_write), [`card_record_status`](game_3D3290.md#card_record_status) and 3 more.
 
@@ -711,7 +711,7 @@ Listed in `jtbl_00415F80`.
 
 `0x2F5560`, 256 bytes, asm.
 
-Finds the save image record of the live battle id (g_battle_state.vars.unk158) with the highest level, or the first empty one when the id is 0, into D_0050A260 and its file into D_0050A25C; then script_jump_switch(1), or (0) when none was found (handbook, game93).
+Finds the save image record of the live battle id (g_battle_state.vars.unk158) with the highest level, or the first empty one when the id is 0, into D_0050A260 and its file into D_0050A25C; then script_jump_switch(1), or (0) when none was found (handbook).
 
 Listed in `jtbl_00415F80`. Calls in other units [`script_jump_switch`](game_2D9980.md#script_jump_switch).
 
