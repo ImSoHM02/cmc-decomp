@@ -91,7 +91,7 @@ public:
     }
     /* hand. The search from start, as igTNonRefCountedObjectList's: the item
        is a by-value parameter whose address goes to the search, so each search stores its own
-       copy to the stack (func_00161DD0). */
+       copy to the stack (removeAll). */
     int find(igObject* item, int start) {
         return find(&item, start);
     }
@@ -103,6 +103,9 @@ public:
         }
         return -1;
     }
+    /* hand. Removes every occurrence of item at or after start, releasing each; returns
+       how many were removed. */
+    int removeAll(igObject* item, int start);
 };
 
 /* hand. Invented template between igObjectList and a typed list: slot 0x58 gives the element class's meta (igMatrixObjectList, igDataPumpList). */

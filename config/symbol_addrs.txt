@@ -12484,3 +12484,4 @@ attachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect = 0x002001D0; // type
 detachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect = 0x002001E0; // type:func
 ig_realloc = 0x0014F4F0; // type:func
 ig_free = 0x0014F780; // type:func
+removeAll__12igObjectListFP8igObjecti = 0x00161DD0; // type:func
