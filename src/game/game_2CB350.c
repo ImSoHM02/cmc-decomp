@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/color.h"
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -20,12 +21,6 @@
  * script_op_actor (jtbl_004155F0: adding, placing, showing and removing actors). Handlers read
  * their operands at code[pos], advance pos and return 1, or 0x80 to be called again; the
  * multi-step ones count their steps in g_script_data.step. */
-
-/* The colour as the word scene_set_clear_color takes. */
-typedef union ColorWord {
-    ColorRGBA color;
-    u32 word;
-} ColorWord;
 
 extern "C" s8 board_cell_height_at(Board *board, Vec4 pos);
 

@@ -57,11 +57,6 @@ void cam_anim_set_flags(u32 value, s32 mode);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
 s32 stage_lights_remove(void **set, s32 index);
-/* The colour as the word scene_set_clear_color takes (game_2CB350's ColorWord). */
-typedef union ColorWord {
-    ColorRGBA color;
-    u32 word;
-} ColorWord;
 void scene_set_clear_color(void **set, u32 color);
 void stage_light_set_color_rgb(void *obj, u8 *color, s32 time, s32 packed);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);

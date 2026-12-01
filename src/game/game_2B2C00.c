@@ -5,6 +5,7 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include "game/color.h"
 #include <math.h>
 #include "game/scene.h"
 #include <string.h>
@@ -19,12 +20,6 @@
 #include "alchemy/igMemoryPool.h"
 #include "game/clock.h"
 #include "game/pad.h"
-typedef struct VtxColor {
-    /* 0x00 */ u8 r;
-    /* 0x01 */ u8 g;
-    /* 0x02 */ u8 b;
-    /* 0x03 */ u8 a;
-} VtxColor;
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
