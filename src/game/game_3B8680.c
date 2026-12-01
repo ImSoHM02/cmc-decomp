@@ -56,7 +56,6 @@ extern void *g_pool_set;
 extern char D_00459BC0[];
 extern char D_00459BD0[];
 
-void *operator_new(u32 size);
 s32 file_unpacked_size(u16 table, u16 index);
 s32 file_decompress(void *p, s32 src);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
@@ -72,7 +71,6 @@ extern s32 g_movie_ring_size;
 extern u32 g_movie_ring_write;
 extern u32 g_movie_ring_dma;
 extern u32 g_movie_ring_send;
-void func_0014F780(void *p);
 s32 func_00280270(void *owner, u8 *data, s32 size);
 s32 func_00289DA8(void *p);
 void camera_node_set_offset_x(void *node, s32 frames, s32 mode, f32 target);

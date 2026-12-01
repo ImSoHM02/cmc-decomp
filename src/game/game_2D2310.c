@@ -51,7 +51,6 @@ s32 actor_effect_remove(Actor *actor, u8 kind, u8 index);
 void actor_show(u8 slot, s32 on);
 s32 actor_clip_owner(StageEntry *entry);
 void board_move_range_show(u8 slot);
-void func_0014F780(void *p);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);

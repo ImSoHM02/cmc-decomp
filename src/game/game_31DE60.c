@@ -136,8 +136,6 @@ s32 anim_stop_value(void *value);
 void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
 
 
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 void anim_stop_in_range(u32 start, u32 end);
 /* base and target are addresses passed as integers (the game sets a2 and a3 before a1). */
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);

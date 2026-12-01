@@ -6,6 +6,7 @@
  * helpers (battle_attack_states_reset, battle_attack_face_actors) and the board cell helpers; the unit ends with actor
  * pose and clip helpers (actor_restore_pose, actor_id_table, actor_clip_release). */
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
 #include <math.h>
 #include <string.h>
 #include "game/scenegraph.h"
@@ -113,8 +114,6 @@ extern f32 D_004FE874;
 extern igMetaField *D_0046EF40;
 
 f32 acosf(f32 x);
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 void anim_stop_in_range(void *start, void *end);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode, f32 time);
 void effect_update(Effect *effect);

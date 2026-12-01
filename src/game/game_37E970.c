@@ -56,7 +56,6 @@ extern u8 D_005051CD;
 extern Flags8 D_005051D1;
 extern s32 (*jtbl_004594B0[])(void);
 
-void *operator_new(u32 size);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *xform_move_to(void *pose, f32 *pos, s32 time, s32 mode);
 s32 bitset_test(u8 *bits, u16 bit);

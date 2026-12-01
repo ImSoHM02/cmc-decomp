@@ -49,9 +49,7 @@ s32 layer2d_unit_free(Layer2D *layer, s32 index);
 
 extern void *g_pool_set;
 
-void *operator_new(u32 size);
 void *func_0014F460(u32 size, s32 align);
-void func_0014F780(void *p);
 s32 file_load_start(void *dest, s32 table, s32 index);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 

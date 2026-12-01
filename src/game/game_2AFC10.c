@@ -8,6 +8,7 @@
  * frame by file_loads_update, the unpacker file_decompress), IOP module loading, the Alchemy
  * configuration path and the camera node's set-up, destructor and flags. */
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
 #include "game/orient.h"
 #include <stdio.h>
 #include <string.h>
@@ -107,7 +108,6 @@ typedef struct FileLoader {
 extern "C" {
 
 void camera_node_free_points(CamNode *strip);
-void func_0014F780(void *block);
 void *func_0014F460(s32 size, s32 align);
 
 extern const char *D_00470C98;

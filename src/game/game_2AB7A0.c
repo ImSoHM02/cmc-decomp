@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
 #include <math.h>
 #include <string.h>
 #include "game/scenegraph.h"
@@ -124,8 +125,6 @@ igTextureMatrixStateAttr *instantiateFromPool__24igTextureMatrixStateAttrFP12igM
 igTextureMatrixAttr *instantiateFromPool__19igTextureMatrixAttrFP12igMemoryPool(s32 pool);
 igLightingStateAttr *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(s32 pool);
 StageRenderer *ig_queue_instantiate_from_pool(s32 pool);
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 void func_00151B50(const char *name, void *data, s32 size);
 s32 ig_queue_start_service_thread(StageRenderer *renderer, void *func, s32 arg);
 void func_00164CA0(StageRenderer *renderer);

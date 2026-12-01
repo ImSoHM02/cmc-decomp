@@ -107,7 +107,6 @@ extern "C" {
 extern s64 D_00493380;
 
 s64 __divdi3(s64 a, s64 b);
-void func_0014F780(void *p);
 void *func_0014F490(u32 size, s32 arg1);
 void *func_0014F4F0(void *p, u32 size);
 void anim_stop_in_range(u32 start, u32 end);
@@ -163,7 +162,6 @@ void func_00278E90(void);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 igResult func_00161CD0(void *list, igObject *object, s32 arg);
 s32 lightset_remove_light(EntryLightSet *set, s32 index);
-void *operator_new(u32 size);
 void func_00161B00(void *list, igObject *object);
 s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
 EntryLight *light_init(EntryLight *light, f32 *pos, f32 *color0, f32 *color1);

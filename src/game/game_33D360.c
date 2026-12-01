@@ -51,8 +51,6 @@ extern void *D_005032E8;
 int func_0015D920(igMetaObject *meta, bool recursive);
 extern igMetaObject *_Meta__19igBlendFunctionAttr;
 
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 void image2d_rect_reset(Image2DRect *slot);
 void image2d_reset(Image2D *light);
 void image2d_free(Image2D *light);

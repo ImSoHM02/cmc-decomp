@@ -111,8 +111,6 @@ s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 index);
 void hit_area_delete(HitArea *item, s32 flags);
 
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 IntNode *func_00341B00(IntNode *node, s32 flags);
 IntList *__ct__7IntListFv(IntList *list);
 IntList *__dt__7IntListFv(IntList *list, s32 flags);

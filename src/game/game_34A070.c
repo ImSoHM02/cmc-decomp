@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
 #include "game/shop.h"
 #include "game/battle.h"
 #include "game/actor.h"
@@ -54,7 +55,6 @@ extern "C" {
 u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 /* View: game_30A050 defines it with an s32 value. */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
-void *operator_new(u32 size);
 void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 extern UnkShopItem *g_shop_card_list;

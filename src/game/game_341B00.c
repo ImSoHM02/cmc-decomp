@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -69,8 +70,6 @@ extern const u8 D_00424260[];
 extern const u8 g_stage_chars[];
 extern const s8 D_00424270[];
 
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 UnkCardData *player_char_data_get(u8 card);
 s32 board_cell_tile_at(void *board, s32 x, s32 y);
 

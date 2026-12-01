@@ -76,7 +76,6 @@ void battle_side_set_color(u8 side, u16 x, u16 y, ColorRGBA *color);
 void battle_side_set_sound(u8 side, s32 channel, u16 value);
 void battle_side_clear(u8 side);
 s32 rand_n(s32 range);
-void *operator_new(u32 size);
 void battle_obj_load_msg(BattleObj *obj);
 void scene_light_fade(u8 bit, u16 time);
 s32 func_002A9B80(void);

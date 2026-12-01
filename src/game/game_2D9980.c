@@ -68,14 +68,11 @@ extern s32 *g_script_var_blocks;
 extern char D_00493890[];
 extern char D_0049A890[];
 
-void *operator_new(u32 size);
-void func_0014F780(void *p);
 inline void release(void *p) {
     if (p != NULL) {
         func_0014F780(p);
     }
 }
-void *operator_new(u32 size);
 extern UnkAttackNames D_00504090;
 extern AngleTable D_004158C0;
 extern void *g_effect_list;

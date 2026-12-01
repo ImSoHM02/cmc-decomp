@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/igMemoryPool.h"
 #include <stdio.h>
 #include "game/scene.h"
 #include <string.h>
@@ -126,7 +127,6 @@ s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, u8 *data, u32 flags);
  * declares count and mode u16; the callers here pass them unmasked). */
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, s32 count, u32 mode,
                    f32 time);
-void *operator_new(u32 size);
 Layer2DModel *layer2d_model_init(Layer2DModel *model, u8 *data, s32 *key, u32 flags);
 Layer2DUnit *layer2d_unit_init(Layer2DUnit *unit, s32 model, u32 flags);
 void scene_list_push(Scene *renderer, u16 layer, s32 *node);
@@ -171,7 +171,6 @@ void layer2d_unit_move_offset_x(Layer2DUnit *unit, s32 frames, s32 mode, f32 tar
 void layer2d_unit_move_offset_y(Layer2DUnit *unit, s32 frames, s32 mode, f32 target);
 void xform_mirror_x(Layer2DUnit *unit, u32 on);
 void xform_mirror_y(Layer2DUnit *unit, u32 on);
-void func_0014F780(void *p);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
 void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);

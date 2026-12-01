@@ -134,7 +134,6 @@ void actor_mask_cells(s64 *mask, u8 *cells, s32 on);
 }
 extern StreamFile g_stream_file;
 
-void *operator_new(u32 size);
 void func_00289DA8(void *p);
 s32 sceSdRemote(s32 arg, s32 command, ...);
 s32 sceSifSetDma(SifDmaData *data, s32 count);

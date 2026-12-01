@@ -39,7 +39,6 @@ extern char g_card_records_backup[];
 extern char g_item_records_backup[];
 extern char g_part_records_backup[];
 
-void *operator_new(u32 size);
 inline void release(void *p) {
     if (p != NULL) {
         func_0014F610(p);

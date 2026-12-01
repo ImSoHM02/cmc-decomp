@@ -74,7 +74,6 @@ typedef struct AnimBitMap {
 extern AnimBitMap D_0048F840;
 extern s32 D_0048F844;
 
-void *operator_new(u32 size);
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void xform_reset(CamNode *node);
 CamNode *camera_node_init(CamNode *node);
