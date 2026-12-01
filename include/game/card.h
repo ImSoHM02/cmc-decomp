@@ -22,10 +22,10 @@ typedef struct CardData {
     /* 0x08 */ u16 defense; /* the card's defense, into 0x164 (or 0x148); printed with 4 digits
                           * (func_00351DC0) */
     /* 0x0A */ u16 cost; /* compared with the player's points (actor_can_pay_cost) */
-    /* 0x0C */ u16 value; /* the card's value: actor_calc_base_stats starts the actor's value (0x158)
-                          * from it, script_op_points_add_from_actors adds it to the owner's points,
-                          * and the shop list prints it with 3 digits (func_00351DC0) */
-    /* 0x0E */ char pad0E[3];
+    /* 0x0C */ u16 value; /* actor_calc_base_stats starts the actor's gain (0x15A) from it, and
+                          * script_op_points_add_from_actors adds it to the owner's points */
+    /* 0x0E */ char pad0E[3]; /* 0x0E-0x0F: the u16 that actor_calc_base_stats starts the actor's
+                               * value (0x158) from */
     /* 0x11 */ u8 unk11; /* plus 0x116, the id of another card record (game_353BD0) */
     /* 0x12 */ char pad12[3];
     /* 0x15 */ u8 exp; /* the experience a defeated card gives (game_3AC190) */
@@ -43,7 +43,7 @@ typedef struct CardForm {
     /* 0x0 */ u16 unk0_15 : 1;
     /* 0x2 */ u8 flags02; /* bit 4 tested by game_35A5E0 */
     /* 0x3 */ u8 mask;
-    /* 0x4 */ char pad4[2];
+    /* 0x4 */ u16 power; /* the actor's power (0x168) starts from it (actor_calc_base_stats) */
     /* 0x6 */ u8 unk06_0 : 5; /* game_35A5E0 compares it with 0x15 */
     /* 0x7 */ u8 unk07; /* the index of D_00423AC0 (actor_effect_apply) */
     /* 0x8 */ s16 cost; /* game_37E970 */
