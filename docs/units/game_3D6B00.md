@@ -50,7 +50,7 @@ Game headers it includes:
 
 - [`game/sort.h`](../../include/game/sort.h): no types.
 - [`game/fileload.h`](../../include/game/fileload.h): `CdFile`.
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals

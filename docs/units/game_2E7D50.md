@@ -43,14 +43,14 @@ Game headers it includes:
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `ColorChannel`, `UnitWave`, `Layer2DUnit`, `Layer2D`.
 - [`game/fileload.h`](../../include/game/fileload.h): `CdFile`.
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.
 - [`game/cardman.h`](../../include/game/cardman.h): `CardManager`, `SaveChecksum`, `CardFile`, `SaveEntry`, `SaveImage`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `UnkMenuFlags`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 - [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `MenuList`, `UnkBoardMode`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
-- [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkFloat12`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
+- [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkActorVec4`, `Transform`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
@@ -299,11 +299,11 @@ Called by [`script_op_show_attack_bonus_stats`](#script_op_show_attack_bonus_sta
 
 `UnkPlacementEx::UnkPlacementEx`: `0x2EFEC0`, 336 bytes, C; no comment yet.
 
-Called by [`script_op_show_attack_bonus_stats`](#script_op_show_attack_bonus_stats), [`script_op_show_actor_bonus_stats`](#script_op_show_actor_bonus_stats). Calls [`__ct__10UnkFloat12FRC10UnkFloat12`](#__ct__10unkfloat12frc10unkfloat12), [`__ct__12UnkPlacementFRC12UnkPlacement`](#__ct__12unkplacementfrc12unkplacement); in other units `func_001D9F90` (Alchemy), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4).
+Called by [`script_op_show_attack_bonus_stats`](#script_op_show_attack_bonus_stats), [`script_op_show_actor_bonus_stats`](#script_op_show_actor_bonus_stats). Calls [`__ct__9TransformFRC9Transform`](#__ct__9transformfrc9transform), [`__ct__12UnkPlacementFRC12UnkPlacement`](#__ct__12unkplacementfrc12unkplacement); in other units `func_001D9F90` (Alchemy), [`__ct__4Vec4FRC4Vec4`](game_2BFB00.md#__ct__4vec4frc4vec4).
 
-### `__ct__10UnkFloat12FRC10UnkFloat12`
+### `__ct__9TransformFRC9Transform`
 
-`UnkFloat12::UnkFloat12`: `0x2F0010`, 112 bytes, C; no comment yet.
+`Transform::Transform`: `0x2F0010`, 112 bytes, C; no comment yet.
 
 Called by [`__ct__14UnkPlacementExFRC14UnkPlacementEx`](#__ct__14unkplacementexfrc14unkplacementex).
 

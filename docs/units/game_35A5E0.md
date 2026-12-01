@@ -43,7 +43,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 | Type | Size | Comment |
 |---|---|---|
-| `UnkTerrain` | 0x1C | The records of the terrain table around D_004198EC (0x1C bytes; a bonus at 0x06). |
 | `UnkCamera` |  | The camera object of g_fog_set (virtual 0x78 updates it). |
 | `DebugFont` | 0xC | (no comment yet) |
 | `UnkEntryLink` | 0x124 | The object entry_link_next returns for a stage entry's member at 0x120. |
@@ -52,7 +51,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/message.h`](../../include/game/message.h): `MsgLine`, `MsgBuf`, `GlyphSet`, `MsgWindow`, `MsgGroupInfo`, `MsgTable`.
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `UnkMenuFlags`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
@@ -71,8 +70,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_scene` | `0x486518` | (no comment yet) |
 | `g_pool_set` | `0x4FE0B8` | Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. (from `src/game/game_317E20.c`) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
-
-Not named yet (5): `D_004198EC`, `D_00419908`, `D_0041995C`, `D_00419978`, `D_004199B0`.
 
 ## Functions
 

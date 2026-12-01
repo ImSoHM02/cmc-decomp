@@ -8808,10 +8808,10 @@ __ct__4Vec4FRC4Vec4 = 0x002C26B0; // type:func
 __ct__12UnkPlacementFRC12UnkPlacement = 0x002F0080; // type:func
 __ct__14UnkPlacementExFRC14UnkPlacementEx = 0x002EFEC0; // type:func
 __ct__11UnkPlaceVecFRC11UnkPlaceVec = 0x002F00E0; // type:func
-__ct__10UnkFloat12FRC10UnkFloat12 = 0x002F0010; // type:func
+__ct__9TransformFRC9Transform = 0x002F0010; // type:func
 __ct__7IntListFRC7IntList = 0x002EFEA0; // type:func
 __ct__12UnkPlacementFv = 0x002D7840; // type:func
-__ct__10UnkFloat12Fv = 0x002D7830; // type:func
+__ct__9TransformFv = 0x002D7830; // type:func
 __ct__4Vec4Fv = 0x002D7820; // type:func
 // Data objects the split would otherwise cut at every referenced word (lane split1). A size:
 // keeps one label over the whole object; assembly inside it reads symbol + offset.

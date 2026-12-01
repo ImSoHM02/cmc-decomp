@@ -137,7 +137,7 @@ s32 script_op_actor_read_clip(void);
 void *actor_delete(void *object, s32 flags);
 void *__ct__9ActorBaseFv(u8 *object);
 void *__ct__4Vec4Fv(void *object);
-void *__ct__10UnkFloat12Fv(void *object);
+void *__ct__9TransformFv(void *object);
 u8 *__ct__12UnkPlacementFv(u8 *object);
 s32 script_op_card_list_show(void);
 s32 script_op_list_sort_key_step(void);
@@ -1515,8 +1515,8 @@ void *actor_delete(void *object, s32 flags) {
 
 void *__ct__9ActorBaseFv(u8 *object) {
     __ct__12UnkPlacementFv(object);
-    __ct__10UnkFloat12Fv(object + 0x80);
-    __ct__10UnkFloat12Fv(object + 0xB4);
+    __ct__9TransformFv(object + 0x80);
+    __ct__9TransformFv(object + 0xB4);
     __ct__4Vec4Fv(object + 0xE8);
     __ct__4Vec4Fv(object + 0xF8);
     func_001D9A20((igMatrix44f *)(object + 0x178));
@@ -1529,7 +1529,7 @@ void *__ct__4Vec4Fv(void *object) {
     return object;
 }
 
-void *__ct__10UnkFloat12Fv(void *object) {
+void *__ct__9TransformFv(void *object) {
     return object;
 }
 

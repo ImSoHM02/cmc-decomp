@@ -5420,3 +5420,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `BattlePlayer.unk13` | `leaderFileGroup` | field | - | fieldname2 | CALLS; the group of the leader's file id 0x400 + 8 * 0x13 + 0x12 (script_op_player_read_leader ... |
 | `BattleVars.unk146` | `boardNumber` | field | - | fieldname2 | CALLS; script_op_board_load_number stores the loaded board's number here (sh at g_battle_state + 0x146) ... |
 | `BattlePart.flag12` | `slotted` | field | - | fieldname2 | CALLS; script_op_jump_if_no_slotted_part counts the present parts with it set, the part counts of game_385700 add them ... |
+| `__ct__10UnkFloat12FRC10UnkFloat12` | `__ct__9TransformFRC9Transform` | function | game/game_2E7D50 | typename21 | CXX; the copy constructor of actor.h's Transform (0x34 bytes: pos, rot, scale, flags), into which the placeholder class ... |
+| `__ct__10UnkFloat12Fv` | `__ct__9TransformFv` | function | game/game_2D2310 | typename21 | CXX; the out-of-line default constructor of Transform (empty, returns the object), called by __ct__9ActorBaseFv for ... |

@@ -8710,7 +8710,7 @@ Totals: 11089 functions (9293 C, 1015 guarded, 781 asm); 8013 with a purpose, 22
 | `0x2D7760` | `actor_delete` | C |  | Deleting destructor of the 0x240-byte actor (board_actors_destroy): destroys the id list at 0x210 and frees the object when flags > 0. | 4.3, 7.1 |
 | `0x2D77C0` | `__ct__9ActorBaseFv` | C |  | Scripted hits without a monster: `script_op_selected_hit` builds a stack actor (constructor `func_002D77C0`, its list at +0x210, card data right behind it at +0... | 7.1, 5.1, 19 |
 | `0x2D7820` | `__ct__4Vec4Fv` | C |  | It calls out-of-line copies of the empty member constructors: `func_002D7840` for the part at 0 (matrix 0x34), `func_002D7830` for the two transforms at 0x80/0x... | 7.1 |
-| `0x2D7830` | `__ct__10UnkFloat12Fv` | C |  | It calls out-of-line copies of the empty member constructors: `func_002D7840` for the part at 0 (matrix 0x34), `func_002D7830` for the two transforms at 0x80/0x... | 7.1 |
+| `0x2D7830` | `__ct__9TransformFv` | C |  | It calls out-of-line copies of the empty member constructors: `func_002D7840` for the part at 0 (matrix 0x34), `func_002D7830` for the two transforms at 0x80/0x... | 7.1 |
 | `0x2D7840` | `__ct__12UnkPlacementFv` | C |  | It calls out-of-line copies of the empty member constructors: `func_002D7840` for the part at 0 (matrix 0x34), `func_002D7830` for the two transforms at 0x80/0x... | 7.1 |
 | `0x2D7870` | `script_op_card_list_pick` | guarded 91.5% |  | Puts the card of list entry D_004934D0.index on its actor (id 0x115 for the leader slots 0 and 16), makes it the current actor and fills registers 0-3. |  |
 | `0x2D7990` | `script_op_actor_place_at_cursor` | guarded 99.4% |  | Places an actor on the centre of the cursor cell g_board_marker.cell at 1.25 times the cell's height and turns it to its side's angle (g_battle_state.vars.unk19... |  |
@@ -9038,7 +9038,7 @@ Totals: 11089 functions (9293 C, 1015 guarded, 781 asm); 8013 with a purpose, 22
 | `0x2EF320` | `script_op_show_attack_bonus_stats` | asm |  | Debug display: copies the attacker and the target, applies the tile bonus (terrain vars.unk14E, actor_add_tile_bonus) and the cell bonus to the copies and shows... | 7.1 |
 | `0x2EFEA0` | `__ct__7IntListFRC7IntList` | C |  |  |  |
 | `0x2EFEC0` | `__ct__14UnkPlacementExFRC14UnkPlacementEx` | C | `__ct__12UnkActorBaseFRC12UnkActorBase` | UnkPlacementEx and UnkActorBase look like one class (0x1C4 bytes): `__ct__12UnkActorBaseFv` (0x2D77C0) constructs exactly UnkPlacementEx's members (UnkPlacement... |  |
-| `0x2F0010` | `__ct__10UnkFloat12FRC10UnkFloat12` | C |  |  |  |
+| `0x2F0010` | `__ct__9TransformFRC9Transform` | C |  |  |  |
 | `0x2F0080` | `__ct__12UnkPlacementFRC12UnkPlacement` | C |  |  |  |
 | `0x2F00E0` | `__ct__11UnkPlaceVecFRC11UnkPlaceVec` | C |  |  |  |
 | `0x2F0110` | `script_op_show_actor_bonus_stats` | asm |  | Debug display: copies g_current_actor, applies the tile bonus (terrain vars.unk14E) and the cell bonus to the copy and shows its maxHp, 0x142 and 0x144 next to... |  |
