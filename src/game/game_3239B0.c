@@ -175,9 +175,7 @@ void effect_list_update(EffectList *list);
 s32 stage_lights_find_free(UnkLightSet *set);
 void battle_attack_states_reset(void);
 void board_marker_move_entries(s32 index, igVec3f *pos, s32 time, s32 mode);
-void actor_restore_pose(Actor *actor);
 void actor_place(Actor *actor, igVec3f *pos, f32 angle);
-u8 *actor_id_table(Actor *actor, s32 kind);
 }
 
 /* Builds an effect's drawable: an igGeometry and an igAttrSet with a blend function, its
@@ -1305,7 +1303,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", actor_clip_load_step);
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", script_file_load_step);
 
 extern "C" {
-void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void actor_clip_slot_clear(Actor *actor, s32 slot);
 s32 actor_effect_remove(Actor *actor, s32 slot, s32 index);
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);

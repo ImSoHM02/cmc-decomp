@@ -88,8 +88,6 @@ void anim_stop_in_range(Actor *actor, f32 *y);
 s32 anim_update_in_range(Actor *actor, f32 *y, s32 c, f32 d);
 void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 void actor_fade_alpha(Actor *actor, s32 b, s32 c, s32 d, s32 e);
-s32 actor_can_pay_cost(Actor *actor);
-void actor_dim_if_cannot_act(Actor *actor, s32 b);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_scale_to(void *a, void *b, s32 c, s32 d);
 u8 actor_spawn(s32 a, s32 b, s32 c);

@@ -62,7 +62,6 @@ void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 actor_find_free(s32 start);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
-void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 
 extern ShakeAngles g_actor_shake_angles;
@@ -101,7 +100,6 @@ void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
-u8 *actor_id_table(Actor *actor, s32 kind);
 s32 actor_in_attack(Actor *actor);
 s32 actor_is_visible(Actor *actor);
 s32 script_vars_alloc(u8 slot, s32 size);

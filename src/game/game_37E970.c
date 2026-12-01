@@ -1531,7 +1531,6 @@ void *func_0014F490(u32 size, s32 arg1);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
 u8 *file_load_take(s32 handle);
 s32 file_load_done(s32 handle);
-u8 *actor_id_table(Actor *actor, s32 kind);
 extern Actor D_00502FF0;
 extern u8 *D_00504158;
 extern void *g_script_file_copy;

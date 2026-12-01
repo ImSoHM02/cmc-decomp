@@ -96,7 +96,6 @@ extern s32 (*jtbl_004174A0[])(void);
 
 void anim_set_callback(void *value, void (*callback)(void *, FogSet *), FogSet *arg);
 s32 snd_channel_play_scaled(u16 sound, s32 pan, s32 delay, f32 volume);
-void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 s32 battle_side_start_script(void *self, u8 a, u8 b);
 void battle_obj_set_msg(BattleObj *obj, s32 arg);
 s32 script_op_ring_text(MsgBuf *a, MsgBuf *b, s32 arg);

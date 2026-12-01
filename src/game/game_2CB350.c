@@ -74,7 +74,6 @@ u16 func_0032C5C0(u16 id, s32);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 void board_attack_range_update(u8 index, s32 mode);
 igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 arg2, s32 arg3, u32 blendFlags, f32 heightOffset);
-void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 mode);
 s32 xform_is_animating(CamNode *node);
 void entry_chain_resume(StageEntry *entry);

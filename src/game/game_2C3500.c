@@ -34,7 +34,6 @@ extern s32 (*jtbl_00415500[])(void);
 
 
 s32 memfile_free(void *obj, const char *name);
-void actor_restore_pose(Actor *actor);
 s32 script_op_memfile(void);
 s32 script_op_memfile_load(void);
 s32 script_op_memfile_free(void);

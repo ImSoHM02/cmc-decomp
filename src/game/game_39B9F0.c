@@ -1089,7 +1089,6 @@ void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode)
 void board_highlight_show(Board *board, s32 on);
 void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
-s32 actor_can_pay_cost(Actor *actor);
 }
 
 /* Sets every stage entry of the given id (stage_find_id) to white with the given alpha over the
