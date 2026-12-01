@@ -17,7 +17,7 @@ public:
     virtual float getScaleFloat() = 0; /* 0x90 */ /* hand */
     virtual void setBiasLong(long bias) = 0; /* 0x94 */ /* hand */
     virtual long getBiasLong() = 0; /* 0x98 */ /* hand */
-    virtual long vfunc9C(long time) = 0; /* 0x9C */ /* hand */
+    virtual long vfunc9C(long time) = 0; /* 0x9C: maps a nanosecond time through the transform (scale, then bias); the node's traversal apply pushes the result as the time */ /* hand */
     double _scale; /* 0x20 igDoubleMetaField */
     double _bias; /* 0x28 igDoubleMetaField */
 };
