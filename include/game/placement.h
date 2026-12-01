@@ -41,8 +41,12 @@ public:
 };
 
 
+class Clip;
+
+/* The actor's four clip slots (0x108, the stage clips actor_play_clip_object's slot index picks).
+ * The copy constructor moves the block through FPRs as it moves any 16-byte four-word struct. */
 typedef struct UnkPlaceF4 {
-    f32 x, y, z, w;
+    Clip *slots[4];
 } UnkPlaceF4;
 
 typedef struct UnkFloat2 {

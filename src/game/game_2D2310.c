@@ -1054,7 +1054,7 @@ s32 script_op_cam_anim_from_actor(void) {
         Actor *actor = &g_board_actors[(u8)actor_resolve_code(op[0], 0)];
 
         if (kind & 0x80) {
-            clip = (Clip *)actor->unk108[kind & 0x7F];
+            clip = actor->unk108[kind & 0x7F];
         } else {
             u8 *list = actor_id_table(actor, kind);
             s32 entryIndex;
