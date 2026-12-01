@@ -19,7 +19,9 @@ typedef struct AttackSideState {
     /* 0x02 */ char pad02[2];
     /* 0x04 */ u16 unk04;
     /* 0x06 */ s16 damage;
-    /* 0x08 */ s16 unk08;
+    /* 0x08 */ s16 unk08; /* the damage as battle_attack_calc_at works it out (stored with damage);
+                           * battle_attack_roll_hits scales it by game flags 0x413-0x41C and
+                           * battle_attack_settle copies it into damage before the hit rules */
     /* 0x0A */ s16 unk0A;
     /* 0x0C */ char pad0C[2];
     /* 0x0E */ u16 hitChance;
@@ -191,11 +193,15 @@ typedef struct BattleVars {
     /* 0x0144 */ u16 unk144; /* a message file base (split name g_script_file_id) */
     /* 0x0146 */ u16 unk146;
     /* 0x0148 */ u8 stage;
-    /* 0x0149 */ u8 unk149;
+    /* 0x0149 */ u8 unk149; /* the current entry of the stage list, stage * 5 - 5 plus the cursor (five
+                             * entries a stage): it indexes the limits rows D_00424160 and the
+                             * flags 0x321/0x341 + entry, and picks the AI planner */
     /* 0x014A */ u8 unk14A;
     /* 0x014B */ u8 unk14B;
     /* 0x014C */ u16 unk14C;
-    /* 0x014E */ u8 unk14E;
+    /* 0x014E */ u8 unk14E; /* the tile whose side bonuses actor_add_tile_bonus applies in the card
+                            * lists of game_2D2310 and the debug stat views; set by
+                            * script_op_bonus_tile_set, edited by the debug tile editors */
     /* 0x014F */ u8 round; /* counted up when play is back at the first player */
     /* 0x0150 */ u8 side; /* the player whose turn it is (g_battle_player) */
     /* 0x0151 */ u8 unk151; /* counted up to 0xFF by each save (script_op_card_save_battle) */
