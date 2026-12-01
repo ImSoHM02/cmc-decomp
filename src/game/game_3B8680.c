@@ -690,7 +690,9 @@ s32 anim2d_key_msg_color(Anim2D *owner, u32 value, u32 rgba, s32 time, f32 t) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_color);
 #endif
 
-/* Messages 0x80-0x85: a camera node of g_camera_nodes (msg - 0x80) through camera_node_set_color. */
+/* Messages 0x80-0x85: when time <= 0, fades camera node msg - 0x80 of g_camera_nodes to the
+ * packed RGBA in value over t frames (camera_node_set_color), with the colour bytes scaled by
+ * 205/255 and the alpha by 128/255 as anim2d_key_msg_color does; returns 1. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", func_003BA1B0);
 
 /* Messages 0x88-0x8D: when time <= 0, a full-screen 640x448 rectangle in layer msg - 0x88 with
@@ -728,6 +730,8 @@ s32 anim2d_key_msg_screen_rect(s32 msg, u32 value, s32 time, f32 t) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_screen_rect);
 #endif
 
+/* Messages 0xB0-0xB5: when time <= 0, moves the screen x offset of camera node msg - 0xB0
+ * (camera_node_set_offset_x) to the signed low half of value over t frames; returns 1. */
 s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xB0;
@@ -739,6 +743,7 @@ s32 func_003BA450(s32 owner, u32 value, s32 time, f32 t) {
     return 1;
 }
 
+/* Messages 0xB8-0xBD: the same for the y offset (camera_node_set_offset_y); returns 1. */
 s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xB8;
@@ -750,6 +755,8 @@ s32 func_003BA4C0(s32 owner, u32 value, s32 time, f32 t) {
     return 1;
 }
 
+/* Messages 0xC0-0xC5: the same for the x offset the node's points are drawn at
+ * (camera_node_set_points_offset_x); returns 1. */
 s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xC0;
@@ -761,6 +768,8 @@ s32 func_003BA530(s32 owner, u32 value, s32 time, f32 t) {
     return 1;
 }
 
+/* Messages 0xC8-0xCD: the same for the points' y offset (camera_node_set_points_offset_y);
+ * returns 1. */
 s32 func_003BA5A0(s32 owner, u32 value, s32 time, f32 t) {
     s16 target = value & 0xFFFF;
     s32 index = owner - 0xC8;

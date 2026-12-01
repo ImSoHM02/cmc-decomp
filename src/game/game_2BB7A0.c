@@ -832,9 +832,11 @@ s32 script_op_cam_wait_anim(void) {
     return 0x80;
 }
 
-/* Keeps the node current at the first step selected and waits (0x80) until the difference of its
- * two clocks in D_00503450 and D_00503440, scaled by 3 / 12500 / 4000, is at most op[0..1]; what
- * the clocks count is not known yet. */
+/* Waits (0x80) until the current camera node's animation is at most op[0..1] frames from its
+ * end, then steps over the operand and returns 1.
+ * First step: saves the current camera node in register 0; later steps select that node again.
+ * Test: D_00503450 and D_00503440 are the end (0xA0) and position (0x90) of the node's
+ * g_cam_anims entry, in nanoseconds; times 3 / 12500 / 4000 turns them into 60 Hz frames. */
 #ifdef NON_MATCHING
 s32 script_op_415300_5(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
