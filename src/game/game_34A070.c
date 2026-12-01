@@ -28,10 +28,6 @@ extern s8 D_004215D0[];
 extern s8 D_004215F0[];
 void actor_set_card(Actor *actor, u16 id, s32 mode);
 void actor_add_tile_bonus(Actor *actor, u8 id, s32 setElement);
-void actor_effect_apply(Actor *actor);
-}
-extern "C" {
-s32 actor_cell_rule_result(Actor *actor);
 }
 extern "C" {
 extern u16 D_005051A8;
@@ -645,7 +641,6 @@ void *__ct__9ActorBaseFv(u8 *object);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_calc_base_stats(Actor *actor, s32 infoBit3);
-s32 actor_level_reached(Actor *actor);
 }
 /* Writes 0 and the card record when actor g_board_marker.selectedActor crosses a level threshold at the next level
  * (actor_level_reached is false for it and true for a stack copy one level up) and the low nibble of

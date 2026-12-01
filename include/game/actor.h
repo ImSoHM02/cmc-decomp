@@ -383,6 +383,39 @@ s32 actor_can_pay_cost(Actor *actor);
 void actor_dim_if_cannot_act(Actor *actor, s32 b);
 u8 *actor_id_table(Actor *actor, s32 kind);
 void actor_restore_pose(Actor *actor);
+s32 actor_change_owner(s32 slot, s32 from, s32 to);
+f32 actor_facing_snap(u8 slot);
+s32 actor_find_free(s32 start);
+s32 actor_in_attack(Actor *actor);
+s32 actor_is_visible(Actor *actor);
+void actor_reset(Actor *actor);
+void actor_set_current(void);
+s32 actor_step_to_free_cell(u8 slot, f32 range);
+void actors_init(void);
+f32 func_0032B480(Actor *actor, s32 index);
+s32 func_0032D6E0(void);
+void actor_show(u8 slot, s32 on);
+void actors_end_turn(void);
+void actor_add_tile_bonus_mode(Actor *actor, s32 id, s32 setElement, s32 mode);
+u16 actor_card_price(Actor *actor);
+s32 actor_cell_rule_result(Actor *actor);
+void actor_effect_apply(Actor *actor);
+void actor_effect_tick(Actor *actor);
+s32 actor_level_reached(Actor *actor);
+void actor_recalc_stats_mode(Actor *actor, s32 mode);
+s32 actor_set_acted(Actor *actor, s32 on); /* returns the flag it stores (game_38C400) */
+s32 func_0039AEE0(Actor *actor, s32 mode);
+void actor_set_level(Actor *actor, s32 level);
+void actor_fade_alpha(Actor *actor, s32 b, s32 c, s32 d, s32 e);
+void actor_sync_entry(Actor *actor);
+void func_00373860(struct Anim2D *item, s32 on);
+s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
+void actor_reapply_state(StageEntry *entry);
+void actor_request_anim(StageEntry *entry, s32 index);
+s32 actor_request_cancel(StageEntry *entry);
+void actor_mask_cells(s64 *set, u8 *range, s32 on);
+void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
+void actor_play_next_clip_object(Actor *actor);
 
 #ifdef __cplusplus
 }

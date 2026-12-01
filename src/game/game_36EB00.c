@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/actor.h"
 #include <string.h>
 #include "game/layer2d.h"
 #include "game/image2d.h"
@@ -109,7 +110,6 @@ s32 anim2d_inst_create_anim(Anim2DInst *voice, Anim2DRes *sound);
 void image2d_get_corners(void *arg, f32 *out);
 void image2d_set_visible(void *arg, s32 on);
 void image2d_set_flags(void *arg, u32 mask, s32 on);
-void func_00373860(Anim2D *item, s32 on);
 void anim2d_set_sort_key(Anim2D *item, s32 key);
 void anim2d_set_flags(Anim2D *item, u32 mask, s32 on);
 void anim2d_start(Anim2D *item, u32 mask);

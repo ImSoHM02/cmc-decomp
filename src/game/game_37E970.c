@@ -347,7 +347,6 @@ extern s8 D_004934EC;
 void *__ct__9ActorBaseFv(u8 *object);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
-void actor_set_level(Actor *actor, s32 level);
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 }
 /* Script opcode: loads player 0's values 0x0C, 0x02 and 0x0E from the D_00424166 tables at

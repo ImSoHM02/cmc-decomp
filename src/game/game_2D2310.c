@@ -45,10 +45,8 @@ extern s32 (*jtbl_004157B0[])(void);
 /* A list of slots (cards, items or actors) that the list opcodes fill, sort and walk; its cursor
  * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */
 
-f32 func_0032B480(Actor *actor, s32 index);
 s32 actor_effect_add(Actor *actor, u8 kind, u8 index, s8 matrixIndex);
 s32 actor_effect_remove(Actor *actor, u8 kind, u8 index);
-void actor_show(u8 slot, s32 on);
 s32 actor_clip_owner(StageEntry *entry);
 void board_move_range_show(u8 slot);
 IntList *__dt__7IntListFv(void *list, s32 flags);
@@ -60,15 +58,12 @@ void board_set_flags(Board *board, s32 mask, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
-s32 actor_find_free(s32 start);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 
 extern ShakeAngles g_actor_shake_angles;
 extern u8 D_005098F1;
 extern u8 D_005098F2;
-s32 func_0032D6E0(void);
-s32 actor_step_to_free_cell(u8 slot, f32 range);
 extern u16 D_00486652;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 board_cursor_mark_actor(void);
@@ -99,8 +94,6 @@ void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
-s32 actor_in_attack(Actor *actor);
-s32 actor_is_visible(Actor *actor);
 s32 script_vars_alloc(u8 slot, s32 size);
 void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
@@ -2002,7 +1995,6 @@ s32 script_op_list_sort_key_step(void) {
 extern "C" {
 extern u16 g_card_model_clip;
 extern s32 g_card_model_entry;
-void actor_reapply_state(StageEntry *entry);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(void *list, s32 value);
 }

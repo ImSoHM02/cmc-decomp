@@ -39,7 +39,6 @@ void cam_move_target_vec4(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 f32 cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
 s32 cam_anim_is_done(void);
 s32 func_00340270(Image2DBank *bank, s32 key);
-void func_00373860(Anim2D *item, s32 on);
 void anim2d_set_layer(Anim2D *item, u8 value);
 void anim2d_set_sort_key(Anim2D *item, u8 value);
 void anim2d_set_flags(Anim2D *item, u32 bits, s32 mode);

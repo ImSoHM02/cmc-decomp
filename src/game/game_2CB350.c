@@ -80,7 +80,6 @@ void stage_light_set_color_rgb(void *obj, ColorRGBA *color, s32 time, s32 packed
 void stage_light_set_direction(void *obj, f32 x, f32 y, f32 z);
 void scene_set_clear_color(void **set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
-void actor_show(u8 slot, s32 on);
 void actor_show_part(StageEntry *entry, u8 part);
 void actor_hide_part(StageEntry *entry, u8 part);
 void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 frames, s32 mode);

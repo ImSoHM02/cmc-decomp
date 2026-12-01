@@ -130,7 +130,6 @@ typedef struct StreamFile {
 extern "C" {
 extern void *g_pool_set;
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
-void actor_mask_cells(s64 *mask, u8 *cells, s32 on);
 }
 extern StreamFile g_stream_file;
 

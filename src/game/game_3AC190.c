@@ -93,7 +93,6 @@ void hit_area_list_add(HitAreaList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u
 void hit_area_list_assign(HitAreaList *list, u8 a, u8 b, u8 *script);
 s32 hit_area_list_find_next(HitAreaList *list, u8 a, s32 *out);
 s32 hit_area_list_find_key(HitAreaList *list, u8 a, s32 *out);
-void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_attack_test_setup(void);
 s32 script_op_nop_4243C0_69(void); s32 script_op_nop_4243C0_70(void); s32 script_op_nop_4243C0_71(void); s32 script_op_4243C0_72(void);
 s32 script_op_4243C0_73(void); s32 script_op_move_stage_id_along_line(void); s32 script_op_move_stage_id_random_cell(void); s32 script_op_card_effect_classify(void);

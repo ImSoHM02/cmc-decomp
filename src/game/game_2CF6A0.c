@@ -38,7 +38,6 @@ f32 *func_00377B90(Actor *actor);
 f32 *xform_get_angles(void *pose);
 
 void actor_clip_release(Actor *actor, u8 slot);
-void actor_set_current(void);
 void func_0032E6B0(u8 code);
 u8 func_0032E6C0(u8 code);
 void entry_chain_set_speed(s32 handle, u8 unused, f32 value);
@@ -48,8 +47,6 @@ s32 track_passing_frame(void *anim, u8 time, f32 frame);
 void func_0032DE10(Actor *actor, s32 a, s32 b, s32 c);
 void actor_show_part(StageEntry *entry, u8 part);
 void actor_hide_part(StageEntry *entry, u8 part);
-s32 actor_change_owner(s32 slot, s32 from, s32 to);
-f32 actor_facing_snap(u8 slot);
 void func_0032DFF0(u8 cell, f32 *pos);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 script_op_actor_set_color(void); s32 script_op_stall_4155F0_14(void); s32 script_op_actor_set_own_color(void); s32 script_op_actor_move_to(void);

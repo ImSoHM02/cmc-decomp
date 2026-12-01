@@ -120,7 +120,6 @@ void effect_update(Effect *effect);
 void xform_turn_to_angles(void *pose, igVec4f *angles, s32 time, s32 mode);
 void *xform_move_to(void *pose, igVec4f *pos, s32 time, s32 mode);
 igVec4f *xform_get_angles(Transform *pose);
-void actor_sync_entry(Actor *actor);
 IntList *__ct__7IntListFv(void *p);
 IntList *__dt__7IntListFv(void *p, s32 flags);
 igObject *instantiateFromPool__19igLightingStateAttrFP12igMemoryPool(void *pool);

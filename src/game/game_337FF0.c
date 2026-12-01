@@ -115,7 +115,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_split_model_groups);
 
 extern "C" {
 int scene_attrset_remove_node(Scene *scene, s32 index, igNode *node);
-s32 actor_request_cancel(StageEntry *actor);
 }
 
 /* Takes back a pending flag-4 request: the object at heldObject off the list at root, else the
@@ -147,8 +146,6 @@ s32 actor_request_cancel(StageEntry *actor) {
 
 extern "C" {
 void scene_attrset_add_node(Scene *scene, s32 index, igNode *node);
-s32 actor_request_cancel(StageEntry *actor);
-void actor_request_anim(StageEntry *actor, s32 index);
 }
 
 /* Puts in a flag-4 request for animation `index` (any running one when negative) if it runs:

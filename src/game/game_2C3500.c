@@ -1048,7 +1048,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_follow_actor);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0]) moves (xform_move_to, at
  * once) to node op[2] of actor op[1]'s entry, offset by the 16-bit op[3..4], op[5..6],

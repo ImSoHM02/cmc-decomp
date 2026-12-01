@@ -62,7 +62,6 @@ void anim2d_step_groups(Anim2D *item);
 void anim2d_update_battle_obj(Anim2D *item);
 void entry_chain_set_color(void *entry);
 void entry_chain_set_alpha(void *entry, s32 alpha, s32 frames, s32 mode);
-void func_00373860(Anim2D *item, s32 on);
 s32 anim2d_file_queue_alloc(void);
 void actor_set_flags(Actor *actor, u32 mask, s32 mode);
 void board_cell_from_pos(CellPos *out, igVec3f *pos);

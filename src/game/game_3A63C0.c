@@ -50,7 +50,6 @@ void actor_card_effect_target_mask(Actor *actor, char *mask);
 void board_set_flags(Board *board, s32 mask, s32 mode);
 void board_highlight_clear(Board *board);
 extern void *g_scene;
-void actor_effect_tick(Actor *record);
 s32 script_op_nop_4243C0_13(void);
 s32 script_op_nop_4243C0_14(void);
 s32 script_op_board_flag15_set(void);
@@ -69,7 +68,6 @@ void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 snd_queue_command(s32 command);
 s32 snd_channel_play_scaled(s32 sound, f32 volume, s32 pan, s32 delay);
-s32 func_0039AEE0(Actor *actor, s32 mode);
 s32 board_cursor_hit_test(void);
 extern u16 D_004934E2;
 }

@@ -2134,8 +2134,6 @@ extern Actor D_00502FF0;
 extern u16 g_ai_order_count;
 extern u16 D_00509840;
 void actor_set_card(Actor *actor, u16 id, s32 mode);
-void actor_recalc_stats_mode(Actor *actor, s32 mode);
-void actor_add_tile_bonus_mode(Actor *actor, s32 tile, s32, s32);
 void actor_add_cell_bonus_at(Actor *actor, s32 mode, u8 x, u8 z, s32);
 u16 ai_plan_same_card_attacks(BattleAI *ai, u8 index);
 }

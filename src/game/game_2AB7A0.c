@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/actor.h"
 #include "game/fileload.h"
 #include "game/scene.h"
 #include "alchemy/igMemoryPool.h"
@@ -184,8 +185,6 @@ void stage_entry_init(StageEntry *entry);
 void entry_apply_tint(StageEntry *entry);
 void entry_apply_colors(StageEntry *entry);
 void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
-s32 actor_request_cancel(StageEntry *entry);
-void actor_request_anim(StageEntry *entry, s32 index);
 void entry_show(StageEntry *entry, s32 on);
 void actor_remove_lights(StageEntry *entry);
 StageLink *entryref_init(StageLink *link, s32 slot);
@@ -218,7 +217,6 @@ void xform_face_direction(Pose *pose, igVec4f *dir, s32 time, s32 mode);
 void actor_set_blend(StageEntry *entry, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
 s32 actor_build_remap(StageEntry *entry, UnkTime *time, s32 count);
-s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 s32 entry_copy_node_matrix(StageEntry *entry, u32 pair);
 Fader *fader_construct(Fader *fader);
 Fader *fader_delete(Fader *fader, s32 flags);
