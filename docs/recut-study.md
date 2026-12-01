@@ -3,8 +3,8 @@
 Should the large Alchemy units be cut at original source-file boundaries? Two earlier readings (log: refcopy1, alch214)
 found weak copies that our single-unit C does not emit and read some of them as the
 start of an original file. This study tests every proposed boundary in `alchemy_1DDC30` and
-then the other four large units. No build output changed. The scripts are in `build/recut1/`
-(gitignored): `callers.py START END` lists the `jal`/`j` callers of each function start in a
+then the other four large units. No build output changed. The lane's scripts (log: recut1)
+were not committed: `callers.py START END` lists the `jal`/`j` callers of each function start in a
 range, `tailcov.py UNIT_START UNIT_END TAIL_START TAIL_END [CUT ...]` runs the tail test
 below, and `opencount.py REPORT START END ...` counts exact and open functions per range.
 `tools/unit_ties.py` does the literal and section-order tests (`docs/units.md`).
@@ -18,7 +18,7 @@ below, and `opencount.py REPORT START END ...` counts exact and open functions p
   .rodata 4, .vtables 0, .sbss 0, .bss 9. The .rodata and .bss breakers there are named
   objects used from another file, so a handful in those two sections is normal. A .vtables
   breaker is not: a vtable is emitted by the object that defines its class's key function.
-- **Tail coverage** (`build/recut1/tailcov.py`, new). Each object ends with its deferred
+- **Tail coverage** (the lane's `tailcov.py`, new). Each object ends with its deferred
   `getMeta` copies, one for each vtable it emits. Across objects the linker keeps the first
   copy of a weak function. If file A held class C's code, A's own tail would hold
   `getMeta` for C. So a getter in the unit's final tail whose `_Meta` is used only by code
@@ -26,7 +26,7 @@ below, and `opencount.py REPORT START END ...` counts exact and open functions p
   the cut is not a file boundary. Calibration: run over two units with the later unit's tail,
   it finds 0 such getters at the real boundaries `0x1DDC30` (`tailcov.py 1C9820 238790 2351F0
   238550 1DDC30`) and `0x1C9820` (`tailcov.py 1911B0 1DDC30 1DD560 1DD8F0 1C9820`).
-- **Callers** (`build/recut1/callers.py`). A weak copy follows the first function in the file
+- **Callers** (`callers.py`). A weak copy follows the first function in the file
   whose compilation needs it (refcopy1). If its first caller sits just before it, nothing about
   its position calls for a new file.
 
@@ -53,7 +53,7 @@ little code follows that the test has nothing to compare, and tail coverage refu
   compile in C with the same out-of-line calls. The `0x1E6D40` group needs its unknown emitter
   in either layout.
 - **What blocks the constructor copies** is the class definitions, not the file. A trial
-  (`build/recut1/b1.txt`, `tools/lane/try.sh`, reverted) of
+  (through `tools/lane/try.sh`, reverted) of
   `igPlanarShadowShader::instantiateVtable` in the matched igSceneInfo spelling gives 74 diffs,
   51 vs 83 instructions. Our build calls one constructor out of line (`__ct__8…`, cut short in the
   `.chk`) and inlines the `igNode`, `igGroup` and `igAttrSet` constructors. The original calls
@@ -103,5 +103,5 @@ depends on it.
    pieces under the old unit until the new object owns any.
 2. Build from a fresh marker. The check must print the OK line and SHA-1 `7e40ec73…`, and the
    gates must show 0 worse and 0 new.
-3. Compare the per-unit objdiff counts before and after (`build/recut1/opencount.py`). The
+3. Compare the per-unit objdiff counts before and after (the lane's `opencount.py`). The
    cut is worth keeping only if a function changes score.
