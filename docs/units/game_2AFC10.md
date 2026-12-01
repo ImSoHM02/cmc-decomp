@@ -53,7 +53,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `UnkEntryXform`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
+- [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`.
 
 ## Globals
 

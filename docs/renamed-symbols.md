@@ -5272,3 +5272,11 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfunc350__15igVisualContextFR11igMatrix44f` | `getViewMatrixInverse__15igVisualContextFR11igMatrix44f` | function | alchemy/alchemy_1911B0 | avname15 | META; igVisualContext 0x350 copies out _viewMatrixInverse, recomputing it from _viewMatrixHint when _viewMatrixDirty is ... |
 | `vfunc208__19igPsx2VisualContextFiP7igImagei` | `loadTexture__19igPsx2VisualContextFiP7igImagei` | function | alchemy/alchemy_1911B0 | avname15 | REASONED; igVisualContext 0x208 loads an image into a texture slot at a mip level (0 the base image, 1..6 the levels) ... |
 | `vfunc210__19igPsx2VisualContextFi` | `getTextureImage__19igPsx2VisualContextFi` | function | alchemy/alchemy_1911B0 | avname15 | REASONED; igVisualContext 0x210 returns the image a texture slot was loaded from at level 0 (PS2 texture entry word ... |
+| `UnkStageJob` | `StageJob` | type | - | typename16 | REASONED; the {type byte, owner} pair StageLink (0x0C), StageEntry (0x134) and Clip (0x30) post to the stage renderer's ... |
+| `UnkFileJob` | `Clip` | type | - | typename16 | CALLS; jobs 2 and 4 read 0x04/0x08 references, flags 0x20, file 0x2C and name 0x38 of their data, Clip's layout ... |
+| `UnkEntryXform` | `igTransform` | type | - | typename16 | CALLS; scene_build stores ig_transform_instantiate_from_pool's result in a stage entry's 0xB0 (setM slot 0x8C with ... |
+| `StageEntry.unkB0` | `sceneTransform` | field | - | typename16 | CALLS; the igTransform scene_build puts between the entry's attribute set and its model; actor_split_model_groups ... |
+| `func_00339010` | `transform_ref_get` | function | game/game_337FF0 | typename16 | REASONED; returns the object an igRef<igTransform> holds (entry_show passes &entry->sceneTransform): the reference's ... |
+| `UnkRectF` | `RectF` | type | - | typename16 | CALLS; texture_cut_image takes 0x0 - 0x4 as the height and 0x8 - 0xC as the width; image2d_rect_setup places its ... |
+| `UnkRectF33D` | `RectF` | type | - | typename16 | CALLS; the same rectangle (image2d_rect_setup passes it to texture_cut_image) |
+| `UnkRectI337` | `RectI` | type | - | typename16 | CALLS; image_rect_is_empty scans rows top (0x4) to bottom (0x0) and columns left (0xC) to right (0x8) |

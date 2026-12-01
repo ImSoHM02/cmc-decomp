@@ -204,7 +204,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_show);
 
 /* Returns the object a stage entry's reference at 0xB0 holds (entry_show passes the reference's
  * address). */
-extern "C" igTransform *func_00339010(igRef<igTransform> *ref) {
+extern "C" igTransform *transform_ref_get(igRef<igTransform> *ref) {
     return ref->_ptr;
 }
 

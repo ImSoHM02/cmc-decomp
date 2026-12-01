@@ -17,6 +17,9 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 - `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17 (same line)
 - `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv`, handoff/rename49.md:18: `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv` and delete their extern "C" bodies: our C emits
 
+### types
+- `UnkLightSet` -> `LightSet`, handoff/typename16.md:9: 1. UnkLightSet -> `LightSet`: needs symbol rows first (`__ct__11UnkLightSetFv` 0x3259B0, `__dt__11UnkLightSetFv` 0x325B90).
+
 ## Field proposals still open
 
 ### BattleMgr
@@ -373,7 +376,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00376870` 124 B, 98.9%; game34, game35, gamenear4, gamenear5, gamenear6, gametwin1, gametwin8, nearmiss4; handoff/nearmiss4.md:17
 
 ### game/game_3239B0 (1, 480 bytes)
-- `__ct__11UnkLightSetFv` 480 B, 82.5%; ctor1; handoff/ctor1.md:14
+- `__ct__11UnkLightSetFv` 480 B, 82.5%; ctor1, typename16; handoff/typename16.md:9
 
 ### game/game_2F5850 (1, 432 bytes)
 - `script_op_song_start` 432 B, 90.5%; read24; handoff/read24.md:9
@@ -646,6 +649,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
+Symbol proposals: 37 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 5 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 3987 mentions, 3245 closed (renamed or matched), 222 commented only, 520 open; 400 distinct functions still open.
+Open targets: 3990 mentions, 3247 closed (renamed or matched), 222 commented only, 521 open; 400 distinct functions still open.

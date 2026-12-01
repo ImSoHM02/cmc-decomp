@@ -12465,3 +12465,4 @@ g_ai_weight_none = 0x00509844;
 g_ai_weight_attack = 0x00509846;
 g_ai_weight_walk = 0x00509848;
 g_ai_weight_effect = 0x0050984A;
+transform_ref_get = 0x00339010; // type:func
