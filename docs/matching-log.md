@@ -10176,3 +10176,22 @@ Before writing a function from scratch, look for a matched sibling to start from
     python tools/similar.py --index                    # build/similar_index.txt, every untried or guarded game function
 
 The score is 0-100: above about 60 the best match is usually a real sibling, under 40 rarely. (log)
+
+## cdraft36
+
+- script_op_card_effect_classify (game_3AC190): exact, 287 words (1148 bytes), written after its guarded sibling
+  script_op_card_effect_buff_regs with `D_0048FDB4.items[0].w` for register 0 (the game's relocation). The
+  pair and mask bytes read through `CardForm *form = &D_0041AB90[Actor_cardId(actor)]` (set twice) keep the
+  member offsets as load displacements; `u16 pair` gives the `andi 0xFFFF`. Including `game/flags.h` for
+  flag_set/flag_clear clashed with the unit's own `s32 flag_get_number` and, once that was dropped, changed the
+  matched script_op_exp_award (the header's `u16` return drops the game's `andi`), so the unit declares
+  flag_set and flag_clear next to its flag_get_number (S11, counted). The UnkCardPair view moved above the
+  function. Neighbours unchanged in the objdiff report.
+- board_grid_build_mesh (game_3B8680): new guarded draft, 198 diff (268 vs 268 words; equiv NOTE, behav OK).
+  Typed `board_mesh_add_wall(out, x, z, top, bottom, side)` and the function itself in the unit's prototype list;
+  `game/board.h` included for BoardGrid. The game tests `x == 0` for the z - 1 wall (kept).
+- script_op_element_choice_apply (game_385700): C draft kept out (123 diff, 265 vs 265 words; equiv WARN on the
+  hoisted `&g_battle_state` in the part and item loops, as its sibling script_op_shop_buy_marked).
+- script_op_stage_entry_menu: three more orders and initialisers, still 13 (op/dir swap).
+- script_op_points_panel: a `wide` local and `element` once, 283 words but a 0xC0 frame; draft unchanged.
+- script_op_entry_rotate: the axis step as an inline, same 218; draft unchanged.

@@ -76,6 +76,8 @@ CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void *__ct__9ActorBaseFv(UnkTempActor *actor);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 flag_get_number(s32 a, s32 b);
+void flag_set(u16 flag);
+void flag_clear(u16 flag);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
@@ -220,6 +222,16 @@ extern "C" s32 script_op_move_stage_id_random_cell(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_move_stage_id_random_cell);
 #endif
 
+/* Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. */
+typedef struct UnkCardPair {
+    /* 0x0 */ s16 a;
+    /* 0x2 */ s16 b;
+} UnkCardPair;
+
+extern "C" {
+extern UnkCardPair D_00423AC0[];
+}
+
 /* Script opcode without operands, returns 1: classifies the card effect of actor 0xFE (its CardForm
  * record, card 0x115 mapped to 0x136 + 4 * element + tier) into register 0 (D_0048FDB4) and game
  * flag 0x4D1. Also resolves actor 0xFB and drops the result.
@@ -231,16 +243,89 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_move_stage_id_random_
  * - Variant 6: sub-kinds 1, 4, 5, 8 and 9 set the flag and give 0x160 + the highest bit of the
  *   record's mask; 2, 3, 6 and 7 clear it and give 0x168 + that bit.
  * - Any other variant gives 0x150 and leaves the flag. */
-INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_card_effect_classify);
+s32 script_op_card_effect_classify(void) {
+    Actor *actor = &g_board_actors[actor_resolve_code(0xFE, 0)];
+    u8 type;
+    u16 sub;
+    u16 pair;
+    CardForm *form;
+    u8 mask;
+    s32 bit;
 
-/* Two signed counts per entry of D_00423AC0, indexed by a card record's byte 7. */
-typedef struct UnkCardPair {
-    /* 0x0 */ s16 a;
-    /* 0x2 */ s16 b;
-} UnkCardPair;
-
-extern "C" {
-extern UnkCardPair D_00423AC0[];
+    actor_resolve_code(0xFB, 0);
+    type = D_0041AB90[Actor_cardId(actor)].type;
+    sub = D_0041AB90[Actor_cardId(actor)].sub;
+    form = &D_0041AB90[Actor_cardId(actor)];
+    pair = form->unk07;
+    form = &D_0041AB90[Actor_cardId(actor)];
+    mask = form->mask;
+    D_0048FDB4.items[0].w = 0x150;
+    if (type != 1 && type != 2 && type != 3) {
+        if (type == 7) {
+            flag_set(0x4D1);
+            D_0048FDB4.items[0].w = 0x152;
+            switch (sub) {
+            case 1:
+            case 3:
+            case 9:
+                flag_set(0x4D1);
+                D_0048FDB4.items[0].w = 0x152;
+                break;
+            case 2:
+            case 4:
+            case 8:
+                flag_clear(0x4D1);
+                D_0048FDB4.items[0].w = 0x153;
+                break;
+            case 5:
+                if (D_00423AC0[pair].a > 0 || D_00423AC0[pair].b > 0) {
+                    flag_set(0x4D1);
+                    D_0048FDB4.items[0].w = 0x152;
+                } else {
+                    flag_clear(0x4D1);
+                    D_0048FDB4.items[0].w = 0x153;
+                }
+                break;
+            }
+            if (sub & 0x40) {
+                flag_set(0x4D1);
+                D_0048FDB4.items[0].w = 0x152;
+            }
+            if (sub & 0x20) {
+                flag_set(0x4D1);
+                D_0048FDB4.items[0].w = 0x152;
+            }
+        } else if (type == 6) {
+            switch (sub) {
+            case 1:
+            case 4:
+            case 5:
+            case 8:
+            case 9:
+                flag_set(0x4D1);
+                D_0048FDB4.items[0].w = 0x160;
+                for (bit = 0; bit < 8; bit++) {
+                    if (mask & (1 << bit)) {
+                        D_0048FDB4.items[0].w = bit + 0x160;
+                    }
+                }
+                break;
+            case 2:
+            case 3:
+            case 6:
+            case 7:
+                flag_clear(0x4D1);
+                D_0048FDB4.items[0].w = 0x168;
+                for (bit = 0; bit < 8; bit++) {
+                    if (mask & (1 << bit)) {
+                        D_0048FDB4.items[0].w = bit + 0x168;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    return 1;
 }
 
 #ifdef NON_MATCHING

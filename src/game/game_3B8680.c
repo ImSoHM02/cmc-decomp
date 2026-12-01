@@ -13,6 +13,7 @@
 #include "game/filequeue.h"
 #include "game/flags.h"
 #include "alchemy/igMemoryPool.h"
+#include "game/board.h"
 
 /* Three parts of the game: the file request queue g_file_queue that loads the 2D animations'
  * files into one shared buffer (file_queue_free-file_req_unpack); the key messages of the 2D
@@ -61,6 +62,7 @@ extern char D_00459BD0[];
 s32 file_unpacked_size(u16 table, u16 index);
 s32 file_decompress(void *p, s32 src);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
+void *func_0014F4F0(void *block, u32 size);
 void anim2d_set_flags(void *item, s32 value, s32 arg);
 void *SifAllocIopHeap(s32 size);
 extern u8 g_movie_sound_stream[];
@@ -125,7 +127,7 @@ s32 anim2d_key_msg_camera_color(s32 msg, u32 value, s32 time, f32 t); s32 anim2d
 s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value); MovieBuffers *movie_buffers_init(MovieBuffers *self);  
  void movie_video_mode_set(igPsx2VideoMode *out); s32 movie_play(void); 
  s32 movie_ipu_feed(void *owner);
- s32 board_mesh_add_wall(void); igVec3f *board_mesh_add_top(igVec3f *out, s32 x, s32 z, s32 height); s32 board_grid_build_mesh(void);
+ igVec3f *board_mesh_add_wall(igVec3f *out, s32 x, s32 z, s32 top, s32 bottom, s32 side); igVec3f *board_mesh_add_top(igVec3f *out, s32 x, s32 z, s32 height); igVec3f *board_grid_build_mesh(BoardGrid *grid, s32 *triangles);
 char *text_read_field(char *p, char *out); char *text_next_line(char *p);
 void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
 void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
@@ -1258,8 +1260,75 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_mesh_add_top);
 /* Builds the geometry of a board grid for board_grid_make_model (game_35A5E0, called with
  * g_board->grids[0]): allocates 0x20F580 bytes and, for every cell of the width x depth grid
  * (16-byte cells, height byte at 0xC scaled by 1.25), a top face (board_mesh_add_top) and a wall
- * (board_mesh_add_wall) toward each neighbour that is lower (height 0 past the edge). */
+ * (board_mesh_add_wall) toward each neighbour that is lower (height 0 past the edge; the z - 1
+ * wall is skipped at x = 0 instead of z = 0). Shrinks the block to the vertices written
+ * (func_0014F4F0), stores the face count (six vertices each) in *quads when given, and returns the
+ * shrunk block. */
+#ifdef NON_MATCHING
+/* The world height of cell (x, z) of grid: its height steps times 1.25, 0 outside the grid. */
+static inline f32 gridCellHeight(BoardGrid *grid, s32 x, s32 z) {
+    return (x >= 0 && z >= 0 && x < grid->w && z < grid->h) ? 1.25f * grid->cells[x + z * grid->w].height : 0.0f;
+}
+
+igVec3f *board_grid_build_mesh(BoardGrid *grid, s32 *quads) {
+    igVec3f *start;
+    igVec3f *out;
+    s32 x;
+    s32 z;
+    s32 top;
+    s32 bottom;
+    s32 count;
+
+    start = (igVec3f *)mem_alloc_zeroed(g_pool_set, -2, 0x20F580, 0x10);
+    out = start;
+    for (z = 0; z < grid->h; z++) {
+        for (x = 0; x < grid->w; x++) {
+            top = 1.25f * grid->cells[x + z * grid->w].height;
+            out = board_mesh_add_top(out, x, z, top);
+            if (z == grid->h - 1) {
+                bottom = 0;
+            } else {
+                bottom = gridCellHeight(grid, x, z + 1);
+            }
+            if (bottom < top) {
+                out = board_mesh_add_wall(out, x, z, top, bottom, 0);
+            }
+            if (x == grid->w - 1) {
+                bottom = 0;
+            } else {
+                bottom = gridCellHeight(grid, x + 1, z);
+            }
+            if (bottom < top) {
+                out = board_mesh_add_wall(out, x, z, top, bottom, 1);
+            }
+            /* The game tests x here where the cell below is z - 1; gridCellHeight still returns 0 at z = 0. */
+            if (x == 0) {
+                bottom = 0;
+            } else {
+                bottom = gridCellHeight(grid, x, z - 1);
+            }
+            if (bottom < top) {
+                out = board_mesh_add_wall(out, x, z, top, bottom, 2);
+            }
+            if (x == 0) {
+                bottom = 0;
+            } else {
+                bottom = gridCellHeight(grid, x - 1, z);
+            }
+            if (bottom < top) {
+                out = board_mesh_add_wall(out, x, z, top, bottom, 3);
+            }
+        }
+    }
+    count = out - start;
+    if (quads != NULL) {
+        *quads = count / 6;
+    }
+    return (igVec3f *)func_0014F4F0(start, count * sizeof(igVec3f));
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_grid_build_mesh);
+#endif
 
 /* Copies the next comma- or newline-separated field of p (leading spaces skipped) to out;
  * returns the text after the separator, or NULL at the end. */
