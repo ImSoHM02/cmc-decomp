@@ -6720,3 +6720,7 @@ script_op_415300_5	script_op_camera_anim_wait_end	function	bigname20	REASONED; r
 script_op_4153F0_4	script_op_camera_set_color	function	bigname20	REASONED; camera_node_set_color(g_camera, RGB op[0..2] with alpha 0xFF, time 0); the twin of script_op_camera_set_border
 script_op_415500_11	script_op_selected_actor_restore_pose	function	bigname20	REASONED; whole body actor_restore_pose(&g_board_actors[g_board_marker.selectedActor]); returns 1
 func_0036DEF0	camera_state_copy_node	function	bigname20	REASONED; camera state 6 handler: cam_pose_copy of camera node cam->unk2C0.index's cur pose into cam->cur every frame; returns 0
+script_op_4410D0_15	script_op_actor_restore_pose	function	bigname20	REASONED; whole body actor_restore_pose(&g_board_actors[g_actor_selection.current]); the twin of script_op_actor_save_pose, which saves the same actor's cur pose
+script_op_416280_1	script_op_obj_reload_msg	function	bigname20	REASONED; whole body battle_obj_load_msg on manager object op[0] (message msgNum of group 0xF into its text, flag 4 refresh)
+script_op_416280_2	script_op_obj_reload_msg_alt	function	bigname20	REASONED; same body as script_op_obj_reload_msg in the next table entry (suffix as script_op_battle_sound_from_attacker_alt)
+script_op_416280_3	script_op_obj_rebuild	function	bigname20	REASONED; sets flag 2 of manager object op[0]; battle_obj_update then re-places it and battle_obj_run_msg frees its units (battle_obj_free_units) and rebuilds them
