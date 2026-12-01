@@ -63,7 +63,6 @@ extern "C" {
 extern u8 g_snd_queue_count;
 extern u16 D_0049C030;
 void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
-void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 snd_queue_command(s32 command);
 s32 snd_channel_play_scaled(s32 sound, f32 volume, s32 pan, s32 delay);
 extern u16 D_004934E2;
@@ -971,7 +970,6 @@ extern "C" s32 script_op_jump_unless_cursor_solid(void) {
 }
 
 extern "C" {
-HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
 void *func_003A5010(void *p, s32 flags);
 }
 
