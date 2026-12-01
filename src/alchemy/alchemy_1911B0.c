@@ -170,7 +170,7 @@ extern "C" void func_0024E440(int on);
 extern "C" void func_00243C20(int red, int green, int blue, int alpha);
 extern "C" void func_001DCC60(igVec4f* out, int count, unsigned int value);
 extern "C" void func_0024D430();
-extern "C" int func_001C3100(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5);
+extern "C" int func_001C3100(igPsx2VisualContext* context, unsigned int width, unsigned int height, int format, int kind, int flags, int count);
 extern "C" void func_001B5B20();
 extern "C" void func_002400B0(int flags, unsigned int color, unsigned int depth);
 extern "C" int ig_ps2_gs_signal_issue(int arg);
@@ -11477,16 +11477,18 @@ extern "C" int func_001C2A60(unsigned int value);
 extern "C" void func_0025D250(int minFilter, int magFilter);
 extern int D_003F3990[];
 
-/* Copies between render buffer arg1 and texture arg2 (giving the texture its GS block first): with
-   arg7 or arg8 -1 through func_0025DA80 (after the global filter), else func_0025E640 for a kind-2
-   buffer or func_0025E280; marks the texture 3 and returns 1. */
-int igPsx2VisualContext::vfunc2A0(int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8) {
-    igPsx2BufEntry* buffer = ((igPsx2BufList*)_pBufList)->at(arg1);
-    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(arg2);
+/* Copies between render buffer `bufferIndex` and texture `textureIndex` (giving the texture its GS
+   block first): with textureX or textureY -1 through func_0025DA80 (after the global filter), else
+   func_0025E640 for a kind-2 buffer or func_0025E280; marks the texture 3 and returns 1. The
+   coordinate names follow the block each pair is passed beside. */
+int igPsx2VisualContext::vfunc2A0(int bufferIndex, int textureIndex, int bufferX, int bufferY, int width, int height,
+                                  int textureX, int textureY) {
+    igPsx2BufEntry* buffer = ((igPsx2BufList*)_pBufList)->at(bufferIndex);
+    igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(textureIndex);
     if (!entry->_48[0]) {
         entry->_48[0] = p2LoadTexture(0, entry->_20, entry->_24, func_001C2A60(entry->_00), 0);
     }
-    if (arg7 == -1 || arg8 == -1) {
+    if (textureX == -1 || textureY == -1) {
         if (_textureStateFilter) {
             int filter = _textureMagFilter << 16 | _textureMinFilter;
             if (_currentTextureFilter[0] != filter) {
@@ -11494,11 +11496,11 @@ int igPsx2VisualContext::vfunc2A0(int arg1, int arg2, int arg3, int arg4, int ar
                 func_0025D250(D_003F3990[_textureMagFilter], D_003F3990[_textureMinFilter]);
             }
         }
-        func_0025DA80(buffer->_28, entry->_48[0], arg3, arg4, arg5, arg6, 0);
+        func_0025DA80(buffer->_28, entry->_48[0], bufferX, bufferY, width, height, 0);
     } else if (buffer->_1C == 2) {
-        func_0025E640(buffer->_28, arg3, arg4, entry->_48[0], arg7, arg8, arg5, arg6);
+        func_0025E640(buffer->_28, bufferX, bufferY, entry->_48[0], textureX, textureY, width, height);
     } else {
-        func_0025E280(entry->_48[0], arg3, arg4, arg7, arg8, arg5, arg6, 0);
+        func_0025E280(entry->_48[0], bufferX, bufferY, textureX, textureY, width, height, 0);
     }
     entry->_84 = 3;
     return 1;
@@ -17012,13 +17014,13 @@ bool igPsx2VisualContext::getTexEnable(int unitID) {
 
 /* Creates a texture slot of the size and format through func_001C3100 (last argument 1) and
    returns its handle. */
-int igPsx2VisualContext::createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4) {
-    return func_001C3100(this, width, height, format, arg3, arg4, 1);
+int igPsx2VisualContext::createTexture(unsigned int width, unsigned int height, int format, int kind, int flags) {
+    return func_001C3100(this, width, height, format, kind, flags, 1);
 }
 
 /* Like createTexture with the last func_001C3100 argument given; returns the handle. */
-int igPsx2VisualContext::vfunc1D0(unsigned int width, unsigned int height, int format, int arg3, int arg4, int arg5) {
-    return func_001C3100(this, width, height, format, arg3, arg4, arg5);
+int igPsx2VisualContext::vfunc1D0(unsigned int width, unsigned int height, int format, int kind, int flags, int count) {
+    return func_001C3100(this, width, height, format, kind, flags, count);
 }
 
 /* Creates a texture slot of width by height in format and returns its handle; the body of
@@ -17687,7 +17689,7 @@ void igPsx2VisualContext::getTexCoordSource(int unitID, IG_GFX_TEXTURE_COORD_SOU
     *texCoordIndex = _texCoordIndex[unitID];
 }
 
-extern "C" int func_001C54C0(igPsx2VisualContext* context, int arg1, int arg2, int** data);
+extern "C" int func_001C54C0(igPsx2VisualContext* context, int alphaBits, int intensityBits, int** data);
 
 /* The CLUT handle for a palette-less format (made on first use), or -1 with only the flags set. */
 extern "C" int func_001C5390(igPsx2VisualContext* context, int format, unsigned int* flags) {
