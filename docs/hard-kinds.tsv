@@ -152,7 +152,7 @@ game/game_3654B0	board_sort_cells_by_height	sched		164
 game/game_3654B0	board_cell_side_value	sched		165
 game/game_3654B0	board_cell_side_value_add	struct		166
 game/game_3654B0	board_cell_side_value_at	struct		167
-game/game_3654B0	board_cell_side_value_add_at	unknown		168
+game/game_3654B0	board_cell_side_value_add_at	struct		168
 game/game_3654B0	cam_anims_reset	colour		169
 game/game_3654B0	cam_anim_is_done	sched		170
 game/game_3654B0	board_digit_uv	compiler	6	171
