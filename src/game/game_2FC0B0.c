@@ -56,7 +56,7 @@ void snd_cmd_song(void);
 void snd_cmd_voice_song_ramp(void);
 void snd_cmd_driver_song_ramp(void);
 void sprite_animate_corner_color(void *sprite, s32 index, ColorRGBA *color, s32 frames, s32 packed);
-s32 snd_channel_free(s32 channel);
+void snd_channel_free(u8 channel);
 s32 snd_channel_play(s32 sound, u8 time, u8 volume, u8 pan, u16 delay);
 s32 sceSifCheckStatRpc(void *client);
 s32 sceSifCallRpc(void *client, u32 cmd, s32 mode, void *send, s32 sendSize, void *recv, s32 recvSize,
