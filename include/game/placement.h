@@ -53,9 +53,26 @@ typedef struct UnkFloat2 {
     f32 x, y;
 } UnkFloat2;
 
-typedef struct UnkShorts4 {
-    s16 v[4];
-} UnkShorts4;
+/* Eight one-bit flags in a byte. */
+typedef struct Flags8 {
+    u8 bit0 : 1;
+    u8 bit1 : 1;
+    u8 bit2 : 1;
+    u8 bit3 : 1;
+    u8 bit4 : 1;
+    u8 bit5 : 1;
+    u8 bit6 : 1;
+    u8 bit7 : 1;
+} Flags8;
+
+/* An 8-byte attack record of an actor (0x170): its id and a flag byte (bit 0 set: in use).
+ * The actor head's copy constructor copies it in four 2-byte steps. */
+typedef struct UnkActorSkill {
+    /* 0x0 */ u16 id;
+    /* 0x2 */ char pad2[4];
+    /* 0x6 */ Flags8 bits;
+    /* 0x7 */ char pad7;
+} UnkActorSkill;
 
 typedef struct UnkWords15 {
     s32 w[15];
@@ -92,7 +109,7 @@ public:
     /* 0x12C */ u8 unk12C;
     /* 0x130 */ s32 unk130;
     /* 0x134 */ UnkWords15 words;
-    /* 0x170 */ UnkShorts4 unk170;
+    /* 0x170 */ UnkActorSkill unk170;
     /* 0x178 */ igMatrix44f m;
     /* 0x1B8 */ s32 unk1B8;
     /* 0x1BC */ s32 unk1BC;

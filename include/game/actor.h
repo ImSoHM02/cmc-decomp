@@ -14,18 +14,6 @@ class igObject;
 typedef struct igObject igObject;
 #endif
 
-/* Eight one-bit flags in a byte. */
-typedef struct Flags8 {
-    u8 bit0 : 1;
-    u8 bit1 : 1;
-    u8 bit2 : 1;
-    u8 bit3 : 1;
-    u8 bit4 : 1;
-    u8 bit5 : 1;
-    u8 bit6 : 1;
-    u8 bit7 : 1;
-} Flags8;
-
 inline Vec4::Vec4(const UnkActorVec4 &v) {
     x = v.x;
     y = v.y;
@@ -87,14 +75,6 @@ typedef struct ActorInfo {
     /* 0x22 */ u16 unk22;
     /* 0x24 */ char pad24[4];
 } ActorInfo;
-
-/* An 8-byte attack record of an actor (0x170): its id and a flag byte (bit 0 set: in use). */
-typedef struct UnkActorSkill {
-    /* 0x0 */ u16 id;
-    /* 0x2 */ char pad2[4];
-    /* 0x6 */ Flags8 bits;
-    /* 0x7 */ char pad7;
-} UnkActorSkill;
 
 /* A 14-byte record of g_player_char_data, one per player character (31; player_char_data_get
  * returns one): element at 0x06, timer period at 0x09 and three limits at 0x0A. */
