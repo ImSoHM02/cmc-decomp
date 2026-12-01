@@ -109,8 +109,6 @@ s32 script_op_nop_424B70_12(void);
 s32 script_op_nop_424B70_13(void);
 s32 script_op_nop_424B70_14(void);
 s32 script_op_flag_clear_470(void);
-void file_queue_create(void);
-void file_queue_frame(void);
 FileQueue *file_queue_init(FileQueue *queue);
 }
 

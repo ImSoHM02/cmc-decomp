@@ -24,6 +24,7 @@
 #include "alchemy/igMemoryPool.h"
 #include "game/clock.h"
 #include "game/pad.h"
+#include "game/filequeue.h"
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
@@ -1347,7 +1348,6 @@ extern "C" void app_register_classes(void) {
 
 extern "C" void anim_init(void);
 extern "C" s32 game_systems_create(void);
-extern "C" void file_queue_create(void);
 extern "C" void *operator_new(u32 size);
 extern "C" void *ray_probe_create(void *self);
 extern Pads g_pads;
