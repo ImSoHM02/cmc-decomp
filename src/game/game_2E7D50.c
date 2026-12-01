@@ -794,7 +794,7 @@ IntList::IntList(const IntList &o) : head(o.head), count(o.count) {}
 UnkPlacementEx::UnkPlacementEx(const UnkPlacementEx &o)
     : place(o.place), unk74(o.unk74), unk76(o.unk76), unk78(o.unk78), unk7C(o.unk7C), f0(o.f0),
       f1(o.f1), v0(o.v0), v1(o.v1), unk108(o.unk108), unk118(o.unk118), unk11C(o.unk11C),
-      unk124(o.unk124), unk12C(o.unk12C), unk130(o.unk130), words(o.words), unk170(o.unk170),
+      unk124(o.unk124), unk12C(o.unk12C), unk130(o.unk130), stats(o.stats), unk170(o.unk170),
       m(o.m), unk1B8(o.unk1B8), unk1BC(o.unk1BC), unk1C0(o.unk1C0) {}
 
 Transform::Transform(const Transform &o) : pos(o.pos), rot(o.rot), scale(o.scale), flags(o.flags) {}

@@ -424,7 +424,7 @@ s32 script_op_actor_copy_state(void) {
     Actor *dst = &g_board_actors[to];
     Actor *src = &g_board_actors[from];
 
-    memcpy(&dst->pad134, &src->pad134, 0x3C);
+    memcpy(&dst->stats.pad134, &src->stats.pad134, 0x3C);
     memcpy(dst->info, src->info, 0x24);
     g_script_data.pos += 2;
     return 1;

@@ -733,7 +733,7 @@ extern "C" s32 script_op_board_timer_add_card(void) {
                 g_board->timers[i].count = D_0041AB90[Actor_cardRecordId(actor)].unk0B_0 * 2;
                 g_board->timers[i].card = actor->info->id;
                 g_board->timers[i].record = Actor_cardRecordId(actor);
-                g_board->timers[i].power = actor->power;
+                g_board->timers[i].power = actor->stats.power;
                 break;
             }
         }
@@ -938,7 +938,7 @@ extern "C" s32 script_op_set_attacker_card_value(void) {
         range = D_00423AC2[def->unk07].value;
         D_004FE120.bit0 = 1;
         hp = target->info->hp;
-        max = target->maxHp;
+        max = target->stats.maxHp;
         if (range + hp < max) {
             D_004FE112 = -range;
             D_004FE116 = 0;

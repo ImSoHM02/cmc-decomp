@@ -485,7 +485,7 @@ s32 script_op_nop_4410D0_12(void) {
 s32 script_op_jump_on_target_hp(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    if (!(g_attack.target->info->hp * 100 > op[1] * g_attack.target->maxHp)) {
+    if (!(g_attack.target->info->hp * 100 > op[1] * g_attack.target->stats.maxHp)) {
         if (op[0] == 0) {
             g_script_data.pos += (s16)((op[3] << 8) | op[2]) + 2;
             return 1;
@@ -585,13 +585,13 @@ s32 script_op_jump_on_actor_hp(void) {
     if (actor->flags & 1) {
         switch (op[0]) {
         case 0:
-            if (!(actor->info->hp * 100 > op[2] * actor->maxHp)) {
+            if (!(actor->info->hp * 100 > op[2] * actor->stats.maxHp)) {
                 ok = 1;
             }
             break;
         case 1:
         default:
-            if (actor->info->hp * 100 >= op[2] * actor->maxHp) {
+            if (actor->info->hp * 100 >= op[2] * actor->stats.maxHp) {
                 ok = 1;
             }
             break;

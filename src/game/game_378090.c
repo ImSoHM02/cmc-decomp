@@ -666,7 +666,7 @@ s32 script_op_4171B0_15(void) {
 #ifdef NON_MATCHING
 s32 script_op_attack_set_result_flags(void) {
     AttackSideState *state = &g_attack.attackerState;
-    if (state->damage * 100 >= g_attack.target->maxHp * 50 && state->knockedOut == 0) {
+    if (state->damage * 100 >= g_attack.target->stats.maxHp * 50 && state->knockedOut == 0) {
         ActorInfo *info = g_attack.target->info;
         if (g_battle_state.vars.side != info->owner) {
             if (info->id == 0x115) {
@@ -1134,8 +1134,8 @@ s32 battle_items_any_within_value_limit(void) {
                     actor->info->exp = g_battle_state_copies.cur[side]->items[i].exp;
                     actor->info->bits10.bit3 = 0;
                     actor_set_card(actor, g_battle_state_copies.cur[side]->items[i].id, 1);
-                    if (actor->value < min) {
-                        min = actor->value;
+                    if (actor->stats.value < min) {
+                        min = actor->stats.value;
                     }
                     if (g_battle_state.players[0].valueLimit >= min) {
                         found = 1;
@@ -1154,8 +1154,8 @@ s32 battle_items_any_within_value_limit(void) {
                 actor_set_level(actor, g_battle_state.items[i].level);
                 actor->info->bits10.bit3 = 0;
                 actor_set_card(actor, g_battle_state.items[i].id, 1);
-                if (actor->value < min) {
-                    min = actor->value;
+                if (actor->stats.value < min) {
+                    min = actor->stats.value;
                 }
                 if (min < D_00424160[g_battle_state.vars.stageEntry + 1].unk0) {
                     found = 1;

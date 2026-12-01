@@ -392,9 +392,9 @@ s32 script_op_pad_edit_element(void) {
         battle_obj_load_msg(g_battle_mgr->objs[0]);
         g_battle_mgr->objs[0]->flags |= 2;
     } else if (D_00486652 & 0x20) {
-        actor->element++;
-        actor->element &= 7;
-        g_battle_state.players[side].element = actor->element;
+        actor->stats.element++;
+        actor->stats.element &= 7;
+        g_battle_state.players[side].element = actor->stats.element;
         other = g_board_actors;
         for (i = 0; i < 0x20; i++, other++) {
             if (other->flags & 1) {
@@ -405,12 +405,12 @@ s32 script_op_pad_edit_element(void) {
         g_script_data.pos += 2;
         return 1;
     } else if (D_00486652 & 0x80) {
-        if (actor->element != 0) {
-            actor->element--;
+        if (actor->stats.element != 0) {
+            actor->stats.element--;
         } else {
-            actor->element = 7;
+            actor->stats.element = 7;
         }
-        g_battle_state.players[side].element = actor->element;
+        g_battle_state.players[side].element = actor->stats.element;
         other = g_board_actors;
         for (i = 0; i < 0x20; i++, other++) {
             if (other->flags & 1) {
@@ -1131,8 +1131,8 @@ void board_top_view_enter(void) {
         actor = &g_board_actors[i];
         if (actor->flags & 1) {
             if (actor_can_pay_cost(actor) != 0) {
-                if (actor->fields155.mode == 1 || actor->fields155.mode == 2) {
-                    actor->fields155.mode = 3;
+                if (actor->stats.fields155.mode == 1 || actor->stats.fields155.mode == 2) {
+                    actor->stats.fields155.mode = 3;
                 }
             }
             actor_set_alpha(actor, 0, 10, 0);
@@ -1194,7 +1194,7 @@ void board_top_view_leave(void) {
     }
     for (actor = &g_board_actors[i]; i < end; i++, actor++) {
         if ((actor->flags & 1) && actor_can_pay_cost(actor) != 0) {
-            actor->fields155.mode = 1;
+            actor->stats.fields155.mode = 1;
         }
     }
     for (live = g_board_actors, i = 0; i < 32; i++, live++) {
@@ -1266,9 +1266,9 @@ void hit_area_load_actor(HitArea *area) {
     actor->info->hp = area->value;
     value = area->maxValue;
     if (value > 0) {
-        actor->cardMaxHp = value;
+        actor->stats.cardMaxHp = value;
     } else {
-        actor->cardMaxHp = 0;
+        actor->stats.cardMaxHp = 0;
     }
 }
 #else

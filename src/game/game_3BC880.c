@@ -314,7 +314,7 @@ void ai_select_actors(BattleAI *ai, u16 mask) {
             if (info->bits11.bit0) {
                 continue;
             }
-            cost = g_board_actors[i].cost;
+            cost = g_board_actors[i].stats.cost;
             if (cost > g_battle_state.players[player].points) {
                 continue;
             }
@@ -607,7 +607,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_eval_criterion);
 
 /* Criterion 0's value handler (g_ai_value_funcs[0]): the actor's halfword at 0x15A. */
 extern "C" s32 ai_crit00_value(BattleAI *ai, Actor *actor) {
-    return actor->gain;
+    return actor->stats.gain;
 }
 
 /* Criterion 0's score handler (g_ai_score_funcs[0]): 2 * (11 - rank), with no AI level test. */
@@ -617,7 +617,7 @@ extern "C" s32 ai_crit00_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) 
 
 /* Criterion 1's value handler (g_ai_value_funcs[1]): D_00423AF0 at the actor's byte 0x153. */
 extern "C" s32 ai_crit01_value(BattleAI *ai, Actor *actor) {
-    return D_00423AF0[actor->attackPattern];
+    return D_00423AF0[actor->stats.attackPattern];
 }
 
 /* Criterion 1's score handler (g_ai_score_funcs[1]): 7 below AI level 2, otherwise 11 - rank
@@ -631,7 +631,7 @@ s32 ai_crit01_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 2's value handler (g_ai_value_funcs[2]): D_00423AF0 at the actor's byte 0x152. */
 s32 ai_crit02_value(BattleAI *ai, Actor *actor) {
-    return D_00423AF0[actor->movePattern];
+    return D_00423AF0[actor->stats.movePattern];
 }
 
 /* Criterion 2's score handler (g_ai_score_funcs[2]): 7 below AI level 2, otherwise 11 - rank
@@ -649,7 +649,7 @@ s32 ai_crit03_value(BattleAI *ai, Actor *actor) {
     if (actor->info->id == 0x115) {
         return 0;
     }
-    return actor->attack;
+    return actor->stats.attack;
 }
 
 /* Criterion 3's score handler (g_ai_score_funcs[3]): 7 below AI level 2, otherwise 11 - rank
@@ -663,7 +663,7 @@ s32 ai_crit03_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 4's value handler (g_ai_value_funcs[4]): the actor's halfword at 0x144. */
 s32 ai_crit04_value(BattleAI *ai, Actor *actor) {
-    return (s16)actor->defense;
+    return (s16)actor->stats.defense;
 }
 
 /* Criterion 4's score handler (g_ai_score_funcs[4]): 7 below AI level 2, otherwise 11 - rank
@@ -677,7 +677,7 @@ s32 ai_crit04_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 5's value handler (g_ai_value_funcs[5]): the actor's halfword at 0x13E. */
 s32 ai_crit05_value(BattleAI *ai, Actor *actor) {
-    return (s16)actor->cardMaxHp;
+    return (s16)actor->stats.cardMaxHp;
 }
 
 /* Criterion 5's score handler (g_ai_score_funcs[5]): 7 below AI level 2, otherwise 11 - rank
@@ -691,7 +691,7 @@ s32 ai_crit05_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 6's value handler (g_ai_value_funcs[6]): the actor's halfword at 0x140 (its cost). */
 s32 ai_crit06_value(BattleAI *ai, Actor *actor) {
-    return actor->cost;
+    return actor->stats.cost;
 }
 
 /* Criterion 6's score handler (g_ai_score_funcs[6]): 7 below AI level 2, otherwise 10 - rank
@@ -705,7 +705,7 @@ s32 ai_crit06_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 7's value handler (g_ai_value_funcs[7]): the actor's element (0x136). */
 s32 ai_crit07_value(BattleAI *ai, Actor *actor) {
-    return actor->element;
+    return actor->stats.element;
 }
 
 /* Criterion 7's score handler (g_ai_score_funcs[7]): 2 when the value equals masterElement
@@ -716,7 +716,7 @@ s32 ai_crit07_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 8's value handler (g_ai_value_funcs[8]): the actor's element (0x136). */
 s32 ai_crit08_value(BattleAI *ai, Actor *actor) {
-    return actor->element;
+    return actor->stats.element;
 }
 
 /* Criterion 8's score handler (g_ai_score_funcs[8]): 2 when the value equals terrainElement
@@ -727,7 +727,7 @@ s32 ai_crit08_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 9's value handler (g_ai_value_funcs[9]): the actor's element (0x136). */
 s32 ai_crit09_value(BattleAI *ai, Actor *actor) {
-    return actor->element;
+    return actor->stats.element;
 }
 
 /* Criterion 9's score handler (g_ai_score_funcs[9]): 2 when the value equals fieldElement. */
@@ -748,7 +748,7 @@ s32 ai_crit10_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
-    if (cell->threatDamage >= actor->info->cardHp + cell->threatCount * actor->defense) {
+    if (cell->threatDamage >= actor->info->cardHp + cell->threatCount * actor->stats.defense) {
         return 15;
     }
     return 0;
@@ -898,7 +898,7 @@ s32 ai_crit17_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 /* Criterion 18's value handler (g_ai_value_funcs[18]): the actor's halfword at 0x140 (its
  * cost). */
 s32 ai_crit18_value(BattleAI *ai, Actor *actor) {
-    return actor->cost;
+    return actor->stats.cost;
 }
 
 /* Criterion 18's score handler (g_ai_score_funcs[18]): 7 below AI level 3, otherwise 11 - rank
@@ -912,7 +912,7 @@ s32 ai_crit18_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 19's value handler (g_ai_value_funcs[19]): the actor's element (0x136). */
 s32 ai_crit19_value(BattleAI *ai, Actor *actor) {
-    return actor->element;
+    return actor->stats.element;
 }
 
 /* Criterion 19's score handler (g_ai_score_funcs[19]): from AI level 2, 5 when the value
@@ -941,14 +941,14 @@ s32 ai_crit20_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 4) {
         return 0;
     }
-    element = actor->element;
+    element = actor->stats.element;
     move = ai->moves;
     for (i = 0; i < ai->moveCount; i++, move++) {
         if (!(move->flags & 1)) {
             continue;
         }
         if ((move->flags & 4) && &g_board_actors[move->actor] == actor && !(move->flags & 0x10)) {
-            if (Element_affinity(element, g_board_actors[move->target].element) == 1) {
+            if (Element_affinity(element, g_board_actors[move->target].stats.element) == 1) {
                 return 5;
             }
         }
@@ -1143,7 +1143,7 @@ s32 ai_crit24_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 3) {
         return 0;
     }
-    element = actor->element;
+    element = actor->stats.element;
     board = g_board;
     move = ai->moves;
     for (i = 0; i < ai->moveCount; i++, move++) {
@@ -1206,7 +1206,7 @@ s32 ai_crit26_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 3) {
         return 0;
     }
-    if (cell->threatDamage >= actor->info->cardHp + cell->threatCount * actor->defense) {
+    if (cell->threatDamage >= actor->info->cardHp + cell->threatCount * actor->stats.defense) {
         return -10;
     }
     return 0;
@@ -1310,7 +1310,7 @@ s32 ai_crit31_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 /* Criterion 32's value handler (g_ai_value_funcs[32]): the card info's halfword at 0x0E as a
  * percentage of the actor's halfword at 0x13E. */
 s32 ai_crit32_value(BattleAI *ai, Actor *actor) {
-    return (s16)(actor->info->cardHp * 100 / actor->cardMaxHp);
+    return (s16)(actor->info->cardHp * 100 / actor->stats.cardMaxHp);
 }
 
 /* Criterion 32's score handler (g_ai_score_funcs[32]): 7 below AI level 2, otherwise 11 - rank
@@ -1325,7 +1325,7 @@ s32 ai_crit32_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 /* Criterion 33's value handler (g_ai_value_funcs[33]): the actor's halfword at 0x140 (its
  * cost). */
 s32 ai_crit33_value(BattleAI *ai, Actor *actor) {
-    return actor->cost;
+    return actor->stats.cost;
 }
 
 /* Criterion 33's score handler (g_ai_score_funcs[33]): 7 below AI level 2, otherwise 11 - rank
@@ -1339,7 +1339,7 @@ s32 ai_crit33_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 34's value handler (g_ai_value_funcs[34]): D_00423AF0 at the actor's byte 0x153. */
 s32 ai_crit34_value(BattleAI *ai, Actor *actor) {
-    return D_00423AF0[actor->attackPattern];
+    return D_00423AF0[actor->stats.attackPattern];
 }
 
 /* Criterion 34's score handler (g_ai_score_funcs[34]): 7 below AI level 2, otherwise 11 - rank
@@ -1353,7 +1353,7 @@ s32 ai_crit34_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 35's value handler (g_ai_value_funcs[35]): D_00423AF0 at the actor's byte 0x152. */
 s32 ai_crit35_value(BattleAI *ai, Actor *actor) {
-    return D_00423AF0[actor->movePattern];
+    return D_00423AF0[actor->stats.movePattern];
 }
 
 /* Criterion 35's score handler (g_ai_score_funcs[35]): 7 below AI level 2, otherwise 11 - rank
@@ -1371,7 +1371,7 @@ s32 ai_crit36_value(BattleAI *ai, Actor *actor) {
     if (actor->info->id == 0x115) {
         return 0;
     }
-    return actor->attack;
+    return actor->stats.attack;
 }
 
 /* Criterion 36's score handler (g_ai_score_funcs[36]): 7 below AI level 2, otherwise 11 - rank
@@ -1385,7 +1385,7 @@ s32 ai_crit36_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
 
 /* Criterion 37's value handler (g_ai_value_funcs[37]): the actor's halfword at 0x144. */
 s32 ai_crit37_value(BattleAI *ai, Actor *actor) {
-    return (s16)actor->defense;
+    return (s16)actor->stats.defense;
 }
 
 /* Criterion 37's score handler (g_ai_score_funcs[37]): 7 below AI level 2, otherwise 11 - rank
@@ -1413,7 +1413,7 @@ s32 ai_crit38_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     if (Actor_level(actor) < 4) {
         return 0;
     }
-    if (cell->threatDamage >= actor->info->cardHp + cell->threatCount * actor->defense) {
+    if (cell->threatDamage >= actor->info->cardHp + cell->threatCount * actor->stats.defense) {
         return 5;
     }
     return 0;
@@ -1490,7 +1490,7 @@ s32 ai_crit41_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
         return 0;
     }
     best = Bonus_best(Terrain_bonuses(g_board, actor->cur.pos.x / 10.0f, actor->cur.pos.z / 10.0f));
-    if (Element_affinity(actor->element, best) == -1) {
+    if (Element_affinity(actor->stats.element, best) == -1) {
         return 4;
     }
     return 0;
@@ -1643,7 +1643,7 @@ s32 ai_crit49_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
-    if (cell->threatDamage >= actor->info->cardHp + actor->defense) {
+    if (cell->threatDamage >= actor->info->cardHp + actor->stats.defense) {
         return 30;
     }
     return 0;
@@ -1661,7 +1661,7 @@ s32 ai_crit50_value(BattleAI *ai, Actor *actor) {
 /* Criterion 50's score handler (g_ai_score_funcs[50]): 10 when the card info's halfword 0x0E
  * equals the actor's 0x13E. */
 s32 ai_crit50_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
-    return actor->info->cardHp == actor->cardMaxHp ? 10 : 0;
+    return actor->info->cardHp == actor->stats.cardMaxHp ? 10 : 0;
 }
 
 /* Criterion 51's value handler (g_ai_value_funcs[51]): returns 0; the score handler works from
@@ -1674,7 +1674,7 @@ s32 ai_crit51_value(BattleAI *ai, Actor *actor) {
  * own master (actor 0 or 16). */
 s32 ai_crit51_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Actor *master = &g_board_actors[actor->info->owner == 0 ? 0 : 16];
-    return master->info->cardHp == master->cardMaxHp ? 10 : 0;
+    return master->info->cardHp == master->stats.cardMaxHp ? 10 : 0;
 }
 
 /* Criterion 52 (unused): both handlers return 0. */
@@ -1908,7 +1908,7 @@ s32 ai_weigh_criteria(BattleAI *ai) {
             BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                           (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
             u16 hp = actor->info->cardHp;
-            s16 spare = cell->threatDamage - hp - cell->threatCount * actor->defense;
+            s16 spare = cell->threatDamage - hp - cell->threatCount * actor->stats.defense;
             if (spare <= 0 || spare * 100 / hp >= param->arg) {
                 for (j = 0; j < 16; j++) {
                     ai->scores[i][j] = 0;
@@ -2019,11 +2019,11 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
         s16 percent = damage[i] * 100 / target->info->cardHp;
 
         if (actor->info->owner == target->info->owner) {
-            value -= target->value;
+            value -= target->stats.value;
             sum -= percent * 2 / 3;
         } else {
             sum += percent;
-            value += target->value;
+            value += target->stats.value;
             if (best < percent) {
                 best = percent;
                 bestSlot = g_menu_list.entries[i];
@@ -2048,7 +2048,7 @@ extern "C" s16 ai_rate_damage_effect(Actor *actor, s32 mode) {
     } else if (value < 0) {
         result = 0;
     } else {
-        result = value * 100 / (actor->value * 2);
+        result = value * 100 / (actor->stats.value * 2);
         if (result >= 100) {
             result = 100;
         }
@@ -2177,16 +2177,16 @@ u16 ai_plan_same_card_attacks(BattleAI *ai, u8 index) {
                 if ((move->flags & 1) && (move->flags & 4) && move->target == target) {
                     attacker = &g_board_actors[move->actor];
                     copy = &D_00502FF0;
-                    memcpy(&copy->pad134, &attacker->pad134, 0x3C);
+                    memcpy(&copy->stats.pad134, &attacker->stats.pad134, 0x3C);
                     memcpy(copy->info, attacker->info, 0x24);
                     actor_set_card(copy, attacker->info->id, 0);
                     actor_recalc_stats_mode(copy, 0);
-                    before = copy->attack;
+                    before = copy->stats.attack;
                     actor_add_tile_bonus_mode(copy, g_battle_state.vars.bonusTile, 0, 0);
                     actor_add_cell_bonus_at(copy, 1, move->x, move->z, 0);
                     copy->flags = 0;
                     moveIndex[count] = i;
-                    values[count] = (u16)copy->attack * 400 / before;
+                    values[count] = (u16)copy->stats.attack * 400 / before;
                     count++;
                     if (count >= 64) {
                         break;
@@ -2256,7 +2256,7 @@ s16 ai_hit_area_cell_score(BattleAI *ai, u8 index, u8 x, u8 z) {
         for (i = 0; i < ai->moveCount; i++, move++) {
             if ((move->flags & 1) && (move->flags & 2) && move->actor != index && move->x == x &&
                 move->z == z) {
-                element = g_board_actors[move->actor].element;
+                element = g_board_actors[move->actor].stats.element;
                 if (element == 3 && side == 0) {
                     score++;
                 }
@@ -2320,7 +2320,7 @@ u16 ai_plan_hit_area_walk(BattleAI *ai, u8 index) {
                 }
                 board = g_board;
                 cell = &board->cells[move->x + move->z * board->grids[board->gridIndex]->w];
-                if (actor->info->hp <= (s16)(cell->threatDamage - cell->threatCount * actor->defense)) {
+                if (actor->info->hp <= (s16)(cell->threatDamage - cell->threatCount * actor->stats.defense)) {
                     score = 0;
                 }
                 if (best < score) {
@@ -2484,11 +2484,11 @@ extern "C" void ai_rank_attackers(void) {
                 battle_attack_calc_at(&hit, actor, target, 0, 0, (s8)(actor->cur.pos.x / 10.0f),
                                       (s8)(actor->cur.pos.z / 10.0f));
                 damage = hit.damage;
-                if (damage >= target->maxHp) {
-                    damage = target->maxHp;
+                if (damage >= target->stats.maxHp) {
+                    damage = target->stats.maxHp;
                 }
                 dealt += damage;
-                total += target->maxHp;
+                total += target->stats.maxHp;
             }
         }
         g_ai_orders.attackShare[i] = dealt * 100 / total;

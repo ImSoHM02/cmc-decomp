@@ -389,8 +389,8 @@ s32 script_op_stage_values_load(void) {
                 actor->info->exp = g_battle_state_copies.cur[side]->items[i].exp;
                 actor->info->bits10.bit3 = 0;
                 actor_set_card(actor, g_battle_state_copies.cur[side]->items[i].id, 1);
-                if (actor->value < min) {
-                    min = actor->value;
+                if (actor->stats.value < min) {
+                    min = actor->stats.value;
                 }
             }
         }
@@ -502,7 +502,7 @@ s32 script_op_part_list_build(void) {
         actor_set_level(actor, g_battle_state_copies.cur[side]->parts[id].level);
         actor->info->exp = g_battle_state_copies.cur[side]->parts[id].exp;
         actor_set_card(actor, (u16)(id / 5), 1);
-        sort_add(id, actor->element, actor->info->id, actor->info->level);
+        sort_add(id, actor->stats.element, actor->info->id, actor->info->level);
     }
     sort_run(0, 0, 1);
     sort_read_u16(g_part_list);
@@ -888,8 +888,8 @@ s32 script_op_points_add_actor_gain(void) {
 
     switch (g_script_data.step) {
     case 0:
-        if (g_battle_state.players[owner].gain + (u16)actor->gain < g_battle_state.players[owner].gainBound) {
-            D_00504138 = g_battle_state.players[owner].gain + (u16)actor->gain;
+        if (g_battle_state.players[owner].gain + (u16)actor->stats.gain < g_battle_state.players[owner].gainBound) {
+            D_00504138 = g_battle_state.players[owner].gain + (u16)actor->stats.gain;
         } else {
             D_00504138 = g_battle_state.players[owner].gainBound;
         }
@@ -1251,7 +1251,7 @@ s32 script_op_jump_on_cost(void) {
     s32 owner = info->owner;
 
     if ((actor->flags & 1) && (u8)owner == g_battle_player && !info->bits11.bit0 &&
-        g_battle_state.players[(u8)owner].points < (u16)actor->cost) {
+        g_battle_state.players[(u8)owner].points < (u16)actor->stats.cost) {
         if (op[0] == 0) {
             g_script_data.pos += 1;
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
@@ -1304,7 +1304,7 @@ s32 script_op_points_pay_cost(void) {
             D_00504148 = left;
             actor->info->evolvesLeft--;
         } else {
-            s16 left = g_battle_state.players[owner].points - actor->cost;
+            s16 left = g_battle_state.players[owner].points - actor->stats.cost;
 
             D_00504148 = left;
         }
@@ -1360,7 +1360,7 @@ s32 script_op_jump_if_none_affordable(void) {
         actor = g_board_actors;
         for (i = 0; i < 32; i++, actor++) {
             if ((actor->flags & 1) && actor->info->owner == side && !actor->info->bits11.bit0 &&
-                g_battle_state.players[side].points >= (u16)actor->cost) {
+                g_battle_state.players[side].points >= (u16)actor->stats.cost) {
                 found = 1;
             }
         }
@@ -1800,14 +1800,14 @@ s32 script_op_actors_clear_stats(void) {
     Actor *actor = g_board_actors;
     i = 0;
     do {
-        actor->maxHp = 0;
+        actor->stats.maxHp = 0;
         i++;
         actor->info->hp = 0;
-        actor->cardMaxHp = 0;
+        actor->stats.cardMaxHp = 0;
         actor->info->cardHp = 0;
-        actor->variantMaxHp = 0;
+        actor->stats.variantMaxHp = 0;
         actor->info->variantHp = 0;
-        actor->bits134.bit1 = 0;
+        actor->stats.bits134.bit1 = 0;
         actor->info->bits10.bit4 = 0;
         actor->info->bits10.bit6 = 0;
         actor->info->effectFlags = 0;

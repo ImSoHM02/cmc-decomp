@@ -143,71 +143,7 @@ struct ActorBase {
     /* 0x12C */ u8 index;
     /* 0x12D */ char pad12D[3];
     /* 0x130 */ ActorInfo *info;
-    /* 0x134 */ union {
-        char pad134;
-        Flags8 bits134;
-    };
-    /* 0x135 */ u8 unk135; /* the card record's byte 0x00 (actor_calc_base_stats); indexes the two
-                           * glyph tables D_00424220/D_00424240 on the status screens, and
-                           * board_attack_range_update marks no range when it is 0 */
-    /* 0x136 */ u8 element;
-    /* 0x137 */ u8 unk137; /* 3 at actor_spawn, 10 from actor_calc_base_stats; no reader found */
-    /* The stats in use (maxHp, 0x142, 0x144) are copied by actor_calc_base_stats from the card's
-     * own set (0x13E, 0x14A, 0x14C) or, with info bit 3 of 0x10 set, from the element-variant
-     * set (0x13C, 0x146, 0x148) of card record 0x116 + the card's byte 0x11. */
-    /* 0x138 */ u16 maxHp;
-    /* 0x13A */ u16 unk13A; /* copied to info 0x0A by actor_set_card; no writer found */
-    /* 0x13C */ u16 variantMaxHp;
-    /* 0x13E */ u16 cardMaxHp; /* 0x160 after the tile, cell and effect bonuses; shown as the card's
-                           * HP on the status screens (game_34A070) */
-    /* 0x140 */ s16 cost;
-    /* 0x142 */ s16 attack; /* battle_attack_calc_at multiplies the attacker's by 100 */
-    /* 0x144 */ u16 defense; /* battle_attack_calc_at multiplies the target's by 100 */
-    /* 0x146 */ u16 variantAttack;
-    /* 0x148 */ u16 variantDefense;
-    /* 0x14A */ u16 cardAttack; /* 0x162 after the bonuses (script_op_current_actor_stat_diff) */
-    /* 0x14C */ u16 cardDefense; /* 0x164 after the bonuses (script_op_target_stat_diff) */
-    /* 0x14E */ char pad14E[4];
-    /* 0x152 */ u8 movePattern;
-    /* 0x153 */ u8 attackPattern;
-    /* 0x154 */ union {
-        char pad154;
-        struct {
-            u8 : 4;
-            u8 size : 3; /* board footprint kind: 3 is 4x4, 2/5/6 3x3, 1 2x2 (board_cursor_hit_test) */
-            u8 : 1;
-        } fields154;
-    };
-    /* 0x155 */ union {
-        Flags8 bits155;
-        struct {
-            u8 : 1;
-            u8 mode : 3;
-            u8 : 4;
-        } fields155;
-    };
-    /* 0x156 */ u16 unk156;
-    /* 0x158 */ u16 value;
-    /* 0x15A */ s16 gain; /* from the card record's 0x0C scaled by level (actor_calc_base_stats);
-                            * script_op_points_add_actor_gain adds it to the owner's gain */
-    /* 0x15C */ u8 expGain; /* experience gained, at most 100 and 0 at level 9 (actor_add_exp);
-                           * the status screen shows info exp plus this */
-    /* The card record's bytes 0x12, 0x13 and 0x14 scaled by level like the other stats
-     * (actor_calc_base_stats), each shown on the level-up screen (script_op_level_up_stats)
-     * and used as a multiplier by the tile and cell bonuses. */
-    /* 0x15D */ u8 unk15D;
-    /* 0x15E */ u8 unk15E;
-    /* 0x15F */ u8 unk15F;
-    /* The card's own HP, attack and defense from its CardData 0x04/0x06/0x08 scaled by level
-     * (the leader card 0x115's from its player's record), before any bonus
-     * (actor_calc_base_stats). */
-    /* 0x160 */ u16 cardBaseHp;
-    /* 0x162 */ u16 cardBaseAttack;
-    /* 0x164 */ u16 cardBaseDefense;
-    /* 0x166 */ char pad166[2];
-    /* 0x168 */ u16 power;
-    /* 0x16A */ char pad16A[2];
-    /* 0x16C */ f32 unk16C; /* grows by g_frame_time each frame while the actor is live (board_actors_frame_update) */
+    /* 0x134 */ ActorStats stats;
     /* 0x170 */ UnkActorSkill skills[1];
     /* 0x178 */ igMatrix44f unk178;
     /* 0x1B8 */ s32 unk1B8;
@@ -290,7 +226,7 @@ inline u16 Actor_cardRecordId(Actor *actor) {
         } else {
             tier = 3;
         }
-        return tier + (actor->element * 4 + 0x136);
+        return tier + (actor->stats.element * 4 + 0x136);
     }
     return id;
 }
@@ -314,7 +250,7 @@ static inline u16 Actor_cardId(Actor *actor) {
         } else {
             rank = 3;
         }
-        return rank + (actor->element * 4 + 0x136);
+        return rank + (actor->stats.element * 4 + 0x136);
     }
     return id;
 }
