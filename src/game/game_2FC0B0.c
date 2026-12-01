@@ -39,6 +39,19 @@ extern s32 *g_snd_queue_read;
 extern s32 g_snd_queue[];
 extern s32 g_snd_queue_current[];
 extern s32 (*g_snd_cmd_handlers[])(void);
+extern s32 D_004FD820; /* the SIF DMA id of the last load chunk */
+extern s8 D_004FD828; /* set once D_004FD820 is cleared */
+extern u32 D_00493378;
+typedef struct SifDmaData {
+    /* 0x00 */ u32 data;
+    /* 0x04 */ u32 addr;
+    /* 0x08 */ s32 size;
+    /* 0x0C */ s32 mode;
+} SifDmaData;
+extern SifDmaData D_004FD830; /* the load chunk being sent */
+s32 sceSifSetDma(SifDmaData *data, s32 count);
+s32 sceSifDmaStat(s32 id);
+void FlushCache(s32 mode);
 
 void light_set_alpha(s32 index, s32 alpha, s32 frames, s32 packed);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
@@ -65,7 +78,7 @@ s32 sceSdRemote(s32 arg, s32 command, ...);
 void *SifAllocIopHeap(s32 size);
 s32 func_00289DA8(void *p);
 
-s32 snd_voice_songs_stream(void); s32 snd_voice_song_fill(SndSong *song); s32 snd_load_queue_update(void);
+s32 snd_voice_songs_stream(void); s32 snd_voice_song_fill(SndSong *song); void snd_load_queue_update(void);
 
 
 void snd_voice_songs_stop(void); s32 snd_sound_play(void); 
@@ -650,7 +663,64 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_voice_song_fill);
  *   (g_snd_load_count less one) when 0x14 is -1 or the size is all sent, else it goes to state 2.
  *   A non-zero command is then sent with snd_rpc_call(command, slot, 1).
  * - Any other state frees the slot. */
+#ifdef NON_MATCHING
+void snd_load_queue_update(void) {
+    if (!D_004FD828) {
+        D_004FD820 = 0;
+        D_004FD828 = 1;
+    }
+    if (((1 << (D_00493378 % 3)) & 4) && g_snd_load_count != 0) {
+        s32 i;
+        for (i = 0; i < 8; i++) {
+            if (g_snd.loads[i].unk00 != 0) {
+                u32 left;
+                s32 command;
+                switch (g_snd.loads[i].state) {
+                case 2:
+                    if (sceSifCheckStatRpc(g_snd_rpc_client) != 0) {
+                        return;
+                    }
+                    g_snd.loads[i].unk08 += D_004FD830.size;
+                    g_snd.loads[i].unk0C += D_004FD830.size;
+                    g_snd.loads[i].unk14 += D_004FD830.size;
+                    g_snd.loads[i].unk00--;
+                case 1:
+                    D_004FD830.data = g_snd.loads[i].unk0C;
+                    D_004FD830.addr = g_snd.loads[i].unk10;
+                    D_004FD830.mode = 0;
+                    left = g_snd.loads[i].unk04 - g_snd.loads[i].unk08;
+                    if (left > 0x10000) {
+                        D_004FD830.size = 0x10000;
+                    } else {
+                        D_004FD830.size = left;
+                    }
+                    FlushCache(0);
+                    D_004FD820 = sceSifSetDma(&D_004FD830, 1);
+                    command = g_snd.loads[i].unk00 & 0xFFFF0000;
+                    while (sceSifDmaStat(D_004FD820) >= 0) {
+                    }
+                    if (g_snd.loads[i].unk14 == -1 || g_snd.loads[i].unk04 == D_004FD830.size + g_snd.loads[i].unk08) {
+                        g_snd.loads[i].unk00 = 0;
+                        g_snd_load_count--;
+                    } else {
+                        g_snd.loads[i].unk00++;
+                    }
+                    if (command != 0) {
+                        snd_rpc_call(command, &g_snd.loads[i], 1);
+                    }
+                    return;
+                default:
+                    g_snd.loads[i].unk00 = 0;
+                    g_snd_load_count--;
+                    return;
+                }
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_load_queue_update);
+#endif
 
 /* Adds a load to the first free one of the eight load slots of g_snd (word 0 non-zero marks a
  * used slot) and counts it in g_snd_load_count. Returns 1, or 0 when eight are queued. */

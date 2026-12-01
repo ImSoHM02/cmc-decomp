@@ -146,6 +146,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `cam_anim_base_matrix` | stack addresses; lost track | fine | The matrix, offset and direction locals sit in other slots; the three angles reach `func_001DA4B0` from the same six wrap loops on both sides, ours with each loop's test copied before it (`?alt`), the game's jumping to its test (`?loop`). |
 | `script_op_attack_pair_place` | stack addresses | fine | The matrix copy and the three position arrays sit in other slots (the game has the copy below the arrays); each call gets the same local it fills. |
 | `pads_store_stick` | compare only in the original | fine | The game's extra `slti` compares (`y < -64`, `x < 0x100`) are the copies it keeps after filling a branch slot with them (known difference 19): unreachable after a `b`, or repeated on both paths into the same test. Same values reach the same stores. |
+| `snd_load_queue_update` | across a call, exclusive paths | fine | The free of a slot in an unknown state is its own switch branch, laid out by the game after the DMA path and by ours before it; no path runs both. |
 
 `script_op_msg_wait` and `script_op_4157B0_53` are now read against the whole assembly (softtriage2): every return status, the
 ring-buffer walk and the actor offsets agree.
