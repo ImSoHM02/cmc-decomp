@@ -26,7 +26,7 @@ s32 mcMkDir(s32 port, s32 slot, const char *name);
 s32 mcDelete(s32 port, s32 slot, const char *name);
 s32 mcUnformat(s32 port, s32 slot);
 
-void *func_0014F4C0(u32 size, s32 arg1, s32 align);
+void *func_0014F4C0(u32 count, s32 size, s32 alignment);
 void iop_load_module(const char *path, const char *args);
 u8 *file_load_take(s32 index);
 
