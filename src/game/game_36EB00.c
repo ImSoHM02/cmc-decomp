@@ -72,7 +72,7 @@ s32 image2d_texture_bytes(void *arg);
 void image2d_bank_release_slot(Image2DBank *bank, u16 handle);
 s32 layer2d_unit_free(Layer2D *bank, u16 handle);
 s32 layer2d_unit_create(Layer2D *bank, s32 handle, u32 *id, s32 data, u32 flags);
-s32 anim2d_texture_bytes(void *item, s32 arg1);
+s32 anim2d_texture_bytes(void *item, s32 mode);
 void anim2d_mgr_free(Anim2DMgr *mgr, u16 handle);
 s32 file_queue_take_loaded(void *driver, FileReq *req, s32 remove);
 void func_003B9430(u8 *banks, s16 *bases);
@@ -85,20 +85,20 @@ s32 anim2d_res_texture_bytes(Anim2DRes *sound, s32 skipNested);
 void anim2d_res_clear(Anim2DRes *sound);
 void anim2d_res_release(Anim2DRes *sound);
 s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 data);
-s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 arg2);
+s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 data);
 void anim2d_res_request_load(Anim2DRes *sound, f32 priority);
 Anim2DGroup *__ct__11Anim2DGroupFv(Anim2DGroup *buf);
 Anim2DGroup *__dt__11Anim2DGroupFv(Anim2DGroup *buf, s32 flags);
 void anim2d_group_init(Anim2DGroup *buf);
 void anim2d_group_clear(Anim2DGroup *buf);
 s32 image2d_bank_find_free(Image2DBank *bank);
-void image2d_load_or_copy(Image2DBank *bank, s32 handle, u32 *id, s32 arg3, u32 flags);
+void image2d_load_or_copy(Image2DBank *bank, s32 handle, u32 *id, s32 data, u32 flags);
 s32 anim2d_mgr_find_free(Anim2DMgr *mgr);
-void anim2d_mgr_load(Anim2DMgr *mgr, s32 handle, u32 *id, s32 arg3);
+void anim2d_mgr_load(Anim2DMgr *mgr, s32 handle, u32 *id, s32 data);
 s32 file_queue_add(void *driver, FileReq *req);
 s32 anim2d_res_on_loaded(FileReq *req);
 s32 anim2d_res_on_loaded_mark(FileReq *req);
-s32 file_queue_get_waiting(void *driver, UnkDriverInfo *info, s32 arg2);
+s32 file_queue_get_waiting(void *driver, UnkDriverInfo *info, s32 n);
 u32 anim2d_mgr_texture_bytes(Anim2DMgr *mgr);
 s32 anim2d_res_on_loaded_anim(FileReq *req);
 void anim2d_inst_get_corners(Anim2DInst *voice, s32 *out, s32 record);
@@ -969,7 +969,7 @@ inline void anim2d_res_release(Anim2DRes *sound) {
 INCLUDE_ASM("asm/nonmatchings/game/game_36EB00", anim2d_res_release);
 #endif
 
-/* Creates the resource's object from the loaded file `id` (data `arg2`): an image object of
+/* Creates the resource's object from the loaded file `id` (data `data`): an image object of
  * g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and
  * 16 become create flags 2 and 4. Returns 1, or 0 when there is no free slot. */
 s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 data) {
@@ -1014,7 +1014,7 @@ s32 anim2d_res_create_2d(Anim2DRes *sound, u32 *id, s32 data) {
 }
 
 /* Creates the resource's object as a nested animation (kind 2) in a free slot of g_anim2d. */
-inline s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 arg2) {
+inline s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 data) {
     s32 handle;
 
     if (sound->handle.index != 0xFFFF) {
@@ -1024,7 +1024,7 @@ inline s32 anim2d_res_create_anim(Anim2DRes *sound, u32 *id, s32 arg2) {
     if (handle < 0) {
         return 0;
     }
-    anim2d_mgr_load(g_anim2d, handle, id, arg2);
+    anim2d_mgr_load(g_anim2d, handle, id, data);
     sound->kind = 2;
     sound->handle.index = handle;
     return 1;
