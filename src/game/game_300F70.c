@@ -11,7 +11,7 @@
 #include "game/battle.h"
 #include "game/stage.h"
 extern "C" void anim_stop_in_range(void *value, void *anim);
-extern "C" void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
+extern "C" void anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
 typedef struct UnkSlots1400 {
     /* 0x0000 */ char padSlots1400[0x1400];
     /* 0x1400 */ void *slots[1];
