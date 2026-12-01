@@ -1,4 +1,4 @@
-/* Minimal C library declarations for the imported C libraries (zlib, libpng). */
+/* Minimal C library declarations for the imported C libraries (zlib, libpng) and the game. */
 #ifndef _STDLIB_H
 #define _STDLIB_H
 
@@ -24,6 +24,8 @@ long labs(long x);
 int atoi(const char *s);
 double atof(const char *s);
 double strtod(const char *s, char **end);
+int rand(void);
+void srand(unsigned int seed);
 
 #ifdef __cplusplus
 }

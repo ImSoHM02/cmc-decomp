@@ -5,6 +5,7 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include <stdlib.h>
 #include "game/cardman.h"
 #include "game/sound.h"
 #include "game/board.h"
@@ -1416,7 +1417,6 @@ extern "C" void objlist_set(igObjectList *list, int index, igObject *object) {
 }
 
 extern "C" {
-int rand(void);
 extern u16 g_rand_table[];
 extern s16 g_rand_index;
 }

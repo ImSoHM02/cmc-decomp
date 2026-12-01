@@ -2,6 +2,7 @@
  * actor codes, the per-frame float and update), their effects, and the attack calculation and
  * dice rolls the battle scripts and the battle AI use. */
 #include "common.h"
+#include <stdlib.h>
 #include "game/ai.h"
 #include "game/anim.h"
 #include <math.h>
@@ -37,7 +38,6 @@ class igNode;
 igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id);
 s32 actor_part_detach(StageEntry *entry, igObject *effect);
 void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
-int rand(void);
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void __dl__FPv(void *p);
 void __ct__11igMatrix44fFv(void *p);
