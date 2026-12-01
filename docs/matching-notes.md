@@ -60,7 +60,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching` ..
 21. `nop`s after `mtc1` and between `div.s` and a call ... (log)
 22. The second pipeline: `div1`/`mflo1` (`script_op_obj_fit_window`) ... (log)
 23. **Not a difference:** `g_script_timer` and `g_script_pos` are one object ... (log)
-24. A constant reused from a case compare's register (`andi a0, v1, 1`, `func_002E2440`). (log)
+24. A constant reused from a case compare's register (`andi a0, v1, 1`, `script_op_4410D0_94`). (log)
 25. 0.0f stored from the live compare register ... (log)
 26. **Not a difference:** `g_battle_player` and `D_004906C0` are one object ... (log)
 27. **Not a difference:** `D_0049D6A8` and `D_0049D6AC` are one object ... (log)
