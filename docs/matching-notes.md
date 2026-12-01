@@ -49,7 +49,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 13. A recursion inlined exactly once ... (log)
 14. 4-byte `u8` struct copies loading bytes 3..0 (`colornode_set_color`, `colornode4_set_color`).
 15. A low-half mask as `ori 0xFFFF; and` (2.3 `andi`).
-16. Unrolling: the game unrolls loops 2.3 keeps (by 8: `func_002AB8F0`, `ai_crit23_value`; `fader_construct`), and keeps one 2.3 unrolls (`func_002F8C10`). (log)
+16. Unrolling: the game unrolls loops 2.3 keeps (by 8: `func_002AB8F0`, `ai_crit23_value`; `fader_construct`), and keeps one 2.3 unrolls (`script_op_side_copy`). (log)
 17. Recursion inlined 5-6 levels (`layer2d_unit_world_matrix`, `layer2d_unit_changed`), the bottom-up inliner too. (log)
 18. `a || b` as a value: `sltu; bnel; andi 0xFF` per operand. (log)
 19. The original instruction kept after a branch-likely slot fill (`sprite_record_get_corners`).
@@ -106,7 +106,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - **Globals that are one object.** stores to different symbols may swap ... (log)
 - `s32 *q = &p->q->v;` loads the base into a volatile and adds into the saved register; a pointer to offset 0 doesn't. (log)
 - 2.3 and 3.0b52 stack: larger objects lower; within a size class 2.3 ascends in declaration order, 3.0b52 descends. (log)
-- A narrow value both tested raw and widened: `u8 raw = ...; s16 index = raw; u16 slot = index + 0x20; if (raw != 0xFF)` (`func_002B8680`). (log)
+- A narrow value both tested raw and widened: `u8 raw = ...; s16 index = raw; u16 slot = index + 0x20; if (raw != 0xFF)` (`script_op_layer2d_free`). (log)
 - A `void` function keeps `$v0` live back to its last call (`.end r2` in a dump). (log)
 - `or a1, a1, v0` into an argument: `u32 bits = unit->flags; bits |= x; f(unit, bits);`. (log)
 - Scheduler ties: deadline, then the order of `--stage before-preallocation-scheduling`. (log)

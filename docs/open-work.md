@@ -192,6 +192,16 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_001A3680` 56 B, commented; alch241; handoff/alch241.md:28
 - `func_001B0420` 16 B, commented; alch210; handoff/alch210.md:24
 
+### game/game_3BC880 (8, 9968 bytes)
+- `func_003C45C0` 3336 B, commented; bigname4, bigname5, bigname6, bigname7, bigname11, bigname16, bigname19, read10, read13, read43; handoff/read43.md:10
+- `ai_add_effect_moves` 2804 B; ruling bigname1; docs/rulings.md:788
+- `func_003C6F30` 1752 B, commented; bigname6, bigname9, bigname10, bigname11, bigname16, bigname19, read43; handoff/read43.md:13
+- `ai_crit16_value` 480 B, 85.5%; ruling read10; docs/rulings.md:737
+- `ai_crit21_score` 432 B, 99.8%; refit1, refit2; handoff/refit2.md:11
+- `ai_weigh_attack_criteria` 420 B, 77.1%; docs7; handoff/docs7.md:15
+- `ai_select_actors` 416 B, 80.0%; cdraft7, cdraft8, cdraft9; handoff/cdraft9.md:7
+- `ai_crit48_score` 328 B, 99.7%; refit1, refit2; handoff/refit2.md:11
+
 ### game/game_38C400 (5, 9788 bytes)
 - `actor_can_use_card_effect` 6008 B; ruling bigname1; docs/rulings.md:788
 - `actor_cell_marker_update` 2664 B, 85.0%; worldh3; handoff/worldh3.md:12
@@ -205,15 +215,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00342C40` 648 B, 93.7%; bigname15, bigname16, bigname17, bigname18, bigname20, read8; handoff/read8.md:7
 - `func_00342ED0` 376 B, 47.4%; bigname20, read8, read46; handoff/read46.md:7
 - `intnode_delete_tail` 192 B; cdraft2; handoff/cdraft2.md:6
-
-### game/game_3BC880 (7, 9548 bytes)
-- `func_003C45C0` 3336 B, commented; bigname4, bigname5, bigname6, bigname7, bigname11, bigname16, bigname19, read10, read13, read43; handoff/read43.md:10
-- `ai_add_effect_moves` 2804 B; ruling bigname1; docs/rulings.md:788
-- `func_003C6F30` 1752 B, commented; bigname6, bigname9, bigname10, bigname11, bigname16, bigname19, read43; handoff/read43.md:13
-- `ai_crit16_value` 480 B, 85.5%; ruling read10; docs/rulings.md:737
-- `ai_crit21_score` 432 B, 99.8%; refit1, refit2; handoff/refit2.md:11
-- `ai_select_actors` 416 B, 80.0%; cdraft7, cdraft8, cdraft9; handoff/cdraft9.md:7
-- `ai_crit48_score` 328 B, 99.7%; refit1, refit2; handoff/refit2.md:11
 
 ### alchemy/alchemy_246400 (2, 7312 bytes)
 - `func_0024A720` 6840 B, commented; ruling ps2l5; docs/rulings.md:450
@@ -359,9 +360,21 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_0030AC60` 472 B, 90.8%; bigname19, read2; handoff/read2.md:6
 - `msg_table_init` 124 B; cdraft1, cdraft2; handoff/cdraft2.md:6
 
+### game/game_2B7750 (2, 1004 bytes)
+- `heap_alloc` 716 B, 88.3%; read27; handoff/read27.md:10
+- `line2d_intersect` 288 B, 99.5%; docs7; handoff/docs7.md:15
+
 ### game/game_2F9AF0 (2, 880 bytes)
 - `script_op_choice` 708 B; cdraft5; handoff/cdraft5.md:4
 - `script_op_4162C0_0` 172 B, 98.8%; read14; handoff/read14.md:8
+
+### cw/runtime (6, 836 bytes)
+- `__construct_array` 292 B, 99.6%; cdraft1, cdraft20, ctor1, ctor7; handoff/ctor7.md:20
+- `__nw__FUi` 180 B, 60.3%; docs7; handoff/docs7.md:17
+- `__destroy_arr` 108 B, 92.6%; ctor5, ctor7, docs7, game40, game63, gamefree3; handoff/gamefree3.md:18
+- `func_001005F0` 96 B, 100.0%; ruling alch123; docs/rulings.md:149
+- `func_00101370` 96 B, 100.0%; ruling alch123; docs/rulings.md:149
+- `__dl__FPv` 64 B, 37.5%; names1; handoff/names1.md:4
 
 ### game/game_33D360 (2, 820 bytes)
 - `image2d_update` 708 B; cpatch15; handoff/cpatch15.md:16
@@ -381,19 +394,9 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `anim2d_key_msg_color` 256 B, 59.9%; cpatch14; handoff/cpatch14.md:15
 - `func_003B9F20` 128 B, 81.2%; game27, read20; handoff/read20.md:7
 
-### game/game_2B7750 (1, 716 bytes)
-- `heap_alloc` 716 B, 88.3%; read27; handoff/read27.md:10
-
 ### game/game_2E1850 (2, 676 bytes)
 - `script_op_actors_settle` 424 B, 95.8%; refit1; handoff/refit1.md:8
 - `script_op_4410D0_94` 252 B, 96.8%; colsweep1, nearmiss6; handoff/nearmiss6.md:15
-
-### cw/runtime (5, 656 bytes)
-- `__construct_array` 292 B, 99.6%; cdraft1, cdraft20, ctor1, ctor7; handoff/ctor7.md:20
-- `__destroy_arr` 108 B, 92.6%; ctor5, ctor7, game40, game63, gamefree3; handoff/gamefree3.md:18
-- `func_001005F0` 96 B, 100.0%; ruling alch123; docs/rulings.md:149
-- `func_00101370` 96 B, 100.0%; ruling alch123; docs/rulings.md:149
-- `__dl__FPv` 64 B, 37.5%; names1; handoff/names1.md:4
 
 ### game/game_3D6B00 (2, 652 bytes)
 - `actor_mask_rect` 552 B; cdraft1; handoff/cdraft1.md:4
@@ -671,4 +674,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 41 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 9 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4062 mentions, 3285 closed (renamed or matched), 215 commented only, 562 open; 412 distinct functions still open.
+Open targets: 4066 mentions, 3285 closed (renamed or matched), 215 commented only, 566 open; 415 distinct functions still open.
