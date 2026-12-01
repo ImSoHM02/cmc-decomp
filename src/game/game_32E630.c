@@ -134,7 +134,6 @@ f32 getTime__9AnimTrackFv(AnimTrack *track);
 f32 setSpeed__9AnimTrackFf(Track *track, f32 speed);
 void func_00331F30(AnimTrack *track);
 void func_001FECE0(igObject *anim);
-igRef<igSkeleton> func_00332D20(Clip *clip);
 s32 clip_release(Clip *clip, s32);
 igObject *clip_object(Clip *clip, s32 index);
 igObjectRef refarray_get_owner(RefArray *refs);
@@ -170,7 +169,6 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list);
 s32 attrlist_remove_type(igAttrSet *node, void *meta);
 void attrlist_add_material_mode(igAttrSet *node, IG_GFX_MATERIAL_COMPONENT mode);
 igLightStateAttr *stage_light_off_state(Light *light);
-extern Light **g_light_set; /* its first word: the light set's lights[0] */
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 hierarchy, s32 animation);
 igAnimationCombiner *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(igMemoryPool *pool);
@@ -190,7 +188,7 @@ void anim_start(void *value, s32 offset, void *base, void *target, s32 type, u16
 /* The array's free: the null test is part of it (refarray_clear, refarray_set). */
 static inline void UnkRefArray_free(void *p) {
     if (p != NULL) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
 }
 
@@ -692,11 +690,11 @@ igObject *anim_track_create_anim(AnimTrack *track, s32 hierarchy, s32 animation)
     boneCount = holder->anim->_animHierarchy->getBoneCount();
     jointCount = holder->anim->_animHierarchy->getJointCount();
     if (holder->buf24 != NULL) {
-        func_0014F610(holder->buf24);
+        ig_free_block(holder->buf24);
         holder->buf24 = NULL;
     }
     if (holder->buf28 != NULL) {
-        func_0014F610(holder->buf28);
+        ig_free_block(holder->buf28);
         holder->buf28 = NULL;
     }
     func_0015B640(D_00473B30, holder, boneCount, g_default_mem_pool);
@@ -854,8 +852,8 @@ Clip::~Clip() {
     clip_tick(this, 0);
 }
 
-/* Returns a new reference to the clip's object at 0x18 (actor_build_remap uses it). */
-igRef<igSkeleton> func_00332D20(Clip *clip) {
+/* Returns a new reference to the clip's skeleton (actor_build_remap looks up bones in it). */
+igRef<igSkeleton> clip_get_skeleton(Clip *clip) {
     return clip->skeleton;
 }
 
@@ -1403,7 +1401,7 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list) {
         attrlist_add_material_mode(node, IG_GFX_MATERIAL_COMPONENT_AMBIENT_AND_DIFFUSE);
         set = igLightStateSet::instantiateFromPool(NULL);
         ig_named_object_set_name(set, "lighting off");
-        global = stage_light_off_state(*g_light_set);
+        global = stage_light_off_state(g_light_set->lights[0]);
         func_00161B00(set->_lightEnables, global);
         light = scene->lights->lights[0];
         if (!light->ref38._ptr) {

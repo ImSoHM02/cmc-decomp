@@ -46,8 +46,8 @@ public:
     virtual igVec2f* getTextureCoordPointer(int unit, int index); /* 0xC8 */ /* hand */
     virtual void vfuncDC(); /* 0xDC placeholder, signature unknown */
     virtual void destruct(); /* 2C: func_001C5840 (hand) */
-    virtual void vfunc48(igMetaObject* meta); /* 48: func_001C6400 (hand) */ /* hand */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C override */ /* hand */
+    virtual void convertToWriteProxy(igMetaObject* meta); /* 48: func_001C6400 (hand) */ /* hand */
+    virtual void convertFromAbstractProxy(igMetaObject* meta); /* 0x4C override */ /* hand */
     igRef<igPointerList> _pBlendedVertsList; /* 0x30 igObjectRefMetaField (hand: counted reference) */
     igRef<igPointerList> _pBlendedNormsList; /* 0x34 igObjectRefMetaField (hand: counted reference) */
     igRef<igPsx2LongList> _pWaitSeqList; /* 0x38 igObjectRefMetaField (hand: counted reference) */

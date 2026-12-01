@@ -693,9 +693,10 @@ s32 snd_rpc_call(u32 cmd, void *arg, s32 mode) {
 }
 
 /* Sets the master volume (sceSdRemote 0x0980/0x0A80, MVOLL/MVOLR) of both SPU2 cores to the low 16
- * bits of value, as snd_set_master_volume does. */
+ * bits of value: the game sound system's copy of snd_set_master_volume (the movie stream's),
+ * unrolled. snd_voice_songs_stream sets 0x3FFF; script_op_restart_game, the restart opcode, sets 0. */
 #ifdef NON_MATCHING
-void func_002FDCB0(s32 value) {
+void snd_game_set_master_volume(s32 value) {
     s32 v = value & 0xFFFF;
     sceSdRemote(1, 0x8010, 0x980, v);
     sceSdRemote(1, 0x8010, 0xA80, v);
@@ -703,7 +704,7 @@ void func_002FDCB0(s32 value) {
     sceSdRemote(1, 0x8010, 0xA81, v);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", func_002FDCB0);
+INCLUDE_ASM("asm/nonmatchings/game/game_2FC0B0", snd_game_set_master_volume);
 #endif
 
 /* Returns 1 when song (group, song) is playing: groups below 0x80 are checked against the current

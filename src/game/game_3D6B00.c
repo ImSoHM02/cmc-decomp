@@ -221,7 +221,7 @@ void actor_mask_cells(s64 *mask, u8 *cells, s32 on) {
         }
     }
     if (grid != NULL) {
-        func_0014F610(grid);
+        ig_free_block(grid);
     }
 }
 #else
@@ -355,10 +355,10 @@ void sort_read_u16(u16 *out) {
 /* Frees the sort table's entry and order tables. */
 void sort_free(void) {
     if (g_sort_table.entries != NULL) {
-        func_0014F610(g_sort_table.entries);
+        ig_free_block(g_sort_table.entries);
     }
     if (g_sort_table.order != NULL) {
-        func_0014F610(g_sort_table.order);
+        ig_free_block(g_sort_table.order);
     }
 }
 

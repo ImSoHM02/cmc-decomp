@@ -41,9 +41,9 @@ public:
     virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 0x8C sets size, format and order and takes the pixels (hand) */
     virtual void vfunc90(igImage* source, bool flag); /* 0x90 hand: from vfunc60 (flag: func_001A33F0 of the format) */
     virtual bool loadFile(const char* name); /* 0x94 loadFile (hand): the reader 0x7C load runs on the named file; false here (igPsx2Image: TGA or PNG by extension) */ /* hand */
-    virtual bool vfunc98(igFile* file); /* 0x98 read from an open file (bool: func_001A2180 tests it with andi 0xFF) (igPsx2Image: the words vfunc9C writes, through the file's slot 0x64, then closes it) */ /* hand */
-    virtual int vfunc9C(igFile* file); /* 0x9C write to an open file (igPsx2Image: header words through the file's slot 0x6C) */ /* hand */
-    virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* 0xA0 converts source to format; false here */ /* hand */
+    virtual bool readRaw(igFile* file); /* 0x98 readRaw: reads the body of Alchemy's raw image format from an open file, after the magic word (bool: func_001A2180 tests it with andi 0xFF and falls back to its own reader); igPsx2Image reads the words 0x9C writes, then closes the file */ /* hand */
+    virtual int writeRaw(igFile* file); /* 0x9C writeRaw: writes the image in Alchemy's raw format (magic 0x312A57F2, header words, pixels) to an open file; 0 here */ /* hand */
+    virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* 0xA0 converts source to format where the platform can, tried before igImageConvert (func_001A0950); igPsx2Image only relabels the 8-bit and 4-bit luminance, alpha and index formats without touching the pixels; false here. Not named: one override does not show the role for other platforms */ /* hand */
     virtual void vfuncA4(int* bytesPerRow); /* 0xA4 hand: called by func_001A27B0 to adjust the row size; empty in igImage */
     virtual bool vfuncA8(igFile* file); /* 0xA8 (bool: vfunc7C masks it andi 0xFF) reads the image header words (px/py/format/order through the file's slot 0x64, the pixels into a func_00160BE0 buffer), closes it through 0x60, fills the derived sizes; returns 1 (igPsx2Image also releases the file) */ /* hand */
     virtual bool vfuncAC() = 0; /* 0xAC */ /* hand: bool: daddiu for the 1 */

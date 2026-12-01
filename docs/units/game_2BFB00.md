@@ -44,16 +44,13 @@ Game headers it includes:
 - [`game/color.h`](../../include/game/color.h): `ColorRGBA`, `ColorWord`, `VtxColor`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
 
 ## Globals
 
 Declared in the C file (most live in the shared data sections, so other units use them too). A comment that ends in (from FILE) is that file's.
-
-| Global | Address | Comment |
-|---|---|---|
-| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 
 Not named yet (2): `jtbl_004153F0`, `jtbl_00415410`.
 
@@ -247,19 +244,19 @@ Script opcode: starts a shake of g_camera, the two offsets it swings between (sh
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_40`
+### `script_op_camera_anim_set_offset`
 
 `0x2C1340`, 208 bytes, guarded (36.3%).
 
-Script opcode: sets the vector at 0xB0 of the current node's g_cam_anims entry from three s16 operands; returns 1. Its use is unknown.
+Script opcode: sets the offset at 0xB0 of the current node's g_cam_anims entry from three s16 operands (w 0); cam_anim_base_matrix adds it to the base matrix's translation. Returns 1.
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_41`
+### `script_op_camera_anim_set_angles`
 
 `0x2C1410`, 240 bytes, guarded (57.8%).
 
-Script opcode: sets the vector at 0xC0 of the current node's g_cam_anims entry from three s16 operands in thousandths; returns 1. Its use is unknown.
+Script opcode: sets the angles at 0xC0 of the current node's g_cam_anims entry (pitch, yaw and roll in cam_anim_base_matrix) from three s16 operands in thousandths; returns 1.
 
 Listed in `jtbl_00415300`.
 
@@ -427,7 +424,7 @@ Listed in `jtbl_004153F0`. Calls in other units [`camera_node_enable`](game_2AFC
 
 Script opcode: gives g_camera op[0] 2D points (s16 pairs after a time and a mode) through camera_node_set_points, in a temporary buffer; returns 1. The points may be the node's screen region.
 
-Listed in `jtbl_004153F0`. Calls in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), [`camera_node_set_points`](game_2B2C00.md#camera_node_set_points).
+Listed in `jtbl_004153F0`. Calls in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), [`camera_node_set_points`](game_2B2C00.md#camera_node_set_points).
 
 ### `script_op_camera_set_flags`
 

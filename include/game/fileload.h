@@ -28,6 +28,8 @@ s32 file_load_done(s32 handle);
 s32 file_load_size(s32 handle);
 s32 file_unpacked_size(u16 table, u16 index);
 
+/* Called each frame by game_frame (game_2AFC10). */
+s32 file_loads_update(void);
 #ifdef __cplusplus
 }
 #endif

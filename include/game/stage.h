@@ -285,7 +285,7 @@ u32 stage_find_clip(Stage *stage, s32 owner);
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
 s32 stage_start_clip_data(Stage *stage, s32 owner, u32 flags, void *data, s32 size);
 void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix);
-s32 func_002AE8B0(StageEntry *entry, s32 data);
+s32 entry_set_depth_off(StageEntry *entry, s32 data);
 u16 special_id_get(u16 id);
 s32 stage_clips_loading(Stage *stage);
 s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);

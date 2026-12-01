@@ -1441,7 +1441,7 @@ s32 script_vars_alloc(u8 slot, s32 size) {
 
     if (g_script_vars[10] & mask) {
         if (g_script_vars[slot] != 0) {
-            func_0014F610((void *)g_script_vars[slot]);
+            ig_free_block((void *)g_script_vars[slot]);
         }
     }
     g_script_vars[10] |= mask;
@@ -1458,7 +1458,7 @@ void script_vars_free(void) {
 
         if (g_script_vars[10] & mask) {
             if (g_script_vars[i] != 0) {
-                func_0014F610((void *)g_script_vars[i]);
+                ig_free_block((void *)g_script_vars[i]);
             }
             g_script_vars[10] &= ~mask;
             g_script_vars[i] = 0;

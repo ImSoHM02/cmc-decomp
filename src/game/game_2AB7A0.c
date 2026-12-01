@@ -10,6 +10,7 @@
 #include "alchemy/igResource.h"
 #include "alchemy/igMetaObject.h"
 #include "game/stage.h"
+#include "game/light.h"
 #include "game/script.h"
 #include "game/flags.h"
 #include "alchemy/igTextureMatrixAttr.h"
@@ -113,7 +114,6 @@ public:
 
 extern "C" {
 
-extern void *g_light_set;
 extern const igVec4f D_00437420;
 extern const UnkTime D_00415170;
 extern igMetaObject *_Meta__12igMemoryFile;
@@ -139,8 +139,8 @@ CamNodes *camera_nodes_delete(CamNodes *slots, s32 flags);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 CamNode *camera_nodes_create(CamNodes *slots, s32 index);
 void func_003250B0(void *p);
-void *__ct__8LightSetFv(void *mem);
-void __dt__8LightSetFv(void *p, s32 flags);
+LightSet *__ct__8LightSetFv(LightSet *mem);
+void __dt__8LightSetFv(LightSet *set, s32 flags);
 void func_00332A90(void);
 void func_00332AD0(void);
 void clip_start(Clip *clip, s32 owner, u32 flags);
@@ -151,7 +151,7 @@ void stage_loader_job_run(void);
 
 Stage *__ct__5StageFv(Stage *stage); /* the constructor called for its return value */
 igResult func_002ABC60(s32 arg);
-void func_002ACC40(Stage *stage);
+void stage_clips_unlock(Stage *stage);
 s32 stage_entry_remove(Stage *stage, s32 index);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 s32 memfile_add(Stage *stage, const char *name, void *data, s32 size);
@@ -235,12 +235,6 @@ s32 actor_remap_index(StageEntry *entry, void *value);
 
 }
 
-/* A clip is shown when flag 2 is set and flag 0x20 clear (six copies). */
-static inline bool UnkStageClip_shown(Clip *clip) {
-    u32 flags = clip->flags;
-    return (flags & 2) && !(flags & 0x20);
-}
-
 /* The first slot from 16 with neither an entry nor a link, or 256 (five copies). */
 static inline s32 UnkStage_freeSlot(Stage *stage) {
     s32 i;
@@ -306,12 +300,12 @@ static inline u32 UnkStage_findClip(Stage *stage, s32 owner) {
     return i;
 }
 
-/* The game's object creation at boot: the stage, the camera slots and the object at
- * g_light_set. */
+/* The game's object creation at boot: the stage, the camera slots and the stage
+ * light set g_light_set. */
 s32 game_objects_create(void) {
     Stage *stage;
     CamNodes *slots;
-    void *p;
+    LightSet *lights;
 
     stage = (Stage *)operator_new(0x7634);
     if (stage) {
@@ -323,11 +317,11 @@ s32 game_objects_create(void) {
         slots = camera_nodes_init(slots);
     }
     g_camera_nodes = slots;
-    p = operator_new(0x218);
-    if (p) {
-        p = __ct__8LightSetFv(p);
+    lights = (LightSet *)operator_new(0x218);
+    if (lights) {
+        lights = __ct__8LightSetFv(lights);
     }
-    g_light_set = p;
+    g_light_set = lights;
     camera_nodes_create(g_camera_nodes, 0);
     camera_node_enable(camera_nodes_get(g_camera_nodes, 0), 1);
     camera_nodes_select(g_camera_nodes, 0);
@@ -412,7 +406,7 @@ Stage::~Stage() {
     for (i = 0; i < 256; i++) {
         stage_entry_remove(this, i);
     }
-    func_002ACC40(this);
+    stage_clips_unlock(this);
     for (i = 0; i < 320; i++) {
         Clip *clip = &clips[(u32)i];
         if (clip && clip->wait) {
@@ -507,7 +501,7 @@ s32 memfile_free(Stage *stage, const char *name) {
                 file->name[0] = 0;
                 if (g_memory_files[i].data) {
                     if (g_memory_files[i].data) {
-                        func_0014F610(g_memory_files[i].data);
+                        ig_free_block(g_memory_files[i].data);
                     }
                 }
                 file->name[0] = 0;
@@ -524,7 +518,7 @@ s32 memfile_close(Stage *stage, s32 index, s32 free) {
         if (g_memory_files[index].loaded) {
             if (free) {
                 if (g_memory_files[index].data) {
-                    func_0014F610(g_memory_files[index].data);
+                    ig_free_block(g_memory_files[index].data);
                 }
                 g_memory_files[index].data = NULL;
             }
@@ -585,7 +579,7 @@ void stage_update(Stage *stage) {
             continue;
         }
         if (scene_is_built(entry) == 0 && !(entry->flags & 8)) {
-            u8 shown = UnkStageClip_shown(&stage->clips[entry->clip]);
+            u8 shown = clip_is_ready(&stage->clips[entry->clip]);
             if (!shown) {
                 continue;
             }
@@ -781,7 +775,7 @@ s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igO
 
 /* Calls clip_unlock on every clip in use (flag 1); the stage destructor calls it before the
  * clips are destroyed. */
-void func_002ACC40(Stage *stage) {
+void stage_clips_unlock(Stage *stage) {
     s32 i;
 
     for (i = 0; i < 320; i++) {
@@ -850,7 +844,7 @@ s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 fla
     stage->entries[slot] = entry;
     entry->clip = stage_start_clip(stage, owner, flags & 0xC8000040);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
@@ -907,7 +901,7 @@ s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags) {
     stage->entries[slot] = entry;
     entry->clip = stage_start_clip(stage, owner, flags & 0xC8000040);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
@@ -938,7 +932,7 @@ s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *
     stage->entries[slot] = entry;
     entry->clip = stage_start_clip_data(stage, owner, flags & 0xC8000040, data, size);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
@@ -969,7 +963,7 @@ s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s
     entry->clip = stage_start_clip_list(stage, owner, flags & 0xC8000040, list,
                                 func_002AD8E0(&stage->clips[source]));
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
@@ -1010,7 +1004,7 @@ s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActo
     stage->entries[slot] = entry;
     entry->clip = stage_start_clip_list(stage, owner, flags & 0xC8000040, list, NULL);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
@@ -1394,9 +1388,10 @@ igRef<igActor> func_002AE880(RefArray *array) {
     return array->owner;
 }
 
-/* Searches the entry's root node for an igAttrSet through node_visit_tree with the callback
- * scene_node_set_depth_off and its data (the meaning of the search is not worked out). */
-s32 func_002AE8B0(StageEntry *entry, s32 data) {
+/* Runs scene_node_set_depth_off over every igAttrSet under the entry's root (node_visit_tree):
+ * with `data` set each gets a disabled igDepthStateAttr, else their igDepthStateAttrs are
+ * removed. Returns node_visit_tree's result. */
+s32 entry_set_depth_off(StageEntry *entry, s32 data) {
     return node_visit_tree(entry->root, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, data);
 }
 
@@ -1925,7 +1920,7 @@ extern "C" MemFile *func_002AFB80(MemFile *file, s32 flags) {
             file->name[0] = 0;
             if (file->data) {
                 if (file->data) {
-                    func_0014F610(file->data);
+                    ig_free_block(file->data);
                 }
             }
             file->name[0] = 0;

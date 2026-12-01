@@ -191,7 +191,7 @@ void shaderbuf_add(ShaderBuffers *buffers, igObject *object);
 s32 scene_geometry_select(void *traversal, igObject *object);
 void scene_geometry_collect(igNode *root);
 igNode *scene_node_clear_bound(igNode *node);
-igNode *func_003186D0(igNode *node);
+igNode *stage_node_clear_bound(igNode *node);
 
 s32 scene_node_set_found(void *, u8 *found);
 s32 bitset_test(u8 *bits, u16 bit);
@@ -332,7 +332,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", scene_prefix_textures);
 #endif
 
 #ifdef NON_MATCHING
-/* A node walker's callback (func_002AE8B0): on an igAttrSet, adds a disabled igDepthStateAttr
+/* A node walker's callback (entry_set_depth_off): on an igAttrSet, adds a disabled igDepthStateAttr
  * when `disable` is set, else removes every igDepthStateAttr from its attributes. */
 igObject *scene_node_set_depth_off(igObject *object, s32 disable) {
     igAttrSet *cast;
@@ -414,9 +414,10 @@ igNode *scene_node_grow_box(igNode *node, igMatrix44f *matrix, igAABox *box) {
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", scene_node_grow_box);
 #endif
 
-/* A node walker's callback: drops the node's bound, as scene_node_clear_bound does (a second copy
- * the stage script opcodes use). Returns the node. */
-igNode *func_003186D0(igNode *node) {
+/* A node walker's callback: drops the node's bound and returns the node. A second copy of
+ * scene_node_clear_bound (which script_op_actor_add uses); this one is for stage entries, run by
+ * script_op_board_load, script_op_board_entry_load and script_op_entry_follow_actor. */
+igNode *stage_node_clear_bound(igNode *node) {
     node->_bound = NULL;
     return node;
 }
@@ -794,7 +795,7 @@ s32 mem_can_alloc(UnkAllocOwner *owner, s32, u32 size, s32 align) {
         return 0;
     }
     if (p) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
     return 1;
 }
@@ -892,7 +893,7 @@ void image_loader_free(igObjectRef *ref0, igObjectRef *ref1, void **buffer) {
         *ref1 = NULL;
     }
     if (buffer && *buffer) {
-        func_0014F610(*buffer);
+        ig_free_block(*buffer);
     }
 }
 
@@ -1147,14 +1148,14 @@ Layer2DModel *layer2d_model_delete(Layer2DModel *model, s32 flags) {
                 model->objectList = NULL;
                 if (model->objects) {
                     if (model->objects) {
-                        func_0014F610(model->objects);
+                        ig_free_block(model->objects);
                     }
                     model->objects = NULL;
                 }
             }
             if (model->records) {
                 if (model->records) {
-                    func_0014F610(model->records);
+                    ig_free_block(model->records);
                 }
                 model->records = NULL;
             }

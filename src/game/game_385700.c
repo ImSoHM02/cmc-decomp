@@ -42,7 +42,7 @@ extern char g_part_records_backup[];
 
 inline void release(void *p) {
     if (p != NULL) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
 }
 extern Pads g_pads;
@@ -67,7 +67,7 @@ s32 script_op_jump_on_part_count(void); s32 script_op_jump_on_element_part_count
 s32 script_op_card_list_by_element(void); s32 script_op_list_card_to_regs(void); s32 script_op_card_model_spin(void); s32 script_op_actors_save_layout(void);
 s32 script_op_actors_restore_layout(void); s32 script_op_jump_if_leader_knocked_out(void); s32 script_op_jump_if_one_card_left(void); s32 script_op_menu_jump_if_empty(void);
 s32 script_op_jump_if_cursor_item_out_of_use(void); s32 script_op_jump_on_player_kind_mode(void); s32 script_op_jump_on_player_kind(void); s32 script_op_jump_unless_free_parts(void);
-s32 script_op_4594B0_76(void); s32 script_op_card_records_restore(void); s32 script_op_nop_4594B0_78(void); s32 script_op_nop_4594B0_79(void);
+s32 script_op_jump_if_no_item_within_value_limit(void); s32 script_op_card_records_restore(void); s32 script_op_nop_4594B0_78(void); s32 script_op_nop_4594B0_79(void);
 s32 script_op_actorset(void); s32 script_op_actor_set_clear(void); s32 script_op_actor_set_next(void); s32 script_op_actor_set_advance(void);
 s32 script_op_actor_set_count_jump(void); s32 script_op_actor_set_add_cells(void); s32 script_op_actor_set_remove_cells(void); s32 script_op_actor_set_add_rect(void);
 s32 script_op_actor_set_remove_rect(void); s32 script_op_actor_set_add_side(void); s32 script_op_actor_set_remove_side(void); s32 script_op_actor_set_pop(void);
@@ -1487,8 +1487,10 @@ s32 script_op_jump_unless_free_parts(void) {
     return 1;
 }
 
-/* Jumps by op[0..1] when game flags 0x445.. do not read 2 and battle_items_any_within_value_limit returns 0. */
-s32 script_op_4594B0_76(void) {
+/* Jumps by op[0..1] when no usable item has a value within the stage's value limit
+ * (battle_items_any_within_value_limit returns 0), except in game mode 2 (flags 0x445.. reading 2),
+ * where it never jumps; else steps over the 2 operand bytes. */
+s32 script_op_jump_if_no_item_within_value_limit(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
 
     if (flag_get_number(0x445, 2) != 2 && battle_items_any_within_value_limit() == 0) {

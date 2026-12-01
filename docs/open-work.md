@@ -17,6 +17,9 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 - `func_00321450` -> `__ct__15igRef<7UnkAttr>Fv`, handoff/rename49.md:17 (same line)
 - `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv`, handoff/rename49.md:18: `func_00321460` -> `__ct__17igRef<9igAttrSet>Fv` and delete their extern "C" bodies: our C emits
 
+### types
+- `UnkFloat12` -> `Transform`, handoff/typename20.md:13: UnkFloat12 -> Transform clashes with the typedef: fold first (Transform gets the class's constructors; check
+
 ## Field proposals still open
 
 ### BattleMgr
@@ -161,7 +164,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00164260` 68 B, commented; alch190, aread10; handoff/aread10.md:7
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
-### alchemy/alchemy_1911B0 (25, 21412 bytes)
+### alchemy/alchemy_1911B0 (24, 20868 bytes)
 - `func_001C1120` 5256 B, commented; aread11, ruling rename46; docs/rulings.md:621
 - `vfuncEC__20igVertexArray2HelperFiibii` 3944 B, 99.2%; rename40; handoff/rename40.md:20
 - `vfunc90__7igImageFP7igImageb` 1908 B, commented; alch19; handoff/alch19.md:15
@@ -172,7 +175,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_001A7940` 696 B, commented; aread7; handoff/aread7.md:8
 - `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` 684 B, 97.5%; alch19; handoff/alch19.md:19
 - `func_001BEC20` 580 B, 99.7%; alch206, alch207, alch208, alch212; handoff/alch212.md:25
-- `vfunc4C__16igVertexArray1_1FP12igMetaObject` 544 B, 90.6%; alch19; handoff/alch19.md:18
 - `vfunc74__15igVisualContextFv` 424 B, 99.0%; asweep1, igref3; handoff/igref3.md:21
 - `func_001A7C10` 396 B, commented; aread7; handoff/aread7.md:8
 - `func_001C9140` 252 B, 95.4%; alchsmall, aread7; handoff/aread7.md:8
@@ -242,7 +244,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 
 ### game/game_37E970 (4, 6280 bytes)
 - `script_op_two_player_setup_menu` 4052 B; bigname2, bigname3; handoff/bigname3.md:12
-- `script_op_attack_pair_place` 1140 B; bigname11; handoff/bigname11.md:15
+- `script_op_attack_pair_place` 1140 B, 75.4%; bigname11; handoff/bigname11.md:15
 - `script_op_part_list_build` 784 B, 98.0%; typename7; handoff/typename7.md:10
 - `script_op_side_pick_part` 304 B, 77.8%; ruling fold20; docs/rulings.md:819
 
@@ -300,10 +302,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_shop_toggle_sell` 712 B, 93.4%; typename7; handoff/typename7.md:10
 - `script_op_4594B0_62` 240 B, 96.7%; read35; handoff/read35.md:7
 
-### game/game_2BFB00 (3, 1952 bytes)
+### game/game_2BFB00 (1, 1516 bytes)
 - `script_op_camera_points_split` 1516 B; ruling bigname11; docs/rulings.md:830
-- `script_op_415300_41` 228 B, 57.8%; game31, game32, refit33; handoff/refit33.md:16
-- `script_op_415300_40` 208 B, 36.3%; game31, game32, refit33; handoff/refit33.md:16
 
 ### game/game_2A7270 (3, 1276 bytes)
 - `pad_select` 988 B; ruling bigname12; docs/rulings.md:855
@@ -313,15 +313,14 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_36DCC0 (1, 1264 bytes)
 - `cam_anim_get_view` 1264 B, 89.7%; read25; handoff/read25.md:7
 
-### game/game_2FC0B0 (5, 1260 bytes)
+### alchemy/alchemy_238790 (1, 1244 bytes)
+- `getKeys__16igDataPumpSourceFlPlPiPlPiPl` 1244 B, 94.0%; stackalch1; handoff/stackalch1.md:5
+
+### game/game_2FC0B0 (4, 1148 bytes)
 - `snd_channel_play` 388 B, 97.9%; read26; handoff/read26.md:8
 - `snd_channel_stop` 380 B, 91.3%; cdraft7; handoff/cdraft7.md:11
 - `snd_voice_song_fill` 336 B, 73.1%; cdraft7, cdraft8, cdraft9, read26; handoff/read26.md:18
-- `func_002FDCB0` 112 B, 92.9%; bigname20, game36, read26, rpc1, sbank1; handoff/sbank1.md:14
 - `func_002FF9E0` 44 B, 75.5%; game36, read26; handoff/read26.md:9
-
-### alchemy/alchemy_238790 (1, 1244 bytes)
-- `getKeys__16igDataPumpSourceFlPlPiPlPiPl` 1244 B, 94.0%; stackalch1; handoff/stackalch1.md:5
 
 ### alchemy/alchemy_1027D0 (7, 1088 bytes)
 - `func_00111640` 288 B, 96.4%; alch217, alch434, alch1027; handoff/alch1027.md:13
@@ -401,7 +400,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_2DF9B0 (1, 68 bytes)
 - `script_op_4410D0_10` 68 B, 99.4%; colsweep1, gametwin6, nearmiss2; handoff/nearmiss2.md:17
 
-### data labels (106, 0 bytes)
+### data labels (109, 0 bytes)
 - `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/rulings.md:604
 - `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/rulings.md:604
 - `D_00473000` 0 B; alch212, alch214; handoff/alch214.md:29
@@ -416,6 +415,8 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_004934E5` 0 B; bigname16; handoff/bigname16.md:9
 - `D_00437420` 0 B; bigname20, sig30, sig31, sig32; handoff/sig32.md:14
 - `D_0041AB90` 0 B; cdraft36, game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/rulings.md:788
+- `D_004171A0` 0 B; cdraft38; handoff/cdraft38.md:14
+- `D_00509840` 0 B; cdraft39; handoff/cdraft39.md:8
 - `D_00490680` 0 B; fold17, read47; handoff/read47.md:9
 - `D_004906A8` 0 B; fold17, gamebig7, read46, types6; handoff/types6.md:21
 - `D_0048FF6A` 0 B; fold17; handoff/fold17.md:18
@@ -480,10 +481,11 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00470910` 0 B; sig30; handoff/sig30.md:21
 - `D_00470C80` 0 B; sig30; handoff/sig30.md:22
 - `D_004866A8` 0 B; sig31, sig32, typename4; handoff/typename4.md:11
+- `D_004198EC` 0 B; typename20; handoff/typename20.md:15
+- `D_00493380` 0 B; typename20, views1; handoff/views1.md:17
+- `D_00493398` 0 B; typename20, views1; handoff/views1.md:17
 - `D_00493378` 0 B; views1; handoff/views1.md:17
 - `D_0049337C` 0 B; views1; handoff/views1.md:17
-- `D_00493380` 0 B; views1; handoff/views1.md:17
-- `D_00493398` 0 B; views1; handoff/views1.md:17
 - `D_004933A8` 0 B; views1; handoff/views1.md:18
 - `D_0048FF2E` 0 B; views1; handoff/views1.md:28
 - `D_0049D6AC` 0 B; ruling game16; docs/rulings.md:45
@@ -531,6 +533,7 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/aread3.md:13: (case 0 last), so a set octant bit takes `_min`. Read a switch's table before describing cases.
 - handoff/bigname1.md:15: comment), D_004240C0/D_00423E20 the combination tables (`battle_find_card_combos`), D_004FE940/
 - handoff/bigname4.md:9: body is fdlibm's fmod; the header method `igParticleArray::vfunc68` becomes `update` with the rows.
+- handoff/bigname21.md:18: - Possible rename for later: `snd_set_master_volume` (movie stream only) could become `snd_stream_set_master_volume`.
 - handoff/cdraft17.md:4: one `entry` local with `&&` tests, the saved-pose fields read into f32 locals before the stack copy changes.
 - handoff/cdraft20.md:5: (game_2C3500; 2 diff, the `or` before the `follow` store in case 1).
 - handoff/cpatch7b.md:9: `func_002E1B00`: the game's own `andi` on an lhu/lbu value).
@@ -604,7 +607,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/read23.md:15: - `board.h` `UnkBoardColor` -> `BoardColor` (RGBA bytes, four per quad).
 - handoff/read23.md:17: - Data `D_00416570`/`D_00416579`/`D_0041658A`: glyph widths of the digit texture rows (split pieces of one table).
 - handoff/read24.md:19: `value` here; rename it to match when script.h's lane takes it.
-- handoff/read25.md:12: Doubt: `UnkOwner` and `UnkListOwner` are the same igAttrSet view; only `UnkListOwner` has a type row (`AttrSetView`); merging them is a code change for a later lane.
 - handoff/read30.md:16: - Globals shared with other units, left for their lanes: `D_004933B0` (slot list), `D_004934ED` (list sort key 0-4).
 - handoff/read31.md:10: - Data: `D_00509844`-`D_0050984A` (four AI percentages, 100 by default, 0-200 in script_op_415E80_9), `D_005098F0`-`D_005098F2` (AI's chosen target and cell), `D_0048FDD0` (tuning-screen row).
 - handoff/read33.md:14: - `unk00` pageCount (count / rows rounded up), `unk02` count, `unk04` rows, `unk06` columns, `unk07` rowsPerColumn (rows / columns rounded up), `unk0A` cursor, `unk0E` scroll, `unk18`/`unk1A` x/y, `unk1C` color, `unk6C` ...
@@ -637,6 +639,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
+Symbol proposals: 37 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 5 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4013 mentions, 3268 closed (renamed or matched), 221 commented only, 524 open; 395 distinct functions still open.
+Open targets: 4022 mentions, 3284 closed (renamed or matched), 221 commented only, 517 open; 394 distinct functions still open.

@@ -27,6 +27,14 @@
 #include "game/light.h"
 #include "game/board.h"
 #include "game/color.h"
+#include "game/track.h"
+#include "alchemy/igTransform.h"
+#include "alchemy/igTimeTransform.h"
+#include "alchemy/igAttrSet.h"
+#include "alchemy/igAttrList.h"
+#include "alchemy/igLightSet.h"
+#include "alchemy/igLightList.h"
+#include "alchemy/igLightStateAttrList.h"
 extern "C" {
 typedef struct UnkCellList3239 {
     /* 0x000 */ s32 *items[64];
@@ -140,8 +148,6 @@ igRef<igObject> effect_build_geometry(void);
 
 s32 effect_list_add_node(void); void effect_list_set_entry(EffectList *list, s32 entry, s32 value); void effect_list_show(EffectList *list, s32 id, s32 show);
 
-s32 stage_lights_build_scene(void);
-
 s32 board_cursor_mark_actor(void); s32 board_cursor_move_by_pad(void); s32 board_cursor_hit_test(void);
 igVec4f cell_snap(Actor *actor);
 void board_marker_move_to_actor(s32 id); BoardCell *board_cell_under(Board *board, Vec4 pos); void board_marker_place_entries(s32 index, s32 place);
@@ -156,6 +162,8 @@ s32 stage_lights_remove(LightSet *set, s32 index);
 void stage_lights_update(LightSet *set);
 igRef<igObject> stage_light_get_transform(Light *light);
 void stage_lights_release_root(LightSet *set);
+igTransform *ig_transform_instantiate_from_pool(igMemoryPool *pool);
+void func_00161B00(igObjectList *list, igObject *object);
 void stage_lights_enable_layer(LightSet *set, s32 layer);
 igNode *stage_lights_attach_node(LightSet *set, igNode *child);
 s32 stage_lights_detach_node(LightSet *set, igNode *child);
@@ -642,7 +650,7 @@ LightSet::LightSet() {
     for (i = 0; i < 64; i++) {
         lights[i] = NULL;
     }
-    root = (igNode *)NULL;
+    root = (igAttrSet *)NULL;
     stateSet.instantiate(NULL);
     lighting.instantiate(NULL);
     lighting->setEnabled(true);
@@ -670,9 +678,6 @@ LightSet::~LightSet() {
             lights[i] = NULL;
         }
     }
-}
-extern "C" {
-s32 stage_lights_build_scene(void);
 }
 
 /* Returns the first empty slot of the light set, or -1 when all 64 are used. */
@@ -797,13 +802,68 @@ void stage_lights_update(LightSet *set) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", stage_lights_update);
 #endif
 
-/* Rebuilds the light set's scene objects from its lights (unverified: no matching body yet): lists every light in the
- * active array (0x100, count 0x200), puts the type-0 lights (and type-1 ones without a transform)
- * in a new igLightSet, gathers every active light's state attribute in a new igLightStateSet (0x20C)
- * and makes a new root (0x204) holding the lighting state, the igLightSet group, the transforms
- * of type-1 lights (borrowed ones placed at their stage entry, g_stage entry 0x44) and the state
- * set. With no lights it drops the root. */
+/* Rebuilds the light set's scene objects from its lights: lists every light in the active array,
+ * puts the type-0 lights (and type-1 ones without a transform) in a new igLightSet under a new
+ * igTransform, disables every active light's state attribute and gathers them in a new
+ * igLightStateSet, and makes a new root igAttrSet holding the lighting state, the transform, the
+ * transforms of type-1 lights (a borrowed light, flag 4, is re-placed at its stage entry's pose
+ * and time base first) and the state set. With no lights it drops the root. */
+#ifdef NON_MATCHING
+void stage_lights_build_scene(LightSet *set) {
+    igRef<igTransform> transform(ig_transform_instantiate_from_pool(NULL), igTakeReference());
+    igNewRef<igLightSet> lightSet(NULL);
+    s32 i;
+
+    set->activeCount = 0;
+    for (i = 0; i < 64; i++) {
+        if (set->lights[i]) {
+            if (set->lights[i]->type == 0) {
+                func_00161B00(lightSet->_lights, set->lights[i]->attr);
+            } else if (set->lights[i]->type == 1) {
+                if (stage_light_get_transform(set->lights[i]) == NULL) {
+                    func_00161B00(lightSet->_lights, set->lights[i]->attr);
+                }
+            }
+            set->active[set->activeCount++] = set->lights[i];
+        }
+    }
+    if (set->activeCount) {
+        set->stateSet.instantiate(NULL);
+        for (i = 0; i < set->activeCount; i++) {
+            set->active[i]->state->setEnabled(false);
+            func_00161B00(set->stateSet->_lightEnables, set->active[i]->state);
+        }
+        set->root.instantiate(NULL);
+        func_00161B00(set->root->_attributes, set->lighting);
+        transform->appendChild(lightSet);
+        set->root->appendChild(transform);
+        for (i = 0; i < set->activeCount; i++) {
+            if ((set->active[i]->flags & 4) && set->active[i]->type == 1) {
+                if (stage_light_get_transform(set->active[i])) {
+                    /* A borrowed light: its transform follows its stage entry. */
+                    StageEntry *entry = g_stage->entries[set->active[i]->tag];
+                    igTransform *group = (igTransform *)set->active[i]->group._ptr;
+                    if (entry) {
+                        igTimeTransform *time;
+                        group->vfunc74();
+                        group->applyMatrix(&entry->pose.m);
+                        time = (igTimeTransform *)set->active[i]->time._ptr;
+                        time->setBiasLong(entry->track->timeBase);
+                        set->root->appendChild(time);
+                    }
+                }
+            } else if (set->active[i]->type == 1) {
+                set->root->appendChild((igNode *)stage_light_get_transform(set->active[i])._ptr);
+            }
+        }
+        set->root->appendChild(set->stateSet);
+    } else {
+        set->root = (igAttrSet *)NULL;
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3239B0", stage_lights_build_scene);
+#endif
 
 /* Returns a counted reference to the light's transform (0x2C). */
 igRef<igObject> stage_light_get_transform(Light *light) {
@@ -812,7 +872,7 @@ igRef<igObject> stage_light_get_transform(Light *light) {
 
 /* Drops the set's root node and light state set (0x204, 0x20C). */
 void stage_lights_release_root(LightSet *set) {
-    set->root = (igNode *)NULL;
+    set->root = (igAttrSet *)NULL;
     set->stateSet = (igLightStateSet *)NULL;
 }
 

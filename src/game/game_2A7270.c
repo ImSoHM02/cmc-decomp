@@ -11,6 +11,7 @@
 #include "alchemy/igCommonTraversal.h"
 #include "alchemy/igDisplayListAttr.h"
 #include "alchemy/igNonRefCountedAttrList.h"
+#include "game/light.h"
 #include <math.h>
 
 /* The start of the game code, built on Alchemy's application framework: the window, the
@@ -1015,8 +1016,10 @@ extern "C" void scene_light_fade(u8 bit, u16 time) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_light_fade);
 #endif
 
-/* True while bit 16 of the scene's flags at 0x185D8 is clear. */
-extern "C" bool func_002A9B80(void) {
+/* True when no light colour animation runs: bit 16 of the light set's flags (0x185D8), which
+ * light_set_color and light_set_colors set when they start one and scene_lights_update clears once
+ * no animation is left on the set. */
+extern "C" bool scene_lights_anim_done(void) {
     return !(g_scene->lights.flags & 0x10000);
 }
 
@@ -1039,7 +1042,7 @@ void layer2d_update(void *p);
 }
 
 /* The per-frame updates of the systems that exist, then clears the low byte of fadeFlags when it
- * has bits other than 0x20, flags bit 16 is clear (func_002A9B80) and unk185BF is 0. */
+ * has bits other than 0x20, flags bit 16 is clear (scene_lights_anim_done) and unk185BF is 0. */
 extern "C" void game_systems_update(void) {
     if (g_anim2d != NULL) {
         anim2d_mgr_update(g_anim2d);
@@ -1093,7 +1096,6 @@ typedef struct UnkListNode2A {
 } UnkListNode2A;
 
 extern "C" {
-extern void *g_light_set;
 void func_00207860(igCommonTraversal *traversal, const igMatrix44f *viewMat);
 igNode *stage_lights_attach_node(void *set, void *child);
 s32 stage_lights_detach_node(void *set, void *child);

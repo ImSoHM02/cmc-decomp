@@ -131,7 +131,7 @@ igVec4f *func_002B12D0(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 void anim_set_elapsed_at(u8 *value, s32 elapsed);
 s32 xform_rot_is_animating(XformRotView *obj);
 s32 file_entry_size(u16 table, u16 index);
-s32 func_002B1770(s32 slot);
+s32 file_load_slot_size(s32 slot);
 u16 func_002B1790(s32 slot);
 u16 func_002B17B0(s32 slot);
 void *file_load_take(s32 slot);
@@ -711,7 +711,7 @@ s32 file_unpacked_size(u16 table, u16 index) {
 }
 
 /* A load slot's size, without file_load_size's handle check. */
-s32 func_002B1770(s32 slot) {
+s32 file_load_slot_size(s32 slot) {
     return g_file_loader.slots[slot].size;
 }
 
@@ -746,7 +746,7 @@ extern char D_00440C80[]; /* "error sceCdRead:%d\n" */
 s32 sceCdRead(u32 lsn, u32 sectors, void *buf, void *mode);
 s32 sceCdSync(s32 mode);
 s32 sceCdGetError(void);
-void func_0014F610(void *block);
+void ig_free_block(void *block);
 u8 *file_decompress(u8 *dest, u8 *src);
 }
 extern "C" s32 file_loads_update(void) {
@@ -801,7 +801,7 @@ extern "C" s32 file_loads_update(void) {
                 u8 *end = file_decompress((u8 *)slot->data, (u8 *)slot->unk08);
 
                 if (slot->unk08 != 0) {
-                    func_0014F610((void *)slot->unk08);
+                    ig_free_block((void *)slot->unk08);
                 }
                 slot->size = end - (u8 *)slot->data;
             }

@@ -104,6 +104,10 @@ void card_reset(void);
 void card_save_reset(void);
 s64 card_save_time(void);
 
+/* Runs one step of the memory card command queue (game_3D3290); game_frame passes the clock in whole
+ * units, which it does not read. */
+void card_update(s32 unused);
+
 #ifdef __cplusplus
 }
 #endif

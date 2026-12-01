@@ -22,12 +22,12 @@ s32 script_op_nop_4410D0_66(void); s32 script_op_nop_4410D0_67(void); s32 script
 s32 script_op_nop_4410D0_70(void); s32 script_op_nop_4410D0_71(void); s32 script_op_nop_4410D0_72(void); s32 script_op_nop_4410D0_73(void);
 s32 script_op_4410D0_74(void); s32 script_op_nop_4410D0_75(void); s32 script_op_jump_on_survivor(void); s32 script_op_nop_4410D0_77(void);
 s32 script_op_jump_on_player(void); s32 script_op_nop_4410D0_79(void); s32 script_op_nop_4410D0_80(void); s32 script_op_jump_if_selected_index(void);
-s32 script_op_nop_4410D0_82(void); s32 script_op_nop_4410D0_83(void); s32 script_op_nop_4410D0_84(void); s32 script_op_4410D0_85(void);
+s32 script_op_nop_4410D0_82(void); s32 script_op_nop_4410D0_83(void); s32 script_op_nop_4410D0_84(void); s32 script_op_points_add_from_actors(void);
 s32 script_op_jump_if_move_pattern(void); s32 script_op_nop_4410D0_87(void); s32 script_op_nop_4410D0_88(void); s32 script_op_nop_4410D0_89(void);
 s32 script_op_nop_4410D0_90(void); s32 script_op_nop_4410D0_91(void); s32 script_op_nop_4410D0_92(void); s32 script_op_nop_4410D0_93(void);
 s32 script_op_4410D0_94(void); s32 script_op_attack_settle(void); s32 script_op_nop_4410D0_96(void); s32 script_op_attack_set_actor(void);
 s32 script_op_nop_4410D0_98(void); s32 script_op_nop_4410D0_99(void); s32 script_op_nop_4410D0_100(void); s32 script_op_nop_4410D0_101(void);
-s32 script_op_4410D0_102(void); s32 script_op_4410D0_103(void); s32 script_op_4410D0_104(void); s32 script_op_jump_on_attack_flag(void);
+s32 script_op_jump_on_attack_side(void); s32 script_op_4410D0_103(void); s32 script_op_4410D0_104(void); s32 script_op_jump_on_attack_flag(void);
 s32 script_op_attack_copy_pose(void); s32 script_op_nop_4410D0_107(void); s32 script_op_nop_4410D0_108(void); s32 script_op_nop_4410D0_109(void);
 s32 script_op_attack_recalc(void); s32 script_op_nop_4410D0_111(void); s32 script_op_nop_4410D0_112(void); s32 script_op_nop_4410D0_113(void);
 
@@ -334,10 +334,10 @@ s32 script_op_nop_4410D0_84(void) {
     return 1;
 }
 
-/* Adds each live actor's card value (g_card_data[id] + 0x0C) of the current player to the player's
- * 0x8C8 counter, stopping at its limit 0x8CA; returns 1. */
+/* Adds the card value g_card_data[id].unk0C of each live actor the current player owns (skipping
+ * those with info bit 3 at 0x10) to that player's points, stopping at pointsBound; returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_4410D0_85(void) {
+s32 script_op_points_add_from_actors(void) {
     if (g_battle_state.vars.side < 2) {
         Actor *actor = g_board_actors;
         BattlePlayer *player = &g_battle_state.players[g_battle_state.vars.side];
@@ -364,7 +364,7 @@ s32 script_op_4410D0_85(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_4410D0_85);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E1850", script_op_points_add_from_actors);
 #endif
 
 /* Jumps by op[0..1] when the current actor's move pattern (movePattern, byte 0x152) is op[2];
@@ -502,8 +502,9 @@ s32 script_op_nop_4410D0_101(void) {
     return 1;
 }
 
-/* Jumps through the table after the opcode by the attack flags' side bits (3-4). */
-s32 script_op_4410D0_102(void) {
+/* Jumps through the 16-bit offset table at position 2 by the attack flags' side bits (3-4), the side
+ * of the target the attacker attacks from as battle_attack_side found it. */
+s32 script_op_jump_on_attack_side(void) {
     return script_jump_table(g_attack.flags.side, 2);
 }
 

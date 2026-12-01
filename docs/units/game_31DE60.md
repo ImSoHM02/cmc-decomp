@@ -148,7 +148,7 @@ Called from 1 function in other units (game_2B7750). Calls [`unit_wave_init`](#u
 
 Draws a wave unit (draw type 1) as a triangle strip of width + 1 columns, each moved by amplitude * sin(phase + i * span / (n - 1)) (block 0x08, 0x0C, 0x04): two temporary arrays of positions and texture coordinates go to the scene vertices with the unit colours (vtx_write_textured_points_2d), then a strip command is appended to the list of the unit layer. Asm only (hard-functions row).
 
-Called by [`scene_draw_object_lists`](#scene_draw_object_lists). Calls [`scene_list_append`](#scene_list_append); in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), [`vtx_write_textured_points_2d`](game_312140.md#vtx_write_textured_points_2d).
+Called by [`scene_draw_object_lists`](#scene_draw_object_lists). Calls [`scene_list_append`](#scene_list_append); in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), [`vtx_write_textured_points_2d`](game_312140.md#vtx_write_textured_points_2d).
 
 ### `unit_wave_init`
 
@@ -502,7 +502,7 @@ Called by [`__ct__5SceneFv`](#__ct__5scenefv). Called from 2 functions in other 
 
 Draws the 64 object lists in order (units batched through layer2d_draw_units) and empties them.
 
-Called from 1 function in other units (game_2A7270). Calls [`layer2d_draw_units`](#layer2d_draw_units), [`layer2d_draw_wave_unit`](#layer2d_draw_wave_unit); in other units `func_0014F610` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed), [`image2d_draw`](game_33D360.md#image2d_draw), [`anim2d_draw`](game_373860.md#anim2d_draw).
+Called from 1 function in other units (game_2A7270). Calls [`layer2d_draw_units`](#layer2d_draw_units), [`layer2d_draw_wave_unit`](#layer2d_draw_wave_unit); in other units `ig_free_block` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed), [`image2d_draw`](game_33D360.md#image2d_draw), [`anim2d_draw`](game_373860.md#anim2d_draw).
 
 ### `scene_load_matrices`
 

@@ -10211,3 +10211,50 @@ Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_n
   as fine in soft-triage). The prototype in the unit now has its four parameters.
 - game_frame (game_2B2C00): read, not drafted; the calls pass arguments their callees' drafts do not take
   (actors_update, card_update) and several callees have no header prototype. Row written.
+
+## cdraft38
+- game_frame (game_2B2C00): under the cdraft37 ruling, `actors_update(Actor *unused)` and `card_update(s32 unused)`
+  (card_update still exact; the full build stays byte-identical), and header prototypes for the other callees
+  (pad.h, board.h, light.h, sound.h, script.h, scriptthreads.h, filequeue.h, fileload.h, scene.h). The draft
+  (292 diff, 307 vs 281) stays out: 2.3 inlines `anim_update_in_range`, defined earlier in the unit, where the game
+  calls it, so trycheck gives WARN and HIT. Also the clamp compare and a scheduling swap that points at the frame
+  clock being ScriptOptions members. `g_light_set` stays undeclared in light.h (game_32E630 types it `Light **`).
+- script_op_attack_pair_place (game_37E970): guarded draft, 254 diff (283 vs 285). `s32 id` from the card info
+  and one `f32 size` for the three axes fixed the registers and the stores; left are the frame order (`copy` below
+  the position arrays in the game), z converted first, and two `li a0` repeats (difference 19). equiv NOTE,
+  behav SOFT (stack only).
+- cam_anim_base_matrix (game_3654B0): guarded draft, 193 diff (296 vs 283). Scalar locals for the entry's position
+  and angles (f20-f27), `m` declared after the lookup, `entries` read once, the 0.5 loaded from D_004171A0.
+  Left: the six wrap loops, which the game enters by a jump to the bottom test (the shape of
+  xform_turn_to_angles_wrapped); `for (;;)` with a top `break` was further off. equiv NOTE, behav SOFT.
+- `acos` added to include/math.h.
+- Not reached: stage_lights_build_scene, ai_decide_queued_order (both about 300 lines, many callee prototypes).
+
+## typename20
+
+- `g_light_set` is `LightSet *`, declared once in game/light.h (`extern "C"`); the users that indexed it as
+  `Light **` read `g_light_set->lights[i]`, game_objects_create keeps a `LightSet *` local. Byte-identical,
+  no score moved.
+- Row `func_00332D20` -> `clip_get_skeleton` (applied at the merge).
+- image_cut_rects stores a piece at (x, y), w by h, as RectF 0x0 = y + h, 0x4 = y, 0x8 = x + w, 0xC = x,
+  so RectF's names stand; image2d_get_corners pairs left with bottom (handbook 15). Image2D 0x40/0x42 are
+  `width`/`height`; `UnkRectRef33D` folded into `Image2DRect`. Deleting its typedef ended
+  image2d_rect_setup's hold one function later (copy emitted first); moving the braced block of the
+  `image2d_rect_draw` prototypes to just after setup restored the order (toolchain 5.6).
+- Not done: the UnkPlacement family (UnkFloat12 is the layout of actor.h's `Transform`; see the hand-off) and
+  the frame clock globals (`g_frame_time` is g_script_options + 0x2C, `D_00493380` + 0x10; about 15 units
+  reference them by their own symbols).
+
+## cdraft39
+- stage_lights_build_scene (game_3239B0): guarded draft, 253 diff (284 vs 286), equiv NOTE, behav OK. Header
+  prototype `void stage_lights_build_scene(LightSet *set)` in light.h (the unit's two `s32 (void)` copies
+  removed); LightSet::root is `igRef<igAttrSet>` (its only maker is `instantiateFromPool__9igAttrSet`).
+  `stage_light_get_transform(light) == NULL` gives the game's 0/1 test kept across the temporary's release
+  (`!` gives a pointer test). Left: two alignment pads the game has (a dead copy of `li v1,1` and a `nop`),
+  the `set`/bool register swap, `sll s0,zero,2` for the second loop's offset, argument-first order at the
+  `appendChild` calls with an `igRef` argument. `func_00161B00` and `ig_transform_instantiate_from_pool`
+  are declared in the unit (no header prototype yet).
+- ai_decide_queued_order (game_3BC880): stays assembly; best draft 225 diff (284 vs 286) but equiv_check WARN
+  (the 0xFF compare of the signed cell byte is re-extended). Header prototype now
+  `s32 (BattleAI *ai, u8 side, s32 prev)`; AIMove 0x06 is a `score`/`kind` union.
+- Not reached: game_frame's inlining question, cam_anim_base_matrix, script_op_attack_pair_place.

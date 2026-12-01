@@ -427,7 +427,7 @@ extern "C" igMetaEnum* func_00130B50();
 extern "C" int D_003F0420;
 extern "C" int D_00470B40;
 extern "C" void* operator_new(size_t size);
-extern "C" void func_0014F610(void* block);
+extern "C" void ig_free_block(void* block);
 extern "C" void* ig_realloc(void* block, size_t size);
 extern "C" void func_0014CB20(igMetaField* field, int value);
 
@@ -11437,7 +11437,7 @@ extern "C" void func_00135FF0(igArkCore* core) {
         void* block = core->_unknown44->getRawMemory();
         if (block) {
             core->_unknown44->init(NULL, 0, false);
-            func_0014F610(block);
+            ig_free_block(block);
         }
         core->_unknown40->setTemporaryMemoryPool(NULL);
         igRef<igObject>::release(core->_unknown44);
@@ -11505,15 +11505,15 @@ extern "C" void func_0014F3E0(void* block);
 /* Frees a meta object with its child, instance and field lists (ig_meta_object_set_name clears its name). */
 extern "C" void func_00136800(igMetaObject* meta) {
     if (meta->_children) {
-        func_0014F610(meta->_children->_data);
+        ig_free_block(meta->_children->_data);
         func_0014F3E0(meta->_children);
     }
     if (meta->_instances) {
-        func_0014F610(meta->_instances->_data);
+        ig_free_block(meta->_instances->_data);
         func_0014F3E0(meta->_instances);
     }
     ig_meta_object_set_name(meta, NULL);
-    func_0014F610(meta->_metaFields->_data);
+    ig_free_block(meta->_metaFields->_data);
     func_0014F3E0(meta->_metaFields);
     func_0014F3E0(meta);
 }
@@ -11641,7 +11641,7 @@ extern "C" void func_00136910(igArkCore* core) {
         D_00470A60 = pool;
     }
     func_0014D0F0((UnkStringPool*)D_00470A60, 1);
-    func_0014F610(metas);
+    ig_free_block(metas);
     core->_unknown14 = false;
     if (D_00470AC8) {
         D_00470AC8->vfuncA8();
@@ -13359,7 +13359,7 @@ extern "C" int func_0013BD80(igDirectory* dir, igObject* object, const char* nam
             igMetaObject* (*proxy)() = object->getMeta()->_writeProxy;
             if (proxy) {
                 dir->_concreteState = false;
-                object->vfunc48(proxy());
+                object->convertToWriteProxy(proxy());
             }
         }
     }
@@ -13446,7 +13446,7 @@ extern "C" void func_0013C390(igDirectory* dir) {
         if (entry && ig_object_is_of_type(entry, igObjectDirEntry::_Meta)) {
             igMetaObject* meta = entry->_typeMeta;
             if (meta && meta->_abstractProxy) {
-                ((igObject*)entry->_ref)->vfunc4C(meta);
+                ((igObject*)entry->_ref)->convertFromAbstractProxy(meta);
             }
         }
     }
@@ -15771,7 +15771,7 @@ extern "C" void func_00146060(const char* path) {
         igStringRef* ref = *func_00145DC0();
         if (ref) {
             ref->~igStringRef();
-            func_0014F610(ref);
+            ig_free_block(ref);
         }
     } else {
         **func_00145DC0() = path;
@@ -17688,7 +17688,7 @@ extern "C" void* func_0014D240(size_t size) {
 
 /* Frees a block to the pool that owns it. */
 extern "C" void func_0014D250(void* block) {
-    func_0014F610(block);
+    ig_free_block(block);
 }
 
 /* Sets the number of locations the table reserves when it is set up. */
@@ -18616,12 +18616,12 @@ extern "C" void* func_0014F570(void* block, size_t size, unsigned short alignmen
 }
 
 /* Reallocates a block (ig_realloc). */
-extern "C" void* func_0014F600(void* block, size_t size) {
+extern "C" void* ig_realloc_block(void* block, size_t size) {
     return ig_realloc(block, size);
 }
 
 /* Frees a block to the pool that owns it; NULL and blocks no pool owns are ignored. */
-extern "C" void func_0014F610(void* block) {
+extern "C" void ig_free_block(void* block) {
     if (block) {
         igMemoryPool* pool = func_00152580(block);
         if (pool) {
@@ -18630,9 +18630,9 @@ extern "C" void func_0014F610(void* block) {
     }
 }
 
-/* Frees a block (func_0014F610). */
+/* Frees a block (ig_free_block). */
 extern "C" void func_0014F660(void* block) {
-    func_0014F610(block);
+    ig_free_block(block);
 }
 
 /* Returns the size of a block, asked of the pool that owns it (slot 0x13C). */
@@ -18659,12 +18659,12 @@ extern "C" char* func_0014F730(const char* string) {
     return copy;
 }
 
-/* Frees a block (func_0014F610). */
+/* Frees a block (ig_free_block). */
 extern "C" void ig_free(void* block) {
-    func_0014F610(block);
+    ig_free_block(block);
 }
 
-/* Frees a block to the pool that owns it, without the NULL checks of func_0014F610. */
+/* Frees a block to the pool that owns it, without the NULL checks of ig_free_block. */
 extern "C" void func_0014F790(void* block) {
     func_0014F6B0(block)->freeBlock(block);
 }
@@ -19252,15 +19252,13 @@ extern "C" void func_00151C10(const char* name, void** buffer, int* size) {
     }
 }
 
-extern "C" int func_00161DD0(igObjectList* list, igObject* item, int start);
-
-/* Unregisters a memory file: removes the entry of that name from D_00470A88 (func_00161DD0),
+/* Unregisters a memory file: removes the entry of that name from D_00470A88 (removeAll),
    releasing it. */
 extern "C" void func_00151C80(const char* name) {
     if (D_00470A88) {
         igObject* entry = func_00161F90(D_00470A88, igNamedObject_k_name, name);
         if (entry) {
-            func_00161DD0(D_00470A88, entry, 0);
+            D_00470A88->removeAll(entry, 0);
         }
     }
 }
@@ -20609,7 +20607,7 @@ void igNamedPoolTable::releasePool(int index) {
                         owner = func_00152580(block);
                         if (owner != NULL) {
                             igRef<igObject>::release(owner);
-                            func_0014F610(block);
+                            ig_free_block(block);
                         }
                     }
                 } else if (record->_flags88 & 2) {
@@ -21680,7 +21678,7 @@ void igMemoryRefMetaField::constructField(igObject* object) {
 void igMemoryRefMetaField::destructField(igObject* object) {
     if (_destruct) {
         func_0015B0B0(this, object);
-        func_0014F610(*(void**)((char*)object + _offset));
+        ig_free_block(*(void**)((char*)object + _offset));
         *(void**)((char*)object + _offset) = NULL;
     }
 }
@@ -23108,11 +23106,11 @@ void igObject::clean() {
 
 /* Empty hook given the write proxy's meta object when an object with one is added to an IGB
    file. */
-void igObject::vfunc48(igMetaObject* meta) {
+void igObject::convertToWriteProxy(igMetaObject* meta) {
 }
 
 /* Empty hook given the type meta object after a read, when that meta has an abstract proxy. */
-void igObject::vfunc4C(igMetaObject* meta) {
+void igObject::convertFromAbstractProxy(igMetaObject* meta) {
 }
 
 extern "C" void func_0015F6C0(igObject* object);
@@ -23168,7 +23166,7 @@ extern "C" void func_0015F060(igObject* object, igMetaObject* meta) {
 extern "C" void func_0015F110(void* ref, igMetaObject* meta) {
     igObject* object = (igObject*)ref;
     if (meta && meta->_abstractProxy) {
-        object->vfunc4C(meta);
+        object->convertFromAbstractProxy(meta);
     }
     object->allocateFields(0);
     object->resetFields(false);
@@ -23246,7 +23244,7 @@ void* igObject::operator new(size_t size, int extra) {
 }
 
 void igObject::operator delete(void* object) {
-    func_0014F610(object);
+    ig_free_block(object);
 }
 
 /* igObject's instance function: makes an igObject in pool, with its run-time size once the class
@@ -24007,11 +24005,11 @@ extern "C" void func_00161BB0(igObjectList* list, int count) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00161CD0);
 
 /* Removes every occurrence of item at or after start, releasing each; returns the count. */
-extern "C" int func_00161DD0(igObjectList* list, igObject* item, int start) {
+int igObjectList::removeAll(igObject* item, int start) {
     int count = 0;
     int index;
-    for (index = list->find(item, start); index >= 0; index = list->find(item, index)) {
-        list->removeAt(index);
+    for (index = find(item, start); index >= 0; index = find(item, index)) {
+        removeAt(index);
         count++;
     }
     return count;
@@ -24895,7 +24893,7 @@ struct igQueueThreadArgs {
 extern "C" int func_00164A40(igQueueThreadArgs* args) {
     igQueue* queue = args->queue;
     igResult (*handler)(void* item) = args->handler;
-    func_0014F610(args);
+    ig_free_block(args);
     void* item;
     queue->remove(&item, true);
     while (handler(item) == D_0042B270) {
@@ -25168,7 +25166,7 @@ igStringRef igRefMetaField::vfuncE0(void* value, int count, int arg, const char*
         }
     }
     igStringRef result(buffer);
-    func_0014F610(buffer);
+    ig_free_block(buffer);
     return result;
 }
 
@@ -26851,7 +26849,7 @@ extern "C" void func_0016B3C0(igStringObj* string, char separator, igStringRefLi
             igStringRef piece(p);
             func_0013ADA0(list, &piece);
         }
-        func_0014F610(copy);
+        ig_free_block(copy);
     }
 }
 
@@ -26878,7 +26876,7 @@ extern "C" void func_0016B5C0(igStringObj* string) {
             p++;
         }
         func_0016ACE0(string, p);
-        func_0014F610(copy);
+        ig_free_block(copy);
     }
 }
 
@@ -26896,7 +26894,7 @@ extern "C" UnkStringPoolTable* func_0016B680(UnkStringPoolTable* table, UnkStrin
 /* The table's deleting destructor. */
 extern "C" UnkStringPoolTable* func_0016B6E0(UnkStringPoolTable* table, short flags) {
     if (table) {
-        func_0014F610(table->_slots);
+        ig_free_block(table->_slots);
         if (flags > 0) {
             func_0016BD00(table);
         }
@@ -27149,7 +27147,7 @@ extern "C" void func_0016BF50(igBufferNode* node) {
 
 /* Frees the node's block (the destructor's first step). */
 extern "C" void func_0016BFD0(igBufferNode* node) {
-    func_0014F610(node->_buffer);
+    ig_free_block(node->_buffer);
 }
 
 /* Takes size bytes from the node's free list (first fit); notes the largest free block in
@@ -27860,7 +27858,7 @@ igResult igThread::vfuncC4(Priority priority) {
 
 void igThreadManager::addThread(igThread* thread) {
     thread->_refCount++;
-    _sema->vfunc84();
+    _sema->waitWithoutStoppingPoint();
     igNonRefCountedThreadList* list = _threadList;
     int index = list->getCount();
     if (index < list->getCapacity()) {
@@ -27874,7 +27872,7 @@ void igThreadManager::addThread(igThread* thread) {
 
 /* Removes a thread from the manager's list, under the semaphore. */
 void igThreadManager::removeThread(igThread* thread) {
-    _sema->vfunc84();
+    _sema->waitWithoutStoppingPoint();
     int index = _threadList->find(thread);
     if (index >= 0) {
         func_0013AA20(_threadList, index);
@@ -33453,8 +33451,8 @@ void igPsx2Media::allocateFields(int arg) {
 void igPsx2Media::deallocateFields() {
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
     if (pool != NULL) {
-        func_0014F610(pool->_handles);
-        func_0014F610(pool->_free);
+        ig_free_block(pool->_handles);
+        ig_free_block(pool->_free);
         ig_free(pool);
     }
     _handlePool = NULL;
@@ -33512,7 +33510,7 @@ int igPsx2Media::allocHandle() {
     _sema->wait(true);
     igPsx2MediaHandlePool* pool = (igPsx2MediaHandlePool*)_handlePool;
     if (pool->_freeCount == 0) {
-        pool->_handles = (igPsx2MediaHandle*)func_0014F600(pool->_handles, (pool->_capacity + 4) * sizeof(igPsx2MediaHandle));
+        pool->_handles = (igPsx2MediaHandle*)ig_realloc_block(pool->_handles, (pool->_capacity + 4) * sizeof(igPsx2MediaHandle));
         memset(pool->get(pool->_capacity), 0, 4 * sizeof(igPsx2MediaHandle));
         if (pool->_freeCapacity < 4) {
             pool->_free = (unsigned short*)ig_realloc(pool->_free, 4 * sizeof(unsigned short));
@@ -33916,7 +33914,7 @@ igResult igPsx2Semaphore::wait(bool block) {
 }
 
 /* Waits on the semaphore (WaitSema) without the thread bookkeeping of slot 0x7C. */
-igResult igPsx2Semaphore::vfunc84() {
+igResult igPsx2Semaphore::waitWithoutStoppingPoint() {
     if (_semaID == -1) {
         return D_0042B278;
     }

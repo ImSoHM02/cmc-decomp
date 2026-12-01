@@ -79,7 +79,7 @@ Listed in `g_script_ops`.
 
 Two-step opcode (step D_0048FD90): loads message file op[3..2] of group op[1] and gives it to the message table as page op[0] & 0x7F. A file number with bit 15 set is relative to g_script_file_id. Skipped when bit 5 of D_00493371 is set.
 
-Listed in `jtbl_00416200`. Calls in other units `func_0014F610` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`msg_group_load`](game_30A050.md#msg_group_load).
+Listed in `jtbl_00416200`. Calls in other units `ig_free_block` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`msg_group_load`](game_30A050.md#msg_group_load).
 
 ### `script_op_msg_show`
 
@@ -463,9 +463,9 @@ Listed in `jtbl_004162C0`.
 
 `0x2FBC70`, 144 bytes, C.
 
-When option byte 1 bit 6 is set, starts scene_light_fade(1, 60) and returns 0x80 until func_002A9B80() reports it done; otherwise returns 1 at once.
+When option byte 1 bit 6 is set, starts scene_light_fade(1, 60) and returns 0x80 until scene_lights_anim_done() reports it done; otherwise returns 1 at once.
 
-Listed in `jtbl_004162C0`. Calls in other units [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`func_002A9B80`](game_2A7270.md#func_002a9b80).
+Listed in `jtbl_004162C0`. Calls in other units [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`scene_lights_anim_done`](game_2A7270.md#scene_lights_anim_done).
 
 ### `script_op_scene`
 
@@ -485,9 +485,9 @@ Listed in `jtbl_004162D0`. Calls in other units [`scene_light_fade`](game_2A7270
 
 `0x2FBD90`, 48 bytes, C.
 
-Waits for the scene fade: returns 0x80 until func_002A9B80() reports it done, then 1.
+Waits for the scene fade: returns 0x80 until scene_lights_anim_done() reports it done, then 1.
 
-Listed in `jtbl_004162D0`. Calls in other units [`func_002A9B80`](game_2A7270.md#func_002a9b80).
+Listed in `jtbl_004162D0`. Calls in other units [`scene_lights_anim_done`](game_2A7270.md#scene_lights_anim_done).
 
 ### `script_op_scene_light_color`
 
@@ -547,6 +547,7 @@ Other sections that name its functions (most functions first):
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 14 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 12 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 3 functions
+- [9.2 Screen lights and fades](../game-engine.md#92-screen-lights-and-fades): 1 function
 - [12. Sound and movies](../game-engine.md#12-sound-and-movies): 1 function
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

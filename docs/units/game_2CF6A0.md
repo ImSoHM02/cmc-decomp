@@ -121,7 +121,7 @@ Listed in `jtbl_004155F0`.
 
 A stepped opcode (g_script_data.step) that loads a clip file into clip slot op[1] (0x108) of actor op[0]: it requests file kind op[2], id op[1] + 5 * D_0048FF80[actor].id (file_load_start), waits for it (file_load_done) and feeds its data to actor_clip_load_step until that returns below 0, then frees the data. It skips the load when file_entry_size gives at most 0x800 or the slot is already set.
 
-Listed in `jtbl_004155F0`. Calls in other units `func_0014F610` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`actor_clip_load_step`](game_3239B0.md#actor_clip_load_step) and 1 more.
+Listed in `jtbl_004155F0`. Calls in other units `ig_free_block` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`actor_clip_load_step`](game_3239B0.md#actor_clip_load_step) and 1 more.
 
 ### `script_op_actor_clip_release`
 

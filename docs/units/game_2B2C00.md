@@ -206,7 +206,7 @@ Called from 1 function in other units (game_373860). Calls [`anim_start`](#anim_
 
 Frees the strip's points (stopping their move first) and drops its two references; clears flag bits 2 and 5.
 
-Called by [`camera_node_set_points`](#camera_node_set_points). Called from 1 function in other units (game_2AFC10). Calls [`anim_stop_in_range`](#anim_stop_in_range); in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy).
+Called by [`camera_node_set_points`](#camera_node_set_points). Called from 1 function in other units (game_2AFC10). Calls [`anim_stop_in_range`](#anim_stop_in_range); in other units `ig_free_block` (Alchemy), `ig_object_release` (Alchemy).
 
 ### `camera_node_write_points`
 
@@ -268,7 +268,7 @@ Draws a border along the polygon of the camera node's points when flags 4 and 0x
 
 - each edge's two corners are where the moved edge meets its neighbours' (line2d_intersect), and the four points go to the vertex array at 0x178 in colour 0x188 at depth 318 (vtx_write_points_2d), drawn as a two-primitive strip with depth test 7.
 
-Called by [`camera_node_draw_points`](#camera_node_draw_points). Called from 1 function in other units (game_2A7270). Calls [`func_002B7700`](#func_002b7700); in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B5B10` (Alchemy), [`line2d_intersect`](game_2B7750.md#line2d_intersect) and 3 more.
+Called by [`camera_node_draw_points`](#camera_node_draw_points). Called from 1 function in other units (game_2A7270). Calls [`func_002B7700`](#func_002b7700); in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B5B10` (Alchemy), [`line2d_intersect`](game_2B7750.md#line2d_intersect) and 3 more.
 
 ### `camera_node_get_shake`
 

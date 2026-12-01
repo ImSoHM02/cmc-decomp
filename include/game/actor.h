@@ -425,6 +425,8 @@ s32 actor_request_cancel(StageEntry *entry);
 void actor_mask_cells(s64 *set, u8 *range, s32 on);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 void actor_play_next_clip_object(Actor *actor);
+/* The per-frame actor update (game_32B1C0); game_frame passes g_board_actors, which it does not read. */
+void actors_update(Actor *unused);
 
 #ifdef __cplusplus
 }

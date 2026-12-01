@@ -9,6 +9,7 @@
 #include <string.h>
 #include "game/script.h"
 #include "game/stage.h"
+#include "game/light.h"
 #include "game/actor.h"
 #include <math.h>
 #include "game/board.h"
@@ -55,15 +56,12 @@ extern "C" s32 script_op_nop_415410_13(void) {
 
 extern "C" {
 /* The board cell the script works on (x, y). */
-/* The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per
- * value of the board's lightIndex. */
-extern void **g_light_set;
 void stage_light_set_direction(void *light, f32 x, f32 y, f32 z);
 }
 
 /* Script opcode: points the board's light along the operand's three s16 (x, y, z), normalised. */
 extern "C" s32 script_op_light_direction(void) {
-    void *light = g_light_set[g_board->lightIndex];
+    void *light = g_light_set->lights[g_board->lightIndex];
     u8 *p = g_script_data.code + g_script_data.pos;
     f32 x = (s16)(p[1] << 8 | p[0]);
     f32 y = (s16)(p[3] << 8 | p[2]);
@@ -999,12 +997,12 @@ extern "C" s32 script_op_special_id_assign(void) {
 
 #ifdef NON_MATCHING
 extern "C" s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
-extern "C" s32 func_003186D0(void);
+extern "C" s32 stage_node_clear_bound(void);
 extern "C" s32 entry_copy_node_matrix(StageEntry *entry, s32 pair);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0]) follows the actor
  * op[1] (its entry number, op[2] in the high half) with the follower op[3] picks, then
- * node_visit_tree runs func_003186D0 over its list (0xB4, else 0xC0). */
+ * node_visit_tree runs stage_node_clear_bound over its list (0xB4, else 0xC0). */
 extern "C" s32 script_op_entry_follow_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 slot;
@@ -1038,7 +1036,7 @@ extern "C" s32 script_op_entry_follow_actor(void) {
         } else {
             list = entry->root;
         }
-        node_visit_tree(list, NULL, (void *)func_003186D0, 0);
+        node_visit_tree(list, NULL, (void *)stage_node_clear_bound, 0);
     }
     g_script_data.pos += 4;
     return 1;
@@ -1120,7 +1118,7 @@ extern "C" s32 script_op_entry_load(void) {
                                              (u8 *)g_script_data.regs[6].w, size, &g_script_data.regs[5].w);
         if (g_script_data.regs[7].w == -1) {
             if ((void *)g_script_data.regs[6].w != NULL) {
-                func_0014F610((void *)g_script_data.regs[6].w);
+                ig_free_block((void *)g_script_data.regs[6].w);
             }
             g_script_data.pos += 5;
             return 1;
@@ -1256,7 +1254,7 @@ extern "C" s32 script_op_markers_load(void) {
     case 4:
         g_board_marker.flags |= 0x20;
         if (g_markers_file != NULL) {
-            func_0014F610(g_markers_file);
+            ig_free_block(g_markers_file);
         }
         g_script_data.pos += 1;
         return 1;

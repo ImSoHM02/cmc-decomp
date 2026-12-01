@@ -35,9 +35,10 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
 - [`game/fogset.h`](../../include/game/fogset.h): `FogSet`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 - [`game/pad.h`](../../include/game/pad.h): `PadMotor`, `Pad`, `Pads`.
@@ -49,7 +50,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_pads` | `0x486550` | (no comment yet) |
-| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_settings` | `0x492640` | (no comment yet) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
 
@@ -127,7 +127,7 @@ Listed in `jtbl_00415540`. Calls in other units [`entry_show`](game_337FF0.md#en
 
 Multi-step (unverified: no matching body yet): with op[0] bit 7 clear it creates a stage entry for board entry n = op[0] & 0x7F (file op[2..3] of group op[1], kept in the board's word array at 0x8C), waits for it, links it to the board under id 0x64 + n (board_entry_link) and shows the board, hiding again the entries that were hidden; with bit 7 set it unlinks it (board_entry_unlink) and stops it.
 
-Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`node_visit_tree`](game_312140.md#node_visit_tree), [`func_003186D0`](game_317E20.md#func_003186d0) and 7 more.
+Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`node_visit_tree`](game_312140.md#node_visit_tree), [`stage_node_clear_bound`](game_317E20.md#stage_node_clear_bound) and 7 more.
 
 ### `script_op_board_load`
 
@@ -135,7 +135,7 @@ Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), `func_
 
 Multi-step: asks the archive for a file (file_load_start), waits for it, builds the board from it (board_load), waits for the board's entry and shows the board; the marker position g_board_marker.pos is reset at the start.
 
-Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), [`func_002B1790`](game_2AFC10.md#func_002b1790), [`func_002B17B0`](game_2AFC10.md#func_002b17b0), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take) and 19 more.
+Listed in `jtbl_00415540`. Calls in other units `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), [`func_002B1790`](game_2AFC10.md#func_002b1790), [`func_002B17B0`](game_2AFC10.md#func_002b17b0), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take) and 19 more.
 
 ### `script_op_board_parts_load`
 
@@ -143,7 +143,7 @@ Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), `ig_o
 
 Loads a stage entry for each piece of a packed table (or, with op[0] zero, drops the board's list of them).
 
-Listed in `jtbl_00415540`. Calls in other units `func_0014F610` (Alchemy), [`stage_entry_create_data`](game_2AB7A0.md#stage_entry_create_data), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done) and 5 more.
+Listed in `jtbl_00415540`. Calls in other units `ig_free_block` (Alchemy), [`stage_entry_create_data`](game_2AB7A0.md#stage_entry_create_data), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done) and 5 more.
 
 ### `script_op_board_slot_track_setup`
 
@@ -167,11 +167,11 @@ Calls entry_set_flags on the stage entries of board slots op[0]..op[1].
 
 Listed in `jtbl_00415540`. Calls in other units [`entry_set_flags`](game_337FF0.md#entry_set_flags).
 
-### `script_op_415540_9`
+### `script_op_board_camera_mode_store`
 
 `0x2CCEE0`, 64 bytes, C.
 
-Sets the board byte 0x46 to op[0]; what the byte does is not known yet.
+Stores op[0] as g_board's next camera mode (0x46), which script_op_camera_mode_apply makes the current one: the board opcode's copy of script_op_camera_mode_store. Returns 1.
 
 Listed in `jtbl_00415540`.
 
@@ -197,7 +197,7 @@ Listed in `jtbl_00415540`. Calls in other units [`func_003654C0`](game_3654B0.md
 
 Fills a rectangle of board cells with one cell id, and sets flag 0x20 where the two tests say so.
 
-Listed in `jtbl_00415540`. Calls in other units [`func_00366360`](game_3654B0.md#func_00366360), [`func_003663B0`](game_3654B0.md#func_003663b0).
+Listed in `jtbl_00415540`. Calls in other units [`func_00366360`](game_3654B0.md#func_00366360), [`board_cell_is_solid`](game_3654B0.md#board_cell_is_solid).
 
 ### `script_op_nop_415540_13`
 
@@ -560,8 +560,9 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 3 functions
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
 - [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function
-- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function
+- [8. Cameras](../game-engine.md#8-cameras): 1 function
 - [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 1 function

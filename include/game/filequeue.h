@@ -44,4 +44,7 @@ typedef struct FileQueue {
                            * while it is above 0, and at most one a frame */
 } FileQueue;
 
+/* Steps g_file_queue each frame once it exists (game_3B1960). */
+extern "C" void file_queue_frame(void);
+
 #endif

@@ -33,7 +33,7 @@ u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
 void pad_select(Pads *obj, u8 value);
 void pad_vibrate(Pads *obj, u8 slot, s64 time, u8 b);
 void app_request_quit(void);
-s32 func_002A9B80(void);
+s32 scene_lights_anim_done(void);
 void actor_remove(u8 slot);
 s32 script_op_pads(void); s32 script_op_415DF0_0(void); s32 script_op_415DF0_1(void); s32 script_op_pads_set_flags(void);
 s32 script_op_vibrate(void); s32 script_op_vibrate_start(void); s32 script_op_vibrate_start_wait(void); s32 script_op_jump_if_held(void);
@@ -44,10 +44,10 @@ s32 script_op_jump_on_turn_compare(void); s32 script_op_current_from_selected(vo
 s32 script_op_4410D0_10(void); s32 script_op_4410D0_11(void); s32 script_op_nop_4410D0_12(void); s32 script_op_jump_on_target_hp(void);
 s32 script_op_actor_save_pose(void); s32 script_op_actor_restore_pose(void); s32 script_op_nop_4410D0_16(void); s32 script_op_nop_4410D0_17(void);
 s32 script_op_nop_4410D0_18(void); s32 script_op_actors_remove_all(void); s32 script_op_4410D0_20(void); s32 script_op_jump_on_actor_hp(void);
-s32 script_op_select_current(void); s32 script_op_actor_fade_remove(void); s32 script_op_4410D0_24(void); s32 script_op_4410D0_25(void);
-s32 battle_script_attack(void); s32 script_op_4410D0_27(void); s32 script_op_nop_4410D0_28(void); s32 script_op_nop_4410D0_29(void);
-s32 script_op_stall_4410D0_30(void); s32 script_op_4410D0_31(void); s32 script_op_jump_on_attack_hit(void); s32 script_op_jump_on_attack_mode(void);
-s32 script_op_4410D0_34(void); s32 script_op_4410D0_35(void); s32 script_op_nop_4410D0_36(void); s32 script_op_nop_4410D0_37(void);
+s32 script_op_select_current(void); s32 script_op_actor_fade_remove(void); s32 script_op_jump_if_attack_mode_set(void); s32 script_op_4410D0_25(void);
+s32 battle_script_attack(void); s32 script_op_attack_use_target(void); s32 script_op_nop_4410D0_28(void); s32 script_op_nop_4410D0_29(void);
+s32 script_op_stall_4410D0_30(void); s32 script_op_fade_wait_then_clear(void); s32 script_op_jump_on_attack_hit(void); s32 script_op_jump_on_attack_mode(void);
+s32 script_op_4410D0_34(void); s32 script_op_jump_if_attack_uses_target(void); s32 script_op_nop_4410D0_36(void); s32 script_op_nop_4410D0_37(void);
 s32 script_op_nop_4410D0_38(void); s32 script_op_jump_if_current_actor(void); s32 script_op_nop_4410D0_40(void); s32 script_op_nop_4410D0_41(void);
 s32 script_op_jump_if_actor_hit(void); s32 script_op_nop_4410D0_43(void); s32 script_op_nop_4410D0_44(void); s32 script_op_nop_4410D0_45(void);
 s32 script_op_nop_4410D0_46(void); s32 script_op_nop_4410D0_47(void); s32 script_op_nop_4410D0_48(void); s32 script_op_nop_4410D0_49(void);
@@ -639,7 +639,7 @@ s32 script_op_actor_fade_remove(void) {
 }
 
 /* Jumps when the attack flags' mode (bits 5-6) is non-zero. */
-s32 script_op_4410D0_24(void) {
+s32 script_op_jump_if_attack_mode_set(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 mode = g_attack.flags.mode;
 
@@ -696,7 +696,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2DF9B0", battle_script_attack);
 
 /* Sets bit 1 of the attack flags from an operand byte (which makes the opcodes use the target's
  * state); returns 1. */
-s32 script_op_4410D0_27(void) {
+s32 script_op_attack_use_target(void) {
     if (g_script_data.code[g_script_data.pos] != 0) {
         g_attack.flags.bit1 = 1;
     } else {
@@ -718,9 +718,10 @@ s32 script_op_stall_4410D0_30(void) {
     return 0x80;
 }
 
-/* Returns 0x80 until func_002A9B80 is true, then calls scene_light_fade(1, 0) and returns 0x81. */
-s32 script_op_4410D0_31(void) {
-    if (func_002A9B80()) {
+/* Waits (0x80) until no light animation runs (scene_lights_anim_done), then clears the full-screen fade
+ * light at once (scene_light_fade(1, 0): alpha 0 in no frames) and returns 0x81. */
+s32 script_op_fade_wait_then_clear(void) {
+    if (scene_lights_anim_done()) {
         scene_light_fade(1, 0);
         return 0x81;
     }
@@ -766,8 +767,9 @@ s32 script_op_4410D0_34(void) {
     return 1;
 }
 
-/* Jumps when bit 1 of the attack flags is set. */
-s32 script_op_4410D0_35(void) {
+/* Jumps by op[0..1] when bit 1 of the attack flags is set, the bit that makes the attack opcodes
+ * use the target's state (script_op_attack_use_target sets it); else steps over 2 bytes. */
+s32 script_op_jump_if_attack_uses_target(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
     if (g_attack.flags.bit1) {

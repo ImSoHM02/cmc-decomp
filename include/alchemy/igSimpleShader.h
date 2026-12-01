@@ -20,12 +20,12 @@ class igShaderProcessor;
 class igSimpleShader : public igShader2 {
 public:
     IG_DECLARE_META(igSimpleShader)
-    virtual bool vfunc8C(); /* 0x8C override; signature from igShader2 */ /* hand */
-    virtual bool vfunc90(void* arg); /* 0x90 (func_002274D0): runs _processor's 0x58 with arg, stores the result in 0x21 and returns it */ /* hand */
+    virtual bool needsConfigure(); /* 0x8C override; signature from igShader2 */ /* hand */
+    virtual bool configure(void* arg); /* 0x90 (func_002274D0): runs _processor's 0x58 with arg, stores the result in 0x21 and returns it */ /* hand */
     virtual void vfunc94(igTraversal* traversal); /* 0x94 */ /* hand */
     virtual int vfunc98(igTraversal* traversal); /* 0x98 */ /* hand: returns the processor's result */
-    virtual void vfuncA8(igShaderData* shaderData); /* 0xA8 */ /* hand */
-    virtual void vfuncAC(igShaderProcessor* processor); /* 0xAC */ /* hand */
+    virtual void setShaderData(igShaderData* shaderData); /* 0xA8 */ /* hand */
+    virtual void setProcessor(igShaderProcessor* processor); /* 0xAC */ /* hand */
     igRef<igShaderData> _shaderData; /* 0x24 igObjectRefMetaField (hand: counted reference) */
     igRef<igShaderProcessor> _processor; /* 0x28 igObjectRefMetaField (hand: counted reference) */
     igRef<igBitMask> _passMask; /* 0x2C igObjectRefMetaField (hand: counted reference) */

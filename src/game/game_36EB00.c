@@ -1087,7 +1087,7 @@ void anim2d_group_init(Anim2DGroup *buf) {
 /* Frees a group's frame array and empties it. */
 void anim2d_group_clear(Anim2DGroup *buf) {
     if (buf->frames != NULL) {
-        func_0014F610(buf->frames);
+        ig_free_block(buf->frames);
     }
     buf->length = 0.0f;
     buf->count = 0;
@@ -1325,7 +1325,7 @@ u32 anim2d_inst_array_grow(Anim2DInst ***voices, u32 *count, u32 newCount) {
     if (*voices != NULL) {
         memcpy(array, *voices, *count * sizeof(Anim2DInst *));
         if (*voices != NULL) {
-            func_0014F610(*voices);
+            ig_free_block(*voices);
         }
     }
     added = newCount - *count;
@@ -1363,7 +1363,7 @@ u32 anim2d_inst_array_free(Anim2DInst ***voices, u32 *count) {
         }
     }
     if (*voices != NULL) {
-        func_0014F610(*voices);
+        ig_free_block(*voices);
     }
     *voices = NULL;
     *count = 0;
@@ -1909,7 +1909,7 @@ u32 anim2d_key_array_grow(Anim2DKey ***keys, u32 *count, u32 newCount) {
     if (*keys != NULL) {
         memcpy(array, *keys, *count * sizeof(Anim2DKey *));
         if (*keys != NULL) {
-            func_0014F610(*keys);
+            ig_free_block(*keys);
         }
     }
     added = newCount - *count;

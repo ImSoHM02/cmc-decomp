@@ -38,7 +38,7 @@ void func_003654B0(void);
 void func_003654C0(void);
 igRef<igObject> board_make_border(void);
 s32 func_00366360(BoardCell cell);
-s32 func_003663B0(BoardCell cell);
+s32 board_cell_is_solid(BoardCell cell);
 s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y);
 s32 board_edit_overlays_rebuild(Board *board, s32 texId);
 igRef<igObject> board_tile_bit3_outlines_build(Board *board, s32 a, s32 b, f32 c);
@@ -127,8 +127,9 @@ s32 func_00366360(BoardCell cell) {
     return func_0036BF60(g_board, cell.id) != 0;
 }
 
-/* Returns 1 when the tile of `cell` is solid (board_tile_solid above 0). */
-s32 func_003663B0(BoardCell cell) {
+/* Returns 1 when the tile of `cell` is solid (board_tile_solid above 0); script_op_board_fill_cells
+ * uses it with func_00366360. */
+s32 board_cell_is_solid(BoardCell cell) {
     return board_tile_solid(g_board, cell.id) > 0;
 }
 
@@ -1063,7 +1064,108 @@ void func_0036D0E0(void) {
  * - Translation: the entry's offset at 0xB0; with a stage entry, turned by the rotation and added
  *   to the entry's position, or to the midpoint of two entries' positions when byte 0x2C1 names a
  *   second one. */
+#ifdef NON_MATCHING
+extern "C" {
+void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
+void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
+void math_angles_to_direction(igVec4f *out, igVec4f *angles);
+}
+
+/* A data float holding 0.5: the midpoint of two entries multiplies by it. */
+extern f32 D_004171A0;
+
+s32 cam_anim_base_matrix(CamNode *node, igMatrix44f *out) {
+    CamAnim *anim;
+    s32 first;
+    u8 second;
+    f32 centerX, centerY, centerZ, centerW;
+    f32 rotX, rotY, rotZ, rotW;
+    f32 pitch;
+    f32 yaw;
+    f32 roll;
+    igVec4f offset;
+
+    anim = NULL;
+    if (camera_nodes_find(g_camera_nodes, node) >= 0) {
+        anim = camera_nodes_find(g_camera_nodes, node) >= 6 ? NULL : &g_cam_anims[camera_nodes_find(g_camera_nodes, node)];
+    }
+    igMatrix44f m;
+    first = node->unk2C0.indices[0];
+    second = node->unk2C0.indices[1];
+    if (first != 0xFF) {
+        StageEntry **entries = g_stage->entries;
+        StageEntry *entry = entries[first];
+        centerX = entry->pose.t.pos.x;
+        centerY = entry->pose.t.pos.y;
+        centerZ = entry->pose.t.pos.z;
+        centerW = entry->pose.t.pos.w;
+        rotX = entry->pose.t.rot.x;
+        rotY = entry->pose.t.rot.y;
+        rotZ = entry->pose.t.rot.z;
+        rotW = entry->pose.t.rot.w;
+        if (second != 0xFF) {
+            centerX = (centerX + entries[second]->pose.t.pos.x) * D_004171A0;
+            centerY = (centerY + entries[second]->pose.t.pos.y) * D_004171A0;
+            centerZ = (centerZ + entries[second]->pose.t.pos.z) * D_004171A0;
+            centerW = (centerW + entries[second]->pose.t.pos.w) * D_004171A0;
+        }
+    }
+    pitch = anim->unkC0[0];
+    yaw = anim->unkC0[1];
+    roll = anim->unkC0[2];
+    if (first != 0xFF) {
+        igVec4f dir;
+        igVec4f angles;
+        angles.x = rotX;
+        angles.y = rotY;
+        angles.z = rotZ;
+        angles.w = rotW;
+        math_angles_to_direction(&dir, &angles);
+        if (dir.x < 0.0f) {
+            yaw += (f32)-acos(dir.z);
+        } else {
+            yaw += (f32)acos(dir.z);
+        }
+    }
+    while (pitch < -3.141592f) {
+        pitch += 6.283184f;
+    }
+    while (pitch > 3.141592f) {
+        pitch -= 6.283184f;
+    }
+    while (yaw < -3.141592f) {
+        yaw += 6.283184f;
+    }
+    while (yaw > 3.141592f) {
+        yaw -= 6.283184f;
+    }
+    while (roll < -3.141592f) {
+        roll += 6.283184f;
+    }
+    while (roll > 3.141592f) {
+        roll -= 6.283184f;
+    }
+    func_001DA4B0(&m, pitch, yaw, roll);
+    offset.x = anim->unkB0[0];
+    offset.y = anim->unkB0[1];
+    offset.z = anim->unkB0[2];
+    offset.w = anim->unkBC;
+    if (first != 0xFF) {
+        func_001DD370(&offset, &offset, &m);
+        offset.x += centerX;
+        offset.y += centerY;
+        offset.z += centerZ;
+        offset.w += centerW;
+    }
+    m.m[3][0] = offset.x;
+    m.m[3][1] = offset.y;
+    m.m[3][2] = offset.z;
+    *out = m;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_base_matrix);
+#endif
 
 #ifdef NON_MATCHING
 /* Advances `node`'s camera animation by the frame time and speed, looping (flag 1) or stopping at the end or the

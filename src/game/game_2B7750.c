@@ -378,7 +378,7 @@ s32 script_op_layer2d_load(void) {
         data = file_load_take(g_script_layer2d_load);
         layer2d_unit_create(g_layer2d, slot, key, data, flags);
         if (data != NULL) {
-            func_0014F610(data);
+            ig_free_block(data);
         }
         g_script_data.pos += 6;
         __dl__FPv(key);

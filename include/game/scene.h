@@ -147,6 +147,8 @@ void *scene_node_count(void *node, s32 *count);
 igObject *scene_shader_collect(igObject *object, struct ShaderBuffers *buffers);
 void scene_objects_create(void);
 s32 scene_objects_delete(void);
+/* Called each frame by game_frame while there is a scene (game_2A7270). */
+void game_systems_update(void);
 }
 
 #endif

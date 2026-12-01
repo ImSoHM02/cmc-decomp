@@ -2544,7 +2544,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_exchange_move);
  *   of them;
  * - 4 for each such foe nearer (the larger of |dx| and |dz| in cells) than the nearest such ally;
  * - 2 when a foe needs fewer than 3 moves plus hits to defeat it: for every live actor of the other
- *   side an ai_reach_map map of 8 rounds (a func_0014F460 block, freed with func_0014F610) gives
+ *   side an ai_reach_map map of 8 rounds (a func_0014F460 block, freed with ig_free_block) gives
  *   the moves it needs to attack the actor's cell, and battle_attack_calc_at the hits. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rate_actor_danger);
 
@@ -2585,7 +2585,7 @@ extern "C" u16 ai_enemy_attack_moves(BattleAI *ai, u8 index) {
         }
     }
     if (map != NULL) {
-        func_0014F610(map);
+        ig_free_block(map);
     }
     return best;
 }

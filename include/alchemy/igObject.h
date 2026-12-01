@@ -44,8 +44,8 @@ public:
     virtual void readObjectPostProcess(); /* 0x3C readObjectPostProcess (hand): run at the end of func_0015FD50 and func_00160060, once the object's fields are read */
     virtual void readFilePostProcess(); /* 0x40 readFilePostProcess (hand): run on each object of a read IGB file by the file's post-process (igIGBFile 0x70, func_0014BCF0, igObjectDirEntry 0x84), which the file's _readFilePostProcessedState and _autoReadFilePostProcessState gate; overrides derive state from the read fields */
     virtual void clean(); /* 0x44 clean: the one slot the *ListNoClean classes override (empty); igTDataList trims its storage to the count; run before a copy, a dump, a write and the release */
-    virtual void vfunc48(igMetaObject* meta); /* 0x48 called with a class _Meta like 0x4C (igVertexArray1_1::reconfigure on the new array and on this); no override reads it */ /* hand */
-    virtual void vfunc4C(igMetaObject* meta); /* 0x4C */ /* hand: overrides compare meta with a class _Meta; a fix-up after a read, given the meta the data was read as when that meta has an abstract proxy (func_0013C390, func_0015F110); the 1_5 classes move fields of the older class they replace (igTimeTransform, igGeometryAttr, igTransformSequence), igPsx2Image and igPsx2VertexArray1_1 convert to the GS alpha range. No name in the binary: left unnamed */
+    virtual void convertToWriteProxy(igMetaObject* meta); /* 0x48 convertToWriteProxy: puts the object in its write proxy's form before an IGB file writes it (func_0013BD80 passes the _writeProxy meta); the PS2 image and vertex arrays undo their GS alpha and channel changes; the reverse of 0x4C */ /* hand */
+    virtual void convertFromAbstractProxy(igMetaObject* meta); /* 0x4C convertFromAbstractProxy: a fix-up after a read, given the meta the data was read as when that meta has an _abstractProxy (func_0013C390, func_0015F110); the 1_5 classes move fields of the older class they replace (igTimeTransform, igGeometryAttr, igTransformSequence), igPsx2Image and igPsx2VertexArray1_1 convert to the GS alpha range */ /* hand */
     virtual igMetaObject* getMeta(); /* 0x50 */
     /* hand. True when the object's class is exactly meta (not a subclass); the argument is
        evaluated before the getMeta call, as in func_0022EA60. */
@@ -90,7 +90,7 @@ extern "C" void ig_object_release(igObject* object);
 struct igTakeReference {};
 /* hand. A declared tag object, as std::nothrow: passing it to igRef's taking constructor
    copies no byte under 3.0b52 (an empty struct), so it is never defined or referenced. The
-   tagless take-over sites (vfunc4C__17igGeometryAttr1_5FP12igMetaObject, vfunc74__15igVisualContextFv,
+   tagless take-over sites (convertFromAbstractProxy__17igGeometryAttr1_5FP12igMetaObject, vfunc74__15igVisualContextFv,
    func_00146750) use it; the 25 sites with the zero byte in the call's delay slot are a
    value-initialised temporary, igTakeReference(). */
 extern const igTakeReference igTakeOver;

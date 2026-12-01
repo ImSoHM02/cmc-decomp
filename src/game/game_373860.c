@@ -297,16 +297,16 @@ extern "C" void anim2d_release(Anim2D *item) {
                 }
             }
             if (item->keys) {
-                func_0014F610(item->keys);
+                ig_free_block(item->keys);
             }
             item->keys = 0;
             item->keyCount = 0;
         }
         if (item->data) {
-            func_0014F610(item->data);
+            ig_free_block(item->data);
         }
         if (item->camUsed) {
-            func_0014F610(item->camUsed);
+            ig_free_block(item->camUsed);
         }
         item->flags &= ~1;
     }
@@ -617,7 +617,7 @@ extern "C" void anim2d_free_insts(Anim2D *anim) {
                 }
             }
             if (anim->keys) {
-                func_0014F610(anim->keys);
+                ig_free_block(anim->keys);
             }
             anim->keys = 0;
             anim->keyCount = 0;
@@ -672,7 +672,7 @@ extern "C" s32 anim2d_release_battle_obj(Anim2D *anim) {
     anim->flags &= ~0x20040000;
     anim->obj = -1;
     if (anim->vars != NULL) {
-        func_0014F610(anim->vars);
+        ig_free_block(anim->vars);
     }
     return 1;
 }

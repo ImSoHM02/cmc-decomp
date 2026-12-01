@@ -17,9 +17,9 @@ typedef struct CamAnim {
     /* 0x098 */ s64 start;
     /* 0x0A0 */ s64 end;
     /* 0x0A8 */ s64 speed;
-    /* 0x0B0 */ f32 unkB0[3]; /* set from three script operands (script_op_415300_40) */
+    /* 0x0B0 */ f32 unkB0[3]; /* set from three script operands (script_op_camera_anim_set_offset) */
     /* 0x0BC */ f32 unkBC;
-    /* 0x0C0 */ f32 unkC0[3]; /* set from three script operands in thousandths (script_op_415300_41) */
+    /* 0x0C0 */ f32 unkC0[3]; /* set from three script operands in thousandths (script_op_camera_anim_set_angles) */
     /* 0x0CC */ f32 unkCC;
     /* 0x0D0 */ s32 loadState; /* cam_anim_load_clips's step */
     /* 0x0D4 */ s32 loadCount; /* clips started so far */

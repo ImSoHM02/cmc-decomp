@@ -69,7 +69,7 @@ struct LightSet {
     /* 0x000 */ Light *lights[64];
     /* 0x100 */ Light *active[64];
     /* 0x200 */ s32 activeCount;
-    /* 0x204 */ igRef<igNode> root;
+    /* 0x204 */ igRef<igAttrSet> root; /* holds the lighting state, the lights and the state set (stage_lights_build_scene) */
     /* 0x208 */ igRef<igLightingStateAttr> lighting;
     /* 0x20C */ igRef<igLightStateSet> stateSet;
     /* 0x210 */ s32 unk210;
@@ -78,5 +78,14 @@ struct LightSet {
     ~LightSet(); /* 0x325B90, deleting (short flag) */
     static void operator delete(void *object) { ig_free(object); }
 };
+
+/* The stage's light set, made by game_objects_create and deleted by game_objects_delete
+ * (game_2AB7A0). Script opcodes index its lights by the board's lightIndex. */
+extern "C" LightSet *g_light_set;
+
+/* Called each frame by game_frame while there is a scene and a light set (game_3239B0). */
+extern "C" void stage_lights_update(LightSet *set);
+/* Rebuilds the light set's scene nodes (game_3239B0); game_draw_frame runs it. */
+extern "C" void stage_lights_build_scene(LightSet *set);
 
 #endif /* GAME_LIGHT_H */

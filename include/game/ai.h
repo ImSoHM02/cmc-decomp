@@ -5,7 +5,8 @@
 
 /* The battle AI (docs/game-engine.md, "Battle AI"; unit game_3BC880). */
 
-/* A move the AI considers (8 bytes, from 0xFC0 in BattleAI). */
+/* A move the AI considers (8 bytes, from 0xFC0 in BattleAI). A battle script's queued order
+ * (g_ai_orders) has the same layout, with its kind at 0x06 (ai_decide_queued_order). */
 typedef struct AIMove {
     /* 0x00 */ u8 actor;
     /* 0x01 */ u8 target; /* an actor index, or with flag 0x10 a cell number (ai_add_attack_moves) */
@@ -14,7 +15,10 @@ typedef struct AIMove {
     /* 0x04 */ u16 flags; /* 1 live, 2 moves to (x, z) first, 4 an attack on target, 0x10 the
                            * target is a board cell (tile id bit 0x100), not an actor; the
                            * criteria skip such attacks */
-    /* 0x06 */ u16 score; /* set by criterion 16 (ai_crit16_value) */
+    /* 0x06 */ union {
+        u16 score; /* set by criterion 16 (ai_crit16_value) */
+        u16 kind;  /* a queued order's kind, 0-6 */
+    };
 } AIMove;
 
 /* An actor's action scores (16 bytes, from 0xDC0 in BattleAI), one pair per action kind:
@@ -95,7 +99,7 @@ s32 func_003C45C0(BattleAI *ai);
 void ai_update_setting_kinds(BattleAI *ai, s32 index);
 s32 ai_decide_actor_action(BattleAI *ai);
 s32 ai_decide_exchange_move(BattleAI *ai, s32 index, u16 prev);
-s32 ai_decide_queued_order(BattleAI *ai, s32 side, u16 prev);
+s32 ai_decide_queued_order(BattleAI *ai, u8 side, s32 prev);
 s32 ai_decide_target_attack(BattleAI *ai, s32 side, u16 prev);
 s32 ai_decide_tied_actors(BattleAI *ai, s32 index, u16 prev);
 

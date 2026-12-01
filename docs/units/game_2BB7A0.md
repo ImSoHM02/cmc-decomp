@@ -39,7 +39,7 @@ Game headers it includes:
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `ColorChannel`, `UnitWave`, `Layer2DUnit`, `Layer2D`.
 - [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals
 
@@ -333,7 +333,7 @@ Entry 1 of jtbl_004152E0, in steps (g_script_subop): loads a card's 2D image int
 
 - 1-2: once read (file_load_done), makes unit 0x32 from it with key 0x70000 \| card (layer2d_unit_create) and frees the data; 3 steps over the byte (returns 1). The loader at 0x2F8650 reads the same archive 7 entries into units 0x34-0x43.
 
-Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free) and 1 more.
+Listed in `jtbl_004152E0`. Calls in other units `ig_free_block` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free) and 1 more.
 
 ### `script_op_4152E0_2`
 
@@ -347,7 +347,7 @@ Entry 2 of jtbl_004152E0, in steps: loads an image of the second card set of arc
 
 - 3: keeps the entry in D_004935C8[owner] and steps over the operands. Not named: what picture the second set holds next to the first is open (handbook).
 
-Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free).
+Listed in `jtbl_004152E0`. Calls in other units `ig_free_block` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free).
 
 ### `script_op_4152E0_3`
 
@@ -361,7 +361,7 @@ Entry 3 of jtbl_004152E0, in steps: loads the image 0x200 + card of archive 7 in
 
 - 3: steps over the two operand bytes (returns 1). Its modes follow script_op_card_image_load, which loads the first set into unit 0x32. Not named, as entry 2.
 
-Listed in `jtbl_004152E0`. Calls in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free) and 1 more.
+Listed in `jtbl_004152E0`. Calls in other units `ig_free_block` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free) and 1 more.
 
 ### `func_002BE190`
 
@@ -451,7 +451,7 @@ Listed in `jtbl_00415300`. Calls in other units [`camera_nodes_select`](game_2B2
 
 Loads a camera clip file (file_load_start, file_load_take, file_load_done) and passes it to cam_anim_load_clips for the camera node; asm only, its operands are not read yet.
 
-Listed in `jtbl_00415300`. Calls in other units `func_0014F610` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select) and 1 more.
+Listed in `jtbl_00415300`. Calls in other units `ig_free_block` (Alchemy), [`file_entry_size`](game_2AFC10.md#file_entry_size), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`camera_nodes_select`](game_2B2C00.md#camera_nodes_select) and 1 more.
 
 ### `script_op_cam_anim_start`
 

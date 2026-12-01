@@ -32,15 +32,15 @@ CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 
 void camera_set_state(s32 mode, u8 index);
 s32 camera_state_copy_node(CamNode *cam);
-s32 func_0036DF30(CamNode *cam);
-s32 func_0036DF40(CamNode *cam);
-s32 func_0036DF50(CamNode *cam);
+s32 camera_state_nop_7(CamNode *cam);
+s32 camera_state_nop_8(CamNode *cam);
+s32 camera_state_nop_9(CamNode *cam);
 s32 camera_state_follow_marker(CamNode *cam);
 s32 camera_state_follow_saved_marker(CamNode *cam);
-s32 func_0036E0B0(CamNode *cam);
+s32 camera_state_nop_13(CamNode *cam);
 s32 camera_state_wait_11(CamNode *cam);
 s32 camera_state_wait_12(CamNode *cam);
-s32 func_0036E140(CamNode *cam);
+s32 camera_state_nop_16(CamNode *cam);
 s32 camera_debug_update(CamNode *cam);
 s32 camera_search_found(void *object, void **out);
 void *cam_anim_find_camera(s32 index);
@@ -88,25 +88,25 @@ void camera_set_state(s32 mode, u8 index) {
         g_camera->handler = camera_state_copy_node;
         break;
     case 7:
-        g_camera->handler = func_0036DF30;
+        g_camera->handler = camera_state_nop_7;
         break;
     case 8:
-        g_camera->handler = func_0036DF40;
+        g_camera->handler = camera_state_nop_8;
         break;
     case 9:
         g_camera->unk2C0.index = index;
-        g_camera->handler = func_0036DF50;
+        g_camera->handler = camera_state_nop_9;
         break;
     case 10:
         g_camera->unk2C0.index = index;
-        g_camera->handler = func_0036DF50;
+        g_camera->handler = camera_state_nop_9;
         break;
     case 11:
     case 12:
         g_camera->handler = camera_state_follow_marker;
         break;
     case 13:
-        g_camera->handler = func_0036E0B0;
+        g_camera->handler = camera_state_nop_13;
         break;
     case 14:
         g_camera->handler = camera_state_wait_11;
@@ -115,7 +115,7 @@ void camera_set_state(s32 mode, u8 index) {
         g_camera->handler = camera_state_wait_12;
         break;
     case 16:
-        g_camera->handler = func_0036E140;
+        g_camera->handler = camera_state_nop_16;
         break;
     case 17:
         g_camera->handler = camera_debug_update;
@@ -134,18 +134,18 @@ s32 camera_state_copy_node(CamNode *cam) {
     return 0;
 }
 
-/* Camera state 7: does nothing; returns 0. */
-s32 func_0036DF30(CamNode *cam) {
+/* Camera state 7: an empty handler; returns 0. */
+s32 camera_state_nop_7(CamNode *cam) {
     return 0;
 }
 
 /* Camera state 8: does nothing; returns 0. */
-s32 func_0036DF40(CamNode *cam) {
+s32 camera_state_nop_8(CamNode *cam) {
     return 0;
 }
 
 /* Camera states 9 and 10 (they also store an index at 0x2C0): does nothing; returns 5. */
-s32 func_0036DF50(CamNode *cam) {
+s32 camera_state_nop_9(CamNode *cam) {
     return 5;
 }
 
@@ -180,7 +180,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_36DCC0", camera_state_follow_saved_marke
 #endif
 
 /* Camera state 13: does nothing; returns 5. */
-s32 func_0036E0B0(CamNode *cam) {
+s32 camera_state_nop_13(CamNode *cam) {
     return 5;
 }
 
@@ -203,7 +203,7 @@ s32 camera_state_wait_12(CamNode *cam) {
 }
 
 /* Camera state 16: does nothing; returns 5. */
-s32 func_0036E140(CamNode *cam) {
+s32 camera_state_nop_16(CamNode *cam) {
     return 5;
 }
 

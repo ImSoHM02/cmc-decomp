@@ -66,7 +66,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `_Meta__15igLightStateSet` | `0x472FE0` | (no comment yet) |
 | `_Meta__10igLightSet` | `0x472FF0` | (no comment yet) |
 | `g_effect_list` | `0x486520` | (no comment yet) |
-| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_camera_nodes` | `0x4877F0` | (no comment yet) |
 | `g_pool_set` | `0x4FE0B8` | Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. (from `src/game/game_317E20.c`) |
 | `_Meta__19ssBlendFunctionAttr` | `0x503338` | (no comment yet) |
@@ -181,7 +180,7 @@ Called by [`actor_reapply_state`](#actor_reapply_state). Called from 5 functions
 
 Switches the actor's clip to `value`: -1 asks actor_split_model_groups to load one (1 when it cannot); any other value releases the 11 objects of each set at unkD4 and unkD8 and frees both tables. A running animation is stopped and restarted round the change.
 
-Called by [`actor_set_clip`](#actor_set_clip). Calls [`actor_split_model_groups`](#actor_split_model_groups), [`entry_show`](#entry_show); in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy).
+Called by [`actor_set_clip`](#actor_set_clip). Calls [`actor_split_model_groups`](#actor_split_model_groups), [`entry_show`](#entry_show); in other units `ig_free_block` (Alchemy), `ig_object_release` (Alchemy).
 
 ### `actor_set_clip`
 
@@ -269,7 +268,7 @@ Called from 18 functions in other units (game_2AB7A0, game_2C3500, game_2CB350, 
 
 Makes the actor's remap table: for each of the `count` bone names, the bone's index in the skeleton of the actor's clip (0xFFFF: none). Returns how many were found.
 
-Called from 5 functions in other units (game_2AB7A0, game_2D9980, game_37E970, game_3B1960). Calls in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), [`func_00332D20`](game_32E630.md#func_00332d20).
+Called from 5 functions in other units (game_2AB7A0, game_2D9980, game_37E970, game_3B1960). Calls in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), [`clip_get_skeleton`](game_32E630.md#clip_get_skeleton).
 
 ### `actor_remap_index`
 
@@ -465,7 +464,7 @@ Called by [`actor_set_clip`](#actor_set_clip). Called from 1 function in other u
 
 Frees both shader tables and zeroes the counts.
 
-Called by [`actor_set_clip`](#actor_set_clip). Called from 1 function in other units (game_32E630). Calls in other units `func_0014F610` (Alchemy).
+Called by [`actor_set_clip`](#actor_set_clip). Called from 1 function in other units (game_32E630). Calls in other units `ig_free_block` (Alchemy).
 
 ### `shaderbuf_add`
 
@@ -555,7 +554,7 @@ Cuts a w x h image into rectangles for image2d_load, skipping empty parts: retur
 
 - From each block still marked, the run of marked blocks to the right and the rows below it give a rectangle, its sides cut to powers of two (prev_power_of_two), at most 512 and at most twice as long as wide; its blocks are unmarked. Each rectangle is stored as row end, row start, column end, column start in pixels.
 
-Called from 1 function in other units (game_33D360). Calls [`image_rect_is_empty`](#image_rect_is_empty); in other units `func_0014F610` (Alchemy), [`next_power_of_two`](game_2B2C00.md#next_power_of_two), [`prev_power_of_two`](game_2B2C00.md#prev_power_of_two), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
+Called from 1 function in other units (game_33D360). Calls [`image_rect_is_empty`](#image_rect_is_empty); in other units `ig_free_block` (Alchemy), [`next_power_of_two`](game_2B2C00.md#next_power_of_two), [`prev_power_of_two`](game_2B2C00.md#prev_power_of_two), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
 
 ### `__ct__7TextureFv`
 
@@ -611,6 +610,7 @@ Sections of `docs/game-engine.md` that name the unit:
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries)
 - [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets)
 - [10.3 The image bank](../game-engine.md#103-the-image-bank)
+- [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks)
 
 Other sections that name its functions (most functions first):
 

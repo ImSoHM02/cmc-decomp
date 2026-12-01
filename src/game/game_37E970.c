@@ -84,10 +84,10 @@ s32 script_op_actors_respawn_removed(void); s32 script_op_actors_clear_stats(voi
 
 }
 
-/* Frees a block of func_0014F610's heap (as game_30A050). */
+/* Frees a block of ig_free_block's heap (as game_30A050). */
 static inline void Mem_free(void *p) {
     if (p != NULL) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
 }
 
@@ -1042,7 +1042,98 @@ s32 script_op_actor_grow_slide_in(void) {
  *   entry_set_object_matrix) as script_op_scale_matrix_set does.
  * - Position (xform_move_to): the record's x, y, 95 - z in tenths for actor 31, and -x, y, z - 95 for
  *   actor 30 (y times 0.3 for card 0x48). */
+#ifdef NON_MATCHING
+extern const UnkTime37 D_00417628;
+
+s32 script_op_attack_pair_place(void) {
+    UnkTime37 time = D_00417628;
+    Actor *card;
+    Actor *actor;
+    s32 i;
+    s32 id;
+    f32 size;
+    CardModelFit *fit;
+    igVec3f scale;
+    igMatrix44f *matrix;
+    StageEntry *entry;
+
+    if (!(g_board->flags & 0x10000)) {
+        return 1;
+    }
+    for (i = 0; i < 2; i++) {
+        if (i == 0) {
+            card = &g_board_actors[actor_resolve_code(0xFC, 0)];
+        } else {
+            card = &g_board_actors[actor_resolve_code(0xFB, 0)];
+        }
+        if (i == 0) {
+            actor = &g_board_actors[actor_resolve_code(0x1F, 0)];
+        } else {
+            actor = &g_board_actors[actor_resolve_code(0x1E, 0)];
+        }
+        id = card->info->id;
+        if (card->info->bits10.bit3 || id == 0x115) {
+            continue;
+        }
+        fit = &g_card_model_fit[id];
+        if (i != 0 && id == 0x48) {
+            size = 0.3f * (u32)fit->unk0 / 100.0f;
+            scale.x = size;
+            scale.y = size;
+            scale.z = size;
+            if (card->index == 0x48) {
+                f32 shrink[4];
+                shrink[0] = 0.3f;
+                shrink[1] = 0.3f;
+                shrink[2] = shrink[0];
+                shrink[3] = 1.0f;
+                xform_scale_to(actor, shrink, 0, 0);
+            }
+        } else {
+            size = (u32)fit->unk0 / 100.0f;
+            scale.x = size;
+            scale.y = size;
+            scale.z = size;
+        }
+        if (i == 0) {
+            f32 pos[4];
+            pos[0] = fit->x / 10.0f;
+            pos[1] = fit->y / 10.0f;
+            pos[2] = 95.0f - fit->z / 10.0f;
+            pos[3] = 1.0f;
+            xform_move_to(actor, pos, 0, 0);
+            func_001DA270(&D_004FE880, &scale);
+            matrix = &D_004FE880;
+        } else {
+            if (card->info->id == 0x48) {
+                f32 pos[4];
+                pos[0] = -(f32)fit->x / 10.0f;
+                pos[1] = 0.3f * fit->y / 10.0f;
+                pos[2] = -95.0f + fit->z / 10.0f;
+                pos[3] = 1.0f;
+                xform_move_to(actor, pos, 0, 0);
+            } else {
+                f32 pos[4];
+                pos[0] = -(f32)fit->x / 10.0f;
+                pos[1] = fit->y / 10.0f;
+                pos[2] = -95.0f + fit->z / 10.0f;
+                pos[3] = 1.0f;
+                xform_move_to(actor, pos, 0, 0);
+            }
+            func_001DA270(&D_004FE8C0, &scale);
+            matrix = &D_004FE8C0;
+        }
+        entry = g_stage->entries[actor->entry];
+        if (entry->model && actor_build_remap(entry, &time, 1) > 0) {
+            igMatrix44f copy(*matrix);
+            entry_set_object_matrix(entry, NULL, &copy);
+        }
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_attack_pair_place);
+#endif
 
 extern "C" {
 extern u16 D_00504140;
@@ -1352,7 +1443,7 @@ s32 script_op_script_file_call(void) {
             }
             if (g_script_data.regs[1].w == -1) {
                 if (D_00504150 != NULL) {
-                    func_0014F610(D_00504150);
+                    ig_free_block(D_00504150);
                 }
                 g_script_data.pos++;
                 return 1;
@@ -1366,7 +1457,7 @@ s32 script_op_script_file_call(void) {
 
         memcpy(g_script_data.buf1, g_script_file_copy, 0x1000);
         if (g_script_file_copy != NULL) {
-            func_0014F610(g_script_file_copy);
+            ig_free_block(g_script_file_copy);
         }
         g_script_file_copy = NULL;
         buf = (u8 *)g_script_data.buf1;

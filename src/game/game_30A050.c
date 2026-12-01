@@ -74,10 +74,10 @@ s32 intlist_append(GlyphUnitList *list, s32 index);
 
 }
 
-/* Frees a block of func_0014F610's heap (four uses). */
+/* Frees a block of ig_free_block's heap (four uses). */
 static inline void Mem_free(void *p) {
     if (p != NULL) {
-        func_0014F610(p);
+        ig_free_block(p);
     }
 }
 

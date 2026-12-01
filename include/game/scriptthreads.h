@@ -66,6 +66,8 @@ s32 script_thread_find_free(ScriptThreads *threads, s32 i, s32 end);
 s32 script_thread_find_owner(ScriptThreads *threads, s32 owner);
 s32 script_thread_find_same(ScriptThreads *threads, s32 i);
 s32 script_vars_alloc(u8 slot, s32 size);
+/* Called each frame by game_frame with g_script_threads (game_2D9980). */
+void script_threads_run(ScriptThreads *threads);
 }
 
 #endif

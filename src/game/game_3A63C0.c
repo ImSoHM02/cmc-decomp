@@ -34,7 +34,7 @@ void xform_move_y_to(void *anim, s32 time, s32 mode, f32 target);
 s32 script_op_entry_to_actor(void);
 s32 actor_can_evolve(Actor *actor);
 s32 script_op_jump_if_can_evolve(void);
-s32 func_003663B0(BoardCell *cell);
+s32 board_cell_is_solid(BoardCell *cell);
 }
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
@@ -177,7 +177,7 @@ extern "C" s32 func_00366360(BoardCell *cell);
 #ifdef NON_MATCHING
 /* Script opcode: raises the board cells of the rectangle x op[0]..op[2], z op[1]..op[3] (clamped
  * to the grid) that are lower than op[4] to that height and id op[5..6], setting flag 0x20 when
- * func_00366360 holds for the cell and func_003663B0 does not. */
+ * func_00366360 holds for the cell and board_cell_is_solid does not. */
 extern "C" s32 script_op_board_rect_raise(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 x0 = (s8)op[0];
@@ -210,7 +210,7 @@ extern "C" s32 script_op_board_rect_raise(void) {
                 cell->height = height;
                 cell->id = id;
                 cell->flags &= ~0x20;
-                if (func_00366360(cell) && !func_003663B0(cell)) {
+                if (func_00366360(cell) && !board_cell_is_solid(cell)) {
                     cell->flags |= 0x20;
                 }
             }
@@ -235,7 +235,7 @@ extern "C" s32 script_op_4243C0_10(void) {
     count = g_board->grids[0]->w * g_board->grids[0]->h;
     op = op + (s16)((op[pos + 1] << 8) | op[pos]) + pos;
     while (*op != 0xFF) {
-        if (func_003663B0(cell)) {
+        if (board_cell_is_solid(cell)) {
             cell->bits.scriptBits = *op;
         }
         count--;
@@ -285,7 +285,7 @@ s32 script_op_board_flag15_set(void) {
 }
 
 /* Script opcodes 16, 18, 35, 67 and 68 do nothing and return 1. */
-extern "C" s32 script_op_4243C0_16(void) {
+extern "C" s32 script_op_nop_4243C0_16(void) {
     return 1;
 }
 
@@ -300,7 +300,7 @@ extern "C" s32 script_op_board_flag19_set(void) {
     return 1;
 }
 
-extern "C" s32 script_op_4243C0_18(void) {
+extern "C" s32 script_op_nop_4243C0_18(void) {
     return 1;
 }
 
@@ -413,10 +413,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_jump_if_list_at_curso
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actor_hp_drop);
 
 
-/* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand, which
+/* Script opcode: entry_set_depth_off(entry, 0) on the stage entry of the one-byte slot operand, which
  * through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets. */
 extern "C" s32 script_op_slot_entry_depth_reset(void) {
-    func_002AE8B0(g_stage->entries[g_board_marker.slots[g_script_data.code[g_script_data.pos]]], 0);
+    entry_set_depth_off(g_stage->entries[g_board_marker.slots[g_script_data.code[g_script_data.pos]]], 0);
     g_script_data.pos++;
     return 1;
 }
@@ -594,7 +594,7 @@ s32 script_op_player_card_flags(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_player_card_flags);
 #endif
 
-extern "C" s32 script_op_4243C0_35(void) {
+extern "C" s32 script_op_nop_4243C0_35(void) {
     return 1;
 }
 
@@ -1519,10 +1519,10 @@ extern "C" s32 script_op_board_rect_block(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_rect_block);
 #endif
 
-extern "C" s32 script_op_4243C0_67(void) {
+extern "C" s32 script_op_nop_4243C0_67(void) {
     return 1;
 }
 
-extern "C" s32 script_op_4243C0_68(void) {
+extern "C" s32 script_op_nop_4243C0_68(void) {
     return 1;
 }

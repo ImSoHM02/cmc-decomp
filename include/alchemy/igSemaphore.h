@@ -26,7 +26,7 @@ public:
     virtual igResult signalFromInterrupt() = 0; /* 0x78 signalFromInterrupt: signal for interrupt handlers, pure (0 in the vtable) */ /* hand: igResult; iSignalSema, 0x74 from an interrupt handler */
     virtual igResult wait(bool block) = 0; /* 0x7C pure (0 in the vtable) */ /* hand: ruled igResult(bool wait); WaitSema when block is set, else PollSema; name: wait */
     virtual igResult pollFromInterrupt() = 0; /* 0x80 pollFromInterrupt: a non-blocking take for interrupt handlers, pure (0 in the vtable) */ /* hand: igResult; iPollSema */
-    virtual igResult vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable): a blocking take without wait's thread bookkeeping; igThreadManager locks its thread list with it */ /* hand: igResult; WaitSema without 0x7C's thread bookkeeping */
+    virtual igResult waitWithoutStoppingPoint() = 0; /* 0x84 waitWithoutStoppingPoint, pure (0 in the vtable): a blocking take that does not mark the thread as at a stopping point, as wait(true) does; igThreadManager locks its thread list with it */ /* hand: igResult; WaitSema alone */
 };
 
 /* hand. A scoped lock on an igSemaphore:

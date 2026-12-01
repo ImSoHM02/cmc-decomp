@@ -121,7 +121,7 @@ BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
-bool func_002A9B80(void);
+bool scene_lights_anim_done(void);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 }
 /* Script opcode 0xF5, a debug sound test: pad 0x10/0x40 picks the kind (D_00504076: 0, 1 or 2),
@@ -229,7 +229,7 @@ extern "C" s32 script_op_script_select(void) {
         }
         break;
     case 2:
-        if (func_002A9B80()) {
+        if (scene_lights_anim_done()) {
             handle = file_load_start((s32)g_script_data.buf0, 4, (u16)file);
             if (handle != -1) {
                 g_script_data.step++;
@@ -1660,7 +1660,7 @@ extern "C" s32 script_op_card_scan_files(void) {
             default:
                 pack = file_load_take(D_0049BB38);
                 if (pack != NULL) {
-                    func_0014F610(pack);
+                    ig_free_block(pack);
                 }
                 return 1;
             }
@@ -1670,7 +1670,7 @@ extern "C" s32 script_op_card_scan_files(void) {
         if (card_is_idle()) {
             pack = file_load_take(D_0049BB38);
             if (pack != NULL) {
-                func_0014F610(pack);
+                ig_free_block(pack);
             }
             return 1;
         }

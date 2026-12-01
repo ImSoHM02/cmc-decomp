@@ -30,7 +30,7 @@ Game headers it includes:
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 - [`game/clock.h`](../../include/game/clock.h): no types.
 - [`game/pad.h`](../../include/game/pad.h): `PadMotor`, `Pad`, `Pads`.
@@ -351,7 +351,7 @@ Fades an actor out (actor_fade_alpha) and removes it once actor_is_idle; returns
 
 Listed in `jtbl_004410D0`. Calls in other units [`actor_remove`](game_32B1C0.md#actor_remove), [`actor_is_idle`](game_32B1C0.md#actor_is_idle), [`actor_fade_alpha`](game_373860.md#actor_fade_alpha).
 
-### `script_op_4410D0_24`
+### `script_op_jump_if_attack_mode_set`
 
 `0x2E0FE0`, 112 bytes, C.
 
@@ -375,7 +375,7 @@ Starts an attack: the attacker and target from two actor codes, the attacker's a
 
 Listed in `jtbl_004410D0`. Calls in other units [`battle_attack_calc`](game_32B1C0.md#battle_attack_calc), [`battle_attack_roll`](game_32B1C0.md#battle_attack_roll), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4410D0_27`
+### `script_op_attack_use_target`
 
 `0x2E1280`, 128 bytes, C.
 
@@ -401,13 +401,13 @@ Listed in `jtbl_004410D0`.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_31`
+### `script_op_fade_wait_then_clear`
 
 `0x2E1330`, 64 bytes, C.
 
-Returns 0x80 until func_002A9B80 is true, then calls scene_light_fade(1, 0) and returns 0x81.
+Waits (0x80) until no light animation runs (scene_lights_anim_done), then clears the full-screen fade light at once (scene_light_fade(1, 0): alpha 0 in no frames) and returns 0x81.
 
-Listed in `jtbl_004410D0`. Calls in other units [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`func_002A9B80`](game_2A7270.md#func_002a9b80).
+Listed in `jtbl_004410D0`. Calls in other units [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`scene_lights_anim_done`](game_2A7270.md#scene_lights_anim_done).
 
 ### `script_op_jump_on_attack_hit`
 
@@ -433,11 +433,11 @@ Jumps when bit 2 of the attack flags is set.
 
 Listed in `jtbl_004410D0`.
 
-### `script_op_4410D0_35`
+### `script_op_jump_if_attack_uses_target`
 
 `0x2E14F0`, 112 bytes, C.
 
-Jumps when bit 1 of the attack flags is set.
+Jumps by op[0..1] when bit 1 of the attack flags is set, the bit that makes the attack opcodes use the target's state (script_op_attack_use_target sets it); else steps over 2 bytes.
 
 Listed in `jtbl_004410D0`.
 
@@ -542,4 +542,5 @@ Other sections that name its functions (most functions first):
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 7 functions
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 2 functions
 - [7.1 Actors](../game-engine.md#71-actors): 1 function
+- [9.2 Screen lights and fades](../game-engine.md#92-screen-lights-and-fades): 1 function
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

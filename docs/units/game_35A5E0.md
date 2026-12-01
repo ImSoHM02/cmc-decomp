@@ -55,8 +55,9 @@ Game headers it includes:
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
+- [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 
@@ -67,7 +68,6 @@ Declared in the C file (most live in the shared data sections, so other units us
 | Global | Address | Comment |
 |---|---|---|
 | `g_scene` | `0x486518` | (no comment yet) |
-| `g_light_set` | `0x4869B8` | The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per value of the board's lightIndex. (from `src/game/game_2C3500.c`) |
 | `g_pool_set` | `0x4FE0B8` | Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. (from `src/game/game_317E20.c`) |
 | `g_fog_set` | `0x5040E8` | (no comment yet) |
 
@@ -143,7 +143,7 @@ Called from 1 function in other units (game_2CB350). Calls [`board_build_grids`]
 
 Clears the board: deletes the objects of g_hit_areas, the cell lists, the stage entries it made, the grids and the references, and releases the references through g_scene.
 
-Called by [`board_delete`](#board_delete). Called from 1 function in other units (game_2CB350). Calls [`board_grid_delete`](#board_grid_delete); in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), `removeChild__7igGroupFi` (Alchemy), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node), [`stage_lights_remove`](game_3239B0.md#stage_lights_remove) and 4 more.
+Called by [`board_delete`](#board_delete). Called from 1 function in other units (game_2CB350). Calls [`board_grid_delete`](#board_grid_delete); in other units `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `removeChild__7igGroupFi` (Alchemy), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node), [`stage_lights_remove`](game_3239B0.md#stage_lights_remove) and 4 more.
 
 ### `board_name_number`
 
@@ -167,7 +167,7 @@ Makes the board's stage entries from the named children of stage entry `id`'s sc
 
 - The list at 0xE0 (count 0xDC) is rebuilt to the highest number + 1 and the saved colours at 0x54 are reallocated to match; with append 0 the board entry's chain (entry_chain_track_setup) and its track 0xCC (slot 0x24) are called with 0xC0000000.
 
-Called from 2 functions in other units (game_2CB350). Calls [`board_name_number`](#board_name_number); in other units `operator_new` (Alchemy), `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_00161B00` (Alchemy), `func_001D9A20` (Alchemy) and 19 more.
+Called from 2 functions in other units (game_2CB350). Calls [`board_name_number`](#board_name_number); in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_00161B00` (Alchemy), `func_001D9A20` (Alchemy) and 19 more.
 
 ### `board_entry_link`
 
@@ -207,7 +207,7 @@ Called by [`board_load`](#board_load). Calls [`board_grid_init`](#board_grid_ini
 
 Makes grid `index` current: the cells are a copy of its cell data.
 
-Called from 4 functions in other units (game_2CB350, game_2E7D50). Calls in other units `func_0014F610` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
+Called from 4 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_free_block` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
 
 ### `board_grid_create`
 
@@ -391,7 +391,7 @@ Called from 3 functions in other units (game_2E7D50, game_39B9F0). Calls in othe
 
 Builds a 0x58-byte grid (BoardGrid) in `mem` from a grid block of a board file: its cells (mem_alloc_zeroed), colours and fog colour and range (fogset_set_color/fogset_set_range); returns the grid. board_build_grids and script_op_board_grid1_build call it after operator_new(0x58).
 
-Called by [`board_build_grids`](#board_build_grids). Called from 1 function in other units (game_3A63C0). Calls in other units [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed), [`func_00366360`](game_3654B0.md#func_00366360), [`func_003663B0`](game_3654B0.md#func_003663b0), [`fogset_set_color`](game_378090.md#fogset_set_color), [`fogset_set_range`](game_378090.md#fogset_set_range).
+Called by [`board_build_grids`](#board_build_grids). Called from 1 function in other units (game_3A63C0). Calls in other units [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed), [`func_00366360`](game_3654B0.md#func_00366360), [`board_cell_is_solid`](game_3654B0.md#board_cell_is_solid), [`fogset_set_color`](game_378090.md#fogset_set_color), [`fogset_set_range`](game_378090.md#fogset_set_range).
 
 ### `board_grid_init_text`
 
@@ -399,7 +399,7 @@ Called by [`board_build_grids`](#board_build_grids). Called from 1 function in o
 
 Builds a grid in `mem` like board_grid_init, but from text: fields and lines read with text_read_field and text_next_line. Its only caller is board_grid_create, used by the debug board opcode script_op_board_load_number; returns the grid.
 
-Called by [`board_grid_create`](#board_grid_create). Calls in other units `operator_new` (Alchemy), [`func_00366360`](game_3654B0.md#func_00366360), [`func_003663B0`](game_3654B0.md#func_003663b0), [`text_read_field`](game_3B8680.md#text_read_field), [`text_next_line`](game_3B8680.md#text_next_line).
+Called by [`board_grid_create`](#board_grid_create). Calls in other units `operator_new` (Alchemy), [`func_00366360`](game_3654B0.md#func_00366360), [`board_cell_is_solid`](game_3654B0.md#board_cell_is_solid), [`text_read_field`](game_3B8680.md#text_read_field), [`text_next_line`](game_3B8680.md#text_next_line).
 
 ### `board_grid_delete`
 
@@ -407,7 +407,7 @@ Called by [`board_grid_create`](#board_grid_create). Calls in other units `opera
 
 The grid's deleting destructor.
 
-Called by [`board_clear`](#board_clear). Calls in other units `func_0014F610` (Alchemy), `ig_free` (Alchemy).
+Called by [`board_clear`](#board_clear). Calls in other units `ig_free_block` (Alchemy), `ig_free` (Alchemy).
 
 ### `board_grid_set_light`
 
@@ -423,7 +423,7 @@ Called by [`board_build_grids`](#board_build_grids). Called from 1 function in o
 
 Resizes a grid to w x h, keeping the cells that still fit.
 
-Called from 2 functions in other units (game_2E7D50, game_3A63C0). Calls in other units `func_0014F610` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
+Called from 2 functions in other units (game_2E7D50, game_3A63C0). Calls in other units `ig_free_block` (Alchemy), [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed).
 
 ### `board_set_grid_color`
 
@@ -439,7 +439,7 @@ Called from 1 function in other units (game_2E7D50). Calls in other units [`acto
 
 Makes a flat-shaded model of a board grid and returns its attribute set (script_op_board_stage_rebuild gives it g_board->grids[0]). board_grid_build_mesh gives the triangles; a new igAttrSet gets the blend function, texture state and lighting state turned off and an igGeometry with a triangle geomattr (geomattr_create, three vertices each). Each triangle's vertex colour (alpha 0x80) comes from its normal and the cell under its centre: a shade of 4 for a top face, 3 for a wall facing x and 2 for one facing z (the sample point moved 5 units along that axis), times the per-channel factors of the cell's tile set (high byte of the cell id, cases 3-11 of jtbl_004592A0; grey for the others). The mesh buffer is freed afterwards.
 
-Called from 2 functions in other units (game_2E7D50). Calls in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `func_001A6FF0` (Alchemy), `func_001DC4E0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy) and 9 more.
+Called from 2 functions in other units (game_2E7D50). Calls in other units `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `func_001A6FF0` (Alchemy), `func_001DC4E0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy) and 9 more.
 
 ### `board_mark_move_range`
 

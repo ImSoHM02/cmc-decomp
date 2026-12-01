@@ -48,7 +48,7 @@ Game headers it includes:
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/placement.h`](../../include/game/placement.h): `UnkPlaceVec`, `UnkFloat12`, `UnkPlaceF4`, `UnkFloat2`, `UnkShorts4`, `UnkWords15`, `UnkPlacement`, `UnkPlacementEx`.
 - [`game/card.h`](../../include/game/card.h): `CardData`, `CardForm`.
-- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `UnkCountList`, `AttrSetView`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
+- [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 
 ## Globals
@@ -111,7 +111,7 @@ Listed in `g_script_ops`. Calls in other units [`snd_queue_command`](game_2FC0B0
 
 Script opcode (step g_script_data.step, state in regs[0..2]): picks a message file and a script from a window (pad 0x10/0x40 the file in 0..op[1], 0x1000/0x8000 the script in 0..op[2]). 0x4000 loads file regs[1] of group 4 into the script's buffer and, with op[0] set, jumps to script regs[2] & 0x7F of it, else stores the choice in variable 8; 0x2000 jumps by op[4..3] (a jump to 0 keeps the window). The window closes at step 9.
 
-Listed in `g_script_ops`. Calls in other units `operator_new` (Alchemy), [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`func_002A9B80`](game_2A7270.md#func_002a9b80), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_done`](game_2AFC10.md#file_load_done), [`script_start`](game_2D9980.md#script_start) and 14 more.
+Listed in `g_script_ops`. Calls in other units `operator_new` (Alchemy), [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`scene_lights_anim_done`](game_2A7270.md#scene_lights_anim_done), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_done`](game_2AFC10.md#file_load_done), [`script_start`](game_2D9980.md#script_start) and 14 more.
 
 ### `script_op_actor_create_menu`
 
@@ -243,7 +243,7 @@ Listed in `jtbl_00415F10`. Calls in other units `operator_new` (Alchemy), [`cam_
 
 Debug cell editor, apparently for heights: marks a rectangle of cells with the cursor and raises them through board_marked_cells_raise; the overlays are rebuilt as it goes. Not read in full.
 
-Listed in `jtbl_00415F10`. Calls in other units [`__register_global_object`](runtime.md#__register_global_object), `operator_new` (Alchemy), `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles) and 20 more.
+Listed in `jtbl_00415F10`. Calls in other units [`__register_global_object`](runtime.md#__register_global_object), `operator_new` (Alchemy), `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`xform_turn_to_angles`](game_2AFC10.md#xform_turn_to_angles) and 20 more.
 
 ### `script_op_edit_cell_ids`
 
@@ -543,7 +543,7 @@ Listed in `jtbl_00415F80`. Calls in other units [`flag_test`](game_317E20.md#fla
 
 NonMatching (docs/hard-functions.md): step 5's register choice. Battle opcode: loads the card pack, runs card commands 2 and 6, formats an unformatted card file (error 6), then reads the 27 card files three records at a time into the save image's 0x50-byte entries.
 
-Listed in `jtbl_00415F80`. Calls in other units `func_0014F610` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`card_save_reset`](game_3D3290.md#card_save_reset), [`card_sum_write`](game_3D3290.md#card_sum_write) and 4 more.
+Listed in `jtbl_00415F80`. Calls in other units `ig_free_block` (Alchemy), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_take`](game_2AFC10.md#file_load_take), [`file_load_done`](game_2AFC10.md#file_load_done), [`card_save_reset`](game_3D3290.md#card_save_reset), [`card_sum_write`](game_3D3290.md#card_sum_write) and 4 more.
 
 ### `script_op_card_read_save`
 

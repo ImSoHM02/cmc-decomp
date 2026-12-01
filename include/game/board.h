@@ -83,19 +83,6 @@ typedef struct BoardTimer {
     /* 0x06 */ u16 power;
 } BoardTimer;
 
-/* A counted list of an Alchemy object (count at 0x08). */
-typedef struct UnkCountList {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ s32 count;
-} UnkCountList;
-
-/* An Alchemy object with a list at 0x1C (the board's reference at 0xE4). */
-class AttrSetView : public igObject {
-public:
-    /* 0x08 */ char pad08[0x14];
-    /* 0x1C */ UnkCountList *list;
-};
-
 /* The board at g_board (0x500 bytes), game_35A5E0's layout (it reads the most fields). */
 typedef struct Board {
     /* 0x000 */ u32 flags;
@@ -144,7 +131,7 @@ typedef struct Board {
     /* 0x0D8 */ s32 entrySlot; /* the board's own stage entry, -1 when none */
     /* 0x0DC */ s32 idCount;
     /* 0x0E0 */ s32 *entrySlots; /* stage entry slot per index, -1 when none (script_op_4243C0_61) */
-    /* 0x0E4 */ igRef<AttrSetView> refE4;
+    /* 0x0E4 */ igRef<igGroup> refE4;
     /* 0x0E8 */ igRef<igObject> refE8;
     /* 0x0EC */ igRef<igObject> refEC;
     /* 0x0F0 */ igRef<igObject> refF0;
@@ -261,6 +248,10 @@ s32 board_cell_side_value(Board *board, s32 index, s32 side);
 s32 board_cell_solid_at(Board *board, s32 x, s32 y);
 void board_marker_reset(void);
 s32 board_cursor_hit_test(void);
+/* The per-frame board update (game_35A5E0), called by game_frame with g_board. */
+void board_update(Board *board);
+/* Called each frame by game_frame while the board's flag 1 is set (game_3239B0). */
+s32 board_markers_update(void);
 }
 
 inline f32 Board::worldHeight(const Vec4 &pos) { return 1.25f * board_cell_height_at(this, pos); }

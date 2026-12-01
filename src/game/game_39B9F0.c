@@ -1612,14 +1612,14 @@ s32 script_op_marker_clip_show(void) {
                 if (entry->track != NULL) {
                     entry->track->setup(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
                 }
-                func_002AE8B0(entry, 1);
+                entry_set_depth_off(entry, 1);
                 g_script_data.pos += 2;
                 return 1;
             }
         }
         return 0x80;
     }
-    func_002AE8B0(g_stage->entries[g_board_marker.slots[op[1]]], 0);
+    entry_set_depth_off(g_stage->entries[g_board_marker.slots[op[1]]], 0);
     stage_entry_stop(g_stage, g_board_marker.slots[op[1]]);
     g_board_marker.slots[op[1]] = -1;
     g_script_data.pos += 2;
