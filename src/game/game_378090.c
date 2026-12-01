@@ -136,6 +136,7 @@ s32 script_op_stage_entry_set(void);
 s32 script_op_stage_page_jump(void);
 s32 script_op_turn_order_page_next(void);
 s32 script_op_turn_order_page_set(void);
+s32 script_op_turn_order_choose(void);
 }
 
 /* Per-frame actor step (from actors_update): when the actor has a next clip object (slot and index
@@ -1569,10 +1570,110 @@ s32 script_op_turn_order_page_set(void) {
     return 1;
 }
 
+extern "C" {
+extern u8 g_turn_order_winner;
+extern u8 D_005051CD;
+extern u16 D_004867AA;
+}
+
 /* The winner of the turn-order game (side g_turn_order_winner) chooses to play first (column D_005051CD 0) or
  * second (1); the choice sets bit 0 of g_battle_state.vars.bits18A (the first player)
  * and the script jumps by the operand. Page 0 sets the computer's timer (20) and move count
  * (2 or 3); side 1 is the computer unless switch 0x445 is 2, and it toggles the column until its
- * moves run out and the column matches bit 7 of g_chance. Returns 0x80 while waiting. */
+ * moves run out and the column matches bit 7 of g_chance. Each press of the pad (D_00486652 for
+ * side 0, D_004867AA for side 1; 0x80 and 0x20 move the column, 0x4000 confirms) and each
+ * computer move plays sound 0 and returns 1 past the operand; the choice plays sound 1. */
+#ifdef NON_MATCHING
+s32 script_op_turn_order_choose(void) {
+    u8 *op = &g_script_data.code[g_script_data.pos];
+
+    switch (g_turn_order_page) {
+    case 0:
+        g_turn_order_page = 1;
+        D_005051C5 = randomBelow(2) + 2;
+        g_turn_order_cpu_timer = 20.0f;
+        g_script_data.pos += 2;
+        return 1;
+    case 1:
+        if (g_turn_order_winner != 0) {
+            if (flag_get_number(0x445, 2) == 2) {
+                if ((D_004867AA & 0x80) && D_005051CD != 0) {
+                    D_005051CD = 0;
+                    snd_channel_play_scaled(0, 0x40, 0, 120.0f);
+                    g_script_data.pos += 2;
+                    return 1;
+                }
+                if ((D_004867AA & 0x20) && D_005051CD == 0) {
+                    D_005051CD = 1;
+                    snd_channel_play_scaled(0, 0x40, 0, 120.0f);
+                    g_script_data.pos += 2;
+                    return 1;
+                }
+                if (D_004867AA & 0x4000) {
+                    if (D_005051CD != 0) {
+                        g_battle_state.vars.bits18A.bit0 = 0;
+                    } else {
+                        g_battle_state.vars.bits18A.bit0 = 1;
+                    }
+                    snd_channel_play_scaled(1, 0x40, 0, 120.0f);
+                    g_script_data.pos += (s16)((op[1] << 8) | op[0]);
+                    return 1;
+                }
+                break;
+            }
+            if (!(g_turn_order_cpu_timer <= 0.0f)) {
+                g_turn_order_cpu_timer -= g_frame_time;
+                break;
+            }
+            if (D_005051C5 > 0 ||
+                (g_turn_order_winner == 1 &&
+                 ((g_chance[0].failed == 1 && D_005051CD == 0) || (g_chance[0].failed == 0 && D_005051CD == 1)))) {
+                if (D_005051C5 > 0) {
+                    D_005051C5--;
+                }
+                g_turn_order_cpu_timer = 20.0f;
+                D_005051CD++;
+                D_005051CD &= 1;
+                snd_channel_play_scaled(0, 0x40, 0, 120.0f);
+                g_script_data.pos += 2;
+                return 1;
+            }
+            if (D_005051CD != 0) {
+                g_battle_state.vars.bits18A.bit0 = 0;
+            } else {
+                g_battle_state.vars.bits18A.bit0 = 1;
+            }
+            snd_channel_play_scaled(1, 0x40, 0, 120.0f);
+            g_script_data.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+        if ((D_00486652 & 0x80) && D_005051CD != 0) {
+            D_005051CD = 0;
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
+            g_script_data.pos += 2;
+            return 1;
+        }
+        if ((D_00486652 & 0x20) && D_005051CD == 0) {
+            D_005051CD = 1;
+            snd_channel_play_scaled(0, 0x40, 0, 120.0f);
+            g_script_data.pos += 2;
+            return 1;
+        }
+        if (D_00486652 & 0x4000) {
+            if (D_005051CD != 0) {
+                g_battle_state.vars.bits18A.bit0 = 1;
+            } else {
+                g_battle_state.vars.bits18A.bit0 = 0;
+            }
+            snd_channel_play_scaled(1, 0x40, 0, 120.0f);
+            g_script_data.pos += (s16)((op[1] << 8) | op[0]);
+            return 1;
+        }
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_turn_order_choose);
+#endif
 
