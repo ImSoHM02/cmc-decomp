@@ -1135,13 +1135,13 @@ s32 script_op_board_cam_forget(void) {
 
 /* Script opcode: saves the board camera mode (0x45) in g_board 0x47. */
 s32 script_op_board_cam_mode_save(void) {
-    g_board->unk47 = g_board->cameraMode;
+    g_board->savedCameraMode = g_board->cameraMode;
     return 1;
 }
 
 /* Script opcode: sets the board camera mode back from g_board 0x47 (camera_set_state). */
 s32 script_op_board_cam_mode_restore(void) {
-    u8 mode = g_board->unk47;
+    u8 mode = g_board->savedCameraMode;
     g_board->cameraMode = mode;
     camera_set_state(mode, 0);
     return 1;

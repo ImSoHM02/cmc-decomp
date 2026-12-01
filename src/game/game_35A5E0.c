@@ -192,7 +192,7 @@ Board *board_init(Board *board) {
     board->flags = 0;
     board->savedColors = NULL;
     board->unk7C = 0;
-    board->unk88 = -1;
+    board->load = -1;
     board->idCount = 0;
     board->entrySlots = NULL;
     board->gridIndex = 0;
@@ -204,7 +204,7 @@ Board *board_init(Board *board) {
     board->boardNumber = 0;
     board->cameraMode = 0;
     board->nextCameraMode = 0xB;
-    board->unk47 = 0;
+    board->savedCameraMode = 0;
     board->unk48 = 0;
     board->unk4C = 0;
     board->unkD4 = 0;
@@ -236,9 +236,9 @@ Board *board_init(Board *board) {
     board->stageEntries.head = NULL;
     board->stageEntries.count = 0;
     board->cellLists = NULL;
-    board->unkC8 = -1;
+    board->switchEntry = -1;
     board->highlightAlpha = 0;
-    board->unkFD = 0;
+    board->topView = 0;
     board->unkF8 = 0;
     board->unkFC = 0;
     board->refEC = NULL;

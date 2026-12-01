@@ -5448,3 +5448,8 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `ActorInfo.unk12` | `scale` | field | - | fieldname4 | CALLS; the actor's model size in percent: actor_spawn and actor_set_card set 100 and give cur.scale x, y and z the ... |
 | `ActorInfo.unk16` | `effectCard` | field | - | fieldname4 | CALLS; the card record id of the timed effect: actor_effect_start stores its first argument here beside ... |
 | `ActorInfo.unk15` | `evolvesLeft` | field | - | fieldname4 | CALLS; actor_set_card mode 1 fills it from the card form's byte 0x0A, actor_can_evolve requires it above 0 for an ... |
+| `CardForm.unk0A` | `evolveLimit` | field | - | fieldname5 | CALLS; actor_set_card mode 1 copies it into the actor info's evolvesLeft, and actor_can_evolve lets a type-4 card with ... |
+| `Board.unk47` | `savedCameraMode` | field | - | fieldname5 | CALLS; script_op_board_cam_mode_save copies cameraMode into it and script_op_board_cam_mode_restore copies it back and ... |
+| `Board.unkFD` | `topView` | field | - | fieldname5 | CALLS; board_top_view_enter sets 1 after creating the actor squares (refEC, refF0), board_update clears it when the ... |
+| `Board.unkC8` | `switchEntry` | field | - | fieldname5 | CALLS; the stage entry index the board can switch to: script_op_board_stage_entry_set creates entry 0x1A0000 \| op[1] ... |
+| `Board.unk88` | `load` | field | - | fieldname5 | CALLS; script_op_board_load stores the handle file_load_start returns and polls it with file_load_done, then passes it ... |

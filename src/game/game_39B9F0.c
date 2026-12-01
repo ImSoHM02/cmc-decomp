@@ -1148,7 +1148,7 @@ void board_top_view_enter(void) {
         g_board->refF0 = board_actor_squares_create(1);
         scene_attrset_add_node(g_scene, 9, g_board->refF0._ptr);
     }
-    g_board->unkFD = 1;
+    g_board->topView = 1;
     D_00505221.b21.bit3 = 0;
     board_highlight_show(g_board, (u8)(g_settings.bit4 & g_settings.bit5));
 }
@@ -1578,7 +1578,7 @@ s32 script_op_markers_to_actor(void) {
 s32 script_op_board_entry_to_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 index = actor_resolve_code(op[1], 0);
-    xform_move_to(g_stage->entries[g_board->unkC8], &g_board_actors[index], 0, 0);
+    xform_move_to(g_stage->entries[g_board->switchEntry], &g_board_actors[index], 0, 0);
     g_script_data.pos += 2;
     return 1;
 }

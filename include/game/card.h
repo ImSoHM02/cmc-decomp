@@ -49,7 +49,7 @@ typedef struct CardForm {
     /* 0x6 */ u8 unk06_0 : 5; /* game_35A5E0 compares it with 0x15 */
     /* 0x7 */ u8 unk07; /* the index of D_00423AC0 (actor_effect_apply) */
     /* 0x8 */ s16 cost; /* game_37E970 */
-    /* 0xA */ u8 unk0A; /* how many times an evolution form may evolve, 0 for no limit: the start
+    /* 0xA */ u8 evolveLimit; /* how many times an evolution form may evolve, 0 for no limit: the start
                        * of the actor's evolvesLeft (actor_set_card, actor_can_evolve) */
     /* 0xB */ u8 unk0B_0 : 4; /* script_op_card_effect_result passes it as actor_effect_start's
                              * last argument, which stores twice it in effectCounter */

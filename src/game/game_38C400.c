@@ -220,7 +220,7 @@ void actor_set_card(Actor *actor, s32 id, s32 mode) {
         actor->info->variantHp = actor->variantMaxHp;
         actor->info->cardHp = actor->cardMaxHp;
         form = &D_0041AB90[Actor_cardId(actor)];
-        actor->info->evolvesLeft = form->unk0A;
+        actor->info->evolvesLeft = form->evolveLimit;
         actor->info->unk14 = 0;
     }
     actor->info->scale = 100;
@@ -566,7 +566,7 @@ s32 actor_can_evolve(Actor *actor) {
         if (ok && D_0041AB90[Actor_cardId(actor)].type == 4) {
             CardForm *form = &D_0041AB90[Actor_cardId(actor)];
 
-            if (form->unk0A != 0) {
+            if (form->evolveLimit != 0) {
                 if (actor->info->evolvesLeft > 0) {
                     return 1;
                 }
@@ -1178,7 +1178,7 @@ void board_actors_frame_update(void) {
                 actor_attached_node_update(actor);
             }
             actor->unk16C += g_frame_time;
-            if (g_board->unkFD == 0) {
+            if (g_board->topView == 0) {
                 func_00396840(actor);
                 if (actor->info->fields11.state != 0) {
                     node_visit_tree_exact_children(g_stage->entries[actor->entry]->refC4, _Meta__14igSimpleShader, actor_node_pulse_color, actor);
