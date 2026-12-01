@@ -42,8 +42,8 @@ public:
     virtual void readMemory(igIGBFile* file); /* 0x7C: reads the entry's memory block from the file's chunks (igMemoryDirEntry); empty for the others */
     virtual void vfunc80(bool useTypeMeta); /* 0x80 (hand): finishes the entry's read object after the reads (func_0015F110, with the type meta when useTypeMeta); empty for the others */
     virtual void readFilePostProcess(igIGBFile* file); /* 0x84: the file's post-process after a read runs it on every entry; an object entry runs its object's readFilePostProcess */
-    virtual void vfunc88(igIGBFile* file); /* 0x88 hand: callers pass the file */
-    virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: callers pass the file */
+    virtual void vfunc88(igIGBFile* file); /* 0x88 hand: before a write, an object entry takes its object's write-proxy meta as its type meta */
+    virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: before a write, adds the entry's object or memory block to the file's counts and buffer sizes */
     virtual void writeObject(igIGBFile* file); /* 0x90: writes the entry's object record at the file's current place (func_0015FBB0) and moves the place past it; empty for the entries without an object */
     virtual void writeMemory(igIGBFile* file); /* 0x94: writes the entry's memory block into the file's chunks (igMemoryDirEntry); empty for the others */ /* hand */
     virtual bool vfunc98(); /* 0x98 */ /* hand: bool */
