@@ -57,8 +57,11 @@ typedef struct ActorInfo {
     /* 0x07 */ u8 scriptCounter;
     /* 0x08 */ u16 hp;
     /* 0x0A */ u16 unk0A;
-    /* 0x0C */ u16 unk0C;
-    /* 0x0E */ u16 unk0E;
+    /* 0x0C */ u16 unk0C; /* kept at most Actor 0x13C as hp is at maxHp (actor_clamp_stats);
+                          * actor_set_card mode 3 stores the old hp here before refilling hp */
+    /* 0x0E */ u16 unk0E; /* kept at most Actor 0x13E (actor_clamp_stats) and refilled with hp in
+                          * actor_set_card; the battle AI (game_3BC880) treats it as the HP a
+                          * hit must reach to knock the actor out */
     /* 0x10 */ Flags8 bits10;
     /* 0x11 */ union {
         Flags8 bits11;
