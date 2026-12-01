@@ -252,7 +252,7 @@ typedef struct BattleState {
     /* 0x0198 */ BattleCard cards[32];
     /* 0x02D8 */ BattleItem items[50];
     /* 0x03A0 */ ActorInfo infos[32];
-    /* 0x08A0 */ u8 unk8A0[0x28]; /* the first duelist's name (Duelist.name) */
+    /* 0x08A0 */ u8 player0Name[0x28]; /* the first duelist's name (Duelist.name) */
     /* 0x08C8 */ union {
         BattlePlayer players[2];
         UnkBattleAIParams ai;
@@ -357,8 +357,8 @@ typedef struct WindowMenu {
     /* 0x04 */ u16 unk04;
     /* 0x06 */ u8 columns;
     /* 0x07 */ u8 unk07;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
+    /* 0x08 */ u8 originX;
+    /* 0x09 */ u8 originY;
     /* 0x0A */ union {
         u16 cursor;
         u8 index;  /* its low byte, as game_341B00 reads it */
@@ -369,8 +369,8 @@ typedef struct WindowMenu {
     /* 0x10 */ s32 unk10;
     /* 0x14 */ u16 unk14;
     /* 0x16 */ u16 unk16;
-    /* 0x18 */ u16 unk18;
-    /* 0x1A */ u16 unk1A;
+    /* 0x18 */ u16 stepX;
+    /* 0x1A */ u16 stepY;
     /* 0x1C */ UnkBytes4 unk1C;
     /* 0x20 */ u8 unk20;
     /* 0x21 */ u8 unk21;

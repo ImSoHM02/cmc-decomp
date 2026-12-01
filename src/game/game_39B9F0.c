@@ -1138,8 +1138,8 @@ void board_top_view_enter(void) {
             actor_set_alpha(actor, 0, 10, 0);
         }
     }
-    g_board->unkF8 = 0;
-    g_board->unkFC = 0;
+    g_board->topViewAlpha = 0;
+    g_board->topViewFadeStep = 0;
     if (g_board->refEC._ptr == NULL) {
         g_board->refEC = board_actor_squares_create(0);
         scene_attrset_add_node(g_scene, 0xA, g_board->refEC._ptr);
@@ -1203,10 +1203,10 @@ void board_top_view_leave(void) {
         }
     }
     if (g_board->refEC._ptr != NULL) {
-        g_board->unkFC = 0xFF;
+        g_board->topViewFadeStep = 0xFF;
     }
     if (g_board->refF0._ptr != NULL) {
-        g_board->unkFC = 0xFF;
+        g_board->topViewFadeStep = 0xFF;
     }
     board_highlight_show(g_board, (u8)(g_settings.bit4 & g_settings.bit5));
 }

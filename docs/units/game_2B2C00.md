@@ -47,7 +47,7 @@ Game headers it includes:
 - [`game/cardman.h`](../../include/game/cardman.h): `CardManager`, `SaveChecksum`, `CardFile`, `SaveEntry`, `SaveImage`.
 - [`game/sound.h`](../../include/game/sound.h): `SndSong`, `SndDriverSong`, `SndLoad`, `SndPositional`, `SndEmitter`, `SndState`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `ActorInfo`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/color.h`](../../include/game/color.h): `ColorRGBA`, `ColorWord`, `VtxColor`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/anim.h`](../../include/game/anim.h): no types.

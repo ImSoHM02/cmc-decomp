@@ -39,7 +39,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 Game headers it includes:
 
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `ActorInfo`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `UnkMenuFlags`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/color.h`](../../include/game/color.h): `ColorRGBA`, `ColorWord`, `VtxColor`.
 - [`game/worldpos.h`](../../include/game/worldpos.h): `Vec4`.

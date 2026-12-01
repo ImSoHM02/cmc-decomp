@@ -142,9 +142,9 @@ typedef struct Board {
     /* 0x0EC */ igRef<igObject> refEC;
     /* 0x0F0 */ igRef<igObject> refF0;
     /* 0x0F4 */ f32 highlightAlpha; /* raised 0 to 255 and lowered by script_op_move_range_fade_in and its counterpart (game_2D2310) */
-    /* 0x0F8 */ f32 unkF8; /* the alpha of the top view's actor squares (refEC, refF0): board_update
+    /* 0x0F8 */ f32 topViewAlpha; /* the alpha of the top view's actor squares (refEC, refF0): board_update
                           * raises it by 6 times g_frame_time to 255 and lowers it to 0 the same way */
-    /* 0x0FC */ u8 unkFC; /* the step of that fade in board_update: 0 fading in (then 2), 2-4
+    /* 0x0FC */ u8 topViewFadeStep; /* the step of that fade in board_update: 0 fading in (then 2), 2-4
                          * set to 255 and counted up, 0xFF (board_top_view_leave) fading out */
     /* 0x0FD */ u8 topView; /* 1 from board_top_view_enter until board_update ends the fade-out and
                          * removes the squares; while it is 0, board_actors_frame_update pulses

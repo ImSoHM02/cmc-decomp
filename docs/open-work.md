@@ -9,6 +9,9 @@ What the lanes' hand-offs proposed or left open and the tree has not taken up ye
 
 Old name, proposed name, source and note (a pending row is in `config/renames.tsv` but not applied).
 
+### game/game_2E7D50
+- `__ct__14UnkPlacementExFRC14UnkPlacementEx` -> `__ct__9ActorBaseFRC9ActorBase`, handoff/typename23.md:13: `__ct__14UnkPlacementExFRC14UnkPlacementEx` -> `__ct__9ActorBaseFRC9ActorBase`.
+
 ### game/game_312140
 - `node_tree_anim_duration` -> `long`, handoff/typename11.md:10: 1. game_3654B0's prototype of node_tree_anim_duration should be `long ... long depth` (cam_anim_play 81.26 -> 83.47, cam_anim_start 78.72 -> 81.16) but config/gate_known.txt lines 111/112 need new fingerprints with it (s...
 
@@ -22,6 +25,10 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 - `UnkPlacementEx` -> `ActorBase:`, handoff/typename22.md:9: 1. UnkPlacementEx -> ActorBase: 0xE8/0xF8 are Vec4 by the copy constructor, but game_373860 passes
 
 ## Field proposals still open
+
+### Actor
+- 0x136 -> `element`, handoff/read10.md:16 (open: offset not declared): Field proposals for other headers (include/game/actor.h, UnkActor): 0x136 `element` (the handbook
+- 0x140 -> `cost`, handoff/read10.md:17 (open: offset not declared): and Element_affinity), 0x140 `cost` (handbook, script_op_4594B0_13). 0x13E/0x142/0x144/0x15A and
 
 ### BattleMgr
 - `texts` -> `layouts`, handoff/fieldren1.md:9: - read8 `UnkBattleMgr.texts`/`texts2` roles (no names proposed; `texts` -> layouts would chain).
@@ -552,6 +559,7 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/cpatch7b.md:9: `func_002E1B00`: the game's own `andi` on an lhu/lbu value).
 - handoff/cpatch7b.md:10: - Re-fits (one lever each, `s32` for a narrow local only compared, or `u8` where the game masks
 - handoff/cpatch7b.md:14: `u8 n` (the game's hoisted `andi` for `i < n`).
+- handoff/fieldname6.md:8: not read function-pointer members, so 0xD4 keeps `unkD4` until the tool handles them (proposed name `onRefresh`).
 - handoff/fieldren1.md:7: - read3 `UnkStage.unk7618` (busy?), `UnkStageEntry` fields; read5 `hasBlock`/`self`/`UnkSlotSet` arenas; read10 0x13E/0x142/0x144/0x15A; read11 `UnkBattleSide.unk0A`: marked unsure or given without a name.
 - handoff/fold3.md:11: names for records 3/4/7/13 (`cursor`, `side160`, `cursor2`, `side184`; 25 uses in 2A7270, 2D9980,
 - handoff/fold11.md:12: light.h as `EntryLightSet` with 32E630's `EntryLight`, `UnkLitObject`, `UnkNodeRef`. 337FF0 reads 0x58/0x5C as
@@ -653,6 +661,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 38 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 6 open.
-Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4037 mentions, 3277 closed (renamed or matched), 215 commented only, 545 open; 404 distinct functions still open.
+Symbol proposals: 39 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 7 open.
+Field proposals: 71 lines, 65 closed, 0 with a pending row, 6 open or to check.
+Open targets: 4039 mentions, 3279 closed (renamed or matched), 215 commented only, 545 open; 404 distinct functions still open.

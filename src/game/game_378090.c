@@ -173,8 +173,8 @@ void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 byt
     if (count % rows != 0) {
         rec->unk00 += 1;
     }
-    rec->unk08 = byte08;
-    rec->unk09 = byte09;
+    rec->originX = byte08;
+    rec->originY = byte09;
     rec->columns = cols;
     rec->unk07 = rows / cols;
     obj->unk1465 = 1;
@@ -183,8 +183,8 @@ void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 byt
     if (rows % cols != 0) {
         rec->unk07 += 1;
     }
-    rec->unk18 = x;
-    rec->unk1A = y;
+    rec->stepX = x;
+    rec->stepY = y;
 }
 
 /* Clears side record `side` (0x78 bytes) and the byte 0x1464 of its object that

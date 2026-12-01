@@ -239,8 +239,8 @@ Board *board_init(Board *board) {
     board->switchEntry = -1;
     board->highlightAlpha = 0;
     board->topView = 0;
-    board->unkF8 = 0;
-    board->unkFC = 0;
+    board->topViewAlpha = 0;
+    board->topViewFadeStep = 0;
     board->refEC = NULL;
     board->refF0 = NULL;
     board->attackRangeHighlight = NULL;

@@ -736,13 +736,13 @@ s32 script_op_player0_name_box(MsgBuf *pkt, MsgBuf *text) {
         font = msg_window_init(mem, 0x280, 0x28);
     }
     if (g_battle_state.vars.side == 0) {
-        len = (u16)msg_line_width(font, g_battle_state.unk8A0, 0);
+        len = (u16)msg_line_width(font, g_battle_state.player0Name, 0);
         width = len < 0x74 ? 0x10 : (u16)(len - 0x64);
         msg_buf_put_u16(pkt, width * 16);
         msg_buf_put_u16(pkt, width + 0xA0);
         msg_buf_put_u16(pkt, width * 8 + 0x500);
         msg_buf_put_u16(pkt, 0x3F);
-        msg_buf_put_text(text, g_battle_state.unk8A0);
+        msg_buf_put_text(text, g_battle_state.player0Name);
         text->data[text->writePos++] = 0x1F;
     } else {
         msg_buf_put_u16(pkt, 0x100);
@@ -843,9 +843,9 @@ s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text) {
     pkt->data[pkt->writePos++] = g_element_glyph[g_battle_state.players[0].element];
     pkt->data[pkt->writePos++] = D_00424260[g_battle_state.players[0].element];
     if (flag_get_number(0x445, 2) == 2) {
-        msg_buf_put_u16(pkt, 0x98 - (u16)msg_line_width(font, g_battle_state.unk8A0, 0) / 2);
+        msg_buf_put_u16(pkt, 0x98 - (u16)msg_line_width(font, g_battle_state.player0Name, 0) / 2);
         msg_buf_put_u16(pkt, 0x3F);
-        msg_buf_put_text(text, g_battle_state.unk8A0);
+        msg_buf_put_text(text, g_battle_state.player0Name);
         text->data[text->writePos++] = 0x1F;
     } else {
         msg_buf_put_u16(pkt, 0x98 - (u16)msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, 1, 0), 0) / 2);
@@ -1366,7 +1366,7 @@ s32 script_op_points_panel(MsgBuf *pkt, MsgBuf *text) {
     actor = &g_board_actors[slot];
     if (side == 0) {
         if ((u16)flag_get_number(0x445, 2) == 2) {
-            width = msg_line_width(font, g_battle_state.unk8A0, 0);
+            width = msg_line_width(font, g_battle_state.player0Name, 0);
         } else {
             width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, own, 0), 0);
         }
@@ -1392,7 +1392,7 @@ s32 script_op_points_panel(MsgBuf *pkt, MsgBuf *text) {
     if (side == 0) {
         if ((u16)flag_get_number(0x445, 2) == 2) {
             msg_buf_put_u16(pkt, 0x3F);
-            msg_buf_put_text(text, g_battle_state.unk8A0);
+            msg_buf_put_text(text, g_battle_state.player0Name);
             text->data[text->writePos++] = 0x1F;
         } else {
             msg_buf_put_u16(pkt, own);

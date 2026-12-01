@@ -47,7 +47,7 @@ Game headers it includes:
 - [`game/random.h`](../../include/game/random.h): no types.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `ActorInfo`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `UnkMenuFlags`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `MenuList`, `UnkBoardMode`.
@@ -224,7 +224,7 @@ Listed in `jtbl_00424590`. Calls in other units [`__ct__9ActorBaseFv`](game_2D23
 
 `0x3AD980`, 512 bytes, guarded (95.7%).
 
-Script opcode: marks wait entries for the actors whose element bit (1 << actor->element) is in op[1] standing on a board cell whose id is op[2..3]: each such actor takes the next free entry (from where the last one left off), with its cell and the attack id op[0]; then sets bit 0 of g_hit_waits_active.
+Script opcode: marks wait entries for the actors whose element bit (1 << actor->stats.element) is in op[1] standing on a board cell whose id is op[2..3]: each such actor takes the next free entry (from where the last one left off), with its cell and the attack id op[0]; then sets bit 0 of g_hit_waits_active.
 
 Listed in `jtbl_00424590`.
 

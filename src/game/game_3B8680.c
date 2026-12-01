@@ -643,11 +643,11 @@ s32 func_003B9F20(Anim2D *owner, u32 value, u32 arg, s32 time, f32 t) {
     s32 now = time <= 0;
     if (arg & 1) {
         if (now) {
-            owner->unkD8 = ((u16)(owner->unkD8 >> 16) << 16) | 0x4000;
-            owner->unkD8 = (0x800 << 16) | (u16)owner->unkD8;
+            owner->skipButtons = ((u16)(owner->skipButtons >> 16) << 16) | 0x4000;
+            owner->skipButtons = (0x800 << 16) | (u16)owner->skipButtons;
         } else {
-            owner->unkD8 = (u16)(owner->unkD8 >> 16) << 16;
-            owner->unkD8 = (u16)owner->unkD8;
+            owner->skipButtons = (u16)(owner->skipButtons >> 16) << 16;
+            owner->skipButtons = (u16)owner->skipButtons;
         }
     }
     return 1;

@@ -1099,7 +1099,7 @@ s32 script_op_424660_44(void) {
     g_actor_set.menu.values[3] = 0;
     g_actor_set.menu.values[4] = 0;
     g_actor_set.menu.values[5] = 0;
-    g_battle_state.unk8A0[0] = 0x1F;
+    g_battle_state.player0Name[0] = 0x1F;
     D_00486672[0].unk00 = 0xF0;
     D_00486672[0].unk04 = 0x1E;
     D_00486672[0].unk06 = 4;

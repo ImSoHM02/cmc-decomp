@@ -103,9 +103,9 @@ typedef struct Anim2D {
     /* 0x044 */ u32 instCount;
     /* 0x048 */ u32 keyCount;
     /* 0x04C */ f32 time; /* play position, advanced by speed each update (anim2d_step_keys) */
-    /* 0x050 */ f32 unk50; /* time left before the next key: a key adds its wait, each step takes 2 off
+    /* 0x050 */ f32 keyWait; /* time left before the next key: a key adds its wait, each step takes 2 off
                           * (anim2d_step_keys), keys run while it is at most 0; anim2d_rewind clears it */
-    /* 0x054 */ f32 unk54; /* play time per frame: 1/30 or 2/30 from the data's header (anim2d_load) */
+    /* 0x054 */ f32 frameTime; /* play time per frame: 1/30 or 2/30 from the data's header (anim2d_load) */
     /* 0x058 */ s32 unk58;
     /* 0x05C */ s32 unk5C;
     /* 0x060 */ Anim2DXform inner; /* the content's transform, parented to the animation (script_op_anim2d_set_origin) */
@@ -117,13 +117,13 @@ typedef struct Anim2D {
     /* 0x0B4 */ char padB4[4];
     /* 0x0B8 */ s32 unkB8;
     /* 0x0BC */ struct Anim2D *ownerBC;
-    /* 0x0C0 */ f32 unkC0; /* with flags 0x10000, reaching the stop time (0xC4) rewinds and seeks here; -1 unset */
-    /* 0x0C4 */ f32 unkC4; /* at or past it anim2d_step_keys sets flags 0x20000; -1 unset */
-    /* 0x0C8 */ f32 unkC8; /* anim2d_step_keys plays on in one call while the time is below it; -1 unset */
+    /* 0x0C0 */ f32 loopStart; /* with flags 0x10000, reaching the stop time (0xC4) rewinds and seeks here; -1 unset */
+    /* 0x0C4 */ f32 stopTime; /* at or past it anim2d_step_keys sets flags 0x20000; -1 unset */
+    /* 0x0C8 */ f32 seekTime; /* anim2d_step_keys plays on in one call while the time is below it; -1 unset */
     /* 0x0CC */ s32 obj; /* an object of g_battle_mgr, -1 when none */
     /* 0x0D0 */ s32 *vars; /* the animation's own variables while flags 0x20000000 is set; freed with ig_free_block */
     /* 0x0D4 */ void (*unkD4)(struct Anim2D *); /* called by anim2d_update_battle_obj when it refreshes the object */
-    /* 0x0D8 */ u32 unkD8; /* buttons: anim2d_step_keys plays on while one of the low half is just
+    /* 0x0D8 */ u32 skipButtons; /* buttons: anim2d_step_keys plays on while one of the low half is just
                           * pressed or one of the high half is held; func_003B9F20 sets 0x4000 and 0x800 */
     /* 0x0DC */ s32 dataId;
     /* 0x0E0 */ s32 handle; /* a load handle (script_op_anim2d_load) */

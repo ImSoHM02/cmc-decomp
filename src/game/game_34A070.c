@@ -285,7 +285,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     }
     if (who == 0) {
         if (flag_get_number(0x445, 2) == 2) {
-            width = msg_line_width(font, g_battle_state.unk8A0, 0);
+            width = msg_line_width(font, g_battle_state.player0Name, 0);
         } else {
             width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, msg0, 0), 0);
         }
@@ -320,7 +320,7 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
     if (who == 0) {
         if (flag_get_number(0x445, 2) == 2) {
             msg_buf_put_u16(pkt, 0x3F);
-            msg_buf_put_text(text, g_battle_state.unk8A0);
+            msg_buf_put_text(text, g_battle_state.player0Name);
             text->data[text->writePos++] = 0x1F;
         } else {
             msg_buf_put_u16(pkt, msg0);
@@ -367,7 +367,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_item_list_window_at_c
  * command 0x2D while the name is under 0x108 pixels and menu value 5 is 0 (0xF0 otherwise), and the
  * name as text. Returns 1. */
 s32 script_op_name_entry_text(MsgBuf *pkt, MsgBuf *text) {
-    u8 *name = g_battle_state.unk8A0;
+    u8 *name = g_battle_state.player0Name;
     MsgWindow *mem = (MsgWindow *)operator_new(0x1A64);
     MsgWindow *font = mem;
     s32 width;
@@ -1252,7 +1252,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_element_choice_list_r
 s32 script_op_player_name(MsgBuf *pkt, MsgBuf *text) {
     if (flag_get_number(0x445, 2) == 2) {
         msg_buf_put_u16(pkt, 0x3F);
-        msg_buf_put_text(text, g_battle_state.unk8A0);
+        msg_buf_put_text(text, g_battle_state.player0Name);
         text->data[text->writePos++] = 0x1F;
     } else {
         msg_buf_put_u16(pkt, 1);

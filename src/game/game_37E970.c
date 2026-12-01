@@ -588,7 +588,7 @@ s32 script_op_state_restore(void) {
         BattleState **saved = &g_battle_state_copies.cur[side];
         memcpy(g_battle_state.items, (*saved)->items, 0xC8);
         memcpy(g_battle_state.parts, (*saved)->parts, 0xAF0);
-        memcpy((u8 *)&g_battle_state + side * 0x54 + 0x8A0, (*saved)->unk8A0, 0x54);
+        memcpy((u8 *)&g_battle_state + side * 0x54 + 0x8A0, (*saved)->player0Name, 0x54);
         break;
     }
     }
@@ -617,7 +617,7 @@ s32 script_op_state_save(void) {
         memcpy((*cur)->cards, g_battle_state.cards, 0x140);
         memcpy((*cur)->items, g_battle_state.items, 0xC8);
         memcpy((*cur)->parts, g_battle_state.parts, 0xAF0);
-        memcpy((*cur)->unk8A0, g_battle_state.unk8A0, 0x54);
+        memcpy((*cur)->player0Name, g_battle_state.player0Name, 0x54);
         memcpy(*cur, &g_battle_state, 0x198);
         for (i = 0; i < 0x578; i++) {
             if ((*cur)->parts[i].present && (*cur)->parts[i].slotted) {
@@ -636,7 +636,7 @@ s32 script_op_state_save(void) {
         BattleState **cur = &g_battle_state_copies.cur[side];
         memcpy((*cur)->items, g_battle_state.items, 0xC8);
         memcpy((*cur)->parts, g_battle_state.parts, 0xAF0);
-        memcpy((*cur)->unk8A0, (u8 *)&g_battle_state + side * 0x54 + 0x8A0, 0x54);
+        memcpy((*cur)->player0Name, (u8 *)&g_battle_state + side * 0x54 + 0x8A0, 0x54);
         break;
     }
     }

@@ -172,8 +172,8 @@ extern "C" void anim2d_init(Anim2D *item) {
         item->instCount = 0;
         item->keyCount = 0;
         item->time = 0;
-        item->unk50 = 0;
-        item->unk54 = 0.0f;
+        item->keyWait = 0;
+        item->frameTime = 0.0f;
         item->unk58 = 0;
         item->unk5C = 0;
         UnkKeyXform_reset(&item->inner);
@@ -181,13 +181,13 @@ extern "C" void anim2d_init(Anim2D *item) {
         item->layer = 0;
         item->sortKey = -1;
         item->speed = 1.0f;
-        item->unkC0 = -1.0f;
-        item->unkC4 = -1.0f;
-        item->unkC8 = -1.0f;
+        item->loopStart = -1.0f;
+        item->stopTime = -1.0f;
+        item->seekTime = -1.0f;
         item->obj = -1;
         item->vars = NULL;
         item->unkD4 = 0;
-        item->unkD8 = 0;
+        item->skipButtons = 0;
         item->dataId = 0;
         item->rate = 30;
         item->camCount = 0;
@@ -241,7 +241,7 @@ extern "C" void anim2d_copy(Anim2D *item, Anim2D *src) {
     item->unkE6 = src->unkE6;
     item->unkE8 = src->unkE8;
     item->rate = src->rate;
-    item->unk54 = src->unk54;
+    item->frameTime = src->frameTime;
     item->camCount = src->camCount;
     item->camUsed = (u8 *)operator_new(item->camCount);
     for (i = 0; i < item->camCount; i++) {
