@@ -23,10 +23,11 @@ typedef struct ScriptOptions {
     /* 0x1 */ u8 unk1_7 : 1;
     /* 0x2 */ u8 unk2_0 : 5; /* set by script_op_4171B0_14 */
     /* 0x2 */ u8 unk2_5 : 3;
-    /* 0x03 */ char pad03[0x15];
+    /* 0x03 */ char pad03[0x15]; /* 0x10: D_00493380 (s64), a symbol of its own */
     /* 0x18 */ s32 unk18; /* D_00493388; 0x100 from game_init */
     /* 0x1C */ char pad1C[0xC];
     /* 0x28 */ f32 unk28; /* D_00493398 (game_2FC0B0's step) */
+    /* 0x2C: g_frame_time (clock.h), a symbol of its own */
 } ScriptOptions;
 
 /* The settings byte at g_settings: bit 0 is the stereo bit of sound command 0x15 and bit 1
