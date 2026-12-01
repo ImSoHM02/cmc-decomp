@@ -755,8 +755,8 @@ s32 script_op_bonus_tile_set(void) {
  * - Both players' 0x3D, 0x40 and the bits of 0x44 are cleared. */
 INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_duelists_setup);
 
-/* Script opcode: starts both players' points and gain at unk1E plus a tenth of (400 - unk1E) per
- * step of the unk24_4 nibble, with the operand word (op[2..3]) as both bounds (in game mode
+/* Script opcode: starts both players' points and gain at leaderGain plus a tenth of
+ * (400 - leaderGain) per step of gainLevel, with the operand word (op[2..3]) as both bounds (in game mode
  * flag_get_number(0x445, 2) == 2, the first player's points bound instead); flag 0x477 sets all
  * eight to 999. The gain is then clamped to its bound (points too) and vars.unk14E set to 1. */
 #ifdef NON_MATCHING

@@ -20,7 +20,8 @@ typedef struct AttackSideState {
     /* 0x02 */ u16 attackerHp; /* the attacker's info hp (battle_attack_calc_at) */
     /* 0x04 */ u16 unk04; /* the attacker's attack (Actor 0x142) as this attack uses it:
                           * battle_attack_calc_at works it in hundredths through the element-pair
-                          * and other multipliers and stores it rounded up; no reader found */
+                          * and other multipliers and stores it rounded up; script_op_attack_preview
+                          * prints it beside the damage */
     /* 0x06 */ s16 damage;
     /* 0x08 */ s16 rawDamage; /* the damage as battle_attack_calc_at works it out (stored with damage);
                            * battle_attack_roll_hits scales it by game flags 0x413-0x41C and
@@ -82,17 +83,19 @@ typedef struct BattlePlayer {
     /* 0x0F */ u8 liveActorCount; /* the side's live actors as script_op_count_live_actors last counted them */
     /* 0x10 */ u8 character;
     /* 0x11 */ u8 element;
-    /* 0x12 */ u8 leaderFileIndex; /* the leader's file id is 0x400 + 8 * unk13 + unk12 (script_op_player_read_leader,
+    /* 0x12 */ u8 leaderFileIndex; /* the leader's file id is 0x400 + 8 * leaderFileGroup
+                          * + leaderFileIndex (script_op_player_read_leader,
                           * script_op_actor_restore_read_card) and its stage entry 0xC00 + the same
                           * (actor_card_variant_id_pct); script_op_cursor_save stores menu cursors
-                          * in unk13 (row 0), element (row 1) and unk12 (row 2) */
+                          * in leaderFileGroup (row 0), element (row 1) and leaderFileIndex (row 2) */
     /* 0x13 */ u8 leaderFileGroup;
-    /* 0x14 */ u8 unk14;
+    /* 0x14 */ u8 unk14; /* 0 to 100: times the actor's 0x15D, it picks and scales the
+                         * D_00421140 bonuses of the player's element (actor_recalc_stats_mode) */
     /* 0x15 */ u8 unk15; /* a count battle_player_timer_update raises up to a limit of g_player_char_data */
     /* 0x16 */ char pad16[2];
     /* 0x18 */ f32 turnTimer; /* a timer: battle_player_timer_update adds the frame time g_frame_time */
     /* 0x1C */ BattlePlayerBits bits1C;
-    /* 0x1D */ u8 unk1D;
+    /* 0x1D */ u8 unk1D; /* the base of 0x14: byte 0x08 of the character's g_player_char_data record */
     /* The leader card 0x115's stats (actor_calc_base_stats): its gain and HP are 0x1E and 0x20
      * plus a tenth of 400 - 0x1E and of 999 - 0x20 per step of the nibbles 0x24 high and 0x25 low
      * (0 to 9; the point allocation screen's rows 0 and 1, script_op_points_edit), its defense
@@ -100,8 +103,9 @@ typedef struct BattlePlayer {
     /* 0x1E */ s16 leaderGain;
     /* 0x20 */ s16 leaderHp;
     /* 0x22 */ s16 leaderDefense;
-    /* 0x24 */ u8 unk24_0 : 4; /* raised by script_op_points_apply from the shop state; caps the
-                               * allocation screen's row 2 the same way */
+    /* 0x24 */ u8 unk24_0 : 4; /* 0 to 9, the point allocation screen's row 2 (script_op_points_apply):
+                               * script_op_duelists_setup raises the first player's 0x14 from 0x1D
+                               * by a tenth of 100 - 0x1D per step */
     /* 0x24 */ u8 gainLevel : 4;
     /* 0x25 */ u8 hpLevel : 4;
     /* 0x25 */ u8 unk25_4 : 2; /* cleared by script_op_battle_init */
@@ -245,6 +249,9 @@ typedef struct BattleVars {
     /* 0x0187 */ u8 unk187;
     /* 0x0188 */ char pad0188[2];
     /* 0x018A */ Flags8 bits18A; /* bit 0: the first player; bit 1: tested by script_op_jump_on_bit1 */
+    /* Per side (script_op_player_vars_set; bits18A.bit1 swaps which side a player takes): the
+     * cell script_op_marker_to_player_cell moves the marker to, and the angle in degrees placed
+     * actors turn to (actors below slot 0x10 take entry 0; script_op_actor_place_on_cell). */
     /* 0x018B */ u8 unk18B[2];
     /* 0x018D */ u8 unk18D[3];
     /* 0x0190 */ s16 unk190[2]; /* every read is lh */
