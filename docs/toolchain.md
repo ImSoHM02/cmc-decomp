@@ -12,7 +12,7 @@ How the compilers, libraries and tools of this project behave, by tool. The evid
 | libpng 1.0.8, zlib 1.1.3 | `0x262280`-`0x278E10` | 3.0b38-030307 | `-O4,p -sdatathreshold 0 -str readonly -lang c` plus libpng's defines |
 | after-zlib Alchemy object | `0x278E10`-`0x2790B8` | Alchemy idioms (`daddu`, `sq`) | stays assembly |
 | Sony SDK 2.7, crt0, newlib | `0x2790B8`-`0x2A7270` | Sony's prebuilt ee-gcc | assembly (owner decision) |
-| Game code | `0x2A7270`-`0x3D8748` | reconstructed `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1` | `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`; exceptions noted in section 2 |
+| Game code | `0x2A7270`-`0x3D8748` | reconstructed `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1-cp` | `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`; exceptions noted in section 2 |
 
 Sources: `configure.py` `REGION_COMPILERS` and `config/cflags.txt` (current); compiler-id's opening table (log: alch27, alch28, hazard2). Confidence: many (the build is byte-identical with these). The game's real compiler is none of the 23 public builds tested (compid1, compid2, deep1, cwinv1; CI "Game code", "Vendor evidence"). log: zlib1, alch1, unify1
 
@@ -117,7 +117,7 @@ Lineage (hyp, medium; compid2): a mainline build between 2.4 EB0017 and 3.0 with
 
 ### 5.2 Patches and ports
 
-Every patch is made by `tools/download_tools.py` from public bases (2.3-991202, and 2.3.3-000906 for the copied passes); `tools/mwcc_patch/patch.py` writes byte patches and `port_passes.py` adds the `.cpat` section (RVA `0x155000`, now 0x800 bytes). Each new executable was run once alone with a timeout and exited without a window before any bulk use. The id grows by one suffix per patch. The README lists every byte (MP "Patches").
+Every patch is made by `tools/download_tools.py` from public bases (2.3-991202, and 2.3.3-000906 for the copied passes); `tools/mwcc_patch/patch.py` writes byte patches and `port_passes.py` adds the `.cpat` section (RVA `0x155000`, now 0xA00 bytes). Each new executable was run once alone with a timeout and exited without a window before any bulk use. The id grows by one suffix per patch. The README lists every byte (MP "Patches").
 
 | Suffix | Patch | Lane | From | What it changes | Why (difference) | Gain |
 |---|---|---|---|---|---|---|
@@ -136,6 +136,7 @@ Every patch is made by `tools/download_tools.py` from public bases (2.3-991202, 
 | `al2` | `alignlabel_empty` | cpatch13 | written | the `nop` goes into the empty block 2.3 starts after a call, which survives when a branch-likely copied the label's head | 33 | 22 drafts at 100% |
 | `al3` | `alignlabel_fill`, `alignlabel_slot` | cpatch13 | written | no pad after the nop fill's block-end `nop` (it already aligns); the slot filler takes nothing from a marked fall-through head | 33 | `node_cluts_mark_dirty` |
 | `p1` | `pipeline1` | cpatch14 | 2.3.3's rule, written | per block, the second three-operand `mult`/`multu` or divide macro moves to `mult1`/`multu1`/`div1` when no source comes from a multiply or divide (once per block), and any later one whose source comes from a pipe-1 instruction; stops 2.3's `mult`/`maddu` fusion, which the game never shows | 22 | 13 closer, 8 drafts worse, none exact |
+| `cp` | `cprop_imm16` | cpatch15 | written | 2.3's IR copy and constant propagation (`0x4c4cc0`) and the pass after it (`0x4c53b0`) no longer skip a use with node flag `0x4000`: such a use takes a reaching copy whose source is an integer constant that fits a signed 16-bit immediate, and nothing else (2.3 gives it nothing, 2.3.3 every copy) | 3 (the `sll sN, zero, k` start of a byte offset in a loop with a call) | 4 exact, 18 closer, none worse |
 
 Tried and not adopted: `move_qmove` on 3.0-011126 (compid2), the value-1 variant of `ra_reserved` (same bytes), `promote_cmp`, `_ns`, `_nss` (cpatch7), `loop_limit200` (one function worse), `sr_callskip` and `sr_callshl` (14 and 12 exact lost; the game does strength-reduce in some call loops), `alignlabel_bslot` (over-applies), the "true arm first" conditional move (moves 34 matched functions), the first `promote_cmp` site (became) (log: kdsched1, kd1study, cpatch6). Many. log: cpatch9, cpatch10, cpatch13
 
@@ -222,7 +223,7 @@ A new patched build needs a copy of the mwdump profile with the new SHA-256 once
 
 ### 5.9 Loops
 
-- Strength reduction: the game reduces in call-free loops and in some loops with a call; where it recomputes `i * size` each pass, an unsigned index (`a[(u32)i]`, or a shared accessor taking `u32`) stops 2.3's reduction (from the Monster Hunter 2 decomp, CC0; log: cpatch10). Difference 3 remainder (byte offset `addu base, off`) is open. Many. log: ind1
+- Strength reduction: the game reduces in call-free loops and in some loops with a call; where it recomputes `i * size` each pass, an unsigned index (`a[(u32)i]`, or a shared accessor taking `u32`) stops 2.3's reduction (from the Monster Hunter 2 decomp, CC0; log: cpatch10). Difference 3: the byte offset form (`addu base, off`) comes with `lc`; the offset start in a loop with a call (`sll sN, zero, k` in 2.3, a move of zero in the game) comes from 2.3's copy propagation refusing uses with node flag `0x4000`; `cp` lets such a use take a constant that fits 16 bits, and the game does not propagate larger ones into such uses (`li v0, 0xfff0; andi a1, v0, 0xffff` for a `u16` argument, `0xC000` and `0x152F6C` kept in a local) [likely]. Many. log: ind1, cpatch15
 - Invariants: closed for loops with a call (cpatch8) and for pointer loads in loops with no store (cpatch9). A narrow local the game never re-extends in such a loop was an `int` (`script_op_side_set_channels`). 2.3's back-end pass skips loops over 100 instructions (3.0: 200); the game keeps 100 (cpatch9). Many.
 - Unrolling: 2.3 has no unroller; the game unrolls by 8 and fully unrolls 8 stores as 3.0's `IRO_LoopUnroller` does (difference 16). A port would be a whole IR pass. Many. log: kdsurvey1
 - Index against byte offset (camera_node_set_points): a loop written `&node->points[i]`, `&src[i]` lets the compiler make its own induction variable, whose zero it sets after the loop's entry test (in the preheader); a byte offset `off` stepped beside `i` by hand is zeroed with `i` before the test. The order of the pointer locals at the top of the body (`to` before `from`) sets which field load comes first. Rotated scans keep `if (x) do ... while (x)` (ruling gamefree15); a ternary `D = D == 0 ? 7 : D - 1` on a global gives one store after a join, `if (D == 0) D = 7; else D--;` a store in each arm, as the game. log: cdraft24
@@ -245,7 +246,7 @@ Numbers as in MN 2 "Known compiler differences"; rows in HF cite them as `kind: 
 |---|---|---|---|
 | 1 | narrow compares | closed by `pcrel` except `script_op_actors_mask_cell_id`-like `==` and the switch-bias split | 11 |
 | 2, 5, 7, 8, 9, 28, 31, 32 | multiply-add, epilogue `nop`s, `fptosi`, HI/LO, compare register, `k`, invariants, load hoist | closed by patches | rechecked (log: refit1): only `hit_area_list_find_flagged` (still assembly) cites 32 |
-| 3 | loop induction, byte offset | open | 22 |
+| 3 | loop induction, byte offset | the pointer walk closed by `lc`, the offset start (`sll sN, zero, k`) by `cp`; open: `image2d_update`'s `sll v0, zero, 1` (another shape) and `script_op_card_find_record` (invariant motion with a `break`) | 2 (cpatch15) |
 | 4 | short-loop padding | closed; long-loop `nop`s open | 3 |
 | 6 | forward branch-likely | open, may be C | |
 | 10 | switch default after the cases with a `nop` slot | open | 2 |

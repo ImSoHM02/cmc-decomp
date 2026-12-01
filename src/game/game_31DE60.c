@@ -606,7 +606,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_color);
 #endif
 
 /* Sets or animates light `index`'s four corner colours; colour 0's alpha 0 turns it off. */
-#ifdef NON_MATCHING
 void light_set_colors(s32 index, ColorRGBA *colors, s32 frames, s32 packed) {
     SceneLightSet *set = &g_scene->lights;
     SceneLight *light = &set->lights[index];
@@ -636,9 +635,6 @@ void light_set_colors(s32 index, ColorRGBA *colors, s32 frames, s32 packed) {
         g_scene->lights.flags |= 1 << index;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_31DE60", light_set_colors);
-#endif
 
 /* Sets or animates light `index`'s alpha, keeping its colour. */
 #ifdef NON_MATCHING

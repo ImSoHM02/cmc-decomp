@@ -119,7 +119,6 @@ s32 func_00353C30(MsgBuf *pkt) {
 /* The part counts of player vars.side (g_part_counts): the slotted and the free totals, then for each of
  * the eight elements its slotted and free count, then the player's two colour glyphs (g_element_glyph
  * and D_00424268 of g_battle_state.players[side].unk11). Returns 1. */
-#ifdef NON_MATCHING
 s32 script_op_side_part_counts(MsgBuf *pkt) {
     s32 i;
     u8 who;
@@ -140,9 +139,6 @@ s32 script_op_side_part_counts(MsgBuf *pkt) {
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_side_part_counts);
-#endif
 
 /* The name of player vars.side (g_battle_state + 0x8A0 + 0x54 * side) as text after command 0x3F when
  * switch 0x445 is 2, else the halfword 1. Returns 1. */
