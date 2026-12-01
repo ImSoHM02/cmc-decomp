@@ -16,5 +16,4 @@ the draft), battle_obj_create (u8/u16 vs s32), battle_find_card_combos and
 board_attack_highlight_build (s32 (void) on game_38C400's and game_3654B0's one-line lists), and
 the brief's entry_link_*, file_load_*, actor_set_card, xform_*. Types: DebugFont (game_35A5E0's
 view is another object than game_2A7270's font), UnkDriverDatabaseValue, the Ps2 views. Next
-one-form functions: pads_set_flags, image2d_bank_*, file_queue_create, the light.h set, then the
-Alchemy func_ meta-field helpers of alchemy_1169E0 (7-8 units each).
+one-form functions: pads_set_flags, image2d_bank_*, file_queue_create, the light.h set, alchemy_1169E0's func_ meta-field helpers.
