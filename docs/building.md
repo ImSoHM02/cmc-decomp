@@ -150,10 +150,10 @@ OK: build/SLUS_209.40 is byte-identical to the original (SHA-1 7e40ec73e5d6c3f77
   A weak copy whose name the unit still defines through `INCLUDE_ASM` (its original first user
   is assembly) is dropped too, and its symbol made an undefined reference to the assembly
   copy. Before any weak copy is dropped, its bytes with relocated fields masked are compared
-  with the original's at its name's address; a difference stops the build (lane deadcopy1).
+  with the original's at its name's address; a difference stops the build (log: deadcopy1).
   A template stub (an `INCLUDE_ASM` whose file is `func_XXXXXXXX.s` because the mangled name
   holds `<`) always keeps that `func_` name and gets the mangled name as a second symbol, even
-  when the unit's C has its own weak copy, so game C calling `func_00106D50` links (lane ivt4).
+  when the unit's C has its own weak copy, so game C calling `func_00106D50` links (log: ivt4).
 - **Inline functions.** MWCC 2.3-991202 binds an out-of-line inline copy with ELF binding 13
   (processor-specific), which GNU ld reads as GLOBAL; `tools/cc.py` makes it WEAK, the
   Metrowerks linker's one-copy rule, before dead-stripping. A function the original defines
@@ -227,7 +227,7 @@ pieces yet.
 ## Data placement
 
 An exact function's own data (strings, switch tables, statics, field tables, vtables, `.bss`)
-links from C while the rest of its unit's data is still assembly (lane data1):
+links from C while the rest of its unit's data is still assembly (log: data1):
 - `tools/cc.py` (`place_data`), for a unit with pieces `asm/data/<unit>_<kind>...`: every kept
   data section of such a kind gets the address that `name_data_refs` proves by comparing its
   bytes with the original through the code's relocations (and through pointers in tables, and
@@ -240,7 +240,7 @@ links from C while the rest of its unit's data is still assembly (lane data1):
   becomes `PROVIDE(label = address)`, so assembly that names it still resolves.
 - The C supplies those bytes; the build check proves the result. Weak template members still
   stay guarded: MWCC emits them after the file's functions.
-- `$gp` float literals (lane place2): MWCC gives each literal its own `.lit4`/`.lit8` section
+- `$gp` float literals (log: place2): MWCC gives each literal its own `.lit4`/`.lit8` section
   and marks its load `R_MIPS_LITERAL`, where the disassembly writes `%gp_rel`. `name_data_refs`
   pairs the two (`asm_kind`), `place_data` places a literal section in any unit at the address
   proved in the program's one literal pool (the shared piece `data_46E620`), and `align_data`
@@ -248,12 +248,12 @@ links from C while the rest of its unit's data is still assembly (lane data1):
   literal both claim its address; `place_data` gives each placed literal a weak global named
   after its pool address (`D_0046E6D0`) and points its loads at it, and `data_place` keeps the
   first copy in link order, checks a later copy's bytes, and leaves it to `/DISCARD/`, so its
-  loads reach the one copy by name (lane ivt4).
-- Game units (lane place2): a game unit with no data pieces of its own has its data in the
+  loads reach the one copy by name (log: ivt4).
+- Game units (log: place2): a game unit with no data pieces of its own has its data in the
   shared pieces (`asm/data/data_XXXXXX`, `bss_XXXXXX`); `place_data` places every kept data
   section of such a unit there. `data_place.py` keeps a piece's alignment on its first chunk
   (`data_43DB24` follows zlib's `inftrees.c` data, which ends unaligned).
-- All-zero local initialiser templates (lane tmpl1): our 2.3 build emits them in `.data`, the
+- All-zero local initialiser templates (log: tmpl1): our 2.3 build emits them in `.data`, the
   game's put them in `.bss` (`docs/toolchain.md` 5.12). `name_data_refs` accepts an anonymous
   (`@NNN`) all-zero `.data` object without relocations at the `.bss` address the original's
   operand gives, and `place_data` makes that section a `.bss` one (`.cplace.bss.<VRAM>`), so it
@@ -283,7 +283,7 @@ the 13 static initialisers the game's `.ctor` entries point at and three runtime
 and banned 0x00FFFFFF and 0x10000000 upwards.
 
 A label invented inside a table of numbers (one no code, C file or data word names) goes in two
-steps (lane relocscan2): a `size:` on the table's real start, taken from its users, so the
+steps (log: relocscan2): a `size:` on the table's real start, taken from its users, so the
 analysis makes no label inside it and `can_reference:False` covers the whole table; and an
 `ignore:true size:0x4` line for the invented address in `config/ignored_addrs.txt`, so a word
 elsewhere with that value stays a number. Inside a string or a jump table the ban alone is enough
@@ -626,7 +626,7 @@ Names go through `config/renames.tsv` (`old<TAB>new<TAB>kind<TAB>lane<TAB>eviden
    class body, a template type (`igRef<T>`), a `const` on a typedef'd pointer, a default
    argument or the same signature still refuses the family. A parameter with the new name
    (`vfunc7C(bool wait)` becoming `wait`) and its uses in that inline body are no member
-   (tools8, from avname5).
+   (from avname5). log: tools8
    The build checks the rest: a call left out or renamed wrongly does not compile, and an
    overload that changes which member a call picks changes the linked bytes.
 
@@ -758,7 +758,7 @@ game unit, the functions still under placeholder names (`func_`, `script_op_<tab
 `vfuncXX`) with address, size and state (C, guarded, asm), after a table of the units by
 placeholder bytes left. It reads the split, so run it after `configure.py --split`.
 
-`tools/anames.py` does the same work for Alchemy (lane anames1), also after a split:
+`tools/anames.py` does the same work for Alchemy (log: anames1), also after a split:
 
 - `--survey [FILE]` sorts every Alchemy function still under `func_X` or `vfuncXX` by the
   evidence that exists for it (vtable slot, only caller, accessor, thunk, empty or constant body,
@@ -776,7 +776,7 @@ placeholder bytes left. It reads the split, so run it after `configure.py --spli
   no comment. `alchemy_1027D0` is skipped.
 - `--report [FILE]` writes the named share of functions and the commented share of source heads,
   per unit and per class, to `build/anames/report.txt`.
-- `--field-types [--dry-run] [--sample K] [UNIT ...]` (lane anames2) rewrites the field-list
+- `--field-types [--dry-run] [--sample K] [UNIT ...]` (log: anames2) rewrites the field-list
   comment above each arkRegisterFields so that it gives every new field's value type in order:
   `` `_norm` (igVec3f), `_offset` (float) ``, with an object reference named by the class its
   `_metaObject` is set to (`igLongList reference`). The type comes from the factories table: a
@@ -784,7 +784,7 @@ placeholder bytes left. It reads the split, so run it after `configure.py --spli
   meta-field class whose `_Meta` its C body reads. It replaces only a comment in exactly the
   `--comments` wording, leaves a comment with more in it alone, and skips a function when a
   factory's class is not known. It skips `alchemy_1027D0` and the PS2 layer units.
-- `--element-meta` (lane anames2) writes `build/anames/element-meta.tsv`: a `getElementMeta` row
+- `--element-meta` (log: anames2) writes `build/anames/element-meta.tsv`: a `getElementMeta` row
   for each function of the two list slot-0x58 virtuals (igObjectList's and
   igNonRefCountedObjectList's) whose whole body returns its element class's `_Meta`. The rows
   wait for `tools/rename.py` to accept new names with `<...>` (template instances).

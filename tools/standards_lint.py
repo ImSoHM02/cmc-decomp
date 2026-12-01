@@ -260,8 +260,21 @@ def lane_ids():
     if os.path.isdir(h):
         for f in os.listdir(h):
             ids.add(re.split(r"[.]", f)[0].split("-")[0])
+    # The ruling log's openings ("- (alch69, alch70, 2026-11-09; S5)") name the lanes that ruled.
+    p = os.path.join(ROOT, "docs", "rulings.md")
+    if os.path.exists(p):
+        for m in re.finditer(r"^- \(([^)]*?),\s*\d{4}-", read(p), re.M):
+            ids.update(re.split(r"[,\s/]+", m.group(1)))
     # Only IDs with a digit: a lane named by a plain word would match ordinary text.
     return {i for i in ids if re.fullmatch(r"[a-z][a-z_]*[0-9][a-z0-9]*", i or "")}
+
+
+# The lane families, for the IDs that appear only inline (a lane whose handoff, rows and log
+# entry are gone or were never written: alch281, rename16, igref2).
+LANE_FAMILY = (r"(?:alch|rename|sig|avname|bigname|cdraft|typename|read|aread|game|igref|debt|lint"
+               r"|standards)[0-9]+[a-z]?")
+# A lane ID is not followed by a file extension: `ps2layer.h` names a header, not the lane.
+RE_LANE_END = r"(?![\w]|\.[A-Za-z]\w*\b)"
 
 
 # ---------------------------------------------------------------- the checker
@@ -273,8 +286,8 @@ class Lint:
         self.exc = load_exceptions() if exceptions is None else exceptions
         self.used = set()  # the exceptions that allowed a hit
         self.lanes = lane_ids() if lanes is None else lanes
-        self.re_lane = (re.compile(r"(?<![\w-])(%s)(?![\w])" % "|".join(sorted(map(re.escape, self.lanes),
-                        key=len, reverse=True))) if self.lanes else None)
+        self.re_lane = (re.compile(r"(?<![\w-])(%s|%s)%s" % ("|".join(sorted(map(re.escape, self.lanes),
+                        key=len, reverse=True)), LANE_FAMILY, RE_LANE_END)) if self.lanes else None)
         self.every = False  # record every lane ID and S9 construct of a line, not the first
         # --diff: a new bullet of the handbook must carry its confidence tag (old ones carry none)
         self.handbook_tags = False
@@ -691,6 +704,10 @@ SELFTEST = [
     ("COUNT S10", "c", "*(s32 *)&color = *(s32 *)((char *)g_scene->cursor + i * 4 + 0x90);"),  # game_2FC0B0.c
     (None, "c", "    int count = array->_count;"),
     ("REFUSE S14", "c", "/* (261EF0) polls it, so it is volatile (sig28). */"),          # ps2layer.h
+    ("REFUSE S14", "c", "/* the order alch281 found */"),                                 # only inline
+    ("REFUSE S14", "doc", "rename16 named it from the string"),
+    ("REFUSE S14", "c", "/* written up in the ps2layer notes */"),
+    (None, "c", "/* declared in ps2layer.h; the semaphore in igref2.c is not */"),
     ("REFUSE S14", "c", "/* Written by Claude from the m2c draft. */"),
     ("REFUSE S14", "c", "/* see F:/Projects/DC/reports/recon.md */"),
     ("REFUSE S14", "c", "/* from C:\\Users\\someone\\notes */"),
@@ -721,7 +738,7 @@ SELFTEST = [
 
 
 def selftest():
-    lanes = {"alch26", "alch80", "alch91", "alch92", "sig28", "cdraft23"}
+    lanes = {"alch26", "alch80", "alch91", "alch92", "sig28", "cdraft23", "ps2layer"}
     bad = 0
     for want, kind, text in SELFTEST:
         lint = Lint(lanes=lanes, exceptions=[])

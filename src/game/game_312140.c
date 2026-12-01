@@ -703,7 +703,10 @@ igAttr *attrlist_find_type(igAttrSet *owner, void *meta) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_find_type);
 #endif
 
-/* Returns the first attribute of type meta in node's attribute list when node is an igAttrSet, else looks in its first parent (slot 0x58), and so on up the tree; NULL at the root (m2c draft). */
+/* Returns the first attribute of node's attribute list whose meta (vtable slot 0x50) is meta when node is an igAttrSet;
+ * otherwise, when slot 0x54 gives nonzero, calls itself on what slot 0x58 returns for index 0, else NULL. The
+ * asm shows the exact meta compare, the two slots and the recursion; reading 0x54 and 0x58 as the parent
+ * count and parent (so the search climbs the tree) is unverified. */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", attrlist_find_type_inherited);
 
 /* Returns entry index of owner's attribute list. */
@@ -968,7 +971,8 @@ void *func_003174B0(void **p) {
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_visit_tree_exact_children);
 
 /* Returns the first node below group node whose name is name (strcmp), searching each child, its children
- * and their subtrees in turn; NULL when there is none (m2c draft; cam_anim_get_view is the caller). */
+ * and their subtrees in turn; NULL when there is none (the asm shows the strcmp
+ * on each child's name and the recursion; the visiting order is unverified). cam_anim_get_view is the caller. */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_find_by_name);
 
 extern "C" char D_004418E8[];
@@ -988,7 +992,8 @@ void *func_00317880(void **p) {
 }
 
 /* From group node, follows the first child of type meta (ig_object_is_of_type) down the tree and returns
- * the last one found, or node when it has no such child (m2c draft). */
+ * the last one found, or node when it has no such child (the asm shows the igGroup and
+ * ig_object_is_of_type tests and the recursion; the rest is unverified). */
 INCLUDE_ASM("asm/nonmatchings/game/game_312140", node_descend_first_of_type);
 
 #ifdef NON_MATCHING
