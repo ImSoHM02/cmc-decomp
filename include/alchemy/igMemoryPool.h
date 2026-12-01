@@ -106,8 +106,8 @@ public:
     virtual igResult reassignBlock(void* block, igMemoryPool* pool); /* 0x15C reassignBlock: makes pool the owner of block (igArenaMemoryPool writes its index into the chunk header); fails in the base */ /* hand */
     virtual bool isReassignable(igMemoryPool* other); /* 0x160 isReassignable: whether other may own this pool's blocks (igAliasMemoryPool keeps the answer in _isReassignable); bool: overrides return 0/1, igAliasMemoryPool::setAliasedMemoryPool stores it as a byte */ /* hand */
     virtual int getBlockPoolIndex(void* block); /* 0x164 getBlockPoolIndex: the index of the pool that owns block, -1 if none */ /* hand */
-    virtual void vfunc168(); /* 0x168 placeholder, signature unknown (func_00153DA0) */ /* hand */
-    virtual void vfunc16C(); /* 0x16C placeholder, signature unknown (func_00153DB0) */ /* hand */
+    virtual void vfunc168(); /* 0x168: sets the pool's count word, statistics and options up without the object system (the arena pool also allocates its arena state); func_00153C90 runs it on the first pool before the pool arrays exist; empty here */ /* hand */
+    virtual void vfunc16C(); /* 0x16C: the teardown 0x168 pairs with (the arena pool warns about blocks still allocated, "being reset with", and frees its arena state); func_00153D40 runs it on the first pool, and the arena pool's deallocateFields; empty here */ /* hand */
 };
 
 /* hand. Allocate from and free to the memory pool of a tag (func_0018BD60), with
