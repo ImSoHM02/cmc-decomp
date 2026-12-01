@@ -5,6 +5,7 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include "alchemy/igMath.h"
 #include <stdlib.h>
 #include "game/cardman.h"
 #include "game/sound.h"
@@ -75,7 +76,6 @@ typedef struct AnimBitMap {
 extern AnimBitMap D_0048F840;
 extern s32 D_0048F844;
 
-void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void xform_reset(CamNode *node);
 CamNode *camera_node_init(CamNode *node);
 CamNode *camera_nodes_create(CamNode **slots, s32 index);

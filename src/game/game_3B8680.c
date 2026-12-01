@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/igMath.h"
 #include "sdk/sdk.h"
 #include "game/fileload.h"
 #include "game/sound.h"
@@ -54,7 +55,6 @@ typedef struct MoviePacket {
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
-void func_001DAB70(igMatrix44f *m, f32 fovX, f32 fovY, f32 aspect, f32 nearZ, f32 farZ);
 
 extern void *g_pool_set;
 extern char D_00459BC0[];

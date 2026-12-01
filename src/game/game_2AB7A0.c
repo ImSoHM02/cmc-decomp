@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/igMath.h"
 #include "game/actor.h"
 #include "game/fileload.h"
 #include "game/scene.h"
@@ -200,7 +201,6 @@ igRef<igActor> func_002AE880(RefArray *array);
 s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
-void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
 void func_001DA850(igMatrix44f *m, igVec3f *axis, f32 angle);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_reset(Pose *pose);

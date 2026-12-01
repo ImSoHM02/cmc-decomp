@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/igMath.h"
 #include "game/scenegraph.h"
 #include <string.h>
 #include "game/battle.h"
@@ -1065,7 +1066,6 @@ void func_0036D0E0(void) {
  *   second one. */
 #ifdef NON_MATCHING
 extern "C" {
-void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void math_angles_to_direction(igVec4f *out, igVec4f *angles);
 }

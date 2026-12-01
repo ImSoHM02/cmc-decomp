@@ -1,6 +1,8 @@
-/* Alchemy math helpers seen inlined in the math code (hand). */
+/* Alchemy math helpers seen inlined in the math code, and Alchemy math functions the game calls (hand). */
 #ifndef ALCHEMY_IGMATH_H
 #define ALCHEMY_IGMATH_H
+
+#include "alchemy/igTypes.h"
 
 /* Absolute value of a float: the sign bit is cleared through memory
    (byte 3 of a stack slot: and ~0x80, or (0 & 1) << 7). */
@@ -37,6 +39,13 @@ inline float igDet3x3(float a1, float a2, float a3, float b1, float b2, float b3
    elements in the original's order). */
 inline float igLengthSquared(float x, float y, float z) {
     return x * x + y * y + z * z;
+}
+
+extern "C" {
+/* A rotation matrix from three angles, with the constant last row and column (alchemy_1C9820). */
+void func_001DA4B0(igMatrix44f* matrix, float x, float y, float z);
+/* A perspective projection from fields of view (alchemy_1C9820). */
+void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ, float farZ);
 }
 
 #endif
