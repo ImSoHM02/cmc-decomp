@@ -3534,7 +3534,7 @@ static inline bool isNearZero(float x) {
 /* Ray against the triangle v0 v1 v2: writes the unit normal and the hit point and returns the
    distance along the ray; -2 when the triangle faces the culled way (cull 0: front faces
    kept, 1: back faces kept, 2: both) or lies along the ray, -3 when the plane is behind the
-   ray or past its length, -4 when the hit is outside the triangle (alch375). */
+   ray or past its length, -4 when the hit is outside the triangle. */
 extern "C" float func_001D5100(igRay* ray, igVec3f* v0, igVec3f* v1, igVec3f* v2, igVec3f* hit, igVec3f* normal, int cull) {
     igVec3f edge1;
     igVec3f edge2;
