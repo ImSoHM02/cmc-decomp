@@ -979,11 +979,11 @@ extern "C" s32 script_op_tile_side_bonuses(MsgBuf *pkt) {
     count = 0;
     if (g_board != NULL) {
         if (g_board->cells != NULL) {
-            if (g_battle_state.vars.unk146 == 9) {
+            if (g_battle_state.vars.boardNumber == 9) {
                 if (g_board->cells[g_board_marker.cell.x + g_board_marker.cell.z * g_board->grids[g_board->gridIndex]->w].bits.blocked) {
-                    tile = g_battle_state.vars.unk146;
+                    tile = g_battle_state.vars.boardNumber;
                 }
-            } else if (g_battle_state.vars.unk146 == 0xE) {
+            } else if (g_battle_state.vars.boardNumber == 0xE) {
                 if (g_board->cells[g_board_marker.cell.x + g_board_marker.cell.z * g_board->grids[g_board->gridIndex]->w].bits.blocked) {
                     tile = 0x30;
                 }

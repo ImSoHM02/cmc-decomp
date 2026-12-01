@@ -206,7 +206,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", battle_attack_calc_at);
  * 0x16 when the excess is at least 30% of 0x138). */
 #ifdef NON_MATCHING
 void battle_attack_settle(AttackSideState *state, Actor *actor) {
-    state->unk00 = actor->info->hp;
+    state->targetHp = actor->info->hp;
     state->damage = state->rawDamage;
     switch (flag_get_number(0x429, 2)) {
     case 1:
@@ -250,12 +250,12 @@ void battle_attack_settle(AttackSideState *state, Actor *actor) {
         state->knockedOut = 0;
     }
     if (state->knockedOut) {
-        state->unk0A = 0;
+        state->counterDamage = 0;
         state->bit14_3 = 0;
     }
     if (actor->info->bits10.bit6 > 0) {
         state->damage = 0;
-        state->unk0A = 0;
+        state->counterDamage = 0;
     }
 }
 #else

@@ -316,13 +316,13 @@ extern "C" s32 script_op_shop_buy_marked(void) {
             g_battle_state.parts[part].present = 1;
             g_battle_state.parts[part].level = 1;
             g_battle_state.parts[part].exp = 0;
-            g_battle_state.parts[part].flag12 = 0;
+            g_battle_state.parts[part].slotted = 0;
             if (flag_test(0x463) != 0) {
                 for (j = 0; j < 50; j++) {
                     if (g_battle_state.items[j].present) {
                         continue;
                     }
-                    g_battle_state.parts[part].flag12 = 1;
+                    g_battle_state.parts[part].slotted = 1;
                     g_battle_state.items[j].present = 1;
                     g_battle_state.items[j].sub = k;
                     g_battle_state.items[j].id = part / 5;
@@ -363,7 +363,7 @@ s32 script_op_parts_list_free(void) {
     s32 i;
 
     for (i = 0; i < 0x578; i++) {
-        if (g_battle_state.parts[i].present && !g_battle_state.parts[i].flag12) {
+        if (g_battle_state.parts[i].present && !g_battle_state.parts[i].slotted) {
             g_part_list[count] = i;
             count++;
         }
@@ -446,7 +446,7 @@ s32 script_op_shop_sell_marked(void) {
     for (i = 0; i < 0x578; i++) {
         if (g_part_marks[i].flags.bit1 == 1) {
             g_battle_state.parts[i].present = 0;
-            g_battle_state.parts[i].flag12 = 0;
+            g_battle_state.parts[i].slotted = 0;
         }
     }
     g_battle_state.players[0].money += g_actor_set.menu.amount;
@@ -495,7 +495,7 @@ s32 script_op_jump_if_no_slotted_part(void) {
     s32 count = 0;
 
     for (i = 0; i < 0x578; i++) {
-        if (g_battle_state.parts[i].present && g_battle_state.parts[i].flag12) {
+        if (g_battle_state.parts[i].present && g_battle_state.parts[i].slotted) {
             count++;
         }
     }
@@ -553,7 +553,7 @@ s32 script_op_parts_count_by_element(void) {
         if (g_battle_state.parts[i].present) {
             CardData *record = &g_card_data[i / 5];
 
-            if (g_battle_state.parts[i].flag12) {
+            if (g_battle_state.parts[i].slotted) {
                 g_part_counts->slotted[record->element]++;
                 g_part_counts->slottedTotal++;
             } else {
@@ -585,10 +585,10 @@ s32 script_op_parts_list_by_element(void) {
     for (i = 0; i < 0x118; i++) {
         if (g_card_data[i].element == g_actor_set.menu.values[0]) {
             for (j = 0; j < 5; j++) {
-                if (g_battle_state.parts[i * 5 + j].present && !g_battle_state.parts[i * 5 + j].flag12) {
+                if (g_battle_state.parts[i * 5 + j].present && !g_battle_state.parts[i * 5 + j].slotted) {
                     k = 0;
                     for (j = 0; j < 5; j++) {
-                        if (g_battle_state.parts[i * 5 + j].present && !g_battle_state.parts[i * 5 + j].flag12) {
+                        if (g_battle_state.parts[i * 5 + j].present && !g_battle_state.parts[i * 5 + j].slotted) {
                             g_part_list[n++] = i * 5 + j;
                             k++;
                         }
@@ -704,7 +704,7 @@ s32 script_op_slot_put_part(void) {
     s32 on = 0;
 
     if (item->present) {
-        g_battle_state.parts[item->sub + item->id * 5].flag12 = on;
+        g_battle_state.parts[item->sub + item->id * 5].slotted = on;
         item->present = on;
     }
     if (id != 0xFFFF) {
@@ -714,7 +714,7 @@ s32 script_op_slot_put_part(void) {
         item->level = g_battle_state.parts[id].level;
         item->exp = g_battle_state.parts[id].exp;
         item->sub = id % 5;
-        g_battle_state.parts[id].flag12 = 1;
+        g_battle_state.parts[id].slotted = 1;
     } else {
         snd_channel_play_scaled(2, 0x40, 0, 120.0f);
     }

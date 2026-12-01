@@ -661,7 +661,7 @@ s32 actor_card_variant_id_pct(Actor *actor, s32 id, s32 percent) {
 
     id &= 0xFFFF;
     if (id == 0x115) {
-        sound = (u16)(g_battle_state.players[(u16)owner].unk12 + (g_battle_state.players[(u16)owner].unk13 * 8 + 0xC00));
+        sound = (u16)(g_battle_state.players[(u16)owner].leaderFileIndex + (g_battle_state.players[(u16)owner].leaderFileGroup * 8 + 0xC00));
         if (actor->maxHp != 0 && percent < 0x32) {
             sound = (u16)(sound + 0x80);
         }
@@ -683,7 +683,7 @@ u16 actor_card_variant_id(Actor *actor, s32 id) {
 
     id &= 0xFFFF;
     if (id == 0x115) {
-        sound = g_battle_state.players[(u16)owner].unk12 + (g_battle_state.players[(u16)owner].unk13 * 8 + 0xC00);
+        sound = g_battle_state.players[(u16)owner].leaderFileIndex + (g_battle_state.players[(u16)owner].leaderFileGroup * 8 + 0xC00);
         if (actor->maxHp != 0 && (u16)(info->hp * 100 / actor->maxHp) < 0x32) {
             sound += 0x80;
         }
@@ -1352,7 +1352,7 @@ s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count) {
                         state.damage = hp;
                     }
                 }
-                state.unk0A = 0;
+                state.counterDamage = 0;
                 if (state.damage >= target->info->hp) {
                     return 1;
                 }
@@ -1587,7 +1587,7 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag) {
         BattlePart *part = &g_battle_state.parts[id * 5];
 
         part->present = 1;
-        part->flag12 = flag;
+        part->slotted = flag;
         part->level = kind;
         part->exp = value;
     } else if (flag_get_number(0x445, 2) == 2) {
@@ -1599,7 +1599,7 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag) {
                 BattlePart *part = &state->parts[j];
 
                 part->present = 1;
-                part->flag12 = flag;
+                part->slotted = flag;
                 part->level = kind;
                 part->exp = value;
                 break;
@@ -1614,7 +1614,7 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag) {
                 BattlePart *part = &g_battle_state.parts[j];
 
                 part->present = 1;
-                part->flag12 = flag;
+                part->slotted = flag;
                 part->level = kind;
                 part->exp = value;
                 break;

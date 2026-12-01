@@ -5414,3 +5414,9 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `vfuncA4__17igGeometryAttr1_5Fv` | `getStripLengths__17igGeometryAttr1_5Fv` | function | alchemy/alchemy_1027D0 | avname18 | META; igGeometryAttr 0xA4 (pure): igGeometryAttr1_5's body returns its reflected _stripLengths (igPrimLengthArray); the ... |
 | `vfunc58__11igMorphBaseFUiUi` | `setPrimLength__11igMorphBaseFUiUi` | function | alchemy/alchemy_1DDC30 | avname18 | REASONED; body sets strip index's length in the reflected _stripLengths (igPrimLengthArray::setLength), the same ... |
 | `vfunc5C__11igMorphBaseFUi` | `getPrimLength__11igMorphBaseFUi` | function | alchemy/alchemy_1DDC30 | avname18 | REASONED; body returns strip index's length from the reflected _stripLengths (getLength), as ... |
+| `AttackSideState.unk00` | `targetHp` | field | - | fieldname2 | CALLS; battle_attack_calc_at stores the target actor's info hp here and the attacker's at 0x02; battle_attack_settle ... |
+| `AttackSideState.unk0A` | `counterDamage` | field | - | fieldname2 | CALLS; battle_attack_calc_at sets it to a share of the damage (a quarter or half by the element pair flags ... |
+| `BattlePlayer.unk12` | `leaderFileIndex` | field | - | fieldname2 | CALLS; the leader's file id is 0x400 + 8 * 0x13 + 0x12 (script_op_player_read_leader ... |
+| `BattlePlayer.unk13` | `leaderFileGroup` | field | - | fieldname2 | CALLS; the group of the leader's file id 0x400 + 8 * 0x13 + 0x12 (script_op_player_read_leader ... |
+| `BattleVars.unk146` | `boardNumber` | field | - | fieldname2 | CALLS; script_op_board_load_number stores the loaded board's number here (sh at g_battle_state + 0x146) ... |
+| `BattlePart.flag12` | `slotted` | field | - | fieldname2 | CALLS; script_op_jump_if_no_slotted_part counts the present parts with it set, the part counts of game_385700 add them ... |

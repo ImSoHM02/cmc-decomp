@@ -1104,7 +1104,7 @@ extern "C" s32 script_op_actors_attach_to_entry_nodes(void) {
                         if (!(actor->flags & 1)) {
                             continue;
                         }
-                        if (g_battle_state.vars.unk146 == 10 && func_00366360(g_board->cellAt(actor->cur.pos))) {
+                        if (g_battle_state.vars.boardNumber == 10 && func_00366360(g_board->cellAt(actor->cur.pos))) {
                             continue;
                         }
                         entry = g_stage->entries[g_board->entrySlots[op[g_script_data.regs[0].w]]];
@@ -1304,7 +1304,7 @@ extern "C" s32 script_op_side_tile_effects(void) {
                     result = func_0039AEE0(actor, -1);
                     played = 1;
                 }
-                if ((g_battle_state.vars.unk146 == 14 || g_battle_state.vars.unk146 == 20) && result == 3) {
+                if ((g_battle_state.vars.boardNumber == 14 || g_battle_state.vars.boardNumber == 20) && result == 3) {
                     g_actor_set.mask |= 1 << i;
                 }
             }

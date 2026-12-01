@@ -971,8 +971,8 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].points = 0;
         g_battle_state.players[0].pointsBound = 500;
         g_battle_state.players[0].element = 1;
-        g_battle_state.players[0].unk13 = 2;
-        g_battle_state.players[0].unk12 = 2;
+        g_battle_state.players[0].leaderFileGroup = 2;
+        g_battle_state.players[0].leaderFileIndex = 2;
         g_battle_state.players[0].cardLimit = 6;
         g_battle_state.players[0].character = 1;
         g_battle_state.players[0].money = 0;
@@ -993,8 +993,8 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[1].points = 0;
         g_battle_state.players[1].pointsBound = 500;
         g_battle_state.players[1].element = 0;
-        g_battle_state.players[1].unk13 = 0;
-        g_battle_state.players[1].unk12 = 0;
+        g_battle_state.players[1].leaderFileGroup = 0;
+        g_battle_state.players[1].leaderFileIndex = 0;
         g_battle_state.players[1].cardLimit = 6;
         g_battle_state.players[1].character = 0x12;
         g_battle_state.players[1].money = 0;
@@ -1071,8 +1071,8 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[0].points = 0;
         g_battle_state.players[0].pointsBound = 500;
         g_battle_state.players[0].element = 1;
-        g_battle_state.players[0].unk13 = 2;
-        g_battle_state.players[0].unk12 = 2;
+        g_battle_state.players[0].leaderFileGroup = 2;
+        g_battle_state.players[0].leaderFileIndex = 2;
         g_battle_state.players[0].cardLimit = 6;
         g_battle_state.players[0].character = 1;
         g_battle_state.players[0].money = 0;
@@ -1093,8 +1093,8 @@ extern "C" s32 script_op_battle_init(void) {
         g_battle_state.players[1].points = 0;
         g_battle_state.players[1].pointsBound = 500;
         g_battle_state.players[1].element = 0;
-        g_battle_state.players[1].unk13 = 0;
-        g_battle_state.players[1].unk12 = 0;
+        g_battle_state.players[1].leaderFileGroup = 0;
+        g_battle_state.players[1].leaderFileIndex = 0;
         g_battle_state.players[1].cardLimit = 6;
         g_battle_state.players[1].character = 0x12;
         g_battle_state.players[1].money = 0;
@@ -2123,7 +2123,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_context_restore);
 /* Script opcode: copies the battle state's board number (unk146) to g_board->unk44 and calls
  * script_jump_switch with 0 when the round is 0xFE, else 1 (what round 0xFE means is not known). */
 extern "C" void script_op_415F80_21(void) {
-    g_board->boardNumber = g_battle_state.vars.unk146;
+    g_board->boardNumber = g_battle_state.vars.boardNumber;
     if (g_battle_state.vars.round == 0xFE) {
         script_jump_switch(0);
     } else {

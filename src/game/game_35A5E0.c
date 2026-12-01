@@ -987,7 +987,7 @@ void board_add_terrain_bonus(Board *board) {
     s32 y;
     BoardCell *cell;
 
-    if (g_battle_state.vars.unk146 == 2 || g_battle_state.vars.unk146 == 0x17 || g_battle_state.vars.unk146 == 0x13 || g_battle_state.vars.unk146 == 0x31) {
+    if (g_battle_state.vars.boardNumber == 2 || g_battle_state.vars.boardNumber == 0x17 || g_battle_state.vars.boardNumber == 0x13 || g_battle_state.vars.boardNumber == 0x31) {
         h = board->grids[board->gridIndex]->h;
         w = board->grids[board->gridIndex]->w;
         for (y = 0; y < h; y++) {

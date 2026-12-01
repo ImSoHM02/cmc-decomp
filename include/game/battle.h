@@ -15,7 +15,7 @@
  * battle_attack_roll_hits update it from an actor's record. The split names some members on their own
  * (D_004FE112, D_004FE11E, D_004FE120; D_004FE13A, D_004FE13C). */
 typedef struct AttackSideState {
-    /* 0x00 */ u16 unk00; /* the HP of the actor the damage falls on: battle_attack_calc_at copies the
+    /* 0x00 */ u16 targetHp; /* the HP of the actor the damage falls on: battle_attack_calc_at copies the
                            * target's info hp, battle_attack_settle its own actor's before the cap */
     /* 0x02 */ u16 attackerHp; /* the attacker's info hp (battle_attack_calc_at) */
     /* 0x04 */ u16 unk04;
@@ -23,7 +23,7 @@ typedef struct AttackSideState {
     /* 0x08 */ s16 rawDamage; /* the damage as battle_attack_calc_at works it out (stored with damage);
                            * battle_attack_roll_hits scales it by game flags 0x413-0x41C and
                            * battle_attack_settle copies it into damage before the hit rules */
-    /* 0x0A */ s16 unk0A; /* the HP the attacker loses in return: battle_attack_calc_at works it out
+    /* 0x0A */ s16 counterDamage; /* the HP the attacker loses in return: battle_attack_calc_at works it out
                           * as a share of the damage (a quarter or a half by the element pair's
                           * flags 0x10000/0x8000, or a percent from the target's card or info);
                           * script_op_actor_hp_drop takes it off the attacker, script_op_exp_award
@@ -78,11 +78,11 @@ typedef struct BattlePlayer {
     /* 0x0F */ u8 unk0F;
     /* 0x10 */ u8 character;
     /* 0x11 */ u8 element;
-    /* 0x12 */ u8 unk12; /* the leader's file id is 0x400 + 8 * unk13 + unk12 (script_op_player_read_leader,
+    /* 0x12 */ u8 leaderFileIndex; /* the leader's file id is 0x400 + 8 * unk13 + unk12 (script_op_player_read_leader,
                           * script_op_actor_restore_read_card) and its stage entry 0xC00 + the same
                           * (actor_card_variant_id_pct); script_op_cursor_save stores menu cursors
                           * in unk13 (row 0), element (row 1) and unk12 (row 2) */
-    /* 0x13 */ u8 unk13;
+    /* 0x13 */ u8 leaderFileGroup;
     /* 0x14 */ u8 unk14;
     /* 0x15 */ u8 unk15; /* a count battle_player_timer_update raises up to a limit of g_player_char_data */
     /* 0x16 */ char pad16[2];
@@ -149,7 +149,7 @@ typedef struct BattlePart {
     /* 0x0 */ u16 present : 1;
     /* 0x0 */ u16 exp : 7;
     /* 0x1 */ u16 level : 4;
-    /* 0x0 */ u16 flag12 : 1; /* the part sits in an item slot: set when a new part goes straight
+    /* 0x0 */ u16 slotted : 1; /* the part sits in an item slot: set when a new part goes straight
                                * into a free item (game flag 0x463), cleared on a sale; the part
                                * lists and counts split parts by it (free or slotted) */
     /* 0x0 */ u16 flag13 : 1; /* flag12 as it was when the state was copied (game_37E970 sets it in
@@ -200,7 +200,7 @@ typedef struct BattleVars {
     /* 0x0000 */ s32 unk0; /* kept over a restored save (script_op_context_restore) */
     /* 0x0004 */ u8 flags[0x140]; /* the game flags 0-0x9FF, one bit each (g_game_flags; game_317E20) */
     /* 0x0144 */ u16 unk144; /* a message file base (split name g_script_file_id) */
-    /* 0x0146 */ u16 unk146;
+    /* 0x0146 */ u16 boardNumber;
     /* 0x0148 */ u8 stage;
     /* 0x0149 */ u8 stageEntry; /* the current entry of the stage list, stage * 5 - 5 plus the cursor (five
                              * entries a stage): it indexes the limits rows D_00424160 and the

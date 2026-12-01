@@ -656,7 +656,7 @@ s32 script_op_pad_edit_player(void) {
 
 /* Script opcode: stores the operand byte in g_battle_state.vars.unk146. Returns 1. */
 s32 script_op_424320_21(void) {
-    g_battle_state.vars.unk146 = g_script_data.code[g_script_data.pos];
+    g_battle_state.vars.boardNumber = g_script_data.code[g_script_data.pos];
     g_script_data.pos++;
     return 1;
 }
@@ -1117,12 +1117,12 @@ void board_top_view_enter(void) {
     if (flag_test(0x43E) != 0) {
         stage_id_set_color(3, 0xFF, 0);
         stage_id_set_color(3, 0, 30);
-        if (g_battle_state.vars.unk146 == 6) {
+        if (g_battle_state.vars.boardNumber == 6) {
             stage_id_set_color(4, 0xFF, 0);
             stage_id_set_color(4, 0, 30);
         }
     }
-    if (g_battle_state.vars.unk146 == 0x31) {
+    if (g_battle_state.vars.boardNumber == 0x31) {
         board_entry_set_alpha(g_board, 3, 0, 30, 0);
         board_entry_set_alpha(g_board, 4, 0, 30, 0);
         board_entry_set_alpha(g_board, 8, 0, 30, 0);
@@ -1178,12 +1178,12 @@ void board_top_view_leave(void) {
     if (flag_test(0x43E) != 0) {
         stage_id_set_color(3, 0, 0);
         stage_id_set_color(3, 0xFF, 30);
-        if (g_battle_state.vars.unk146 == 6) {
+        if (g_battle_state.vars.boardNumber == 6) {
             stage_id_set_color(4, 0, 0);
             stage_id_set_color(4, 0xFF, 30);
         }
     }
-    if (g_battle_state.vars.unk146 == 0x31) {
+    if (g_battle_state.vars.boardNumber == 0x31) {
         board_entry_set_alpha(g_board, 3, 0x80, 30, 0);
         board_entry_set_alpha(g_board, 4, 0x80, 30, 0);
         board_entry_set_alpha(g_board, 8, 0x80, 30, 0);

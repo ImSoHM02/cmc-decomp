@@ -557,7 +557,7 @@ s32 script_op_jump_unless_attack_hit(void) {
     AttackSideState *state = &g_attack.attackerState;
     u8 *op = g_script_data.code + g_script_data.pos;
 
-    if (state->unk0A == 0 || !state->hit) {
+    if (state->counterDamage == 0 || !state->hit) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     }

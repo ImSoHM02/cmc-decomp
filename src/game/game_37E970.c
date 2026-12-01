@@ -488,7 +488,7 @@ s32 script_op_part_list_build(void) {
     g_part_marks = (PartMark *)operator_new(0x20D0);
     memset(g_part_marks, 0, 0x20D0);
     for (i = 0; i < 0x578; i++) {
-        if (g_battle_state_copies.cur[side]->parts[i].present && !g_battle_state_copies.cur[side]->parts[i].flag12) {
+        if (g_battle_state_copies.cur[side]->parts[i].present && !g_battle_state_copies.cur[side]->parts[i].slotted) {
             g_part_list[count] = i;
             count++;
         }
@@ -624,7 +624,7 @@ s32 script_op_state_save(void) {
         memcpy((*cur)->unk8A0, g_battle_state.unk8A0, 0x54);
         memcpy(*cur, &g_battle_state, 0x198);
         for (i = 0; i < 0x578; i++) {
-            if ((*cur)->parts[i].present && (*cur)->parts[i].flag12) {
+            if ((*cur)->parts[i].present && (*cur)->parts[i].slotted) {
                 (*cur)->parts[i].flag13 = 1;
             } else {
                 (*cur)->parts[i].flag13 = 0;

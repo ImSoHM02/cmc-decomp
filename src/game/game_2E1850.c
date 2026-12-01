@@ -169,7 +169,7 @@ s32 script_op_jump_on_hp_left(void) {
     AttackSideState *state = &g_attack.attackerState;
 
     if (op[0] != 0) {
-        left = actor->info->hp - state->unk0A;
+        left = actor->info->hp - state->counterDamage;
     } else {
         left = actor->info->hp - state->damage;
     }

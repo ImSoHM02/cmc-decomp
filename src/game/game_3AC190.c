@@ -1325,7 +1325,7 @@ s32 script_op_exp_award(void) {
             return 1;
         }
         card = &g_card_data[other->info->id];
-        if (state->damage != 0 && state->unk0A != 0 && state->hit) {
+        if (state->damage != 0 && state->counterDamage != 0 && state->hit) {
             if (state->bit14_3) {
                 actor_add_exp(actor, battle_exp_level_scale(other->info->level - actor->info->level, card->exp));
             } else {

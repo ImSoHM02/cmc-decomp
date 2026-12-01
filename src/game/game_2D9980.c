@@ -187,13 +187,13 @@ s32 script_op_cursor_save(void) {
     s32 code = g_script_data.code[g_script_data.pos];
 
     if (code == 0) {
-        g_battle_state.players[player].unk13 = value;
+        g_battle_state.players[player].leaderFileGroup = value;
         g_actor_selection.current = value;
     } else if (code == 1) {
         g_battle_state.players[player].element = value;
         g_actor_selection.current = value + 10;
     } else if (code == 2) {
-        g_battle_state.players[player].unk12 = value;
+        g_battle_state.players[player].leaderFileIndex = value;
         g_actor_selection.current = value + 20;
     }
     g_script_data.pos += 1;
@@ -211,11 +211,11 @@ s32 script_op_cursor_restore(void) {
 
     g_script_data.regs[0].w = 1;
     if (op[0] == 0) {
-        cursor->cursor = g_battle_state.players[player].unk13;
+        cursor->cursor = g_battle_state.players[player].leaderFileGroup;
     } else if (op[0] == 1) {
         cursor->cursor = g_battle_state.players[player].element;
     } else {
-        cursor->cursor = g_battle_state.players[player].unk12;
+        cursor->cursor = g_battle_state.players[player].leaderFileIndex;
     }
     g_script_data.pos += 1;
     return 1;
@@ -231,7 +231,7 @@ s32 script_op_player_read_leader(void) {
 
     g_script_data.regs[0].w = 1;
     g_script_data.regs[1].w = 0x180;
-    g_script_data.regs[1].w = op[1] + (g_battle_state.players[player].unk13 * 8 + 0x400);
+    g_script_data.regs[1].w = op[1] + (g_battle_state.players[player].leaderFileGroup * 8 + 0x400);
     g_script_data.regs[2].w = player;
     g_script_data.pos += 2;
     return 1;
@@ -357,7 +357,7 @@ s32 script_op_4157B0_32(void) {
             actor = &g_board_actors[i];
             anim_stop_in_range(actor, &actor->cur.pos.y);
             anim_start((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
-            if (g_battle_state.players[side].unk12 + 20 != i) {
+            if (g_battle_state.players[side].leaderFileIndex + 20 != i) {
                 actor_fade_alpha(actor, 0x63, 0, 0x14, 0);
             }
         }
@@ -641,7 +641,7 @@ s32 script_op_4157B0_40(void) {
 
     g_script_data.regs[0].w = 1;
     player = g_battle_state.vars.side;
-    g_script_data.regs[1].w = g_battle_state.players[player].unk13 + 0x190;
+    g_script_data.regs[1].w = g_battle_state.players[player].leaderFileGroup + 0x190;
     g_script_data.regs[2].w = player;
     return 1;
 }
@@ -922,7 +922,7 @@ s32 script_op_actor_restore_read_card(void) {
     g_script_data.regs[0].w = 1;
     g_script_data.regs[2].w = g_battle_state.vars.side;
     if (id == 0 || id == 0x10) {
-        g_script_data.regs[1].w = (g_battle_state.players[side].unk13 << 3) + 0x400 + g_battle_state.players[side].unk12;
+        g_script_data.regs[1].w = (g_battle_state.players[side].leaderFileGroup << 3) + 0x400 + g_battle_state.players[side].leaderFileIndex;
     } else {
         u16 card = actor->info->id;
 
@@ -1082,7 +1082,7 @@ s32 script_op_4157B0_53(void) {
             actor = &g_board_actors[i];
             anim_stop_in_range(actor, &actor->cur.pos.y);
             anim_start((u32)actor, 0, (u32)actor, (u32)&angle, 7, 0, 0, 40.0f);
-            if (g_battle_state.players[side].unk12 + 20 != i) {
+            if (g_battle_state.players[side].leaderFileIndex + 20 != i) {
                 actor_fade_alpha(actor, 0x63, 0, 0x14, 0);
             }
         }
