@@ -106,7 +106,7 @@ s32 file_queue_drop_all(FileQueue *q);
 s32 file_queue_grow(FileQueue *q);
 s32 file_entry_size(u16 table, u16 index);
 s32 file_queue_remove(FileQueue *q, u32 i);
-s32 file_req_unpack(FileReq *req, s32 *offset, s32 arg2);
+s32 file_req_unpack(FileReq *req, s32 *offset, s32 pool);
 /* Message 5: when `mask` differs from g_anim2d's data word 6, sets the item's flag 0x200000 when
  * time <= 0, else clears it and resets data words 0 and 2 to -1. */
 s32 func_003B9EB0(void *owner, u32 value, s32 mask, s32 time);
@@ -433,10 +433,10 @@ s32 file_queue_remove(FileQueue *q, u32 i) {
 }
 
 /* For a packed request (flags bit 0) allocates its unpacked size (file_unpacked_size) plus 0x200
- * bytes from pool arg2 (or -2 when that fails) and unpacks the file there with file_decompress (a
+ * bytes from pool `pool` (or -2 when that fails) and unpacks the file there with file_decompress (a
  * bit-stream decoder); returns the block and the data's offset in it in *offset, or 0. */
 #ifdef NON_MATCHING
-s32 file_req_unpack(FileReq *req, s32 *offset, s32 arg2) {
+s32 file_req_unpack(FileReq *req, s32 *offset, s32 pool) {
     s32 size = file_unpacked_size(req->table, req->index);
     u32 total;
     if (size == 0) {
@@ -445,16 +445,16 @@ s32 file_req_unpack(FileReq *req, s32 *offset, s32 arg2) {
     if (!(req->flags & 1)) {
         return 0;
     }
-    if (arg2 < -2) {
-        arg2 = -2;
+    if (pool < -2) {
+        pool = -2;
     }
     total = size + 0x200;
-    arg2 = (s32)mem_alloc_zeroed(g_pool_set, arg2, total, 0x10);
-    if (arg2 == 0) {
-        arg2 = (s32)mem_alloc_zeroed(g_pool_set, -2, total, 0x10);
+    pool = (s32)mem_alloc_zeroed(g_pool_set, pool, total, 0x10);
+    if (pool == 0) {
+        pool = (s32)mem_alloc_zeroed(g_pool_set, -2, total, 0x10);
     }
-    *offset = file_decompress((void *)arg2, req->data) - arg2;
-    return arg2;
+    *offset = file_decompress((void *)pool, req->data) - pool;
+    return pool;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", file_req_unpack);
