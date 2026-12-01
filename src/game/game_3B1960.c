@@ -69,7 +69,6 @@ extern u8 D_005051A3[];
 extern s32 (*jtbl_00424B70[])(void);
 
 s32 battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
-void battle_find_card_combos(void);
 void *__nw__FUi(u32 size);
 void file_queue_update(FileQueue *queue);
 

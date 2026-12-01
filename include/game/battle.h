@@ -503,6 +503,8 @@ void battle_attack_face_actors(void);
 void battle_attack_states_reset(void);
 s32 battle_items_any_within_value_limit(void);
 void battle_side_clear(u8 side);
+/* Collects the card combinations of linked actors into g_actor_groups (game_38C400). */
+void battle_find_card_combos(void);
 
 #ifdef __cplusplus
 }
