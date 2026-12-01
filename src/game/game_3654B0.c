@@ -181,20 +181,19 @@ s32 board_edit_overlays_rebuild(Board *board, s32 texId) {
  * ANDs the flags with `bits` (the caller passes the mask to keep). Returns 0. */
 s32 board_cells_rect_set_flags(Board *board, s32 from, s32 to, s32 bits, s32 set) {
     s32 w = board->grids[board->gridIndex]->w;
-    s32 col0 = from % w;
-    s32 col1 = to % w;
-    s32 row0 = from / w;
-    s32 row1 = to / w;
-    s32 x0, x1, y0, y1;
+    s32 x1 = from % w;
+    s32 row0, row1;
+    s32 x0, y0, y1;
     s32 x, y;
 
-    if (col0 >= col1) {
-        x0 = col1;
-        x1 = col0;
+    if (x1 < to % w) {
+        x0 = x1;
+        x1 = to % w;
     } else {
-        x0 = col0;
-        x1 = col1;
+        x0 = to % w;
     }
+    row0 = from / w;
+    row1 = to / w;
     if (row0 < row1) {
         y0 = row0;
         y1 = row1;
