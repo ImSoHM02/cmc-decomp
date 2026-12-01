@@ -42,8 +42,6 @@ void xform_scale_to(void *item, igVec4f *scale, s32 time, s32 mode);
 void anim_set_callback(void *value, void (*callback)(void *, void *), void *arg);
 s32 snd_cmd_wait_song_ramp(void);
 s32 snd_cmd_wait_voice_set_ramp(void);
-void layer2d_text_attach(s32 id, u8 *text);
-void layer2d_text_remove(s32 id);
 Layer2DText *layer2d_text_alloc(void);
 Layer2DText *layer2d_text_find(s32 id);
 void layer2d_text_set_active(s32 id, s32 show);

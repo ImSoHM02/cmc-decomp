@@ -144,7 +144,6 @@ void xform_scale_y_to(void *obj, s32 time, s32 mode, f32 target);
 void xform_turn_to_angles_wrapped(void *obj, igVec4f *target, s32 time, s32 mode);
 void anim2d_link_insts(Anim2D *owner);
 void image2d_set_color(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
-void layer2d_model_prefix_textures(Layer2DModel *record, s32 wrap);
 
 Anim2DMgr *anim2d_mgr_init(Anim2DMgr *mgr);
 Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s32 flags);

@@ -146,6 +146,18 @@ void colornode4_set_color(ColorChannel *channels, ColorRGBA *color, s32 frames, 
 void colornode4_set_colors(ColorChannel *channels, ColorRGBA *colors, s32 frames, s32 packed);
 /* Stores `value` at `slot` (a unit's key, a channel word). */
 void store_s32(s32 *slot, s32 value);
+void layer2d_destroy(void);
+UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit);
+void layer2d_create(void);
+s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
+void layer2d_model_prefix_textures(Layer2DModel *model, s32 wrap);
+Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
+Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
+void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
+void layer2d_text_attach(s32 index, u8 *text);
+void layer2d_text_remove(s32 index);
+void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32 mode);
+void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 frames, s32 mode, u32 flags);
 
 }
 

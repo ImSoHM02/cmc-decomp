@@ -117,7 +117,6 @@ void *xform_move_to(Layer2DUnit *unit, UnkLayerVec4 *pos, s32 time, s32 mode);
 void xform_scale_to(Layer2DUnit *unit, UnkLayerVec4 *scale, s32 time, s32 mode);
 s32 layer2d_unit_changed_self(Layer2DUnit *unit);
 void layer2d_unit_set_scale(Layer2DUnit *unit, s32 sx, s32 sy);
-void layer2d_text_remove(s32 index);
 u8 layer2d_unit_get_alpha(Layer2DUnit *unit, s32 channel);
 void layer2d_scroll_clamp(UnkAnimRef *anim, Layer2DUnit *unit);
 s32 layer2d_model_release_pending(Layer2D *set);
@@ -158,10 +157,8 @@ void func_00105460(igObjectRef *ref);
 void func_001054E0(igObjectRef *ref);
 igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 swizzle);
 void func_001B3E20(igPsx2VisualContext *context, igObject *object, igClut *clut);
-Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
 void image_copy_rect4(u8 *dst, s32 stride, s32, s32 x, s32 y, u8 *src, s32 width, s32 height);
 void image_copy_rect8(u8 *dst, s32 stride, s32, s32 x, s32 y, u8 *src, s32 width, s32 height);
-void layer2d_model_prefix_textures(Layer2DModel *model, s32 wrap);
 /* Registers `callback(anim, arg)` on the animation of the value at `value` (game_2AFC10). */
 void anim_set_callback(void *value, void (*callback)(UnkAnimRef *, Layer2DUnit *), Layer2DUnit *arg);
 void anim_stop_in_range(u32 start, u32 end);
@@ -172,8 +169,6 @@ void layer2d_unit_move_offset_y(Layer2DUnit *unit, s32 frames, s32 mode, f32 tar
 void xform_mirror_x(Layer2DUnit *unit, u32 on);
 void xform_mirror_y(Layer2DUnit *unit, u32 on);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
-Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
-void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
 s32 layer2d_unit_update(Layer2DUnit *unit);
 void layer2d_unit_rebuild(Layer2DUnit *unit);
 void layer2d_matrix_mul(igMatrix44f *m, igMatrix44f *other);

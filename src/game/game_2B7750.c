@@ -30,18 +30,11 @@ void *file_load_take(s32 handle);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
 s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 layer2d_find_unit_by_model_id(Layer2D *set, s32 key);
-s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 /* Pose animations (game_2AFC10): a unit's or a bank entry's pose. A u16 `time` here: the
  * original's declarations disagreed (the definitions take s32; an s32 one changes these calls). */
 void xform_scale_to(void *pose, UnkLayerVec4 *scale, u16 time, u32 mode);
 void *xform_move_to(void *pose, UnkLayerVec4 *pos, u16 time, u32 mode);
 void xform_turn_to_angles(void *pose, UnkLayerVec4 *rot, u16 time, u32 mode);
-void layer2d_unit_set_model(Layer2DUnit *unit, u16 model);
-UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit);
-void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 frames, s32 mode, u32 flags);
-void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32 mode);
-void layer2d_text_attach(s32 index, u8 *text);
-void layer2d_text_remove(s32 index);
 /* Handlers of the next unit (game_2BB7A0) in script_op_anim2d's table. */
 s32 script_op_anim2d_start(void);
 s32 script_op_anim2d_wait_end(void);

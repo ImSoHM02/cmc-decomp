@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/layer2d.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/scene.h"
 #include "game/actor.h"
@@ -822,7 +823,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_update);
 extern "C" {
 void __ct__5SceneFv(Scene *scene);
 void *__ct__6FogSetFv(void *fog);
-void layer2d_create(void);
 void image2d_bank_create(void);
 void battle_mgr_create(void);
 void anim2d_mgr_create(void);

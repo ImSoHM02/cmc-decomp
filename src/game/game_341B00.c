@@ -30,8 +30,6 @@ extern u8 g_current_actor;
 extern u8 D_0050323C;
 extern u8 g_battle_player;
 
-Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
-Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
 s32 board_cursor_mark_actor(void);
 void battle_find_card_combos(void);
 s32 actor_can_use_card_effect(Actor *actor);

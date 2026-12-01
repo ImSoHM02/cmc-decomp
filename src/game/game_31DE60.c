@@ -140,12 +140,7 @@ void anim_set_callback(void *value, void (*callback)(void *, ColorChannel *), vo
 
 void layer2d_step_model_phases(Layer2D *mgr);
 s32 layer2d_free_slot_below(Layer2D *mgr, s32 count);
-void layer2d_create(void);
-void layer2d_destroy(void);
-UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit);
 UnitWave *unit_wave_init(UnitWave *block);
-void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 frames, s32 mode, u32 flags);
-void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32 mode);
 void colornode_mark_dirty(void *value, ColorChannel *node);
 ColorRGBA *rgba_init(ColorRGBA *color);
 void colornode4_mark_dirty(void *value, ColorChannel *nodes);
@@ -173,7 +168,6 @@ void sprite_stop_and_reset(Sprite *sprite, s32 arg);
 s32 sprite_multitex_callback(DrawCommand *state);
 void sprite_set_size(Sprite *sprite, u32 width, u32 height);
 Layer2DUnit *layer2d_find_unit_by_model_id(Layer2D *mgr, s32 id);
-s32 layer2d_find_slot_by_model_id(Layer2D *mgr, s32 id);
 void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 target, s32 frames, s32 mode);
 igRef<igVertexArray> scene_new_vertex_array(Scene *scene, u32 flags, s32 count);
 Sprite *sprite_init(Sprite *sprite, s32 arg);
