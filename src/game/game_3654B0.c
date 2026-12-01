@@ -40,11 +40,11 @@ igRef<igObject> board_make_border(void);
 s32 func_00366360(BoardCell cell);
 s32 func_003663B0(BoardCell cell);
 s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y);
-s32 board_edit_overlays_rebuild(Board *board, s32 arg1);
+s32 board_edit_overlays_rebuild(Board *board, s32 texId);
 igRef<igObject> board_tile_bit3_outlines_build(Board *board, s32 a, s32 b, f32 c);
 s32 board_cells_rect_set_flags(Board *board, s32 from, s32 to, s32 bits, s32 set);
 s32 board_marked_cells_raise(Board *board, s32 amount);
-s32 board_flagged_cells_show(Board *board, s32 arg1);
+s32 board_flagged_cells_show(Board *board, s32 texId);
 void board_border_show(Board *board);
 void board_border_hide(Board *board);
 s32 board_marked_cells_set_id(void *self, s16 id);
@@ -55,7 +55,7 @@ void board_quad_color_green2(BoardColor *c);
 void board_quad_color_blue(BoardColor *c);
 void board_quad_color_dark_green(BoardColor *c);
 void board_quad_color_grey(BoardColor *c);
-igRef<igObject> board_flagged_cells_build(Board *board, s32 a, s32 b, s32 c, s32 d, f32 e);
+igRef<igObject> board_flagged_cells_build(Board *board, s32 mask, s32 unused, s32 texId, s32 blendFlags, f32 heightOffset);
 s32 board_cell_tile_at(Board *board, s32 x, s32 y);
 s32 board_cell_solid_at(Board *board, s32 x, s32 y);
 s32 func_0036A640(Board *board, s32 x, s32 y);
@@ -145,10 +145,10 @@ s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y) {
     return (s32)(1.25f * (f32)cells[x + y * g_board->grids[g_board->gridIndex]->w].height);
 }
 
-/* Removes the board's kind 8 scene references (0x58, 0xB8, 0x60, 0x68, 0x64); unless `arg1` is negative, rebuilds
+/* Removes the board's kind 8 scene references (0x58, 0xB8, 0x60, 0x68, 0x64); unless `texId` is negative, rebuilds
  * 0x60, 0x68 and 0x58 from the cells flagged 0x1000, 0x2000 and 0x8000 (board_flagged_cells_build) and 0x64 from
  * board_tile_bit3_outlines_build, and adds them to g_scene. Used by the debug board editor (script_op_edit_cell_heights). Returns 0. */
-s32 board_edit_overlays_rebuild(Board *board, s32 arg1) {
+s32 board_edit_overlays_rebuild(Board *board, s32 texId) {
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 8, board->ref58);
         board->ref58 = NULL;
@@ -169,13 +169,13 @@ s32 board_edit_overlays_rebuild(Board *board, s32 arg1) {
         scene_attrset_remove_node(g_scene, 8, g_board->ref64);
         board->ref64 = NULL;
     }
-    if (arg1 < 0) {
+    if (texId < 0) {
         return 0;
     }
     board->ref60 = board_flagged_cells_build(g_board, 0x1000, 0, -1, 0x20000000, 0.1f);
     board->ref68 = board_flagged_cells_build(g_board, 0x2000, 0, -1, 0x20000000, 0.1f);
     board->ref64 = board_tile_bit3_outlines_build(g_board, 0, 0x40000000, 0.1f);
-    board->ref58 = board_flagged_cells_build(g_board, 0x8000, 0, arg1, 0x40000000, 0.1f);
+    board->ref58 = board_flagged_cells_build(g_board, 0x8000, 0, texId, 0x40000000, 0.1f);
     scene_attrset_add_node(g_scene, 8, board->ref60);
     scene_attrset_add_node(g_scene, 8, board->ref68);
     scene_attrset_add_node(g_scene, 8, board->ref64);
@@ -264,9 +264,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_marked_cells_raise);
 #endif
 
 /* Swaps the board's kind 9 reference at 0x58 for a new one from the cells flagged 0x4000 (board_flagged_cells_build), or only
- * removes it (and 0xB8) when `arg1` is -1. Returns 0. The cell id editor (script_op_edit_cell_ids)
+ * removes it (and 0xB8) when `texId` is -1. Returns 0. The cell id editor (script_op_edit_cell_ids)
  * shows and hides its marked-cell overlay with it. */
-s32 board_flagged_cells_show(Board *board, s32 arg1) {
+s32 board_flagged_cells_show(Board *board, s32 texId) {
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
@@ -275,10 +275,10 @@ s32 board_flagged_cells_show(Board *board, s32 arg1) {
         scene_attrset_remove_node(g_scene, 9, board->attackRangeHighlight);
         board->attackRangeHighlight = NULL;
     }
-    if (arg1 == -1) {
+    if (texId == -1) {
         return 0;
     }
-    board->ref58 = board_flagged_cells_build(g_board, 0x4000, 0, arg1, 0x40000000, 0.2f);
+    board->ref58 = board_flagged_cells_build(g_board, 0x4000, 0, texId, 0x40000000, 0.2f);
     scene_attrset_add_node(g_scene, 9, board->ref58);
     return 0;
 }
