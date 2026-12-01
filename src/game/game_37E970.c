@@ -49,7 +49,6 @@ extern igMatrix44f D_004FE880;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
 s32 actor_build_remap(StageEntry *entry, UnkTime37 *time, s32 count);
-void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix);
 }
 extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;

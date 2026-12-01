@@ -871,7 +871,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_free_units);
 #ifdef NON_MATCHING
 extern "C" {
 void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
-igMatrix44f *camera_node_get_projection(CamNode *cam);
 void battle_obj_apply_position(BattleObj *obj);
 void battle_obj_run_msg(BattleObj *obj);
 }

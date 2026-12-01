@@ -35,7 +35,6 @@ extern Flags8 g_settings;
 extern igVec4f D_00493650;
 extern FogSet *g_fog_set;
 
-s32 stage_find_entry(Stage *stage, StageEntry *entry);
 s32 board_cursor_hit_test(void);
 void actor_remove(s32 slot);
 StageEntry *actor_stage_entry(Actor *actor);
@@ -77,8 +76,6 @@ void board_attack_range_update(u8 index, s32 mode);
 igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
 void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 mode);
 s32 xform_is_animating(CamNode *node);
-void entry_chain_resume(StageEntry *entry);
-void entry_chain_pause(StageEntry *entry);
 void stage_light_set_color_rgb(void *obj, ColorRGBA *color, s32 time, s32 packed);
 void stage_light_set_direction(void *obj, f32 x, f32 y, f32 z);
 void scene_set_clear_color(void **set, u32 color);

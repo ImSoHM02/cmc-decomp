@@ -417,7 +417,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_jump_if_list_at_curso
  *   the text and steps over the operand. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actor_hp_drop);
 
-extern "C" s32 func_002AE8B0(StageEntry *entry, s32 data);
 
 /* Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand, which
  * through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets. */
@@ -1224,7 +1223,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_grid1_build);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 pose_follow(Pose *pose, StageEntry *src);
 
 /* Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops
  * flag 0x400, moves the actor to the position of its entry's next entry and makes that chain

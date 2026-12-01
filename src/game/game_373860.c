@@ -602,7 +602,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_rewind);
 extern "C" {
 u32 anim2d_inst_array_free(void ***insts, u32 *count);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
-void camera_node_enable(CamNode *node, s32 on);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 }
 
@@ -763,7 +762,6 @@ extern "C" Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s16 flags) {
 
 extern "C" s32 anim2d_texture_bytes(struct Anim2D *item, s32 mode);
 extern "C" void scene_list_push(void *renderer, s32 layer, void *node);
-extern "C" s32 clip_tick(Clip *clip, s32);
 extern "C" void *g_scene;
 
 /* The texture bytes of all 32 animations (anim2d_texture_bytes); anim2d_res_on_loaded keeps it under

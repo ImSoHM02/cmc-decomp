@@ -826,7 +826,6 @@ void scene_lights_reset(void);
 void layer2d_create(void);
 void image2d_bank_create(void);
 void battle_mgr_create(void);
-s32 game_objects_create(void);
 void anim2d_mgr_create(void);
 void effect_list_clear(void *list);
 extern s32 D_004933A0;
@@ -887,7 +886,6 @@ extern "C" {
 void __dt__6FogSetFv(void *fog, s32 flags);
 void __dt__5SceneFv(void *scene, s32 flags);
 s32 layer2d_model_release_pending(void *layer);
-s32 game_objects_delete(void);
 }
 
 /* Deletes the scene, the stage objects (game_objects_delete), the fog set and g_effect_list;

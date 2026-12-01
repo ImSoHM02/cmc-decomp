@@ -124,6 +124,8 @@ extern "C" {
 extern Scene *g_scene;
 u32 scene_is_built(struct StageEntry *entry);
 void scene_light_fade(u8 bit, u16 time);
+s32 game_objects_create(void);
+s32 game_objects_delete(void);
 }
 
 #endif

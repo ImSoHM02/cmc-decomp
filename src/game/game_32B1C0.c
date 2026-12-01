@@ -31,7 +31,6 @@ extern Actor D_004FEC70[];
 void func_001DA430(igMatrix44f *m, igVec4f *axis, f32 angle);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 igVec4f *xform_get_angles(Actor *actor);
-igMatrix44f *camera_node_get_projection(CamNode *node);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 class igNode;
 igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, igNode *node, u8 id);

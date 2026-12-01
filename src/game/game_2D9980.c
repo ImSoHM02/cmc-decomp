@@ -24,7 +24,6 @@ extern "C" {
 extern u16 D_00493860;
 extern s32 D_00493868;
 extern u8 g_current_actor;
-s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(IntList *list, s32 value);
 }
@@ -121,7 +120,6 @@ extern const UnkTime2D9 D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
 s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 count);
-void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix);
 }
 extern "C" {
 void board_cell_nearest_free(u8 *x, u8 *z);
@@ -151,11 +149,9 @@ typedef struct UnkSlotSet2D9 {
 extern "C" {
 extern UnkSlotSet2D9 *g_pool_set;
 void mem_set_resource_pool(void *slot);
-s32 stage_clips_loading(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 intlist_get(IntList *list, s32 i);
 void actor_reapply_state(StageEntry *entry);
-s32 pose_follow(Pose *pose, StageEntry *src);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);

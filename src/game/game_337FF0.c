@@ -42,7 +42,6 @@
 #include "alchemy/igAnimationSystem.h"
 
 extern "C" {
-u32 func_002AC750(Stage *stage, s32 value);
 }
 
 extern void *g_pool_set;
@@ -576,7 +575,6 @@ extern "C" s32 actor_node_matrix(StageEntry *actor, igMatrix44f *out, s32 index)
 extern "C" {
 extern CamNodes *g_camera_nodes;
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
-igMatrix44f *camera_node_get_projection(CamNode *cam);
 void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
 }
 
@@ -629,7 +627,6 @@ extern "C" {
 Image2D *image2d_init(void *obj);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
-void entry_chain_pause(StageEntry *entry);
 }
 
 /* Copies the current reference of entry `index`'s track into the actor's reference 0, sets the

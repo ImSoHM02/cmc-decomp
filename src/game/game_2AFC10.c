@@ -107,7 +107,6 @@ typedef struct FileLoader {
 
 extern "C" {
 
-void camera_node_free_points(CamNode *strip);
 void *func_0014F460(s32 size, s32 align);
 
 extern const char *D_00470C98;
@@ -141,9 +140,6 @@ void alchemy_set_ini_path(void);
 void cam_move_target_vec4(CamNode *obj, igVec4f *target, s32 time, s32 mode);
 f32 cam_set_distance(CamNode *obj, s32 time, s32 mode, f32 target);
 f32 cam_add_distance(CamNode *obj, s32 time, s32 mode, f32 delta);
-void camera_node_enable(CamNode *obj, s32 on);
-u32 camera_node_set_flags(CamNode *obj, u32 bits, s32 mode);
-CamNode *camera_node_delete(CamNode *strip, s32 flags);
 /* Registers `callback(value, arg)` on the animation of the value at `value`. */
 void anim_set_callback(void *value, void (*callback)(void *, XformFloats *), XformFloats *arg);
 void anim_set_elapsed_in_range(u8 *start, u8 *end, s32 value);

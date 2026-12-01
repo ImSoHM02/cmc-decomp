@@ -104,7 +104,6 @@ s32 actor_is_visible(Actor *actor);
 s32 script_vars_alloc(u8 slot, s32 size);
 void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
-u32 stage_find_clip(Stage *stage, s32 owner);
 s32 rand_n(s32 range);
 void entry_set_flags(StageEntry *entry, s32 mask, s32 on);
 void entry_show(StageEntry *entry, s32 on);
@@ -2003,8 +2002,6 @@ s32 script_op_list_sort_key_step(void) {
 extern "C" {
 extern u16 g_card_model_clip;
 extern s32 g_card_model_entry;
-s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
-s32 pose_follow(Pose *pose, StageEntry *src);
 void actor_reapply_state(StageEntry *entry);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(void *list, s32 value);

@@ -73,7 +73,6 @@ typedef struct AngleTable {
 extern const AngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
-CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void *__ct__9ActorBaseFv(UnkTempActor *actor);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 IntList *__ct__7IntListFv(void *list);
@@ -163,7 +162,6 @@ extern u8 g_current_actor;
 void board_effect_range_show(u8 index, s32 mode);
 s32 rand_n(s32 range);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
-u16 special_id_get(u16 id);
 void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 
@@ -967,7 +965,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_hit_area_show_entry);
 
 extern "C" {
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
-u16 special_id_get(u16 id);
 void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 /* Script opcode: moves every stage entry with the id special_id_get(op[0..1]) at once
