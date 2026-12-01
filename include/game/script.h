@@ -105,6 +105,8 @@ void script_vars_switch(s32 n);
 s32 script_jump_switch(s32 n);
 void script_start(s32 which);
 
+/* Called each frame by game_frame (game_2D9980). */
+s32 script_run(void);
 #ifdef __cplusplus
 }
 #endif

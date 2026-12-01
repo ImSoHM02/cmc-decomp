@@ -93,6 +93,10 @@ extern SaveImage g_save_image;
 /* Returns 1 for every record (the record is unused). */
 s32 card_record_status(BattleState *record);
 
+/* Runs one step of the memory card command queue (game_3D3290); game_frame passes the clock in whole
+ * units, which it does not read. */
+void card_update(s32 unused);
+
 #ifdef __cplusplus
 }
 #endif

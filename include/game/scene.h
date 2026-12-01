@@ -124,6 +124,8 @@ extern "C" {
 extern Scene *g_scene;
 u32 scene_is_built(struct StageEntry *entry);
 void scene_light_fade(u8 bit, u16 time);
+/* Called each frame by game_frame while there is a scene (game_2A7270). */
+void game_systems_update(void);
 }
 
 #endif

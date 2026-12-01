@@ -42,4 +42,9 @@ typedef struct Pads {
  * globals, keeping the manager in g_pads.ref (D_00486808). */
 extern "C" void pads_hold_controllers(Pads *pads, igObject *controllers);
 
+/* The per-frame pad update (game_2A7270), called by game_frame with &g_pads. */
+extern "C" void pads_update(Pads *pads);
+/* Called by game_frame with &g_pads when the game clock wraps, and by script_op_scene_rebuild. */
+extern "C" void func_002AA810(void *slot);
+
 #endif

@@ -383,6 +383,8 @@ s32 actor_can_pay_cost(Actor *actor);
 void actor_dim_if_cannot_act(Actor *actor, s32 b);
 u8 *actor_id_table(Actor *actor, s32 kind);
 void actor_restore_pose(Actor *actor);
+/* The per-frame actor update (game_32B1C0); game_frame passes g_board_actors, which it does not read. */
+void actors_update(Actor *unused);
 
 #ifdef __cplusplus
 }

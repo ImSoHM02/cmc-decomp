@@ -79,4 +79,7 @@ struct LightSet {
     static void operator delete(void *object) { ig_free(object); }
 };
 
+/* Called each frame by game_frame while there is a scene and a light set (game_3239B0). */
+extern "C" void stage_lights_update(LightSet *set);
+
 #endif /* GAME_LIGHT_H */

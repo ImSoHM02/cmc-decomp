@@ -16,6 +16,8 @@ extern "C" {
  * or 0 (free). */
 s32 file_load_done(s32 handle);
 
+/* Called each frame by game_frame (game_2AFC10). */
+s32 file_loads_update(void);
 #ifdef __cplusplus
 }
 #endif
