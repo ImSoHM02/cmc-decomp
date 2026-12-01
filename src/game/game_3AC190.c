@@ -4,6 +4,7 @@
  * (jtbl_00424640) and the experience award after an attack (jtbl_00424660). It also holds the ray
  * probe g_ray_probe and the board cursor and marker stepping (board_cursor_pick_actor, board_marker_step). */
 #include "common.h"
+#include "game/random.h"
 #include "game/script.h"
 #include "game/flags.h"
 #include "game/actor.h"
@@ -155,7 +156,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_move_stage_id_along_l
 /* NonMatching: the cell height index (the game divides z by 10 before x, mult z by the width) and one loop scheduling swap; see docs/hard-functions.md */
 extern "C" {
 extern u8 g_current_actor;
-s32 rand_n(s32 range);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }

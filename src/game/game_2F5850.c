@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/random.h"
 #include "game/sound.h"
 #include "game/script.h"
 #include "game/scriptthreads.h"
@@ -31,7 +32,6 @@ extern s32 D_00503068;
 void script_thread_set_value(ScriptThreads *obj, u8 a, u8 b);
 s32 script_thread_value_reached(ScriptThreads *obj, u8 a, u8 b);
 void script_thread_set_owner(ScriptThreads *obj, s32 id, s32 b);
-s32 rand_n(s32 range);
 void mem_print_pools(void);
 s32 snd_song_is_playing(u8 group, u8 song);
 s32 snd_queue_command(u32 command);

@@ -3,6 +3,7 @@
  * the handler of jtbl_00459710 picked by g_script_subop, and that table's handlers 0 to 29
  * (docs/game-engine.md, "Event scripts"). */
 #include "common.h"
+#include "game/sort.h"
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/shop.h"
@@ -76,12 +77,7 @@ s32 script_op_nop_459710_29(void);
 void actor_mask_sides(void *obj, s32 value, s32 set);
 s32 script_op_side_actor_list_sort(void);
 /* The actor sort of game_3D6B00 (sort_alloc opens it for count entries). */
-void sort_alloc(u16 count);
 void sort_add(u16 id, s32 key0, s32 key1, s32 key2);
-void sort_run(s32 a, s32 b, s32 c);
-void sort_read_u8(u8 *out);
-void sort_read_u16(u16 *out);
-void sort_free(void);
 void actor_set_card(ActorBase *actor, s32 id, s32 mode);
 void *__ct__9ActorBaseFv(u8 *object);
 IntList *__ct__7IntListFv(void *list);
@@ -293,9 +289,6 @@ typedef struct UnkCardListItem {
 extern "C" {
 extern UnkCardListItem *g_shop_card_list;
 void actor_set_card(ActorBase *actor, s32 id, s32 mode);
-void sort_run(s32 a, s32 b, s32 c);
-void sort_read_u8(u8 *order);
-void sort_free(void);
 }
 /* Script opcode: sorts the g_actor_set.menu.count cards of the list g_shop_card_list by a key of the
  * side op[0]'s sort mode (0xFF: mode 0): modes 0-7 rank the card's 0x136 byte from that mode,

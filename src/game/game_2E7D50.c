@@ -4,6 +4,7 @@
  * load and save battles (through game_3D3290's command queue). Several opcodes are dispatchers
  * that call one handler from a table by their sub-opcode g_script_data.args[0]. */
 #include "common.h"
+#include "game/random.h"
 #include "game/message.h"
 #include "game/keymgr.h"
 #include "game/layer2d.h"
@@ -1223,7 +1224,6 @@ extern "C" s32 script_op_flag_compare_jump(void) {
     return 1;
 }
 
-extern "C" s32 rand_n(s32 range);
 
 /* Script opcode: counts the u16 entries after the operand up to the 0xFFFF end, picks one with
  * rand_n and jumps by its s16 offset. */
@@ -1308,10 +1308,6 @@ extern "C" s32 script_op_scene_rebuild(void) {
         return 0x81;
     }
     return 0x80;
-}
-
-extern "C" {
-s32 rand_n(s32 range);
 }
 
 #ifdef NON_MATCHING

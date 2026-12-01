@@ -2,6 +2,7 @@
  * menus, the stage flags, the saved copies of the battle state for the deck screen) and entries 0-31 of
  * the sub-table jtbl_004594B0 (player records, points and costs, script files, actor removal and respawn). */
 #include "common.h"
+#include "game/sort.h"
 #include "game/fileload.h"
 #include "game/scene.h"
 #include "game/modelfit.h"
@@ -458,11 +459,7 @@ s32 script_op_state_copies_free(void) {
  * the present part records of the side's copy without bit 12, sorts them (sort_run) on a stack
  * actor's values and resets the menu position and count. Jumps by op[0..1] when there are none. */
 extern "C" {
-void sort_alloc(u16 count);
 void sort_add(u16 key, u16 a, u16 b, u8 c);
-void sort_run(s32 a, s32 b, s32 c);
-void sort_read_u16(u16 *out);
-void sort_free(void);
 extern u8 g_battle_player;
 }
 

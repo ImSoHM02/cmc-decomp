@@ -3,6 +3,7 @@
  * entries by script slot, walk the actor list g_menu_list with its cursor g_actor_set.menu.index,
  * branch on card records (D_0041AB90) and actor effects, and set up the attacker and target. */
 #include "common.h"
+#include "game/random.h"
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -465,7 +466,6 @@ s32 script_op_switch_card_kind(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_card_effect_result);
 
 extern "C" {
-s32 rand_n(s32 range);
 void actor_card_effect_list_targets(Actor *actor, u8 *list, u16 *count);
 }
 

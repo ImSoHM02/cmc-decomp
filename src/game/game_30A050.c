@@ -4,6 +4,7 @@
  * layout and page waits, and the glyph sets that show the text as 2D-layer units. The object
  * slot helpers at the start resolve the script's object references. */
 #include "common.h"
+#include "game/random.h"
 #include "game/sound.h"
 #include "game/options.h"
 #include <string.h>
@@ -1527,7 +1528,6 @@ extern "C" {
 void xform_move_x_to(void *anim, s32 time, s32 mode, f32 target);
 void xform_move_y_to(void *anim, s32 time, s32 mode, f32 target);
 void anim_set_elapsed_at(void *anim, s32 elapsed);
-s32 rand_n(s32 range);
 }
 /* Sets the unit's glyph grid animation: x from x + 12 less a tenth of the set's width over
  * columns steps, y the same with rows; with `randomize` set, steps anim_set_elapsed_at a random count. */

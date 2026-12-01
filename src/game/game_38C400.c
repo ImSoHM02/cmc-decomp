@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/random.h"
 #include "game/modelfit.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -97,7 +98,6 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag);
 
 s32 func_0036C130(Board *board, s32 id);
 s32 intlist_get(IntList *list, s32 index);
-s32 rand_n(s32 range);
 void *xform_move_to(void *pose, void *target, s32 time, s32 flags);
 void xform_move_y_to(StageEntry *entry, s32 time, s32 mode, f32 y);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);

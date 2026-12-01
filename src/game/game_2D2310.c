@@ -3,6 +3,8 @@
  * and entries 0-25 of jtbl_004157B0 (actor clones and effects, the card and item lists), plus the
  * battle actor's constructor pieces and its deleting destructor. */
 #include "common.h"
+#include "game/random.h"
+#include "game/sort.h"
 #include "game/scriptthreads.h"
 #include "game/camera.h"
 #include <string.h>
@@ -72,11 +74,7 @@ CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 IntList *__ct__7IntListFv(void *list);
 void actor_add_tile_bonus(Actor *actor, u8 id, s32 setElement);
 void actor_add_cell_bonus_at(Actor *actor, s32 setElement, u8 x, u8 z, s32 mode);
-void sort_alloc(u16 count);
 void sort_add(u8 slot, u16 a, u16 b, u8 c);
-void sort_run(s32 a, s32 b, s32 c);
-void sort_read_u8(u8 *list);
-void sort_free(void);
 extern u8 *g_spawn_file;
 extern s32 g_spawn_index;
 extern s32 g_spawn_entry;
@@ -97,7 +95,6 @@ extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
 void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
-s32 rand_n(s32 range);
 void entry_set_flags(StageEntry *entry, s32 mask, s32 on);
 void entry_show(StageEntry *entry, s32 on);
 void func_0033BB80(StageEntry *entry);

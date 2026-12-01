@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/random.h"
 #include "game/scene.h"
 #include "game/sound.h"
 #include <string.h>
@@ -63,7 +64,6 @@ typedef struct FogColor {
 } FogColor;
 
 extern "C" {
-s32 rand_n(s32 range);
 extern s32 D_00493378;
 }
 
