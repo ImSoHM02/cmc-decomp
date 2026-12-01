@@ -1,4 +1,5 @@
 #include "common.h"
+#include <math.h>
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -255,7 +256,6 @@ void xform_turn_to_angles_wrapped(CamNode *cam, igVec4f *rot, u16 time, u16 mode
 s32 cam_anim_start(u8 index);
 s32 camera_state_anim(CamNode *cam);
 void cam_anim_get_view(u8 index, igVec4f *target, igVec4f *pos, igVec4f *rot);
-double sqrt(double x);
 }
 
 s32 script_op_camera_move_to_state(void) {

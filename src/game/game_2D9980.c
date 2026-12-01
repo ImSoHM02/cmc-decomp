@@ -4,6 +4,8 @@
  * script_start on: the run loop (script_run), jumps, calls and script runs, the four variable
  * blocks and the script threads that g_script_threads holds. */
 #include "common.h"
+#include <math.h>
+#include <string.h>
 #include "game/modelfit.h"
 #include "game/shop.h"
 #include "game/scriptstate.h"
@@ -74,7 +76,6 @@ inline void release(void *p) {
     }
 }
 void *operator_new(u32 size);
-void *memcpy(void *dst, const void *src, u32 size);
 extern UnkAttackNames D_00504090;
 extern AngleTable D_004158C0;
 extern void *g_effect_list;
@@ -91,15 +92,12 @@ void anim_start(u32 value, s32 arg1, u32 base, u32 target, s32 type, u16 count, 
 void actor_fade_alpha(Actor *actor, s32 b, s32 c, s32 d, s32 e);
 s32 actor_can_pay_cost(Actor *actor);
 void actor_dim_if_cannot_act(Actor *actor, s32 b);
-f64 sin(f64 x);
-f64 cos(f64 x);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_scale_to(void *a, void *b, s32 c, s32 d);
 u8 actor_spawn(s32 a, s32 b, s32 c);
 void actor_clip_slot_clear(Actor *actor, s32 i);
 void actor_remove(s32 i);
 u16 file_entry_check_small(u16 id);
-void *memset(void *p, s32 value, u32 size);
 s32 actor_find_by_owner(s32 code, s32 start);
 s32 track_check_end(Track *track);
 s32 func_0033AFB0(StageEntry *entry);

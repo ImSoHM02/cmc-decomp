@@ -1,4 +1,6 @@
 #include "common.h"
+#include <math.h>
+#include <string.h>
 #include "game/scenegraph.h"
 #include "alchemy/igObject.h"
 #include "alchemy/igResource.h"
@@ -114,8 +116,6 @@ extern igMetaObject *_Meta__12igMemoryFile;
 extern igMetaObject *_Meta__6igFile;
 extern UnkGfxManager *D_00470B30;
 
-int strncmp(const char *a, const char *b, u32 n);
-char *strncpy(char *dst, const char *src, u32 n);
 
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void __construct_array(void *array, void *ctor, void *dtor, u32 size, u32 count);
@@ -250,7 +250,6 @@ s32 entry_place_in_frame(StageEntry *entry, s32 slot);
 s32 entry_place_between(StageEntry *entry, s32 pair);
 s32 entry_place_at_camera(StageEntry *entry, s32 packed);
 s32 entry_face_camera(StageEntry *entry);
-f32 sqrtf(f32 x);
 s32 entry_take_camera_heading(StageEntry *entry);
 s32 entry_copy_node_matrix(StageEntry *entry, u32 pair);
 s32 entry_copy_node_position(StageEntry *entry, s32 pair);

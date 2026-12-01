@@ -1,4 +1,5 @@
 #include "common.h"
+#include <string.h>
 #include "game/shop.h"
 #include "game/scriptstate.h"
 #include "game/actor.h"
@@ -55,8 +56,6 @@ void actor_set_card(Actor *actor, s32 id, s32 mode);
 u16 actor_card_price(Actor *actor);
 void pad_select(Pads *obj, u8 value);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
-void *memset(void *p, s32 value, u32 size);
-void *memcpy(void *dst, const void *src, u32 size);
 s32 file_load_start(s32 a, s32 b, s32 c);
 s32 battle_items_any_within_value_limit(void);
 void actor_mask_cells(s64 *set, u8 *range, s32 on);

@@ -2,6 +2,8 @@
  * come actor masks by board area or side and a three-key sort; the full list is in the comment
  * after the includes. */
 #include "common.h"
+#include <stdio.h>
+#include <string.h>
 #include "game/actor.h"
 #include <math.h>
 #include "alchemy/igMemoryPool.h"
@@ -146,11 +148,7 @@ s32 fioClose(s32 fd);
 s32 fioOpen(const char *name, s32 mode);
 s32 fioLseek(s32 fd, s32 offset, s32 whence);
 char *index(const char *s, int c);
-char *strncpy(char *dst, const char *src, unsigned int n);
-int strcmp(const char *a, const char *b);
-unsigned int strlen(const char *s);
 int toupper(int c);
-int sprintf(char *buffer, const char *format, ...);
 s32 sceCdInit(s32 mode);
 s32 sceCdMmode(s32 media);
 s32 sceCdDiskReady(s32 mode);
@@ -158,7 +156,6 @@ void *SifAllocIopHeap(s32 size);
 s32 sceCdStInit(u32 bufmax, u32 bankmax, u32 buffer);
 s32 sceCdSearchFile(CdFile *file, const char *name);
 s32 sceCdStStart(u32 lsn, CdReadMode *mode);
-void *memset(void *dst, int value, unsigned int size);
 
 void sort_alloc(u16 count);
 void sort_add(u16 id, s32 key0, s32 key1, s32 key2);

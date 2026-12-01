@@ -2,6 +2,9 @@
  * timed and animation tracks (time in nanoseconds, speed, pause, sound cues, alpha), the
  * clips of g_stage, the two-light sets of the stage entries and the entries' scene setup. */
 #include "common.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "alchemy/igObject.h"
 #include "alchemy/igMemoryPool.h"
 #include "alchemy/igLightAttr.h"
@@ -30,15 +33,11 @@
 extern "C" {
 extern igMetaObject *_Meta__6igFile;
 extern void *D_00470910;
-int sprintf(char *buf, const char *format, ...);
 void func_00151B50(const char *name, void *data, s32 size);
 igMetaObject *memfile_get_meta(void);
 void *func_001689F0(void *core, const char *name);
 void clip_poll_load(Clip *clip);
 void track_apply_colors(Track *track);
-u32 strlen(const char *s);
-int strncmp(const char *a, const char *b, u32 n);
-int atoi(const char *s);
 igNode *func_00213E60(igGraphPath *path);
 s32 camera_path_compare(igGraphPath **a, igGraphPath **b);
 }
@@ -106,7 +105,6 @@ extern "C" {
 
 extern s64 D_00493380;
 
-void *memset(void *dst, int c, u32 n);
 s64 __divdi3(s64 a, s64 b);
 void func_0014F780(void *p);
 void *func_0014F490(u32 size, s32 arg1);

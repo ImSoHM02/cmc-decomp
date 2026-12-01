@@ -1,4 +1,5 @@
 #include "common.h"
+#include <string.h>
 #include "game/script.h"
 #include "game/actor.h"
 #include "game/ai.h"
@@ -349,8 +350,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_attack_show_damage);
 
 extern "C" {
 bool actor_is_idle(Actor *actor);
-void *memcpy(void *dst, const void *src, u32 size);
-void *memset(void *p, s32 value, u32 size);
 }
 /* Removes the actor of code op[0] (actor_resolve_code) behind a stage effect, in steps on
  * g_script_subop; an actor whose info owner is 3 is removed at once (actor_remove). Returns 0x80

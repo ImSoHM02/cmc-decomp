@@ -6,6 +6,7 @@
  * hit points (hit_area_list_add adds one), and the six-by-six cell grid hit_area_init sets up.
  * Compiled as C++, so the func_XXXXXXXX names are declared extern "C" below. */
 #include "common.h"
+#include <string.h>
 #include "game/actor.h"
 #include "game/anim.h"
 #include "game/battle.h"
@@ -114,7 +115,6 @@ s32 script_op_set_attacker_card(void);
 s32 script_op_set_target_card(void);
 s32 battle_pick_side_script(u8 arg0, void *a1, u8 *a2, u16 *a3, u16 *a4);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
-void *memset(void *p, s32 value, u32 size);
 
 s32 battle_card_set_level(s32 index, s32, s32 level, u8 exp);
 s32 file_entry_check_small(s32 index);

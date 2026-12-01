@@ -1,4 +1,5 @@
 #include "common.h"
+#include <string.h>
 #include "alchemy/igMetaObject.h"
 #include "alchemy/igMetaField.h"
 #include "alchemy/igArkCore.h"
@@ -96,7 +97,6 @@ void func_0022AF20(igObjectPool *pool, igObject *(*instantiate)(void *memoryPool
 void func_0022EC60(igTraversalFunctionList *list, igMetaObject *meta,
                    int (*function)(igCommonTraversal *, ParticleTimer *));
 igTimeAttr *instantiateFromPool__10igTimeAttrFP12igMemoryPool(void *memoryPool);
-void *memset(void *dst, int value, unsigned int size);
 
 void resetFields__12ParticleInfoFb(ParticleInfo *self, bool reset);
 void resetFields__13ParticleTimerFb(ParticleTimer *self);

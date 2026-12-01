@@ -1,4 +1,5 @@
 #include "common.h"
+#include <string.h>
 #include "game/battle.h"
 #include "game/board.h"
 #include "game/stage.h"
@@ -105,7 +106,6 @@ s32 camera_nodes_find(CamNodes *slots, CamNode *node);
 s32 func_00213E80(s32 anim);
 igNode *node_descend_first_of_type(s32 object, igObject *meta);
 long node_tree_anim_duration(igNode *node, long depth);
-void *memset(void *dst, s32 value, u32 size);
 
 }
 

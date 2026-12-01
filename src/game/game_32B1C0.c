@@ -2,6 +2,8 @@
  * actor codes, the per-frame float and update), their effects, and the attack calculation and
  * dice rolls the battle scripts and the battle AI use. */
 #include "common.h"
+#include <math.h>
+#include <string.h>
 #include "alchemy/igObject.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -36,8 +38,6 @@ s32 actor_part_detach(StageEntry *entry, igObject *effect);
 void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
 s32 actor_set_acted(Actor *actor, s32 on); /* returns the flag it stores (game_38C400) */
 int rand(void);
-void *memset(void *dst, int c, u32 n);
-float sinf(float x);
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void __dl__FPv(void *p);
 void __ct__11igMatrix44fFv(void *p);

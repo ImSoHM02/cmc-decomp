@@ -5,6 +5,7 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include <math.h>
 #include "game/scene.h"
 #include <string.h>
 #include "game/anim.h"
@@ -46,7 +47,6 @@ typedef struct UnkVec2f {
 
 extern "C" {
 
-f32 sqrtf(f32 x);
 extern char g_anim_heap_buffer[0x8000];
 /* A tracked value (anim_set_callback sets its callback): the value's address at 0x04. */
 typedef struct AnimNode {

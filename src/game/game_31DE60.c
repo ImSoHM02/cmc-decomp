@@ -1,4 +1,5 @@
 #include "common.h"
+#include <string.h>
 #include "game/scenegraph.h"
 #include "game/scene.h"
 #include "alchemy/igObject.h"
@@ -131,12 +132,10 @@ static inline igObject *UnkScene_psx2Context(igObject *object) {
 
 extern "C" {
 
-void *memcpy(void *dst, const void *src, u32 n);
 s32 anim_stop_value(void *value);
 void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
 
 
-void *memset(void *dst, int c, u32 n);
 void *operator_new(u32 size);
 void func_0014F780(void *p);
 void anim_stop_in_range(u32 start, u32 end);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include <stdio.h>
 #include "game/scene.h"
 #include <string.h>
 #include "game/anim.h"
@@ -92,7 +93,6 @@ extern igObject *g_current_mem_pool;
 extern igRef<igGeometryList> g_scene_geometry_list;
 
 extern igMetaObject *_Meta__9igAttrSet; /* igAttrSet::_Meta */
-int printf(const char *fmt, ...);
 /* Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. */
 extern PoolSet *g_pool_set;
 s32 func_00153DC0(void);

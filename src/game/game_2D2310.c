@@ -3,6 +3,7 @@
  * and entries 0-25 of jtbl_004157B0 (actor clones and effects, the card and item lists), plus the
  * battle actor's constructor pieces and its deleting destructor. */
 #include "common.h"
+#include <string.h>
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -109,7 +110,6 @@ s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_in_attack(Actor *actor);
 s32 actor_is_visible(Actor *actor);
 s32 script_vars_alloc(u8 slot, s32 size);
-void *memset(void *dst, s32 value, u32 size);
 void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 u32 stage_find_clip(Stage *stage, s32 owner);
