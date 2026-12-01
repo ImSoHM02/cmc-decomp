@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/clock.h"
 #include "game/layer2d.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/scene.h"
@@ -131,7 +132,6 @@ extern Pad D_004866A8;
 /* The 16 keys whose bits pad_key_down and pad_key_up set and clear. */
 extern s32 D_00415130[16];
 extern Flags8 g_settings;
-extern s64 D_00493380;
 
 void ss_module_register(void);
 void particle_module_register(void);

@@ -104,8 +104,6 @@ inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
 
 extern "C" {
 
-extern s64 D_00493380;
-
 s64 __divdi3(s64 a, s64 b);
 void *func_0014F490(u32 count, s32 size);
 void *ig_realloc(void *p, u32 size);

@@ -13,6 +13,10 @@ extern "C" {
  * symbols because the assembly of unwritten functions names them. */
 extern f32 g_frame_time;
 
+/* The game clock (0x493380), a 64-bit tick count: timed tracks keep their time less it, pad_vibrate
+ * stores it plus a delay. */
+extern s64 D_00493380;
+
 #ifdef __cplusplus
 }
 #endif

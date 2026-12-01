@@ -4,6 +4,7 @@
  * (_isTransparent); the bank singleton g_image2d_bank and the textures (Texture) of its
  * objects: images cut into rectangles, CLUT sets and their context handles. */
 #include "common.h"
+#include "game/clock.h"
 #include "game/actor.h"
 #include "game/anim.h"
 #include "game/scene.h"
@@ -848,7 +849,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_make_lists);
 
 
 extern "C" {
-extern s64 D_00493380;
 igGroup *ig_transform_instantiate_from_pool(igMemoryPool *pool);
 s32 stage_lights_find_free(LightSet *set);
 s32 stage_lights_set_shared(LightSet *set, s32 index, igLightAttr *light, igLightStateAttr *state);
