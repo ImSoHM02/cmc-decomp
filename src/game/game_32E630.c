@@ -166,7 +166,6 @@ void node_tree_find_unlit_sets(igNode *node, igNodeList *list, u32 flags);
 void scene_lighting_off(StageEntry *scene, igNodeList *list);
 s32 attrlist_remove_type(igAttrSet *node, void *meta);
 void attrlist_add_material_mode(igAttrSet *node, IG_GFX_MATERIAL_COMPONENT mode);
-igLightStateAttr *stage_light_off_state(Light *light);
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 hierarchy, s32 animation);
 igAnimationCombiner *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(igMemoryPool *pool);

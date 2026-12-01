@@ -97,6 +97,7 @@ s32 stage_lights_remove(LightSet *set, s32 index);
 /* A stage entry's light set (game_32E630): its destructor and one light dropped. */
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 s32 lightset_remove_light(EntryLightSet *set, s32 index);
+igLightStateAttr *stage_light_off_state(Light *light);
 }
 
 #endif /* GAME_LIGHT_H */

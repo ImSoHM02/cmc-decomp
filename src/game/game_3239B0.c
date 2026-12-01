@@ -136,7 +136,6 @@ Light *stage_light_init(Light *light, f32 r, f32 g, f32 b);
 Light *stage_light_init_shared(Light *light, igLightAttr *attr, igLightStateAttr *state);
 Light *stage_light_delete(Light *light, s32 flags);
 void stage_light_set_type(Light *light, s32 type);
-igLightStateAttr *stage_light_off_state(Light *light);
 void stage_light_set_color_rgb(Light *light, u8 *color, s32 time, s32 packed);
 void stage_light_set_color(Light *light, igVec4f *color, s32 time, s32 packed);
 void stage_light_set_direction(Light *light, f32 x, f32 y, f32 z);
