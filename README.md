@@ -12,7 +12,7 @@ No game data is included: you need your own copy of the game. Setup and build st
 
 <!-- progress:begin -->
 
-![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 45.06% of all code is linked from C.](progress/chunks.svg)
+![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 45.10% of all code is linked from C.](progress/chunks.svg)
 
 Percentages are of code bytes; function counts in brackets. Written by the build
 (`tools/progress.py`) from objdiff's report.
@@ -34,11 +34,11 @@ public. Their functions are matched with the reconstructed compiler, the public
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 22.95% (2,131) | 22.95% (2,131) |
+| Game | 1,201 KB | 3,310 | 23.04% (2,132) | 23.04% (2,132) |
 | CodeWarrior runtime | 10 KB | 45 | 13.85% (25) | 13.85% (25) |
-| Total | 1,211 KB | 3,355 | 22.88% (2,156) | 22.88% (2,156) |
+| Total | 1,211 KB | 3,355 | 22.97% (2,157) | 22.97% (2,157) |
 
-All code: 2,847 KB in 11,966 functions, 45.06% linked (9,291) and 45.06% matched one by one (9,291).
+All code: 2,847 KB in 11,966 functions, 45.10% linked (9,292) and 45.10% matched one by one (9,292).
 
 Readability: a function counts as named unless it still has a placeholder name
 (`func_`, `vfuncXX`, `script_op_<table>_<n>`), and as commented when a comment ends
@@ -48,7 +48,7 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 
 | Part | Functions | Named | With a comment above | Types named (Unk* left) | Fields named (unkXX left) |
 |---|---:|---:|---:|---:|---:|
-| Game | 3,310 | 91.48% | 87.49% | 207 (115) | 1,353 (390) |
+| Game | 3,310 | 91.48% | 87.46% | 207 (115) | 1,353 (390) |
 | Alchemy | 7,570 | 67.60% | 90.83% | 670 (45) | 1,862 (1) |
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
@@ -61,8 +61,8 @@ Standards debt, counted by `tools/standards_lint.py --count` (rules in
 | Fields named by offset (`unkXX`) | S9 | 411 |
 | Fields reached as an offset through a cast pointer | S10 | 2 |
 | Types defined in more than one file | S11 | 16 |
-| Local prototypes of functions a header declares | S11 | 10 |
-| Functions whose prototype is repeated in several units | S11 | 496 |
+| Local prototypes of functions a header declares | S11 | 12 |
+| Functions whose prototype is repeated in several units | S11 | 497 |
 | Names in `config/symbol_addrs.txt` without a source | S13 | 55 |
 | Imported libraries without an `UPSTREAM` file | S16 | 0 |
 

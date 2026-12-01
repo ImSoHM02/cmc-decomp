@@ -415,11 +415,11 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_00424160` 0 B; bigname15; handoff/bigname15.md:12
 - `D_004934E5` 0 B; bigname16; handoff/bigname16.md:9
 - `D_00437420` 0 B; bigname20, sig30, sig31, sig32; handoff/sig32.md:14
+- `D_0041AB90` 0 B; cdraft36, game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/rulings.md:788
 - `D_00490680` 0 B; fold17, read47; handoff/read47.md:9
 - `D_004906A8` 0 B; fold17, gamebig7, read46, types6; handoff/types6.md:21
 - `D_0048FF6A` 0 B; fold17; handoff/fold17.md:18
 - `D_00470B30` 0 B; game37, sig30, sig31, sig32; handoff/sig32.md:17
-- `D_0041AB90` 0 B; game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/rulings.md:788
 - `D_004934D0` 0 B; game59, game60, sig32; handoff/sig32.md:12
 - `D_00423AC0` 0 B; gamebig2; handoff/gamebig2.md:19
 - `D_00486652` 0 B; gamebig2, gamebig5; handoff/gamebig5.md:21
@@ -639,4 +639,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4005 mentions, 3261 closed (renamed or matched), 221 commented only, 523 open; 395 distinct functions still open.
+Open targets: 4006 mentions, 3261 closed (renamed or matched), 221 commented only, 524 open; 395 distinct functions still open.
