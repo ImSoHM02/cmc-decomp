@@ -37,7 +37,7 @@ void battle_find_card_combos(void);
 s32 actor_can_use_card_effect(Actor *actor);
 s32 actor_cell_rule_met(Actor *actor);
 }
-extern "C" void func_0014F780(void *p);
+extern "C" void ig_free(void *p);
 
 /* A node of the int list: the value, then the previous and next nodes. */
 struct IntNode {
@@ -45,7 +45,7 @@ struct IntNode {
     /* 0x04 */ IntNode *prev;
     /* 0x08 */ IntNode *next;
     ~IntNode(); /* 0x341B00, deleting (short flag) */ /* hand */
-    void operator delete(void *p) { func_0014F780(p); }
+    void operator delete(void *p) { ig_free(p); }
 };
 
 /* The int list (IntList) is in game/actor.h. */
@@ -145,7 +145,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", intnode_delete_tail);
 
 /* The node's operator delete. */
 void __dl__7IntNodeFPv(void *p) {
-    func_0014F780(p);
+    ig_free(p);
 }
 
 /* The list's constructor: no nodes, count 0. Returns the list. */
@@ -164,7 +164,7 @@ IntList *__dt__7IntListFv(IntList *list, s32 flags) {
         }
         list->count = 0;
         if ((s16)flags > 0) {
-            func_0014F780(list);
+            ig_free(list);
         }
     }
     return list;

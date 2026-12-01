@@ -1160,7 +1160,7 @@ CamNode *camera_node_delete(CamNode *strip, s32 flags) {
         strip->unk178.~igRef();
         strip->vertices.~igRef();
         if ((s16)flags > 0) {
-            func_0014F780(strip);
+            ig_free(strip);
         }
     }
     return strip;

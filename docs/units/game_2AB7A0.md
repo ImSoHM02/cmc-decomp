@@ -108,7 +108,7 @@ Called by [`__ct__5StageFv`](#__ct__5stagefv).
 
 `Stage::~Stage`: `0x2ABCC0`, 768 bytes, C; no comment yet.
 
-Called by [`game_objects_delete`](#game_objects_delete). Calls [`func_002ACC40`](#func_002acc40), [`stage_entry_remove`](#stage_entry_remove); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `func_0014F780` (Alchemy), `ig_object_release` (Alchemy), `func_00164CA0` (Alchemy), [`__dt__4ClipFv`](game_32E630.md#__dt__4clipfv), [`clip_tick`](game_32E630.md#clip_tick).
+Called by [`game_objects_delete`](#game_objects_delete). Calls [`func_002ACC40`](#func_002acc40), [`stage_entry_remove`](#stage_entry_remove); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `ig_free` (Alchemy), `ig_object_release` (Alchemy), `func_00164CA0` (Alchemy), [`__dt__4ClipFv`](game_32E630.md#__dt__4clipfv), [`clip_tick`](game_32E630.md#clip_tick).
 
 ### `stage_find_entry`
 
@@ -196,7 +196,7 @@ Called by [`stage_entry_create_data`](#stage_entry_create_data). Called from 2 f
 
 stage_start_clip for a clip given as an object list (stage_entry_create_clip_list, stage_entry_create_list); returns the clip number.
 
-Called by [`stage_entry_create_clip_list`](#stage_entry_create_clip_list), [`stage_entry_create_list`](#stage_entry_create_list). Calls in other units `func_00214590` (Alchemy), [`clip_start`](game_32E630.md#clip_start), [`clip_set_content_take_pumps`](game_32E630.md#clip_set_content_take_pumps).
+Called by [`stage_entry_create_clip_list`](#stage_entry_create_clip_list), [`stage_entry_create_list`](#stage_entry_create_list). Calls in other units `removeChild__7igGroupFP6igNode` (Alchemy), [`clip_start`](game_32E630.md#clip_start), [`clip_set_content_take_pumps`](game_32E630.md#clip_set_content_take_pumps).
 
 ### `func_002ACC40`
 
@@ -536,7 +536,7 @@ Called from 1 function in other units (game_2D9980).
 
 Fader's deleting destructor: stops every live copy.
 
-Called from 2 functions in other units (game_2D9980, game_337FF0). Calls in other units `func_0014F780` (Alchemy), [`entry_set_flags`](game_337FF0.md#entry_set_flags).
+Called from 2 functions in other units (game_2D9980, game_337FF0). Calls in other units `ig_free` (Alchemy), [`entry_set_flags`](game_337FF0.md#entry_set_flags).
 
 ### `fader_set_target`
 
@@ -612,7 +612,7 @@ No callers and no table lists it (unused, or reached through a computed address)
 
 A memory file slot's deleting destructor (memfile_free's release of the slot).
 
-Called by [`func_002AFB60`](#func_002afb60). Calls in other units `func_0014F610` (Alchemy), `func_0014F780` (Alchemy).
+Called by [`func_002AFB60`](#func_002afb60). Calls in other units `func_0014F610` (Alchemy), `ig_free` (Alchemy).
 
 ### `func_002AFC00`
 

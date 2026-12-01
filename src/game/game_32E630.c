@@ -109,7 +109,7 @@ extern s64 D_00493380;
 
 s64 __divdi3(s64 a, s64 b);
 void *func_0014F490(u32 size, s32 arg1);
-void *func_0014F4F0(void *p, u32 size);
+void *ig_realloc(void *p, u32 size);
 void anim_stop_in_range(u32 start, u32 end);
 
 s32 func_0032E630(void);
@@ -275,7 +275,7 @@ s32 refarray_set(RefArray *array, s32 index, igObjectRef *value) {
             }
             array->data = (igObjectRef *)func_0014F490(size, 1);
         } else {
-            array->data = (igObjectRef *)func_0014F4F0(array->data, size);
+            array->data = (igObjectRef *)ig_realloc(array->data, size);
             memset(&array->data[array->count], 0, (count - array->count) * sizeof(igObjectRef));
         }
         array->count = count;
@@ -301,7 +301,7 @@ static inline void UnkRefArray_grow(RefArray *array, s32 count) {
             }
             array->data = (igObjectRef *)func_0014F490(size, 1);
         } else {
-            array->data = (igObjectRef *)func_0014F4F0(array->data, size);
+            array->data = (igObjectRef *)ig_realloc(array->data, size);
             memset(&array->data[array->count], 0, (rounded - array->count) * sizeof(igObjectRef));
         }
         array->count = rounded;
@@ -992,7 +992,7 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
             }
             refs->data = (igObjectRef *)func_0014F490(4 * sizeof(igObjectRef), 1);
         } else {
-            refs->data = (igObjectRef *)func_0014F4F0(refs->data, 4 * sizeof(igObjectRef));
+            refs->data = (igObjectRef *)ig_realloc(refs->data, 4 * sizeof(igObjectRef));
             memset(&refs->data[refs->count], 0, (4 - refs->count) * sizeof(igObjectRef));
         }
         refs->count = 4;
@@ -1092,7 +1092,7 @@ EntryLight *light_delete(EntryLight *light, s32 flags) {
         light->ref34.~igRef();
         light->ref30.~igRef();
         if ((s16)flags > 0) {
-            func_0014F780(light);
+            ig_free(light);
         }
     }
     return light;
@@ -1140,7 +1140,7 @@ EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags) {
         __destroy_arr(set->nodes, func_00278E10, 4, 11);
         __destroy_arr(set->refs, func_00278E90, 4, 11);
         if ((s16)flags > 0) {
-            func_0014F780(set);
+            ig_free(set);
         }
     }
     return set;
@@ -1271,7 +1271,7 @@ StageEntry *stage_entry_delete(StageEntry *scene, s32 flags) {
         scene->model.~igRef();
         scene->sceneTransform.~igRef();
         if ((s16)flags > 0) {
-            func_0014F780(scene);
+            ig_free(scene);
         }
     }
     return scene;

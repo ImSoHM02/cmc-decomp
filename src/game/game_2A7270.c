@@ -80,7 +80,7 @@ typedef struct UnkRectObj {
     /* 0x14 */ f32 bottom;
 } UnkRectObj;
 
-extern "C" void func_0014F780(void *block);
+extern "C" void ig_free(void *block);
 
 /* The view input (g_view_input, 0x70 bytes, made by app_init): the window size, the
  * trackball, the pointer drag modes (button 0 drags the trackball, button 1 turns `turn` by the
@@ -907,7 +907,7 @@ extern "C" s32 scene_objects_delete(void) {
         g_fog_set = NULL;
     }
     if (g_effect_list != NULL) {
-        func_0014F780(g_effect_list);
+        ig_free(g_effect_list);
         g_effect_list = NULL;
     }
     game_objects_delete();
@@ -919,7 +919,7 @@ extern "C" s32 scene_objects_delete(void) {
         if (scene != NULL) {
             scene_sprite_delete(scene, 0);
             __dt__5SceneFv(scene, 0);
-            func_0014F780(scene);
+            ig_free(scene);
         }
         g_scene = NULL;
     }
@@ -1347,7 +1347,7 @@ extern "C" Pads *func_002AB710(Pads *obj, s32 flags) {
     if (obj != NULL) {
         obj->ref.~igRef();
         if ((s16)flags > 0) {
-            func_0014F780(obj);
+            ig_free(obj);
         }
     }
     return obj;

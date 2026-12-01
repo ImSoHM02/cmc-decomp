@@ -163,7 +163,7 @@ Called from 1 function in other units (game_373860). Calls [`anim2d_res_clear`](
 
 Deleting destructor of a resource: frees its object (anim2d_res_release), then the resource itself when flags is positive.
 
-Called from 2 functions in other units (game_373860). Calls [`anim2d_res_release`](#anim2d_res_release); in other units `func_0014F780` (Alchemy).
+Called from 2 functions in other units (game_373860). Calls [`anim2d_res_release`](#anim2d_res_release); in other units `ig_free` (Alchemy).
 
 ### `anim2d_res_acquire`
 
@@ -235,7 +235,7 @@ Called from 1 function in other units (game_373860). Calls [`anim2d_group_init`]
 
 Anim2DGroup's deleting destructor (the destructor anim2d_release's array delete runs).
 
-Called from 2 functions in other units (game_373860). Calls [`anim2d_group_clear`](#anim2d_group_clear); in other units `func_0014F780` (Alchemy).
+Called from 2 functions in other units (game_373860). Calls [`anim2d_group_clear`](#anim2d_group_clear); in other units `ig_free` (Alchemy).
 
 ### `anim2d_group_init`
 
@@ -315,7 +315,7 @@ Called from 1 function in other units (game_373860). Calls in other units `opera
 
 Deletes every voice of the array and the array; returns 0 (the old count if there was no array).
 
-Called from 3 functions in other units (game_373860). Calls in other units `func_0014F610` (Alchemy), `func_0014F780` (Alchemy), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
+Called from 3 functions in other units (game_373860). Calls in other units `func_0014F610` (Alchemy), `ig_free` (Alchemy), [`layer2d_unit_free`](game_317E20.md#layer2d_unit_free), [`image2d_bank_release_slot`](game_33D360.md#image2d_bank_release_slot), [`anim2d_mgr_free`](game_373860.md#anim2d_mgr_free).
 
 ### `anim2d_inst_find_id`
 

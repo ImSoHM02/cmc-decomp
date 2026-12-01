@@ -2313,16 +2313,16 @@ Totals: 11089 functions (9292 C, 1009 guarded, 788 asm); 8012 with a purpose, 22
 | `0x14F460` | `func_0014F460` | C |  | Allocates size bytes at alignment from the default pool. | 7.4, 11 |
 | `0x14F490` | `func_0014F490` | C |  | Allocates count elements of size bytes from the default pool (slot 0xCC). | 2.1 |
 | `0x14F4C0` | `func_0014F4C0` | C |  | Allocates count elements of size bytes at alignment from the default pool (slot 0xD0). |  |
-| `0x14F4F0` | `func_0014F4F0` | C |  | the pool is u16 capacity (0x0), u16 free-list capacity (0x2), u16 free count (0x4), a u16 free-index list (0x8, grown by 8 through `0x14F4F0`) and the entries (... | 2.1, 2.5, 7.4 |
+| `0x14F4F0` | `ig_realloc` | C |  | the pool is u16 capacity (0x0), u16 free-list capacity (0x2), u16 free count (0x4), a u16 free-index list (0x8, grown by 8 through `0x14F4F0`) and the entries (... | 7.4, 2.1, 2.5 |
 | `0x14F570` | `func_0014F570` | C |  |  |  |
-| `0x14F600` | `func_0014F600` | C |  | Reallocates a block (func_0014F4F0). | 2.1 |
+| `0x14F600` | `func_0014F600` | C |  | Reallocates a block (ig_realloc). | 2.1 |
 | `0x14F610` | `func_0014F610` | C | `(block free)` | Frees a block to the pool that owns it; NULL and blocks no pool owns are ignored. | 2.3, 2.5, 2.8, 2.12 |
 | `0x14F660` | `func_0014F660` | C |  | Frees a block (func_0014F610). |  |
 | `0x14F670` | `func_0014F670` | C |  | Returns the size of a block, asked of the pool that owns it (slot 0x13C). | 2.8, 2.12 |
 | `0x14F6B0` | `func_0014F6B0` | C |  | Returns the pool that owns block. | 2.8 |
 | `0x14F6C0` | `func_0014F6C0` | C |  | Duplicates a heap block: same size, same pool. | 2.3, 2.5 |
 | `0x14F730` | `func_0014F730` | C |  | Returns a copy of string in a block from the default pool. |  |
-| `0x14F780` | `func_0014F780` | C |  | Frees a block (func_0014F610). | 2.12, 10.3 |
+| `0x14F780` | `ig_free` | C |  | Frees a block (func_0014F610). | 2.12, 10.3 |
 | `0x14F790` | `func_0014F790` | C |  | Frees a block to the pool that owns it, without the NULL checks of func_0014F610. | 2.3, 2.8 |
 | `0x14F7D0` | `func_0014F7D0` | C | `dumpMemory` | Hex dump of a memory range to a file or the report stream (`width, perLine, digits, memory, size, fileName`); igStackMemoryPool slot 0x144 calls it | 2.8 |
 | `0x1505C0` | `func_001505C0` | C |  | D_00470B60 is a lazily set pointer (func_0018ACA0) to a static 8-byte object at 0x470CC8 with its own vtable (0x45E430, base 0x45E850, constructor 0x... | 2.8 |
@@ -6404,8 +6404,8 @@ Totals: 11089 functions (9292 C, 1009 guarded, 788 asm); 8012 with a purpose, 22
 | `0x1FFA50` | `vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject` | guarded 99.9% |  |  |  |
 | `0x1FFF80` | `func_001FFF80` | C |  | Animation time (alch292): func_001FFF80 sets an igAnimationState's _localTime from a global time: the time is scaled in units of 2^18 ((unsigned)(time >> 1... | 2.9 |
 | `0x200050` | `func_00200050` | C |  | Traverses the appearance: each segment override graph pushed under its name, the skin, the attached skins and graphs, then the overrides popped; returns the ski... | 2.9 |
-| `0x2001D0` | `func_002001D0` | C |  | Adds a skeleton to the database's skeleton list. | 2.9, 7.1, 19 |
-| `0x2001E0` | `func_002001E0` | C |  | True when the database's skeleton list holds the skeleton. | 2.9, 7.1, 19 |
+| `0x2001D0` | `attachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect` | C |  | Appends graph to the appearance's attached graphs (func_00161B00, the list's append). | 7.1, 2.9, 19 |
+| `0x2001E0` | `detachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect` | C |  | igAnimationDatabase adds a skeleton to `_skeletonList` at `0x2001D0` and asks whether it holds one at `0x2001E0` (the game calls both from `0x33ADA0`/`0x33AEB0`... | 7.1, 2.9, 19 |
 | `0x200210` | `vfunc74__9igAttrSetFv` | C |  | Frees what each attribute of the set keeps in the visual context (attribute slot 0x68). |  |
 | `0x200290` | `func_00200290` | C | `igAttrStack::reset` | Empties the stack and clears its flush state; called per stack by `igAttrStackManager::vfunc54` |  |
 | `0x2002C0` | `reset__18igAttrStackManagerFv` | C |  |  |  |
@@ -6627,11 +6627,11 @@ Totals: 11089 functions (9292 C, 1009 guarded, 788 asm); 8012 with a purpose, 22
 | `0x214060` | `getMeta__6igNodeFv` | C |  | Slot 0x50: returns igNode's meta object. |  |
 | `0x214070` | `func_00214070` | C |  | Accumulates the whole path's transforms. | 2.9 |
 | `0x2140C0` | `readFilePostProcess__7igGroupFv` | guarded 84.2% |  |  |  |
-| `0x214250` | `func_00214250` | C |  | `0x214250` appends a child to an igGroup and returns the new child count, -1 on failure. | 2.9, 7.3 |
+| `0x214250` | `appendChild__7igGroupFP6igNode` | C |  | `0x214250` appends a child to an igGroup and returns the new child count, -1 on failure. | 7.3, 2.9 |
 | `0x2142B0` | `insertChild__7igGroupFiP6igNode` | C |  |  |  |
 | `0x214360` | `tearDown__7igGroupFv` | C |  |  |  |
-| `0x2143F0` | `func_002143F0` | C |  |  |  |
-| `0x214590` | `func_00214590` | C |  | Flags bits 29-30 pick a mode 1-3: its source and destination factors are the pair at D_004419E0 + (mode - 1) * 8 and the blend links the material (_linkMater... | 7.1, 7.3 |
+| `0x2143F0` | `removeChild__7igGroupFi` | C |  |  |  |
+| `0x214590` | `removeChild__7igGroupFP6igNode` | C |  | Flags bits 29-30 pick a mode 1-3: its source and destination factors are the pair at D_004419E0 + (mode - 1) * 8 and the blend links the material (_linkMater... | 7.1, 7.3 |
 | `0x214650` | `func_00214650` | asm |  | Clears from a group, and then from its parents in turn, the inherited flag bits (mask D_003F68B8, except the class's own defaults from slot 0x70) that none of i... | 2.9 |
 | `0x214770` | `setFlagBits__6igNodeFib` | C |  | Sets the given bits of the node's _flags when on is true and clears them otherwise. |  |
 | `0x2147A0` | `canApplyMatrix__7igGroupFv` | C |  |  |  |
@@ -9701,8 +9701,8 @@ Totals: 11089 functions (9292 C, 1009 guarded, 788 asm); 8012 with a purpose, 22
 | `0x321CF0` | `scene_traversals_reset` | guarded 64.4% |  | Applies g_traversal_masks's masks to all 11 traversals with mode 1. | 9.1 |
 | `0x321D60` | `scene_traversal_set_mode0` | guarded 97.9% |  | Applies g_traversal_masks's mask to traversal `index` with mode 0. | 9.1 |
 | `0x321DB0` | `scene_apply_frame_state` | guarded 86.2% |  | Sends the clear colour (stepping its animation) and the alpha test and colour state to the visual context at the start of a frame. | 2.13, 9.1 |
-| `0x321EC0` | `scene_attrset_add_node` | C |  | Appends a node to attribute set `index` (func_00214250). | 7.3, 7.4 |
-| `0x321EE0` | `scene_attrset_remove_node` | C |  | Removes a node from attribute set `index` (func_00214590, igGroup's remove by pointer). | 7.4 |
+| `0x321EC0` | `scene_attrset_add_node` | C |  | Appends a node to attribute set `index` (igGroup::appendChild). | 7.3, 7.4 |
+| `0x321EE0` | `scene_attrset_remove_node` | C |  | Removes a node from attribute set `index` (igGroup::removeChild). | 7.4 |
 | `0x321F00` | `scene_fade_clear_color` | C |  | Animates the clear colour towards `target`. | 9.1 |
 | `0x321F60` | `scene_set_blend_mode` | C |  | Applies blend mode `bits` (draw flag bits 29-30; 0 turns blending off) to the visual context. | 9.1 |
 | `0x322090` | `scene_draw_light_lists` | guarded 91.3% |  | Draws the queued quads of light pass `light`; with -1 it draws all, empties the lists and swaps the vertex buffers. Returns the new buffer index. | 9.1 |
@@ -10601,8 +10601,8 @@ Totals: 11089 functions (9292 C, 1009 guarded, 788 asm); 8012 with a purpose, 22
 | `0x379400` | `fogset_set_range` | C |  | Sets the fog's near and far distances: at once (also into the igFogAttr) when `frames` is 0, else animated over `frames`, with fogset_range_done called when the... | 9.1 |
 | `0x3794E0` | `fogset_range_done` | C |  | Animation callback of fogset_set_range: marks the new range pending (flags bit 0). |  |
 | `0x3794F0` | `fogset_apply` | C | `Fade_apply` | Called each frame by game_systems_update: once the fog state is enabled, copies the kept near/far and colour into the igFogAttr and clears the pending bit. | 9.1 |
-| `0x379550` | `fogset_attach_node` | C |  | Hangs `node` under the fog's attribute set (the FogSet's first word, func_00214250) and returns the set as the new root, or returns `node` when there is no set... | 9.3 |
-| `0x379590` | `fogset_detach_node` | C |  | Takes the first child back out of the fog's attribute set (func_00214590) after the traversal of attr_set_cull_to_display_list and returns it (0 when there is n... |  |
+| `0x379550` | `fogset_attach_node` | C |  | Hangs `node` under the fog's attribute set (the FogSet's first word, igGroup::appendChild) and returns the set as the new root, or returns `node` when there is... | 9.3 |
+| `0x379590` | `fogset_detach_node` | C |  | Takes the first child back out of the fog's attribute set (igGroup::removeChild) after the traversal of attr_set_cull_to_display_list and returns it (0 when the... |  |
 | `0x3795D0` | `func_003795D0` | C |  | Script opcode (its pointer is at 0x004159D0 in the opcode table): runs sub-opcode args[0] of jtbl_004171B0 and returns its result. | 6 |
 | `0x379600` | `script_op_nop_4171B0_0` | C |  | Does nothing and returns 0x81. |  |
 | `0x379610` | `script_op_side_start_script` | C |  | Unless flag 0x42D is set or game flags 0x445.. | 6 |

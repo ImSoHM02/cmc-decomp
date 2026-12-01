@@ -1519,7 +1519,7 @@ void *actor_delete(void *object, s32 flags) {
     if (object != NULL) {
         __dt__7IntListFv((u8 *)object + 0x210, -1);
         if ((s16)flags > 0) {
-            func_0014F780(object);
+            ig_free(object);
         }
     }
     return object;

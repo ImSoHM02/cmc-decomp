@@ -107,7 +107,7 @@ Called by [`board_recreate`](#board_recreate). Calls in other units `ig_object_r
 
 The board's deleting destructor: the body clears it, then the members' destructors run.
 
-Called by [`board_recreate`](#board_recreate), [`board_destroy`](#board_destroy). Calls [`board_clear`](#board_clear); in other units `func_0014F780` (Alchemy), `ig_object_release` (Alchemy), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv).
+Called by [`board_recreate`](#board_recreate), [`board_destroy`](#board_destroy). Calls [`board_clear`](#board_clear); in other units `ig_free` (Alchemy), `ig_object_release` (Alchemy), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv).
 
 ### `board_update`
 
@@ -143,7 +143,7 @@ Called from 1 function in other units (game_2CB350). Calls [`board_build_grids`]
 
 Clears the board: deletes the objects of g_hit_areas, the cell lists, the stage entries it made, the grids and the references, and releases the references through g_scene.
 
-Called by [`board_delete`](#board_delete). Called from 1 function in other units (game_2CB350). Calls [`board_grid_delete`](#board_grid_delete); in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), `func_002143F0` (Alchemy), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node), [`stage_lights_remove`](game_3239B0.md#stage_lights_remove) and 4 more.
+Called by [`board_delete`](#board_delete). Called from 1 function in other units (game_2CB350). Calls [`board_grid_delete`](#board_grid_delete); in other units `func_0014F610` (Alchemy), `ig_object_release` (Alchemy), `removeChild__7igGroupFi` (Alchemy), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node), [`stage_lights_remove`](game_3239B0.md#stage_lights_remove) and 4 more.
 
 ### `board_name_number`
 
@@ -163,7 +163,7 @@ Makes the board's stage entries from the named children of stage entry `id`'s sc
 
 - Entry n not yet in the board's table (a 0x140-slot copy of the list at 0xE0) becomes a new stage entry made from the node (stage_entry_create_clip_list, flags 0x20000020) with the source entry's id at 0x148, shown, with the source entry's words 0x00-0x30 and matrix 0x34. An "O" entry also gets the 0xE4 group (made once and added to g_scene's attribute set 6 by scene_attrset_add_node), flag 0x80000, alpha 0x70 and a bounding box at 0x14C grown over the node (node_visit_tree_with_matrix with scene_node_grow_box).
 
-- The "A" nodes are detached (func_00214590) and the 0x70 group's children join the 0x6C group (or 0x70 takes 0x6C's place when there is none).
+- The "A" nodes are detached (igGroup::removeChild) and the 0x70 group's children join the 0x6C group (or 0x70 takes 0x6C's place when there is none).
 
 - The list at 0xE0 (count 0xDC) is rebuilt to the highest number + 1 and the saved colours at 0x54 are reallocated to match; with append 0 the board entry's chain (entry_chain_track_setup) and its track 0xCC (slot 0x24) are called with 0xC0000000.
 
@@ -367,7 +367,7 @@ Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in othe
 
 Builds the board's grid lines into *out, kept at 0x84 (group84): an igAttrSet (blend 0x40000000, no texture, lighting off, a depth write state) with, for each cell of the current grid, a five-vertex line strip (geomattr_create primitive 2) round its 10x10 square at the cell's height times 1.25, in colour 0x60FFFFFF. The other three builders use four-vertex strips (primitive 4). script_op_board_load and script_op_board_load_number call it.
 
-Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `func_001A6FF0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy), `func_00214250` (Alchemy) and 8 more.
+Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `func_001A6FF0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy), `appendChild__7igGroupFP6igNode` (Alchemy) and 8 more.
 
 ### `board_save_colors`
 
@@ -407,7 +407,7 @@ Called by [`board_grid_create`](#board_grid_create). Calls in other units `opera
 
 The grid's deleting destructor.
 
-Called by [`board_clear`](#board_clear). Calls in other units `func_0014F610` (Alchemy), `func_0014F780` (Alchemy).
+Called by [`board_clear`](#board_clear). Calls in other units `func_0014F610` (Alchemy), `ig_free` (Alchemy).
 
 ### `board_grid_set_light`
 

@@ -62,7 +62,7 @@ extern char D_00459BD0[];
 s32 file_unpacked_size(u16 table, u16 index);
 s32 file_decompress(void *p, s32 src);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
-void *func_0014F4F0(void *block, u32 size);
+void *ig_realloc(void *block, u32 size);
 void anim2d_set_flags(void *item, s32 value, s32 arg);
 void *SifAllocIopHeap(s32 size);
 extern u8 g_movie_sound_stream[];
@@ -1047,7 +1047,7 @@ MovieBuffers *movie_buffers_destroy(MovieBuffers *self, s32 flags) {
         func_00289DA8(self->zero);
         self->zero = NULL;
         if ((s16)flags > 0) {
-            func_0014F780(self);
+            ig_free(self);
         }
     }
     return self;
@@ -1262,7 +1262,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_mesh_add_top);
  * (16-byte cells, height byte at 0xC scaled by 1.25), a top face (board_mesh_add_top) and a wall
  * (board_mesh_add_wall) toward each neighbour that is lower (height 0 past the edge; the z - 1
  * wall is skipped at x = 0 instead of z = 0). Shrinks the block to the vertices written
- * (func_0014F4F0), stores the face count (six vertices each) in *quads when given, and returns the
+ * (ig_realloc), stores the face count (six vertices each) in *quads when given, and returns the
  * shrunk block. */
 #ifdef NON_MATCHING
 /* The world height of cell (x, z) of grid: its height steps times 1.25, 0 outside the grid. */
@@ -1324,7 +1324,7 @@ igVec3f *board_grid_build_mesh(BoardGrid *grid, s32 *quads) {
     if (quads != NULL) {
         *quads = count / 6;
     }
-    return (igVec3f *)func_0014F4F0(start, count * sizeof(igVec3f));
+    return (igVec3f *)ig_realloc(start, count * sizeof(igVec3f));
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", board_grid_build_mesh);

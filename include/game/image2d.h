@@ -8,7 +8,7 @@
  * functions, game_337FF0 creates and deletes the bank; game_2B7750, game_2BB7A0, game_36EB00
  * and game_373860 use its entries). C++ only: the classes have destructors. */
 
-extern "C" void func_0014F780(void *p);
+extern "C" void ig_free(void *p);
 
 /* The bank's base (0xC bytes; func_0033FF40 builds it, image2d_bank_base_init fills it): `count` item
  * pointers at items (image2d_bank_release_slot releases one) and a bit per item at usedBits, set while the
@@ -20,7 +20,7 @@ struct Image2DBankBase {
     /* 0xA */ s16 unkA;
 
     ~Image2DBankBase();
-    void operator delete(void *p) { func_0014F780(p); }
+    void operator delete(void *p) { ig_free(p); }
 };
 
 /* A 2D image object (0xA8 bytes; image2d_init constructs it, `__dt__7Image2DFv` destroys it):
@@ -57,7 +57,7 @@ struct Image2D {
     /* 0xA4 */ u8 *script; /* the script image2d_run_script runs */
 
     ~Image2D();
-    void operator delete(void *p) { func_0014F780(p); }
+    void operator delete(void *p) { ig_free(p); }
 };
 
 /* A bank entry: an Image2D with nothing added (compiler-made constructor image2d_slot_init and

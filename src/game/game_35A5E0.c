@@ -356,7 +356,7 @@ Board *board_delete(Board *board, s32 flags) {
         board->ref5C.~igRef();
         board->ref58.~igRef();
         if ((s16)flags > 0) {
-            func_0014F780(board);
+            ig_free(board);
         }
     }
     return board;
@@ -1111,7 +1111,7 @@ BoardGrid *board_grid_delete(BoardGrid *size, s32 flags) {
     if (size != NULL) {
         Board_free(size->cells);
         if ((s16)flags > 0) {
-            func_0014F780(size);
+            ig_free(size);
         }
     }
     return size;

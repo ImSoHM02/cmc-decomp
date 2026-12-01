@@ -14,8 +14,8 @@ The functions that other units call, most callers first (the first 15 of 53). Fu
 
 | Function | Callers outside | Comment |
 |---|---|---|
-| [`scene_attrset_remove_node`](#scene_attrset_remove_node) | 18 (game_2CB350, game_2D2310, game_2E7D50, game_337FF0 and 4 more) | Removes a node from attribute set `index` (func_00214590, igGroup's remove by pointer). |
-| [`scene_attrset_add_node`](#scene_attrset_add_node) | 16 (game_2CB350, game_2E7D50, game_337FF0, game_35A5E0 and 3 more) | Appends a node to attribute set `index` (func_00214250). |
+| [`scene_attrset_remove_node`](#scene_attrset_remove_node) | 18 (game_2CB350, game_2D2310, game_2E7D50, game_337FF0 and 4 more) | Removes a node from attribute set `index` (igGroup::removeChild). |
+| [`scene_attrset_add_node`](#scene_attrset_add_node) | 16 (game_2CB350, game_2E7D50, game_337FF0, game_35A5E0 and 3 more) | Appends a node to attribute set `index` (igGroup::appendChild). |
 | [`store_s32`](#store_s32) | 11 (game_2B7750, game_317E20, game_33D360, game_36EB00 and 1 more) | Stores `value` into `*slot`. |
 | [`light_set_color`](#light_set_color) | 7 (game_2A7270, game_2F9AF0, game_2FC0B0, game_3B8680) | Sets or animates light `index`'s colour; alpha 0 turns the light off. |
 | [`layer2d_free_slot`](#layer2d_free_slot) | 6 (game_2E2C60, game_300F70, game_30A050, game_36EB00 and 1 more) | Returns the highest free unit slot, or -1. |
@@ -132,7 +132,7 @@ Called from 2 functions in other units (game_2A7270, game_2E7D50). Calls in othe
 
 Destroys and frees g_layer2d and clears the pointer.
 
-Called from 1 function in other units (game_2E7D50). Calls in other units `func_0014F780` (Alchemy), [`layer2d_delete`](game_317E20.md#layer2d_delete).
+Called from 1 function in other units (game_2E7D50). Calls in other units `ig_free` (Alchemy), [`layer2d_delete`](game_317E20.md#layer2d_delete).
 
 ### `layer2d_unit_new_wave`
 
@@ -164,7 +164,7 @@ Called by [`layer2d_unit_new_wave`](#layer2d_unit_new_wave).
 
 Stops the wave block's animations and frees it when `flags` asks (deleting destructor form).
 
-Called from 1 function in other units (game_317E20). Calls in other units `func_0014F780` (Alchemy), [`anim_stop_in_range`](game_2B2C00.md#anim_stop_in_range).
+Called from 1 function in other units (game_317E20). Calls in other units `ig_free` (Alchemy), [`anim_stop_in_range`](game_2B2C00.md#anim_stop_in_range).
 
 ### `unit_wave_set_shape`
 
@@ -382,7 +382,7 @@ Called by [`__ct__5SceneFv`](#__ct__5scenefv).
 
 `Scene::~Scene`: `0x321470`, 1184 bytes, asm; no comment yet.
 
-Called from 1 function in other units (game_2A7270). Calls [`func_003213D0`](#func_003213d0); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `__dt__22igRef<13igVertexArray>Fv` (Alchemy), `__dt__26igRef<17igPrimLengthArray>Fv` (Alchemy), `func_0014F780` (Alchemy), `ig_object_release` (Alchemy), `__dt__17igRef<9igAttrSet>Fv` (Alchemy).
+Called from 1 function in other units (game_2A7270). Calls [`func_003213D0`](#func_003213d0); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `__dt__22igRef<13igVertexArray>Fv` (Alchemy), `__dt__26igRef<17igPrimLengthArray>Fv` (Alchemy), `ig_free` (Alchemy), `ig_object_release` (Alchemy), `__dt__17igRef<9igAttrSet>Fv` (Alchemy).
 
 ### `scene_unbind_arrays`
 
@@ -460,17 +460,17 @@ Called from 2 functions in other units (game_2A7270). Calls in other units [`ani
 
 `0x321EC0`, 32 bytes, C.
 
-Appends a node to attribute set `index` (func_00214250).
+Appends a node to attribute set `index` (igGroup::appendChild).
 
-Called from 16 functions in other units (game_2CB350, game_2E7D50, game_337FF0, game_35A5E0 and 3 more). Calls in other units `func_00214250` (Alchemy).
+Called from 16 functions in other units (game_2CB350, game_2E7D50, game_337FF0, game_35A5E0 and 3 more). Calls in other units `appendChild__7igGroupFP6igNode` (Alchemy).
 
 ### `scene_attrset_remove_node`
 
 `0x321EE0`, 32 bytes, C.
 
-Removes a node from attribute set `index` (func_00214590, igGroup's remove by pointer).
+Removes a node from attribute set `index` (igGroup::removeChild).
 
-Called from 18 functions in other units (game_2CB350, game_2D2310, game_2E7D50, game_337FF0 and 4 more). Calls in other units `func_00214590` (Alchemy).
+Called from 18 functions in other units (game_2CB350, game_2D2310, game_2E7D50, game_337FF0 and 4 more). Calls in other units `removeChild__7igGroupFP6igNode` (Alchemy).
 
 ### `scene_fade_clear_color`
 
@@ -564,7 +564,7 @@ Called from 1 function in other units (game_2A7270). Calls [`sprite_reset`](#spr
 
 Destroys a screen sprite and frees it when `flags` asks.
 
-Called from 1 function in other units (game_2A7270). Calls [`sprite_stop_and_reset`](#sprite_stop_and_reset); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `__dt__22igRef<13igVertexArray>Fv` (Alchemy), `func_0014F780` (Alchemy).
+Called from 1 function in other units (game_2A7270). Calls [`sprite_stop_and_reset`](#sprite_stop_and_reset); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `__dt__22igRef<13igVertexArray>Fv` (Alchemy), `ig_free` (Alchemy).
 
 ### `sprite_animate_corner_color`
 

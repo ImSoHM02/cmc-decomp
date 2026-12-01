@@ -60,7 +60,7 @@ typedef struct EntryLightSet {
 class igNode;
 class igLightingStateAttr;
 class igLightStateSet;
-extern "C" void func_0014F780(void *p);
+extern "C" void ig_free(void *p);
 
 /* The stage's light set (g_light_set, game_3239B0): 64 slots, the slots a layer uses, and the group
  * they hang from. The name is in its constructor's mangled symbol (__ct__8LightSet), so a
@@ -76,7 +76,7 @@ struct LightSet {
     /* 0x214 */ s32 count;
     LightSet();  /* 0x3259B0 */
     ~LightSet(); /* 0x325B90, deleting (short flag) */
-    static void operator delete(void *object) { func_0014F780(object); }
+    static void operator delete(void *object) { ig_free(object); }
 };
 
 #endif /* GAME_LIGHT_H */

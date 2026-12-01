@@ -639,7 +639,7 @@ BattleMgr *battle_mgr_delete(BattleMgr *mgr, s16 flags) {
         msg_buf_delete(&mgr->lists[1], -1);
         msg_buf_delete(&mgr->lists[0], -1);
         if (flags > 0) {
-            func_0014F780(mgr);
+            ig_free(mgr);
         }
     }
     return mgr;
@@ -751,7 +751,7 @@ BattleObj *battle_obj_delete(BattleObj *obj, s16 flags) {
         __dt__7IntListFv(&obj->keys, -1);
         msg_buf_delete(&obj->text, -1);
         if (flags > 0) {
-            func_0014F780(obj);
+            ig_free(obj);
         }
     }
     return obj;

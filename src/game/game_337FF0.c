@@ -53,7 +53,7 @@ extern "C" igThreadManager *D_00470B30;
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
 extern "C" void *operator_new(u32 size);
-extern "C" void func_0014F780(void *p);
+extern "C" void ig_free(void *p);
 
 extern "C" {
 
@@ -971,7 +971,7 @@ StageLink *entryref_init(StageLink *ref, s32 index) {
 extern "C" void *func_0033BCC0(void *obj, s32 flags) {
     if (obj) {
         if ((s16)flags > 0) {
-            func_0014F780(obj);
+            ig_free(obj);
         }
     }
     return obj;
@@ -1007,7 +1007,7 @@ s32 request_destroy_owned(StageLink *req) {
             obj->object.~igRef();
             obj->node.~igRef();
             stage_entry_delete(obj, 0);
-            func_0014F780(obj);
+            ig_free(obj);
         }
         req->flags &= ~0xC00;
         return 1;

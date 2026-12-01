@@ -47,7 +47,7 @@ struct Texture {
     Texture();  /* 0x33CB00 */
     ~Texture(); /* 0x33CB50, deleting (short flag) */
     static void *operator new(size_t size) { return operator_new(size); }
-    static void operator delete(void *object) { func_0014F780(object); }
+    static void operator delete(void *object) { ig_free(object); }
 };
 
 extern "C" {

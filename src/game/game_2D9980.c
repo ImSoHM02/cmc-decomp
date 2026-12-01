@@ -72,7 +72,7 @@ extern char D_0049A890[];
 
 inline void release(void *p) {
     if (p != NULL) {
-        func_0014F780(p);
+        ig_free(p);
     }
 }
 extern UnkAttackNames D_00504090;

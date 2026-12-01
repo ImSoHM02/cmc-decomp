@@ -324,7 +324,7 @@ void layer2d_destroy(void) {
     Layer2D *mgr = g_layer2d;
     if (mgr) {
         layer2d_delete(mgr, 0);
-        func_0014F780(mgr);
+        ig_free(mgr);
     }
     g_layer2d = NULL;
 }
@@ -361,7 +361,7 @@ UnitWave *unit_wave_delete(UnitWave *block, s32 flags) {
     if (block) {
         anim_stop_in_range((u32)block, (u32)(block + 1));
         if ((s16)flags > 0) {
-            func_0014F780(block);
+            ig_free(block);
         }
     }
     return block;
@@ -1255,7 +1255,7 @@ Sprite *sprite_delete(Sprite *sprite, s32 flags) {
         sprite_stop_and_reset(sprite, 1);
         __destroy_arr(sprite->refs, func_00106D50, 4, 2);
         if ((s16)flags > 0) {
-            func_0014F780(sprite);
+            ig_free(sprite);
         }
     }
     return sprite;

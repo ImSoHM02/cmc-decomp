@@ -13,7 +13,7 @@ class igLocationTable;
 class igSemaphore;
 class igStringTable;
 
-extern "C" void func_0014F780(void* block); /* hand */
+extern "C" void ig_free(void* block); /* hand */
 extern "C" void func_00145170(void* block); /* hand */
 
 /* hand. The 0x90-byte event record that igEventTracker decodes from _eventRecords
@@ -33,7 +33,7 @@ public:
     /* hand. 0x144F90, a 0x90-byte copy; igEventTracker 0x60 and 0x90 copy-construct a local record. */
     igEventRecord(const igEventRecord& other);
     ~igEventRecord();
-    static void operator delete(void* object) { func_0014F780(object); }
+    static void operator delete(void* object) { ig_free(object); }
     /* hand. The type tests of slots 0x84, 0x88 and 0xA4 load _type twice; read once
        through this accessor and once as the field, MWCC keeps both loads as the target does. */
     int getType() const { return _type; }

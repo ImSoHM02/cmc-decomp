@@ -15,7 +15,7 @@ class igMetaObject;
 
 
 extern "C" void *operator_new(u32 size); /* hand */
-extern "C" void func_0014F780(void *block);
+extern "C" void ig_free(void *block);
 
 /* A growable array of object references with the list that owns it (refarray_clear clears it,
  * refarray_set sets an element; its destructor clears it). */
@@ -25,7 +25,7 @@ typedef struct RefArray {
     /* 0x08 */ igRef<igActor> owner;
     RefArray();
     ~RefArray();
-    static void operator delete(void *object) { func_0014F780(object); }
+    static void operator delete(void *object) { ig_free(object); }
 } RefArray;
 
 /* A job for the stage's loader thread: the owner posts it to the stage renderer's slot 0x60
@@ -66,7 +66,7 @@ public:
     /* 0x54 */ void *data;
     Clip();
     ~Clip();
-    static void operator delete(void *object) { func_0014F780(object); }
+    static void operator delete(void *object) { ig_free(object); }
 };
 
 /* The shader buffers at a track's 0x54 (game_337FF0's shaderbuf_collect fills them,

@@ -12482,3 +12482,5 @@ removeChild__7igGroupFi = 0x002143F0; // type:func
 removeChild__7igGroupFP6igNode = 0x00214590; // type:func
 attachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect = 0x002001D0; // type:func
 detachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect = 0x002001E0; // type:func
+ig_realloc = 0x0014F4F0; // type:func
+ig_free = 0x0014F780; // type:func

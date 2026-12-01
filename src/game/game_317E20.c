@@ -1169,7 +1169,7 @@ Layer2DModel *layer2d_model_delete(Layer2DModel *model, s32 flags) {
         model->objectList.~igRef();
         __destroy_arr(model->images, (void *)func_00105460, 4, 4);
         if ((s16)flags > 0) {
-            func_0014F780(model);
+            ig_free(model);
         }
     }
     return model;
@@ -1314,7 +1314,7 @@ Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags) {
         xform_scale_to(unit, &unit->scale, 0, 0);
         anim_stop_in_range((u32)unit, (u32)&unit->block);
         if ((s16)flags > 0) {
-            func_0014F780(unit);
+            ig_free(unit);
         }
     }
     return unit;
@@ -1760,7 +1760,7 @@ Layer2D *layer2d_delete(Layer2D *set, s32 flags) {
             }
         }
         if ((s16)flags > 0) {
-            func_0014F780(set);
+            ig_free(set);
         }
     }
     return set;
@@ -1881,7 +1881,7 @@ s32 layer2d_unit_free(Layer2D *set, s32 index) {
                 xform_scale_to(unit, &unit->scale, 0, 0);
                 anim_stop_in_range((u32)unit, (u32)&unit->block);
             }
-            func_0014F780(unit);
+            ig_free(unit);
         }
         *slot = NULL;
         layer2d_model_release(set, model);

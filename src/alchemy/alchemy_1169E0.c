@@ -428,7 +428,7 @@ extern "C" int D_003F0420;
 extern "C" int D_00470B40;
 extern "C" void* operator_new(size_t size);
 extern "C" void func_0014F610(void* block);
-extern "C" void* func_0014F4F0(void* block, size_t size);
+extern "C" void* ig_realloc(void* block, size_t size);
 extern "C" void func_0014CB20(igMetaField* field, int value);
 
 extern __internalObjectList* D_00470AE8;
@@ -18591,7 +18591,7 @@ extern "C" void* func_0014F4C0(unsigned int count, unsigned int size, unsigned s
 
 /* Reallocates a block to size bytes in the pool that owns it; a NULL block is a new allocation
    from the default pool. NULL when no pool owns the block. */
-extern "C" void* func_0014F4F0(void* block, size_t size) {
+extern "C" void* ig_realloc(void* block, size_t size) {
     if (!block) {
         return operator_new(size);
     }
@@ -18615,9 +18615,9 @@ extern "C" void* func_0014F570(void* block, size_t size, unsigned short alignmen
     return NULL;
 }
 
-/* Reallocates a block (func_0014F4F0). */
+/* Reallocates a block (ig_realloc). */
 extern "C" void* func_0014F600(void* block, size_t size) {
-    return func_0014F4F0(block, size);
+    return ig_realloc(block, size);
 }
 
 /* Frees a block to the pool that owns it; NULL and blocks no pool owns are ignored. */
@@ -18660,7 +18660,7 @@ extern "C" char* func_0014F730(const char* string) {
 }
 
 /* Frees a block (func_0014F610). */
-extern "C" void func_0014F780(void* block) {
+extern "C" void ig_free(void* block) {
     func_0014F610(block);
 }
 
@@ -27037,7 +27037,7 @@ extern "C" void func_0016BBA0(UnkStringPoolTable* table, int index) {
 extern "C" void func_0016BC10(UnkStringPoolTable* table, UnkStringPoolEntry* entry, int index) {
     if (table->_count == table->_size) {
         int size = table->_size;
-        table->_slots = (UnkStringPoolEntry**)func_0014F4F0(table->_slots, size * 2 * sizeof(UnkStringPoolEntry*));
+        table->_slots = (UnkStringPoolEntry**)ig_realloc(table->_slots, size * 2 * sizeof(UnkStringPoolEntry*));
         table->_size = size * 2;
     }
     UnkStringPoolEntry** slot = &table->_slots[index];
@@ -33455,7 +33455,7 @@ void igPsx2Media::deallocateFields() {
     if (pool != NULL) {
         func_0014F610(pool->_handles);
         func_0014F610(pool->_free);
-        func_0014F780(pool);
+        ig_free(pool);
     }
     _handlePool = NULL;
     D_00470CA8 = NULL;
@@ -33515,7 +33515,7 @@ int igPsx2Media::allocHandle() {
         pool->_handles = (igPsx2MediaHandle*)func_0014F600(pool->_handles, (pool->_capacity + 4) * sizeof(igPsx2MediaHandle));
         memset(pool->get(pool->_capacity), 0, 4 * sizeof(igPsx2MediaHandle));
         if (pool->_freeCapacity < 4) {
-            pool->_free = (unsigned short*)func_0014F4F0(pool->_free, 4 * sizeof(unsigned short));
+            pool->_free = (unsigned short*)ig_realloc(pool->_free, 4 * sizeof(unsigned short));
             pool->_freeCapacity = 4;
         }
         for (int i = 0; i < 4; i++) {
@@ -33538,7 +33538,7 @@ void igPsx2Media::freeHandle(int index) {
     if (index < pool->_capacity && index >= 0) {
         if (pool->_freeCount >= pool->_freeCapacity) {
             pool->_freeCapacity += 8;
-            pool->_free = (unsigned short*)func_0014F4F0(pool->_free, pool->_freeCapacity * sizeof(unsigned short));
+            pool->_free = (unsigned short*)ig_realloc(pool->_free, pool->_freeCapacity * sizeof(unsigned short));
         }
         pool->_free[pool->_freeCount] = index;
         pool->_freeCount++;

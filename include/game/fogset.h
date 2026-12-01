@@ -28,7 +28,7 @@ public:
     FogSet();  /* 0x379030 */
     ~FogSet(); /* 0x3791A0, deleting (short flag) */
     static void *operator new(size_t size) { return operator_new(size); }
-    static void operator delete(void *object) { func_0014F780(object); }
+    static void operator delete(void *object) { ig_free(object); }
 };
 
 #endif

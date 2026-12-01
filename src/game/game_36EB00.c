@@ -842,7 +842,7 @@ Anim2DRes *anim2d_res_delete(Anim2DRes *sound, s32 flags) {
     if (sound != NULL) {
         anim2d_res_release(sound);
         if ((s16)flags > 0) {
-            func_0014F780(sound);
+            ig_free(sound);
         }
     }
     return sound;
@@ -1076,7 +1076,7 @@ Anim2DGroup *__dt__11Anim2DGroupFv(Anim2DGroup *buf, s32 flags) {
     if (buf != NULL) {
         anim2d_group_clear(buf);
         if ((s16)flags > 0) {
-            func_0014F780(buf);
+            ig_free(buf);
         }
     }
     return buf;
@@ -1364,7 +1364,7 @@ u32 anim2d_inst_array_free(Anim2DInst ***voices, u32 *count) {
         voice = (*voices)[i];
         if (voice != NULL) {
             UnkVoice_Destroy(voice);
-            func_0014F780(voice);
+            ig_free(voice);
         }
     }
     if (*voices != NULL) {

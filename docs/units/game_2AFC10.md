@@ -499,7 +499,7 @@ Called from 1 function in other units (game_2B2C00). Calls [`xform_reset`](#xfor
 
 A camera node's deleting destructor: frees the strip, then the two references' inline destructors in reverse order.
 
-Called from 2 functions in other units (game_2B2C00). Calls in other units `func_0014F780` (Alchemy), `ig_object_release` (Alchemy), [`camera_node_free_points`](game_2B2C00.md#camera_node_free_points).
+Called from 2 functions in other units (game_2B2C00). Calls in other units `ig_free` (Alchemy), `ig_object_release` (Alchemy), [`camera_node_free_points`](game_2B2C00.md#camera_node_free_points).
 
 ### `camera_node_enable`
 

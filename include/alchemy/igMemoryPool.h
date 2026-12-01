@@ -11,7 +11,7 @@ class igMemoryPoolInfo; /* hand */
 /* hand. Allocates size bytes from the default pool (g_default_mem_pool), and frees a block to the
    pool that owns it: the global new and delete of the game's and Alchemy's classes. */
 extern "C" void* operator_new(size_t size); /* hand */
-extern "C" void func_0014F780(void* block); /* hand */
+extern "C" void ig_free(void* block); /* hand */
 
 /* igMemoryPool: meta 0x0046FAF0, size 0x8, abstract, registered by func_00122600.
    vtable 0x00460B10 (20 slots; from getMeta slot).

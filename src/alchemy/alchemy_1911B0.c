@@ -341,7 +341,7 @@ struct igPsx2Particle { igVec3f _00; igVec3f _0C; igVec3f _18; float _24; float 
 extern int D_003F31B0[]; /* render-list mode to packet kind */
 extern "C" short* func_002441D0(int kind);
 extern igMetaObject* D_004726F8; /* a list class's meta: 3 bytes per component */
-extern "C" void func_0014F780(void* data);
+extern "C" void ig_free(void* data);
 extern "C" void func_002515F0(int kind, igMatrix44f* matrix);
 /* hand. A compiled display list (_pDLists 0x3C0: handle -> entry -> list of GS packets). */
 struct Ps2DList : igDataList { short** packets() { return (short**)_data; } }; /* igDataList layout, GS packet pointers */
@@ -11248,7 +11248,7 @@ extern "C" void func_001B2270(igPsx2VisualContext* context, int keep) {
         if (list) {
             func_0014F610(list->_data);
             func_0014F610(list->_active);
-            func_0014F780(list);
+            ig_free(list);
         }
         context->_pBufList = NULL;
     }
@@ -11720,7 +11720,7 @@ extern "C" void func_001B3950(igPsx2VisualContext* context, int arg) {
         if (list != NULL) {
             func_0014F610(list->_data);
             func_0014F610(list->_free);
-            func_0014F780(list);
+            ig_free(list);
         }
         context->_pClutList = NULL;
     }
@@ -12330,7 +12330,7 @@ extern "C" void func_001B53F0(igPsx2VisualContext* context, int keep) {
         if (table) {
             func_0014F610(table->_entries);
             func_0014F610(table->_free);
-            func_0014F780(table);
+            ig_free(table);
         }
         context->_pDLists = NULL;
     }
@@ -13913,12 +13913,12 @@ extern "C" void func_001B9200(igPsx2VisualContext* context, int keep) {
         if (list) {
             func_0014F610(list->_data);
             func_0014F610(list->_active);
-            func_0014F780(list);
+            ig_free(list);
         }
         context->_pLightList = NULL;
         func_0014F610(D_00471EC8);
         if (context->_currentMaterial) {
-            func_0014F780(context->_currentMaterial);
+            ig_free(context->_currentMaterial);
         }
     }
 }
@@ -16917,7 +16917,7 @@ extern "C" void func_001C2CC0(igPsx2VisualContext* context, int keep) {
         if (list) {
             func_0014F610(list->_data);
             func_0014F610(list->_free);
-            func_0014F780(list);
+            ig_free(list);
         }
         context->_pTexList = NULL;
         context->_pTexLoadedList = NULL;

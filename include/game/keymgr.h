@@ -16,7 +16,7 @@ extern "C" {
 #endif
 
 void anim2d_release(struct Anim2D *item);
-void func_0014F780(void *p);
+void ig_free(void *p);
 
 #ifdef __cplusplus
 }
@@ -88,12 +88,12 @@ typedef struct Anim2DXform {
 } Anim2DXform;
 
 /* A 2D animation (0x118 bytes): an item of g_anim2d (resource kind 2), and the target keys are
- * applied to. Deleted with anim2d_release as its destructor and func_0014F780 as its operator
+ * applied to. Deleted with anim2d_release as its destructor and ig_free as its operator
  * delete (anim2d_mgr_free). */
 typedef struct Anim2D {
 #ifdef __cplusplus
     ~Anim2D() { anim2d_release(this); }
-    static void operator delete(void *p) { func_0014F780(p); }
+    static void operator delete(void *p) { ig_free(p); }
 #endif
 
     /* 0x000 */ Anim2DXform xform;

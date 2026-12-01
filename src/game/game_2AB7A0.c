@@ -1707,7 +1707,7 @@ Fader *fader_delete(Fader *fader, s32 flags) {
             }
         }
         if ((s16)flags > 0) {
-            func_0014F780(fader);
+            ig_free(fader);
         }
     }
     return fader;
@@ -1968,7 +1968,7 @@ extern "C" MemFile *func_002AFB80(MemFile *file, s32 flags) {
             file->name[0] = 0;
         }
         if ((s16)flags > 0) {
-            func_0014F780(file);
+            ig_free(file);
         }
     }
     return file;

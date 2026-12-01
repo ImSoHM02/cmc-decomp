@@ -238,7 +238,7 @@ typedef struct Stage {
     Stage();
     ~Stage();
     static void *operator new(size_t size) { return operator_new(size); } /* hand */
-    static void operator delete(void *object) { func_0014F780(object); } /* hand */
+    static void operator delete(void *object) { ig_free(object); } /* hand */
     /* Entry slot `i` (the call loops of stage_entries_apply_tint, stage_entries_apply_colors and stage_entries_request_anim index
      * with an unsigned slot: the game recomputes `i * 4` each pass). */
     StageEntry *entryAt(u32 i) { return entries[i]; }

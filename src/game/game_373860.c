@@ -37,7 +37,7 @@ extern "C" void actor_clip_slot_clear(UnkRefSlots *owner, s32 i);
 extern "C" void *anim2d_inst_find_id(void **insts, u32 count, u8 id);
 extern "C" void *anim2d_inst_find_order(void **insts, u32 count, u8 id);
 extern "C" void anim2d_update(struct Anim2D *item);
-extern "C" void func_0014F780(void *p);
+extern "C" void ig_free(void *p);
 extern "C" void store_s32(s32 *slot, s32 value);
 extern "C" s32 file_queue_free(s32 handle);
 
@@ -297,7 +297,7 @@ extern "C" void anim2d_release(Anim2D *item) {
         if (item->keys) {
             for (i = 0; i < item->keyCount; i++) {
                 if (item->keys[i]) {
-                    func_0014F780(item->keys[i]);
+                    ig_free(item->keys[i]);
                 }
             }
             if (item->keys) {
@@ -319,12 +319,12 @@ extern "C" void anim2d_release(Anim2D *item) {
 
 /* The deallocator func_00100110 gets for the group array (0x110). */
 extern "C" void anim2d_groups_dealloc(void *p) {
-    func_0014F780(p);
+    ig_free(p);
 }
 
 /* The deallocator func_00100110 gets for the resource arrays (0x100 and 0x108). */
 extern "C" void anim2d_res_dealloc(void *p) {
-    func_0014F780(p);
+    ig_free(p);
 }
 
 /* Runs anim2d_res_create_2d on record i of an active item and marks the record (bit 0 of byte 7). */
@@ -618,7 +618,7 @@ extern "C" void anim2d_free_insts(Anim2D *anim) {
         if (anim->keys) {
             for (i = 0; i < anim->keyCount; i++) {
                 if (anim->keys[i]) {
-                    func_0014F780(anim->keys[i]);
+                    ig_free(anim->keys[i]);
                 }
             }
             if (anim->keys) {
@@ -755,7 +755,7 @@ extern "C" Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s16 flags) {
             }
         }
         if (flags > 0) {
-            func_0014F780(mgr);
+            ig_free(mgr);
         }
     }
     return mgr;

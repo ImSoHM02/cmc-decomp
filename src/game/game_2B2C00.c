@@ -670,7 +670,7 @@ extern "C" CamNodes *camera_nodes_delete(CamNodes *slots, s16 flag) {
             }
         }
         if (flag > 0) {
-            func_0014F780(slots);
+            ig_free(slots);
         }
     }
     return slots;

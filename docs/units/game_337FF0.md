@@ -115,7 +115,7 @@ Splits the actor's model into the scene's 11 attribute-set slots (actor_switch_c
 
 - Empties both 11-entry tables (unkD4, unkD8), or allocates them (0x2C bytes each) the first time.
 
-- For each child of the igGroup at refBC named "group<N>" (first letter in either case, no number counting as 1, N below 10), slot D_00441A30[N]: makes an igAttrSet there in unkD4 once, with the attributes of the list at refC4 + 0x20; the child goes under it, directly, or with sceneTransform set, under a new igTransform given its matrix (setM, slot 0x8C) inside an igTimeTransform; it is removed from refBC (func_00214590) and kept in unkD8[slot]. The sets later go to the scene's slots with scene_attrset_add_node (index = slot).
+- For each child of the igGroup at refBC named "group<N>" (first letter in either case, no number counting as 1, N below 10), slot D_00441A30[N]: makes an igAttrSet there in unkD4 once, with the attributes of the list at refC4 + 0x20; the child goes under it, directly, or with sceneTransform set, under a new igTransform given its matrix (setM, slot 0x8C) inside an igTimeTransform; it is removed from refBC (igGroup::removeChild) and kept in unkD8[slot]. The sets later go to the scene's slots with scene_attrset_add_node (index = slot).
 
 Called by [`actor_switch_clip`](#actor_switch_clip). Calls in other units `func_0014F490` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_00161B00` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy) and 3 more.
 
@@ -125,7 +125,7 @@ Called by [`actor_switch_clip`](#actor_switch_clip). Calls in other units `func_
 
 Takes back a pending flag-4 request: the object at heldObject off the list at root, else the attribute slot clipSlot, else each of the 11 objects at unkD4; returns the result or the count.
 
-Called by [`actor_request_anim`](#actor_request_anim), [`entry_show`](#entry_show). Called from 2 functions in other units (game_2AB7A0, game_32E630). Calls in other units `func_00214590` (Alchemy), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node).
+Called by [`actor_request_anim`](#actor_request_anim), [`entry_show`](#entry_show). Called from 2 functions in other units (game_2AB7A0, game_32E630). Calls in other units `removeChild__7igGroupFP6igNode` (Alchemy), [`scene_attrset_remove_node`](game_31DE60.md#scene_attrset_remove_node).
 
 ### `actor_request_anim`
 
@@ -133,7 +133,7 @@ Called by [`actor_request_anim`](#actor_request_anim), [`entry_show`](#entry_sho
 
 Puts in a flag-4 request for animation `index` (any running one when negative) if it runs: the object at heldObject under the group at root, else attribute slot clipSlot, else each of the 11 objects at unkD4; otherwise, or when the clip's byte 0x43 is clear, takes it back.
 
-Called by [`entry_apply_tint`](#entry_apply_tint). Called from 1 function in other units (game_2AB7A0). Calls [`actor_request_cancel`](#actor_request_cancel); in other units `func_00214250` (Alchemy), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node).
+Called by [`entry_apply_tint`](#entry_apply_tint). Called from 1 function in other units (game_2AB7A0). Calls [`actor_request_cancel`](#actor_request_cancel); in other units `appendChild__7igGroupFP6igNode` (Alchemy), [`scene_attrset_add_node`](game_31DE60.md#scene_attrset_add_node).
 
 ### `entry_show`
 
@@ -189,7 +189,7 @@ Called by [`actor_set_clip`](#actor_set_clip). Calls [`actor_split_model_groups`
 
 Sets the actor's clip to `value` (actor_switch_clip) and passes it on down the chain at `next`: the shader buffers are cleared first and refilled after, and an object held at heldObject is taken off its list and released, a running animation stopped and restarted round it.
 
-Called by [`actor_set_clip_by_index`](#actor_set_clip_by_index), [`actor_reapply_state`](#actor_reapply_state). Called from 24 functions in other units (game_2C3500, game_2CB350, game_2CF6A0, game_2D2310 and 6 more). Calls [`entry_show`](#entry_show), [`actor_switch_clip`](#actor_switch_clip), [`shaderbuf_collect`](#shaderbuf_collect), [`shaderbuf_free`](#shaderbuf_free); in other units `ig_object_release` (Alchemy), `func_00214590` (Alchemy).
+Called by [`actor_set_clip_by_index`](#actor_set_clip_by_index), [`actor_reapply_state`](#actor_reapply_state). Called from 24 functions in other units (game_2C3500, game_2CB350, game_2CF6A0, game_2D2310 and 6 more). Calls [`entry_show`](#entry_show), [`actor_switch_clip`](#actor_switch_clip), [`shaderbuf_collect`](#shaderbuf_collect), [`shaderbuf_free`](#shaderbuf_free); in other units `ig_object_release` (Alchemy), `removeChild__7igGroupFP6igNode` (Alchemy).
 
 ### `actor_set_clip_by_index`
 
@@ -205,7 +205,7 @@ Called from 1 function in other units (game_35A5E0). Calls [`actor_set_clip`](#a
 
 Swaps the object held at heldObject: the old one is taken off the list at root and released, the new one referenced; a running animation (unkFE) is stopped first and restarted after.
 
-Called from 1 function in other units (game_35A5E0). Calls [`entry_show`](#entry_show); in other units `ig_object_release` (Alchemy), `func_00214590` (Alchemy).
+Called from 1 function in other units (game_35A5E0). Calls [`entry_show`](#entry_show); in other units `ig_object_release` (Alchemy), `removeChild__7igGroupFP6igNode` (Alchemy).
 
 ### `actor_reapply_state`
 
@@ -317,7 +317,7 @@ Called from 1 function in other units (game_2AB7A0). Calls [`actor_set_ref`](#ac
 
 Makes a bone select for matrix `index` (mapped through the entry's table when it has one) holding `node`, adds it to the entry's object list and returns it; NULL for a negative index.
 
-Called from 1 function in other units (game_32B1C0). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__27igModelViewMatrixBoneSelectFP12igMemoryPool` (Alchemy), `func_002001D0` (Alchemy), `func_00214250` (Alchemy).
+Called from 1 function in other units (game_32B1C0). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__27igModelViewMatrixBoneSelectFP12igMemoryPool` (Alchemy), `attachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect` (Alchemy), `appendChild__7igGroupFP6igNode` (Alchemy).
 
 ### `actor_part_detach`
 
@@ -325,7 +325,7 @@ Called from 1 function in other units (game_32B1C0). Calls in other units `ig_ob
 
 Detaches a part: counts down the wait of each clip it keys (flag 0x800 once it reaches 0), then removes it from the scene's group.
 
-Called from 1 function in other units (game_32B1C0). Calls in other units `func_002001E0` (Alchemy), [`func_002AC750`](game_2AB7A0.md#func_002ac750).
+Called from 1 function in other units (game_32B1C0). Calls in other units `detachGraph__12igAppearanceFP27igModelViewMatrixBoneSelect` (Alchemy), [`func_002AC750`](game_2AB7A0.md#func_002ac750).
 
 ### `func_0033AFB0`
 
@@ -385,7 +385,7 @@ Called by [`func_0033BB80`](#func_0033bb80). Calls in other units [`stage_lights
 
 Scene walk callback: for an igLightSet whose first child is a transform, hangs that transform under a new group and time transform (igTimeTransform, started at the clock D_00493380) on every game light (g_light_set) of the set.
 
-Called by [`func_0033BB80`](#func_0033bb80). Calls in other units `ig_transform_instantiate_from_pool` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy), `func_00214250` (Alchemy).
+Called by [`func_0033BB80`](#func_0033bb80). Calls in other units `ig_transform_instantiate_from_pool` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy), `appendChild__7igGroupFP6igNode` (Alchemy).
 
 ### `func_0033BB80`
 
@@ -417,7 +417,7 @@ Called from 1 function in other units (game_2AB7A0).
 
 A deleting destructor with nothing to destroy: frees the object when `flags` > 0. Returns it.
 
-Called from 1 function in other units (game_2AB7A0). Calls in other units `func_0014F780` (Alchemy).
+Called from 1 function in other units (game_2AB7A0). Calls in other units `ig_free` (Alchemy).
 
 ### `func_0033BD10`
 
@@ -433,7 +433,7 @@ Called from 1 function in other units (game_2AB7A0).
 
 Destroys the owned object when flag 0x800 is set: its two parts, its references and its base (stage_entry_delete), then frees it and clears flags 0x400 and 0x800.
 
-Called from 1 function in other units (game_2AB7A0). Calls in other units `func_0014F780` (Alchemy), `ig_object_release` (Alchemy), [`fader_delete`](game_2AB7A0.md#fader_delete), [`stage_entry_delete`](game_32E630.md#stage_entry_delete), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv).
+Called from 1 function in other units (game_2AB7A0). Calls in other units `ig_free` (Alchemy), `ig_object_release` (Alchemy), [`fader_delete`](game_2AB7A0.md#fader_delete), [`stage_entry_delete`](game_32E630.md#stage_entry_delete), [`__dt__7IntListFv`](game_341B00.md#__dt__7intlistfv).
 
 ### `stage_loader_job_run`
 
@@ -513,13 +513,13 @@ Called from 3 functions in other units (game_2A7270, game_2E7D50, game_2F9AF0). 
 
 Deletes the singleton at g_image2d_bank.
 
-Called from 2 functions in other units (game_2E7D50, game_2F9AF0). Calls [`__dt__11Image2DSlotFv`](#__dt__11image2dslotfv); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `func_0014F780` (Alchemy), [`__dt__15Image2DBankBaseFv`](game_33D360.md#__dt__15image2dbankbasefv).
+Called from 2 functions in other units (game_2E7D50, game_2F9AF0). Calls [`__dt__11Image2DSlotFv`](#__dt__11image2dslotfv); in other units [`__destroy_arr`](runtime.md#__destroy_arr), `ig_free` (Alchemy), [`__dt__15Image2DBankBaseFv`](game_33D360.md#__dt__15image2dbankbasefv).
 
 ### `__dt__11Image2DSlotFv`
 
 `Image2DSlot::~Image2DSlot`: `0x33C440`, 96 bytes, C; no comment yet.
 
-Called by [`image2d_bank_delete`](#image2d_bank_delete), [`image2d_bank_init`](#image2d_bank_init). Calls in other units `func_0014F780` (Alchemy), [`__dt__7Image2DFv`](game_33D360.md#__dt__7image2dfv).
+Called by [`image2d_bank_delete`](#image2d_bank_delete), [`image2d_bank_init`](#image2d_bank_init). Calls in other units `ig_free` (Alchemy), [`__dt__7Image2DFv`](game_33D360.md#__dt__7image2dfv).
 
 ### `image2d_bank_init`
 
@@ -567,7 +567,7 @@ Called from 1 function in other units (game_33D360). Calls [`texture_clear`](#te
 
 `Texture::~Texture`: `0x33CB50`, 288 bytes, C; no comment yet.
 
-Called from 1 function in other units (game_33D360). Calls [`texture_release`](#texture_release); in other units `func_0014F780` (Alchemy), `ig_object_release` (Alchemy).
+Called from 1 function in other units (game_33D360). Calls [`texture_release`](#texture_release); in other units `ig_free` (Alchemy), `ig_object_release` (Alchemy).
 
 ### `texture_clear`
 

@@ -285,7 +285,7 @@ MsgBuf *msg_buf_init(MsgBuf *buf) {
 MsgBuf *msg_buf_delete(MsgBuf *buf, s32 flags) {
     if (buf != NULL) {
         if ((s16)flags > 0) {
-            func_0014F780(buf);
+            ig_free(buf);
         }
     }
     return buf;
@@ -641,7 +641,7 @@ MsgTable *msg_table_delete(MsgTable *table, s32 flags) {
         }
         Mem_free(table->font);
         if ((s16)flags > 0) {
-            func_0014F780(table);
+            ig_free(table);
         }
     }
     return table;
@@ -774,7 +774,7 @@ MsgWindow *msg_window_delete(MsgWindow *win, s32 flags) {
         msg_line_delete(&win->line2, -1);
         msg_line_delete(&win->line, -1);
         if ((s16)flags > 0) {
-            func_0014F780(win);
+            ig_free(win);
         }
     }
     return win;
@@ -1296,7 +1296,7 @@ MsgLine *msg_line_init(MsgLine *line) {
 MsgLine *msg_line_delete(MsgLine *line, s32 flags) {
     if (line != NULL) {
         if ((s16)flags > 0) {
-            func_0014F780(line);
+            ig_free(line);
         }
     }
     return line;
@@ -1446,7 +1446,7 @@ GlyphSet *msg_glyphs_delete(GlyphSet *set, s32 flags) {
         }
         Mem_free(set->image);
         if ((s16)flags > 0) {
-            func_0014F780(set);
+            ig_free(set);
         }
     }
     return set;

@@ -16,7 +16,7 @@ class igPrimLengthArray;
 class igVertexArray;
 struct Sprite;
 
-extern "C" void func_0014F780(void *p);
+extern "C" void ig_free(void *p);
 
 /* A screen light of the scene (0x2C bytes; eight in Scene from 0x18478, the last one the
  * ambient light, the full-screen light the fades of scene_light_fade use). game_31DE60. */
@@ -117,7 +117,7 @@ typedef struct Scene {
     /* 0x185E0 */ Sprite *sprite185E0; /* scene_sprite_delete(scene, 1) deletes it */
     Scene(); /* 0x320A10 (__ct__5SceneFv), called by game_systems_create and scene_objects_create */
     ~Scene(); /* 0x321470 (__dt__5SceneFv) */
-    static void operator delete(void *object) { func_0014F780(object); }
+    static void operator delete(void *object) { ig_free(object); }
 } Scene;
 
 extern "C" {

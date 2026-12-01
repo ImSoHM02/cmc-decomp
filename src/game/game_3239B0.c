@@ -203,7 +203,7 @@ Effect *effect_delete(Effect *effect, s32 flags) {
         }
         effect->ref14.~igRef();
         if ((s16)flags > 0) {
-            func_0014F780(effect);
+            ig_free(effect);
         }
     }
     return effect;
@@ -381,7 +381,7 @@ void *int_list_pair_delete(void *p, s32 flags) {
         __dt__7IntListFv((char *)p + 8, -1);
         __dt__7IntListFv(p, -1);
         if ((s16)flags > 0) {
-            func_0014F780(p);
+            ig_free(p);
         }
     }
     return p;
@@ -502,7 +502,7 @@ Light *stage_light_delete(Light *light, s32 flags) {
             igObjectRef::release(light->state2._ptr);
         }
         if ((s16)flags > 0) {
-            func_0014F780(light);
+            ig_free(light);
         }
     }
     return light;

@@ -12,12 +12,12 @@
 #include "alchemy/ssExBlendFunctionAttr.h"
 #include "alchemy/igMemoryPool.h"
 extern "C" void xform_reset(void *pose);
-extern "C" void func_0014F780(void *p);
+extern "C" void ig_free(void *p);
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-extern "C" void func_0014F780(void *p);
+extern "C" void ig_free(void *p);
 
 /* An object image2d_rect_reset resets while flags bit 0 is clear (view): a textured rectangle,
  * its bounds and four corners (image2d_rect_setup). */
@@ -158,7 +158,7 @@ extern "C" Image2DRect *image2d_rect_destroy(Image2DRect *obj, s32 flags) {
     if (obj) {
         image2d_rect_release(obj);
         if ((s16)flags > 0) {
-            func_0014F780(obj);
+            ig_free(obj);
         }
     }
     return obj;
@@ -738,7 +738,7 @@ extern "C" void image2d_free(Image2D *light) {
 
 /* The deallocator image2d_free hands to the array delete for the rectangle array. */
 extern "C" void image2d_rects_dealloc(void *p) {
-    func_0014F780(p);
+    ig_free(p);
 }
 
 extern "C" void image2d_run_script(Image2D *light);

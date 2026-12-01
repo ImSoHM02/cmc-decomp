@@ -308,7 +308,7 @@ Called from 1 function in other units (game_2AB7A0).
 
 Destroys every node of the slots (camera_node_delete), then frees the slots when `flag` is positive; returns them.
 
-Called from 1 function in other units (game_2AB7A0). Calls in other units `func_0014F780` (Alchemy), [`camera_node_delete`](game_2AFC10.md#camera_node_delete).
+Called from 1 function in other units (game_2AB7A0). Calls in other units `ig_free` (Alchemy), [`camera_node_delete`](game_2AFC10.md#camera_node_delete).
 
 ### `camera_nodes_update`
 
