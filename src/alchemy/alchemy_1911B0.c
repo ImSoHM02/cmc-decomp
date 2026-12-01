@@ -11752,7 +11752,7 @@ extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle) {
 }
 
 /* Allocates a CLUT handle (size up to 256 entries), growing the pool by 4 when no handle is free. */
-extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int arg) {
+extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int swizzle) {
     if (size > 0x100) {
         return -1;
     }
@@ -11776,7 +11776,7 @@ extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int arg) {
     igPsx2ClutSlot* slot = ((igPsx2ClutList*)context->_pClutList)->at(index);
     func_001B37A0(slot);
     slot->_14 = 0;
-    slot->_0C = arg;
+    slot->_0C = swizzle;
     slot->_00 = size;
     slot->_10 = NULL;
     return index;
