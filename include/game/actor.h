@@ -38,7 +38,8 @@ typedef struct ActorInfo {
     /* 0x06 */ u8 exp; /* 100 of these make a level (script_op_exp_level_up) */
     /* 0x07 */ u8 scriptCounter;
     /* 0x08 */ u16 hp;
-    /* 0x0A */ u16 unk0A;
+    /* 0x0A */ u16 unk0A; /* set from Actor 0x13A next to hp (actor_set_card modes 1 and 3);
+                          * no reader through the info pointer found */
     /* 0x0C */ u16 variantHp; /* the HP slot of the element-variant stats (info bit 3 of 0x10 set):
                           * filled from and kept at most Actor 0x13C (actor_set_card mode 1,
                           * actor_clamp_stats); actor_set_card mode 3 saves hp here as the actor
@@ -61,7 +62,7 @@ typedef struct ActorInfo {
             u8 : 1;
         } fields11b;
     };
-    /* 0x12 */ s16 unk12;
+    /* 0x12 */ s16 unk12; /* the model size in percent: cur.scale is this / 100 */
     /* 0x14 */ u8 unk14;
     /* 0x15 */ u8 unk15;
     /* 0x16 */ u16 unk16;
@@ -155,14 +156,16 @@ struct ActorBase {
         char pad134;
         Flags8 bits134;
     };
-    /* 0x135 */ u8 unk135;
+    /* 0x135 */ u8 unk135; /* the card record's byte 0x00 (actor_calc_base_stats); indexes the two
+                           * glyph tables D_00424220/D_00424240 on the status screens, and
+                           * board_attack_range_update marks no range when it is 0 */
     /* 0x136 */ u8 element;
-    /* 0x137 */ u8 unk137;
+    /* 0x137 */ u8 unk137; /* 3 at actor_spawn, 10 from actor_calc_base_stats; no reader found */
     /* The stats in use (maxHp, 0x142, 0x144) are copied by actor_calc_base_stats from the card's
      * own set (0x13E, 0x14A, 0x14C) or, with info bit 3 of 0x10 set, from the element-variant
      * set (0x13C, 0x146, 0x148) of card record 0x116 + the card's byte 0x11. */
     /* 0x138 */ u16 maxHp;
-    /* 0x13A */ u16 unk13A;
+    /* 0x13A */ u16 unk13A; /* copied to info 0x0A by actor_set_card; no writer found */
     /* 0x13C */ u16 variantMaxHp;
     /* 0x13E */ u16 cardMaxHp; /* 0x160 after the tile, cell and effect bonuses; shown as the card's
                            * HP on the status screens (game_34A070) */
@@ -194,8 +197,13 @@ struct ActorBase {
     };
     /* 0x156 */ u16 unk156;
     /* 0x158 */ u16 value;
-    /* 0x15A */ s16 unk15A;
-    /* 0x15C */ u8 unk15C;
+    /* 0x15A */ s16 unk15A; /* from the card record's 0x0C scaled by level (actor_calc_base_stats);
+                            * script_op_points_add_actor_gain adds it to the owner's gain */
+    /* 0x15C */ u8 unk15C; /* experience gained, at most 100 and 0 at level 9 (actor_add_exp);
+                           * the status screen shows info exp plus this */
+    /* The card record's bytes 0x12, 0x13 and 0x14 scaled by level like the other stats
+     * (actor_calc_base_stats), each shown on the level-up screen (script_op_level_up_stats)
+     * and used as a multiplier by the tile and cell bonuses. */
     /* 0x15D */ u8 unk15D;
     /* 0x15E */ u8 unk15E;
     /* 0x15F */ u8 unk15F;
@@ -332,8 +340,9 @@ extern Actor g_board_actors[32];
 typedef struct ActorSelection {
     /* 0x00 */ Actor *savedAttacker;
     /* 0x04 */ Actor *savedTarget;
-    /* 0x08 */ u8 unk08;
-    /* 0x09 */ u8 unk09;
+    /* 0x08 */ u8 unk08; /* the actor of script actor code 0xF9 (actor_resolve_special); no
+                         * store found besides the clear in actors_init */
+    /* 0x09 */ u8 unk09; /* the same for code 0xFA */
     /* 0x0A */ char pad0A;
     /* 0x0B */ u8 current;  /* the current actor's index */
     /* 0x0C */ char pad0C;
