@@ -53,7 +53,7 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
 Standards debt, counted by `tools/standards_lint.py --count` (rules in
-`docs/contributing.md`). Constructs the standards refuse that are still in the tree: none.
+`docs/contributing.md`). Constructs the standards refuse that are still in the tree: S14 1.
 
 | Debt | Rule | Count |
 |---|---|---:|
