@@ -291,7 +291,7 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 - Before cutting a unit at an original file boundary (split3), check its string pool. (log)
 - `igRef<T>` copies (destructor, `igRef()`) come right after the first function that needs ... (log)
 - A tail-call argument in a temp before `move a0, a1`: the parameter's type differs from the ... (log)
-- Emission order, PS2 layer (3.0.3-020716, alch249): a function that assigns a struct by ... (log)
+- Emission order, PS2 layer (3.0.3-020716): a function that assigns a struct by ... (log: alch249)
 
 ## 6. Headers and shared types
 - Cross-file prototypes come from the defining unit's header; local copies drift.
