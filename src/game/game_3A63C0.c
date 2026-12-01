@@ -44,11 +44,9 @@ s32 func_003663B0(BoardCell *cell);
 extern "C" {
 
 extern char D_004934C0[];
-void func_00364D50(u8 index);
 void actor_card_effect_target_mask(Actor *actor, char *mask);
 
 void board_set_flags(Board *board, s32 mask, s32 mode);
-void board_highlight_clear(Board *board);
 extern void *g_scene;
 s32 script_op_nop_4243C0_13(void);
 s32 script_op_nop_4243C0_14(void);
@@ -68,7 +66,6 @@ void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
 void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 snd_queue_command(s32 command);
 s32 snd_channel_play_scaled(s32 sound, f32 volume, s32 pan, s32 delay);
-s32 board_cursor_hit_test(void);
 extern u16 D_004934E2;
 }
 
@@ -958,7 +955,6 @@ extern "C" s32 script_op_set_attacker_card_value(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_set_attacker_card_value);
 #endif
 
-extern "C" s32 board_cell_solid_at(Board *board, s32 x, s32 y);
 
 /* Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (g_board_marker.cell.x,
  * g_board_marker.cell.z), else jumps by it. */
@@ -1170,10 +1166,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actors_attach_to_entr
 #endif
 
 #ifdef NON_MATCHING
-extern "C" {
-BoardGrid *board_grid_init(void *mem, u8 *data);
-void board_grid_resize(BoardGrid *grid, s32 w, s32 h);
-}
 /* Script opcode: builds the board's second grid (board_grid_init, board_grid_resize) as large as
  * the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy
  * reuses the compared id where the game reads it again; see docs/hard-functions.md */

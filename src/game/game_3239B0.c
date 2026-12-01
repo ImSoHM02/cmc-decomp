@@ -163,7 +163,6 @@ void scene_set_clear_color(LightSet *set, ColorRGBA color);
 void cell_pos_from_world(CellPos *pos, f32 x, f32 z);
 s32 board_cell_index(s32 x, s32 z);
 void board_marker_move_to_cell(BoardMarker *marker, u16 x, u16 z);
-void board_marker_reset(void);
 void board_marker_set_mode(s32 value);
 void effect_list_clear(void *p);
 Effect *effect_delete(Effect *effect, s32 flags);

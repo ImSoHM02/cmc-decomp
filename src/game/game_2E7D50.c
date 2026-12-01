@@ -374,8 +374,6 @@ void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 extern s32 D_0049B948;
 extern s32 D_0049B950;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-void board_grid_resize(BoardGrid *size, s32 width, s32 height);
-void board_set_grid(Board *board, s32 size);
 }
 /* Debug editor: pad 0x10/0x40 step through the board's grids that exist (index in regs[0],
  * 0..7), shown in window 0; 0x4000 makes that grid current (board_set_grid), 0x2000 leaves. */
@@ -1256,14 +1254,12 @@ extern "C" s32 script_op_random_jump(void) {
     return 1;
 }
 
-extern "C" void board_destroy(void);
 extern "C" void anim2d_mgr_destroy(void);
 extern "C" void image2d_bank_delete(void);
 extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 extern "C" void func_002AA810(void *slot);
 extern "C" void image2d_bank_create(void);
 extern "C" void anim2d_mgr_create(void);
-extern "C" void board_recreate(void);
 extern "C" u8 g_pads;
 extern "C" s64 D_00493380;
 

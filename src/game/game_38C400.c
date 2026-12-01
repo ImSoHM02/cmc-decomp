@@ -59,7 +59,6 @@ extern const u8 D_004242F8[];
 extern BattleCard g_battle_cards[];
 
 void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
-s32 board_cell_side_value(Board *board, s32 index, s32 side);
 s32 func_0036AA70(Board *board, s32 side);
 
 s32 script_op_nop_459710_30(void);

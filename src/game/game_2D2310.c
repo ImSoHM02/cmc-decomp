@@ -48,7 +48,6 @@ extern s32 (*jtbl_004157B0[])(void);
 s32 actor_effect_add(Actor *actor, u8 kind, u8 index, s8 matrixIndex);
 s32 actor_effect_remove(Actor *actor, u8 kind, u8 index);
 s32 actor_clip_owner(StageEntry *entry);
-void board_move_range_show(u8 slot);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);

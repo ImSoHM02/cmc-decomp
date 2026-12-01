@@ -60,7 +60,6 @@ extern s32 (*jtbl_004594B0[])(void);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *xform_move_to(void *pose, f32 *pos, s32 time, s32 mode);
 s32 bitset_test(u8 *bits, u16 bit);
-void board_move_range_show(u8 slot);
 s32 cam_anim_play(u8 index, s16 speed, u8 flags);
 void actors_clear_marks(void);
 
@@ -1575,9 +1574,6 @@ s32 script_op_card_value_to_reg(void) {
  * it gives more than 0 (squared distance), at the cell's centre and 1.25 times its height byte 0x0C; the bit
  * moves with it. Returns 1. */
 #ifdef NON_MATCHING
-extern "C" {
-s32 board_cell_solid_at(Board *board, s32 x, s32 y);
-}
 extern "C" s32 script_op_actors_move_to_solid_cells(void) {
     s32 bestX = 0;
     s32 bestZ = 0;

@@ -1313,7 +1313,6 @@ extern "C" s32 script_op_marker_to_center(void) {
  *   xform_move_to); step 12 copies the marker's position. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_board_cursor);
 
-extern "C" s32 board_cursor_hit_test(void);
 
 /* Script opcode: a seven-way jump. The operand after the opcode holds one 16-bit offset per
  * value of board_cursor_hit_test; pos takes the chosen one plus 2 * (value + 1). */

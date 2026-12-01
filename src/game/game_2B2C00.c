@@ -5,6 +5,7 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include "game/board.h"
 #include "game/actor.h"
 #include "game/color.h"
 #include <math.h>
@@ -1346,8 +1347,6 @@ extern "C" void card_init(void);
 extern "C" void anim_init(void);
 extern "C" s32 game_systems_create(void);
 extern "C" s32 snd_init(void);
-extern "C" void board_marker_reset(void);
-extern "C" void board_recreate(void);
 extern "C" void file_queue_create(void);
 extern "C" void *operator_new(u32 size);
 extern "C" void *ray_probe_create(void *self);

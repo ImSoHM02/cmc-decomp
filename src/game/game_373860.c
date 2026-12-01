@@ -52,7 +52,6 @@ extern s32 g_file_queue;
 
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 CellPos cell_pos_from_world(f32 x, f32 z);
-void board_cell_pos(igVec3f *out, Board *board, s32 x, s32 y);
 igVec4f *xform_get_angles(Transform *pose);
 s32 anim2d_res_create_2d(Anim2DRes *rec, s32 a, s32 b);
 s32 anim2d_inst_compare_id(const void *a, const void *b);

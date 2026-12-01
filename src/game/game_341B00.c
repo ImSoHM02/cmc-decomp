@@ -1047,7 +1047,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_tile_side_bonuses);
 #endif
 
 extern "C" {
-s32 board_cell_side_value(Board *board, s32 index, s32 side);
 extern s16 D_00416C28[6];
 }
 

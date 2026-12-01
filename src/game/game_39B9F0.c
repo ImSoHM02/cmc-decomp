@@ -1083,8 +1083,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_actor_squares_create);
 extern "C" {
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 frames, s32 mode);
-void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode);
-void board_highlight_show(Board *board, s32 on);
 void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 }
