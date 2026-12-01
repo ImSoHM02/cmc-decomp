@@ -62,8 +62,6 @@ extern void *_Meta__10igLightSet;
 
 void track_apply_colors(void *track);
 void node_visit_tree_exact_children(void *node, void *meta, igObject *(*callback)(igObject *, u16), u16 arg);
-EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
-s32 lightset_remove_light(EntryLightSet *set, s32 index);
 void actor_set_clip_by_index(StageEntry *actor, s32 index);
 s32 actor_clip_owner(StageEntry *actor);
 s32 actor_remap_index(StageEntry *actor, s32 value);
@@ -849,9 +847,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_make_lists);
 extern "C" {
 extern s64 D_00493380;
 igGroup *ig_transform_instantiate_from_pool(igMemoryPool *pool);
-s32 stage_lights_find_free(LightSet *set);
-s32 stage_lights_set_shared(LightSet *set, s32 index, igLightAttr *light, igLightStateAttr *state);
-s32 stage_lights_remove(LightSet *set, s32 index);
 }
 
 /* Misses on the loop entry (docs/hard-functions.md). */

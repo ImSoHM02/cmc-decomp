@@ -94,7 +94,6 @@ void entry_chain_track_setup(UnkEntryLink *link, s32 arg, s32 mode, f32 r, f32 g
 s32 entry_link_flags(void *link);
 UnkEntryLink *entry_link_next(void *link);
 void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
-s32 stage_lights_remove(void *set, s32 index);
 s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 index);
 void hit_area_delete(HitArea *item, s32 flags);

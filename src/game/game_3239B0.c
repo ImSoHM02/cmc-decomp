@@ -156,8 +156,6 @@ void *int_list_pair_delete(void *p, s32 flags);
 void func_00325090(void);
 void func_003250A0(void);
 void func_003250B0(void);
-s32 stage_lights_set_shared(LightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state);
-s32 stage_lights_remove(LightSet *set, s32 index);
 void stage_lights_update(LightSet *set);
 igRef<igObject> stage_light_get_transform(Light *light);
 void stage_lights_release_root(LightSet *set);
@@ -175,7 +173,6 @@ Effect *effect_delete(Effect *effect, s32 flags);
 void effect_list_remove_slot(EffectList *list, s32 index);
 void effect_list_remove_id(EffectList *list, s32 id);
 void effect_list_update(EffectList *list);
-s32 stage_lights_find_free(LightSet *set);
 void board_marker_move_entries(s32 index, igVec3f *pos, s32 time, s32 mode);
 void actor_place(Actor *actor, igVec3f *pos, f32 angle);
 }

@@ -88,4 +88,15 @@ extern "C" void stage_lights_update(LightSet *set);
 /* Rebuilds the light set's scene nodes (game_3239B0); game_draw_frame runs it. */
 extern "C" void stage_lights_build_scene(LightSet *set);
 
+extern "C" {
+/* The light set's slots (game_3239B0): the first free one, a slot taking a shared light, and a
+ * slot cleared. */
+s32 stage_lights_find_free(LightSet *set);
+s32 stage_lights_set_shared(LightSet *set, s32 index, igLightAttr *attr, igLightStateAttr *state);
+s32 stage_lights_remove(LightSet *set, s32 index);
+/* A stage entry's light set (game_32E630): its destructor and one light dropped. */
+EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
+s32 lightset_remove_light(EntryLightSet *set, s32 index);
+}
+
 #endif /* GAME_LIGHT_H */
