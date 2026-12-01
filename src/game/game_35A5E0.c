@@ -88,7 +88,7 @@ typedef struct UnkBoardData {
 } UnkBoardData;
 
 typedef void (*UnkActorStep1)(Actor *actor);
-typedef void (*UnkActorStep)(Actor *actor, s32 arg1);
+typedef void (*UnkActorStep)(Actor *actor, s32 mode);
 
 
 extern "C" {
@@ -139,23 +139,23 @@ void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 frames, s3
 void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode);
 void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
-igObjectRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4);
-igObjectRef board_highlight_build(Board *board, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5);
-igObjectRef board_move_highlight_build(Board *board, s32 mask, s32 arg2, s32 arg3, u32 blendFlags, f32 heightOffset);
+igObjectRef board_highlight_rebuild(Board *board, u32 flags, s32 texId, s32 blendFlags);
+igObjectRef board_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, s32 blendFlags, f32 heightOffset);
+igObjectRef board_move_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 void board_highlight_clear(Board *board);
 void board_highlight_show(Board *board, s32 show);
-igObjectRef board_cell_geometry_update(Board *board, s32 arg1, s32 arg2, f32 arg3);
+igObjectRef board_cell_geometry_update(Board *board, s32 unused1, s32 unused2, f32 heightOffset);
 void board_save_colors(Board *board);
 void board_restore_colors(Board *board);
 void board_grid_set_light(BoardGrid *size, s32 slot);
 void board_set_grid_color(Board *board, ColorRGBA color, s32 time, s32 mode);
 s32 stage_lights_set(void *set, s32 index, void *dir, void *color);
 s32 actor_fade_color(StageEntry *entry, ColorRGBA *color, s32 time, s32 mode);
-void board_mark_effect_range_all(Actor *actor, s32 arg1);
-void board_mark_effect_range(Actor *actor, s32 arg1);
+void board_mark_effect_range_all(Actor *actor, s32 unused);
+void board_mark_effect_range(Actor *actor, s32 mode);
 void board_effect_range_update(Actor *actor);
-void board_effect_range_show(u8 index, s32 arg1);
+void board_effect_range_show(u8 index, s32 mode);
 void func_00364D50(u8 index);
 void board_move_range_show(u8 index);
 void board_move_range_update(u8 index);
@@ -164,9 +164,9 @@ void board_attack_range_update(u8 index, u8 mode);
 void board_mark_attack_range(Actor *actor);
 s32 hit_area_list_find_flagged(HitAreaList *list);
 void board_mark_move_range(Actor *actor);
-void board_mark_effect_direction(Actor *actor, s32 arg1);
+void board_mark_effect_direction(Actor *actor, s32 mode);
 s32 board_tile_solid(Board *board, u16 id);
-BoardGrid *board_grid_init_text(void *mem, void *data, s32 arg2, s32 arg3);
+BoardGrid *board_grid_init_text(void *mem, void *data, s32 unused, s32 mode);
 BoardGrid *board_grid_init(void *mem, u8 *data);
 void board_grid_resize(BoardGrid *size, s32 w, s32 h);
 void board_add_terrain_bonus(Board *board);
@@ -886,20 +886,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_cells_keep_flags);
  * `flags` has bit 14 or 15, then the one at 0x58, each released and re-added through
  * g_scene. */
 #ifdef NON_MATCHING
-igObjectRef board_highlight_rebuild(Board *board, u32 flags, s32 arg3, s32 arg4) {
+igObjectRef board_highlight_rebuild(Board *board, u32 flags, s32 texId, s32 blendFlags) {
     if (flags & 0xC000) {
         if (board->ref60 != NULL) {
             scene_attrset_remove_node(g_scene, 8, board->ref60);
             board->ref60 = NULL;
         }
-        board->ref60 = board_highlight_build(g_board, 0x1000, 0, -1, arg4, 0.1f);
+        board->ref60 = board_highlight_build(g_board, 0x1000, 0, -1, blendFlags, 0.1f);
         scene_attrset_add_node(g_scene, 8, board->ref60);
     }
     if (board->ref58 != NULL) {
         scene_attrset_remove_node(g_scene, 9, board->ref58);
         board->ref58 = NULL;
     }
-    board->ref58 = board_highlight_build(g_board, flags, 0, arg3, arg4, 0.1f);
+    board->ref58 = board_highlight_build(g_board, flags, 0, texId, blendFlags, 0.1f);
     scene_attrset_add_node(g_scene, 9, board->ref58);
     return igObjectRef();
 }
@@ -1216,7 +1216,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_35A5E0", board_mark_effect_range);
 /* Sets cell flag 0x40 on every cell of the current grid whose id board_tile_solid counts: the
  * effect reach of a card that covers the whole board (card type 0x15 in board_effect_range_update). */
 #ifdef NON_MATCHING
-void board_mark_effect_range_all(Actor *actor, s32 arg1) {
+void board_mark_effect_range_all(Actor *actor, s32 unused) {
     BoardCell *cell = g_board->cells;
     s32 i;
 
