@@ -9,6 +9,7 @@
 #include <string.h>
 #include "game/script.h"
 #include "game/stage.h"
+#include "game/light.h"
 #include "game/actor.h"
 #include <math.h>
 #include "game/board.h"
@@ -56,15 +57,12 @@ extern "C" s32 script_op_nop_415410_13(void) {
 
 extern "C" {
 /* The board cell the script works on (x, y). */
-/* The object game_objects_create creates (0x218 bytes, __ct__8LightSetFv): starts with a light per
- * value of the board's lightIndex. */
-extern void **g_light_set;
 void stage_light_set_direction(void *light, f32 x, f32 y, f32 z);
 }
 
 /* Script opcode: points the board's light along the operand's three s16 (x, y, z), normalised. */
 extern "C" s32 script_op_light_direction(void) {
-    void *light = g_light_set[g_board->lightIndex];
+    void *light = g_light_set->lights[g_board->lightIndex];
     u8 *p = g_script_data.code + g_script_data.pos;
     f32 x = (s16)(p[1] << 8 | p[0]);
     f32 y = (s16)(p[3] << 8 | p[2]);

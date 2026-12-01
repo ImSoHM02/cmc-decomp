@@ -5,6 +5,7 @@
 #include "game/actor.h"
 #include "game/battle.h"
 #include "game/stage.h"
+#include "game/light.h"
 #include "game/fogset.h"
 #include "game/worldpos.h"
 #include "game/board.h"
@@ -63,7 +64,6 @@ void fogset_set_range(FogSet *view, s32 frames, s32 mode, f32 fogNear, f32 fogFa
 
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
-extern void **g_light_set;
 void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);
 s32 battle_fit_target_model(void);
@@ -81,7 +81,7 @@ void entry_chain_resume(StageEntry *entry);
 void entry_chain_pause(StageEntry *entry);
 void stage_light_set_color_rgb(void *obj, ColorRGBA *color, s32 time, s32 packed);
 void stage_light_set_direction(void *obj, f32 x, f32 y, f32 z);
-void scene_set_clear_color(void **set, u32 color);
+void scene_set_clear_color(LightSet *set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 void actor_show(u8 slot, s32 on);
 void actor_show_part(StageEntry *entry, u8 part);
@@ -904,7 +904,7 @@ s32 script_op_nop_415540_36(void) {
 s32 script_op_board_apply_size(void) {
     if (g_script_data.code[g_script_data.pos] == 0) {
         Board *board = g_board;
-        void *obj = g_light_set[board->lightIndex];
+        void *obj = g_light_set->lights[board->lightIndex];
         BoardGrid *size = board->grids[board->gridIndex];
         ColorRGBA color;
         ColorWord color2;

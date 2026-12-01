@@ -178,7 +178,6 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list);
 s32 attrlist_remove_type(igAttrSet *node, void *meta);
 void attrlist_add_material_mode(igAttrSet *node, IG_GFX_MATERIAL_COMPONENT mode);
 igLightStateAttr *stage_light_off_state(Light *light);
-extern Light **g_light_set; /* its first word: the light set's lights[0] */
 extern u8 D_00503280;
 igObject *anim_track_create_anim(AnimTrack *track, s32 hierarchy, s32 animation);
 igAnimationCombiner *instantiateFromPool__19igAnimationCombinerFP12igMemoryPool(igMemoryPool *pool);
@@ -1411,7 +1410,7 @@ void scene_lighting_off(StageEntry *scene, igNodeList *list) {
         attrlist_add_material_mode(node, IG_GFX_MATERIAL_COMPONENT_AMBIENT_AND_DIFFUSE);
         set = igLightStateSet::instantiateFromPool(NULL);
         ig_named_object_set_name(set, "lighting off");
-        global = stage_light_off_state(*g_light_set);
+        global = stage_light_off_state(g_light_set->lights[0]);
         func_00161B00(set->_lightEnables, global);
         light = scene->lights->lights[0];
         if (!light->ref38._ptr) {

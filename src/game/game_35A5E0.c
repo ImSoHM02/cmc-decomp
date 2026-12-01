@@ -5,6 +5,7 @@
 #include "game/battle.h"
 #include "game/options.h"
 #include "game/stage.h"
+#include "game/light.h"
 #include "game/card.h"
 #include "game/board.h"
 #include "game/hitarea.h"
@@ -95,7 +96,6 @@ extern "C" {
 /* View: game_30A050 defines it with an s32 value. */
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
-extern void *g_light_set;
 extern void *g_scene;
 
 s32 stage_find_id(Stage *stage, const char *name, s32 start);

@@ -9,6 +9,7 @@
 #include "alchemy/igResource.h"
 #include "alchemy/igMetaObject.h"
 #include "game/stage.h"
+#include "game/light.h"
 #include "game/script.h"
 #include "game/flags.h"
 #include "alchemy/igTextureMatrixAttr.h"
@@ -112,7 +113,6 @@ public:
 
 extern "C" {
 
-extern void *g_light_set;
 extern const igVec4f D_00437420;
 extern const UnkTime D_00415170;
 extern igMetaObject *_Meta__12igMemoryFile;
@@ -141,8 +141,8 @@ CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 CamNode *camera_nodes_create(CamNodes *slots, s32 index);
 void camera_nodes_select(CamNodes *slots, s32 index);
 void func_003250B0(void *p);
-void *__ct__8LightSetFv(void *mem);
-void __dt__8LightSetFv(void *p, s32 flags);
+LightSet *__ct__8LightSetFv(LightSet *mem);
+void __dt__8LightSetFv(LightSet *set, s32 flags);
 void func_00332A90(void);
 void func_00332AD0(void);
 void clip_start(Clip *clip, s32 owner, u32 flags);
@@ -337,12 +337,12 @@ static inline u32 UnkStage_findClip(Stage *stage, s32 owner) {
     return i;
 }
 
-/* The game's object creation at boot: the stage, the camera slots and the object at
- * g_light_set. */
+/* The game's object creation at boot: the stage, the camera slots and the stage
+ * light set g_light_set. */
 s32 game_objects_create(void) {
     Stage *stage;
     CamNodes *slots;
-    void *p;
+    LightSet *lights;
 
     stage = (Stage *)operator_new(0x7634);
     if (stage) {
@@ -354,11 +354,11 @@ s32 game_objects_create(void) {
         slots = camera_nodes_init(slots);
     }
     g_camera_nodes = slots;
-    p = operator_new(0x218);
-    if (p) {
-        p = __ct__8LightSetFv(p);
+    lights = (LightSet *)operator_new(0x218);
+    if (lights) {
+        lights = __ct__8LightSetFv(lights);
     }
-    g_light_set = p;
+    g_light_set = lights;
     camera_nodes_create(g_camera_nodes, 0);
     camera_node_enable(camera_nodes_get(g_camera_nodes, 0), 1);
     camera_nodes_select(g_camera_nodes, 0);

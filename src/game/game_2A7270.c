@@ -10,6 +10,7 @@
 #include "alchemy/igCommonTraversal.h"
 #include "alchemy/igDisplayListAttr.h"
 #include "alchemy/igNonRefCountedAttrList.h"
+#include "game/light.h"
 #include <math.h>
 
 /* The start of the game code, built on Alchemy's application framework: the window, the
@@ -1097,7 +1098,6 @@ typedef struct UnkListNode2A {
 } UnkListNode2A;
 
 extern "C" {
-extern void *g_light_set;
 void func_00207860(igCommonTraversal *traversal, const igMatrix44f *viewMat);
 igNode *stage_lights_attach_node(void *set, void *child);
 s32 stage_lights_detach_node(void *set, void *child);
