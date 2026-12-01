@@ -19,7 +19,7 @@ class igCommonTraversal;
 class igActor : public igGroup {
 public:
     IG_DECLARE_META(igActor)
-    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand */
+    virtual bool canApplyMatrix(); /* 0x60 override; signature from igNode */ /* hand */
     virtual int vfunc8C(igCommonTraversal* traversal); /* 0x8C hand: the traversal apply at 0x2091E0 forwards to it */
     inline void updateHierarchy(igCommonTraversal* traversal, igMatrix44f* localPose); /* hand */ /* hand: the hierarchy update inlined in vfunc8C (defined in alchemy_1DDC30.c) */
     igRef<igAnimationSystem> _animationSystem; /* 0x20 igObjectRefMetaField (hand: counted reference) */

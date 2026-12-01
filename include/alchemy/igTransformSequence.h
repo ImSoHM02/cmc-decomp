@@ -20,7 +20,7 @@ public:
     virtual bool vfunc58(igMatrix44f& m, long time, int* extra, int extra2); /* 0x58 */ /* vtab7: in both vtables */
     virtual bool getRotation(igQuaternionf* q, long time) = 0; /* 0x5C, 0 in the vtable */ /* vtab7 */
     virtual bool getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time) = 0; /* 0x64, 0 in the vtable */ /* vtab7 */
-    virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand */
+    virtual bool canApplyMatrix(); /* 0x6C override; signature from igTransformSource */ /* hand */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand */
     virtual void vfunc7C(); /* 0x7C override; signature from igTransformSource */ /* hand */
     virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 key frame set, from vfunc70 */ /* hand */

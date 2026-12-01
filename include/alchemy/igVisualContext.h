@@ -92,8 +92,8 @@ public:
     virtual void setColor(unsigned int color) = 0; /* 0xFC setColor: the current colour packed (igColorAttr's _colorPacked), pure (0 in the vtable) */ /* hand */
     virtual void getColor(igVec4f* colour) = 0; /* 0x100 getColor: the current colour as floats; pure (0 in the vtable) */ /* hand */
     virtual unsigned int getColor() = 0; /* 0x104 getColor: the current colour packed */ /* hand */
-    virtual void vfunc108(const unsigned int* mask) = 0; /* 0x108 setGeometryMask: the geometry mask (igGeometryMaskAttr's _mask; igPsx2VisualContext's _vMask) */ /* hand */
-    virtual igVisualMask vfunc10C() = 0; /* 0x10C getGeometryMask: the mask setGeometryMask stores, pure (0 in the vtable) */ /* hand */
+    virtual void setGeometryMask(const unsigned int* mask) = 0; /* 0x108 setGeometryMask: the geometry mask (igGeometryMaskAttr's _mask; igPsx2VisualContext's _vMask) */ /* hand */
+    virtual igVisualMask getGeometryMask() = 0; /* 0x10C getGeometryMask: the mask setGeometryMask stores, pure (0 in the vtable) */ /* hand */
     virtual void drawPrimitives(int prim, unsigned int count, unsigned int offset) = 0; /* 0x110 drawPrimitives (hand): draws count primitives from vertex offset, through the bound index array if any; the base particle draw (0x1A5770) loads both with lw */ /* hand */
     virtual void vfunc114(int prim, unsigned int count, unsigned int offset); /* 0x114, passes its arguments to 0x110 drawPrimitives (func_001C9460); not named: no override or caller shows how it differs */ /* hand */
     virtual void drawUnindexedPrimitives(int prim, unsigned int count, unsigned int offset); /* 0x118 drawUnindexedPrimitives (hand): draws through 0x110 with the index array unset (func_001AFD10) */ /* hand */
@@ -146,9 +146,9 @@ public:
     virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4) = 0; /* 0x1D4 returns a handle */ /* hand */
     virtual void vfunc1D8() = 0; /* 0x1D8 placeholder, pure (0 in the vtable); empty on the PS2, no callers */ /* hand */
     virtual void vfunc1DC() = 0; /* 0x1DC placeholder, pure (0 in the vtable); empty on the PS2, no callers */ /* hand */
-    virtual bool vfunc1E0(int texture, int red, int green, int blue, int alpha) = 0; /* 0x1E0 setTextureChannelBits: a texture slot's red, green, blue and alpha bit counts, which pick its pixel format; false for an unknown layout, pure (0 in the vtable) */ /* hand */
+    virtual bool setTextureChannelBits(int texture, int red, int green, int blue, int alpha) = 0; /* 0x1E0 setTextureChannelBits: a texture slot's red, green, blue and alpha bit counts, which pick its pixel format; false for an unknown layout, pure (0 in the vtable) */ /* hand */
     virtual int vfunc1E4() = 0; /* 0x1E4 placeholder: returns 0 on the PS2, no callers */ /* hand */
-    virtual void vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e) = 0; /* 0x1E8 getTextureChannelBits: the four bit counts setTextureChannelBits stores, and false through e */ /* hand */
+    virtual void getTextureChannelBits(int texture, int* a, int* b, int* c, int* d, bool* e) = 0; /* 0x1E8 getTextureChannelBits: the four bit counts setTextureChannelBits stores, and false through e */ /* hand */
     virtual void vfunc1EC() = 0; /* 0x1EC placeholder, pure (0 in the vtable); empty on the PS2, no callers */ /* hand */
     virtual bool bindTexture(int texture, int unitID) = 0; /* 0x1F0 bindTexture: binds texture slot texture to texture unit unitID (texture -1 unbinds the unit); true on success */ /* hand */
     virtual void bindTexture(int texture) = 0; /* 0x1F4 bindTexture: the bind on unit 0 */ /* hand */
@@ -239,7 +239,7 @@ public:
     virtual void setViewMatrixHint(const igMatrix44f& m); /* 0x348 setViewMatrixHint: stores _viewMatrixHint and marks its inverse stale */ /* hand */
     virtual void getViewMatrixHint(igMatrix44f& m); /* 0x34C getViewMatrixHint */ /* hand */
     virtual void getViewMatrixInverse(igMatrix44f& m); /* 0x350 getViewMatrixInverse: copies the view matrix inverse, recomputing it when dirty (func_001B0230) */ /* hand */
-    virtual void vfunc354(int mask); /* 0x354 resetState: sets the state groups whose bits are set in mask back to their defaults (func_001AF480) */ /* hand */
+    virtual void resetState(int mask); /* 0x354 resetState: sets the state groups whose bits are set in mask back to their defaults (func_001AF480) */ /* hand */
     virtual void setAlphaEnable(bool enabled) = 0; /* 0x358 */ /* hand */
     virtual bool getAlphaEnable() = 0; /* 0x35C */ /* hand */
     virtual void setAlphaFunc(IG_GFX_ALPHA_FUNCTION func) = 0; /* 0x360 */ /* hand */

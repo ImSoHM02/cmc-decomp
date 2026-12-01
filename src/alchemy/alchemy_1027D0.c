@@ -4901,7 +4901,7 @@ void igBlendFunctionAttr::apply(igVisualContext* context) {
     func_001BD000(context, _src, _dst, _blendConstant, _blendStage);
     if (sBlendEquationExt) {
         sBlendEquationExt->_equation = _eq;
-        sBlendEquationExt->vfunc70();
+        sBlendEquationExt->applyEquation();
     }
 }
 
@@ -5747,12 +5747,12 @@ void igVertexArray2::vfunc58() {
    directly). */
 void igGeometryMaskAttr::apply(igVisualContext* context) {
     unsigned int mask = _mask;
-    ((igPsx2VisualContext*)context)->igPsx2VisualContext::vfunc108(&mask);
+    ((igPsx2VisualContext*)context)->igPsx2VisualContext::setGeometryMask(&mask);
 }
 
 /* Slot 0x60 (readFromContext): reads the context's current state back into `_mask`. */
 void igGeometryMaskAttr::readFromContext(igVisualContext* context) {
-    _mask = context->vfunc10C()._mask;
+    _mask = context->getGeometryMask()._mask;
 }
 
 extern "C" igObject* ig_object_is_of_type(igObject* object, igMetaObject* meta);
@@ -6381,14 +6381,14 @@ const char* getFileName(const char* path) {
 
 /* Slot 0x8C: returns a text description of the texture (image file name and fields) allocated
    from the pool (handbook 2.5). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", vfunc8C__13igTextureAttrFiP12igMemoryPool);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1027D0", getDescription__13igTextureAttrFiP12igMemoryPool);
 
 extern "C" int sscanf(const char* string, const char* format, ...);
 extern "C" const char D_00426300[]; /* "%s %d %d %d %d %d %d %d %d" */
 extern "C" const char D_004262E8[]; /* "NO_IMAGE" */
 
 /* Parses a texture description and compares it with this attribute and its image name (alch285). */
-int igTextureAttr::vfunc90(const char* desc) {
+int igTextureAttr::matchesDescription(const char* desc) {
     char name[0x2000];
     int bColor;
     int magFilter;
@@ -6705,9 +6705,9 @@ void igTextureFunctionAttr::apply(igVisualContext* context) {
             ((igPsx2VisualContext*)context)->igPsx2VisualContext::setTexStageFunc(_unitID, _mode);
         } else {
             if (_unitID > 0) {
-                sMultiTextureExt->vfunc74(_unitID, functionType, _mode);
+                sMultiTextureExt->setTexStageFunc(_unitID, functionType, _mode);
             }
-            sMultiTextureExt->vfunc70(_unitID, functionType, _type);
+            sMultiTextureExt->setTexStageType(_unitID, functionType, _type);
         }
     } else {
         ((igPsx2VisualContext*)context)->igPsx2VisualContext::setTexStageFunc(_unitID, _mode);
@@ -6720,13 +6720,13 @@ igObject* igTextureInfo::findObject(const char* name) {
     if (strncmp(name, D_003ED758, strlen(D_003ED758)) == 0) {
         name += strlen(D_003ED758);
         for (int i = 0; i < _textureList->_count; i++) {
-            if (((igTextureAttr**)_textureList->_data)[i]->vfunc90(name)) {
+            if (((igTextureAttr**)_textureList->_data)[i]->matchesDescription(name)) {
                 return ((igTextureAttr**)_textureList->_data)[i]->getImage(0);
             }
         }
     } else {
         for (int i = 0; i < _textureList->_count; i++) {
-            if (((igTextureAttr**)_textureList->_data)[i]->vfunc90(name)) {
+            if (((igTextureAttr**)_textureList->_data)[i]->matchesDescription(name)) {
                 return ((igTextureAttr**)_textureList->_data)[i];
             }
         }
@@ -6744,7 +6744,7 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
     igRef<igTextureAttr> attr(igDynamicCast<igTextureAttr>(ref));
     igMemoryPool* pool = g_default_mem_pool;
     if (attr) {
-        char* attrName = attr->vfunc8C(1, pool);
+        char* attrName = attr->getDescription(1, pool);
         igTextureList* list = _textureList;
         if (list->find(attr) != -1 || findObject(attrName)) {
             result = func_00145B40(file, this, attrName, object);
@@ -6759,7 +6759,7 @@ bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
         if (image) {
             igRef<igTextureAttr> owner((igTextureAttr*)func_00162050(_textureList, D_0046F328, image));
             if (owner) {
-                desc = owner->vfunc8C(1, pool);
+                desc = owner->getDescription(1, pool);
                 name = (char*)pool->allocDefault(strlen(desc) + 1 + strlen(D_003ED758));
                 sprintf(name, D_00426358, D_003ED758, desc);
                 result = func_00145B40(file, this, name, object);
@@ -6776,7 +6776,7 @@ extern "C" void func_00161B00(igObjectList* list, igObject* object);
 /* Slot 0x5C: returns the texture of `_textureList` with the same description, or adds this one to
    the list and returns it. */
 igRef<igTextureAttr> igTextureInfo::vfunc5C(igTextureAttr** attr) {
-    char* name = (*attr)->vfunc8C(1, g_default_mem_pool);
+    char* name = (*attr)->getDescription(1, g_default_mem_pool);
     igRef<igTextureAttr> texture((igTextureAttr*)findObject(name));
     if (!texture) {
         func_00161B00(_textureList, *attr);

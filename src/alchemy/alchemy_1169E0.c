@@ -10407,7 +10407,7 @@ igMemoryPool* igAliasMemoryPool::getAliasedMemoryPool() {
 void igAliasMemoryPool::setAliasedMemoryPool(igMemoryPool* pool) {
     _aliasedMemoryPool = pool;
     if (pool) {
-        _isReassignable = pool->vfunc160(this);
+        _isReassignable = pool->isReassignable(this);
     } else {
         _isReassignable = false;
     }
@@ -10666,7 +10666,7 @@ void igAliasMemoryPool::freeBlock(void* block) {
    memory dictionary is asked. */
 bool igAliasMemoryPool::containsBlock(void* block) {
     if (_isReassignable) {
-        if (_poolIndex == _aliasedMemoryPool->vfunc164(block)) {
+        if (_poolIndex == _aliasedMemoryPool->getBlockPoolIndex(block)) {
             return true;
         }
     } else {
@@ -10768,7 +10768,7 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
             _allocedBytes -= blockSize;
             _nFrees++;
             if (_isReassignable) {
-                _aliasedMemoryPool->vfunc15C(block, _aliasedMemoryPool);
+                _aliasedMemoryPool->reassignBlock(block, _aliasedMemoryPool);
             } else {
                 func_001523A0(block, this);
             }
@@ -10804,7 +10804,7 @@ void* igAliasMemoryPool::vfunc180(void* block, unsigned int size, unsigned short
                 _netAllocsHigh = _nAllocs - _nFrees;
             }
             if (_isReassignable) {
-                _aliasedMemoryPool->vfunc15C(result, this);
+                _aliasedMemoryPool->reassignBlock(result, this);
             } else {
                 func_00152320(result, this);
             }
@@ -12139,17 +12139,17 @@ bool igCallStackTracer::hasSymbols() {
 /* Describes one return address as text: looks its symbol, offset and source file up (slot 0x64),
    then formats them into buffer with the format string name (slot 0x68). */
 #ifdef NON_MATCHING
-igResult igCallStackTracer::vfunc60(unsigned int key, char* name, char* buffer, int size) {
+igResult igCallStackTracer::formatAddress(unsigned int key, char* name, char* buffer, int size) {
     char symbol[0x100];
     char file[0x100];
     int line;
     int x;
     igResult result = findSymbol(key, symbol, 0xFF, &line, file, 0xFF, &x);
-    vfunc68(key, symbol, line, file, x, name, buffer, size);
+    formatAddress(key, symbol, line, file, x, name, buffer, size);
     return result;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__17igCallStackTracerFUiPcPci);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", formatAddress__17igCallStackTracerFUiPcPci);
 #endif
 
 #ifdef NON_MATCHING
@@ -12200,7 +12200,7 @@ extern "C" char* strncat(char* dst, const char* src, size_t n);
    followed by a printf format in single quotes; double-quoted text and backslash escapes are
    copied, other characters pass through. An empty format falls back to the global one, then to a
    built-in default. */
-igResult igCallStackTracer::vfunc68(unsigned int key, char* symbol, int offset, char* file, int line, char* name, char* buffer, int size) {
+igResult igCallStackTracer::formatAddress(unsigned int key, char* symbol, int offset, char* file, int line, char* name, char* buffer, int size) {
     igResult result = D_0042B270;
     char format[0x100];
     char text[0x100];
@@ -15175,7 +15175,7 @@ void igEventTracker::vfunc8C(const char* name) {
                 char symbol[0x100];
                 int line;
                 int x;
-                vfunc98(*record._callStack, symbol, 0xFF, &line, NULL, 0, &x);
+                findSymbol(*record._callStack, symbol, 0xFF, &line, NULL, 0, &x);
                 if (!strcmp(symbol, D_00429D10)) {
                     break;
                 }
@@ -15290,13 +15290,13 @@ extern "C" const char* func_00144540(igEventTracker* tracker, int code) {
 /* Formats a code address into buffer: looks up its symbol, line and file (slot 0x98) and hands
    them to the call stack tracer's slot 0x68 with name as the format; returns the lookup's
    result. */
-igResult igEventTracker::vfunc94(unsigned int key, char* name, char* buffer, int size) {
+igResult igEventTracker::formatAddress(unsigned int key, char* name, char* buffer, int size) {
     char symbol[0x100];
     char file[0x100];
     int line;
     int x;
-    igResult result = vfunc98(key, symbol, 0xFF, &line, file, 0xFF, &x);
-    _callStackTracer->vfunc68(key, symbol, line, file, x, name, buffer, size);
+    igResult result = findSymbol(key, symbol, 0xFF, &line, file, 0xFF, &x);
+    _callStackTracer->formatAddress(key, symbol, line, file, x, name, buffer, size);
     return result;
 }
 
@@ -15308,7 +15308,7 @@ extern "C" int D_00470950;
 /* Looks key up in _locations; on a miss asks _callStackTracer (when its slot 0x5C allows) and adds
    the answer to _locations. Counts lookups (D_00470940), tracer lookups (D_00470948) and the rest
    (D_00470950). */
-igResult igEventTracker::vfunc98(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
+igResult igEventTracker::findSymbol(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igResult result;
     if (func_0014D3E0(_locations)) {
         result = _locations->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
@@ -15412,7 +15412,7 @@ void igEventTracker::vfuncAC() {
     if (stack) {
         for (i = 0; i < count; i++) {
             while (*stack) {
-                vfunc98(*stack, symbol, 0xFF, &line, file, 0xFF, &x);
+                findSymbol(*stack, symbol, 0xFF, &line, file, 0xFF, &x);
                 stack++;
             }
             stack++;
@@ -19599,17 +19599,17 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00152580);
 #endif
 
 /* Base body of slot 0x15C: fails without doing anything. */
-igResult igMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
+igResult igMemoryPool::reassignBlock(void* block, igMemoryPool* pool) {
     return D_0042B278;
 }
 
 /* Base body of slot 0x160 (compare pool indexes with 64): always false. */
-bool igMemoryPool::vfunc160(igMemoryPool* other) {
+bool igMemoryPool::isReassignable(igMemoryPool* other) {
     return false;
 }
 
 /* Base body of slot 0x164: no block belongs to a sub-pool here, so it returns -1. */
-int igMemoryPool::vfunc164(void* block) {
+int igMemoryPool::getBlockPoolIndex(void* block) {
     return -1;
 }
 
@@ -29530,7 +29530,7 @@ static inline int UnkArenaCanShare(igArenaMemoryPool* pool, igMemoryPool* other)
 /* Hands a block over to pool: writes pool's index (halved) into the block's chunk header.
    Refused when this pool's index is below 0x40 and pool's is not, or when an aligned block's
    offset is too large. */
-igResult igArenaMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
+igResult igArenaMemoryPool::reassignBlock(void* block, igMemoryPool* pool) {
     if (UnkArenaCanShare(this, pool)) {
         igArenaChunk* chunk;
         if (((unsigned int*)block)[-1] == 0xAAAAAAAF) {
@@ -29556,7 +29556,7 @@ igResult igArenaMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
 }
 
 /* Whether this pool can take blocks from other. */
-bool igArenaMemoryPool::vfunc160(igMemoryPool* other) {
+bool igArenaMemoryPool::isReassignable(igMemoryPool* other) {
     if (UnkArenaCanShare(this, other)) {
         return true;
     }
@@ -29565,7 +29565,7 @@ bool igArenaMemoryPool::vfunc160(igMemoryPool* other) {
 
 /* The pool index of a block from its chunk header (index bits times 2), -1 for none; an
    aligned block (0xAAAAAAAF marker) first steps back by the offset stored before it. */
-int igArenaMemoryPool::vfunc164(void* block) {
+int igArenaMemoryPool::getBlockPoolIndex(void* block) {
     igArenaChunk* chunk;
     if (block == NULL) {
         return -1;
@@ -31050,7 +31050,7 @@ static inline int UnkMallocCanShare(igMallocMemoryPool* pool, igMemoryPool* othe
 
 /* Hands a block over to pool: writes pool's index (halved) into the block's header. Refused
    when this pool's index is below 0x40 and pool's is not. */
-igResult igMallocMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
+igResult igMallocMemoryPool::reassignBlock(void* block, igMemoryPool* pool) {
     if (UnkMallocCanShare(this, pool)) {
         igMallocBlockHeader* header = (igMallocBlockHeader*)((char*)block - 4);
         if (header->_isLarge == 1) {
@@ -31067,7 +31067,7 @@ igResult igMallocMemoryPool::vfunc15C(void* block, igMemoryPool* pool) {
 }
 
 /* Whether this pool can take blocks from other. */
-bool igMallocMemoryPool::vfunc160(igMemoryPool* other) {
+bool igMallocMemoryPool::isReassignable(igMemoryPool* other) {
     if (UnkMallocCanShare(this, other)) {
         return true;
     }
@@ -31075,7 +31075,7 @@ bool igMallocMemoryPool::vfunc160(igMemoryPool* other) {
 }
 
 /* The pool index of a block from its header (index bits times 2), -1 for none. */
-int igMallocMemoryPool::vfunc164(void* block) {
+int igMallocMemoryPool::getBlockPoolIndex(void* block) {
     if (block == NULL) {
         return -1;
     }
@@ -33889,7 +33889,7 @@ igResult igPsx2Semaphore::signal() {
 }
 
 /* Signals the semaphore from an interrupt handler (iSignalSema). */
-igResult igPsx2Semaphore::vfunc78() {
+igResult igPsx2Semaphore::signalFromInterrupt() {
     if (_semaID == -1) {
         return D_0042B278;
     }
@@ -33924,7 +33924,7 @@ igResult igPsx2Semaphore::vfunc84() {
 }
 
 /* Polls the semaphore from an interrupt handler (iPollSema). */
-igResult igPsx2Semaphore::vfunc80() {
+igResult igPsx2Semaphore::pollFromInterrupt() {
     if (_semaID == -1) {
         return D_0042B278;
     }

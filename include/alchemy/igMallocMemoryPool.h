@@ -135,9 +135,9 @@ public:
     virtual void setEventTracker(igEventTracker* tracker); /* 0x150 (hand) */
     virtual int getPoolIndex(); /* 0x154 override; signature from igMemoryPool */ /* hand */
     virtual void setPoolIndex(int arg); /* 0x158 override; signature from igMemoryPool */ /* hand */
-    virtual igResult vfunc15C(void* block, igMemoryPool* pool); /* 0x15C */ /* hand */
-    virtual bool vfunc160(igMemoryPool* other); /* 0x160 (hand); bool: overrides return 0/1, igAliasMemoryPool::setAliasedMemoryPool stores it as a byte */ /* hand */
-    virtual int vfunc164(void* block); /* 0x164 pool index of a block, -1 if none */ /* hand */
+    virtual igResult reassignBlock(void* block, igMemoryPool* pool); /* 0x15C */ /* hand */
+    virtual bool isReassignable(igMemoryPool* other); /* 0x160 (hand); bool: overrides return 0/1, igAliasMemoryPool::setAliasedMemoryPool stores it as a byte */ /* hand */
+    virtual int getBlockPoolIndex(void* block); /* 0x164 pool index of a block, -1 if none */ /* hand */
     virtual void vfunc168(); /* 0x168 placeholder, signature unknown */
     virtual unsigned long getAllocedBytesHigh(); /* 0x170 */ /* hand */
     virtual unsigned long getAllocedBytesHighWithOverhead(); /* 0x174 */ /* hand */

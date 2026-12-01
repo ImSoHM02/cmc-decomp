@@ -36,7 +36,7 @@ public:
     virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 0x60 */ /* hand: from func_001FDF20 */
     virtual bool getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time); /* 0x64 */ /* hand: from func_001FDDE0 */
     virtual bool vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2); /* 0x68 */ /* hand: from func_001FDEA0 */
-    virtual bool vfunc6C(); /* 0x6C override; signature from igTransformSource */ /* hand */
+    virtual bool canApplyMatrix(); /* 0x6C override; signature from igTransformSource */ /* hand */
     virtual long vfunc74(); /* 0x74 */ /* hand */
     virtual long vfunc78(); /* 0x78 */ /* hand */
     virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 (igTransformSequence) */ /* hand */

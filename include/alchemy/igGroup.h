@@ -19,7 +19,7 @@ public:
     IG_DECLARE_META(igGroup)
     virtual void tearDown(); /* 0x24 */ /* hand */
     virtual bool hasChildren(); /* 0x5C override; signature from igNode */ /* hand */
-    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand */
+    virtual bool canApplyMatrix(); /* 0x60 override; signature from igNode */ /* hand */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand */
     virtual bool insertChild(int index, igNode* child); /* 0x84 insertChild (hand): child into _childList at index once it accepts the group as a parent; false for NULL or a refusal */ /* hand */
     virtual int vfunc88(); /* 0x88 */ /* hand */

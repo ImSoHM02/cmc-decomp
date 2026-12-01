@@ -103,9 +103,9 @@ public:
     virtual void setEventTracker(igEventTracker* tracker); /* 0x150 (func_00152B30): sets the event tracker; the base only releases it (hand) */ /* hand */
     virtual int getPoolIndex(); /* 0x154 */ /* hand */
     virtual void setPoolIndex(int arg); /* 0x158 */ /* hand */
-    virtual igResult vfunc15C(void* block, igMemoryPool* pool); /* 0x15C reassignBlock: makes pool the owner of block (igArenaMemoryPool writes its index into the chunk header); fails in the base */ /* hand */
-    virtual bool vfunc160(igMemoryPool* other); /* 0x160 isReassignable: whether other may own this pool's blocks (igAliasMemoryPool keeps the answer in _isReassignable); bool: overrides return 0/1, igAliasMemoryPool::setAliasedMemoryPool stores it as a byte */ /* hand */
-    virtual int vfunc164(void* block); /* 0x164 getBlockPoolIndex: the index of the pool that owns block, -1 if none */ /* hand */
+    virtual igResult reassignBlock(void* block, igMemoryPool* pool); /* 0x15C reassignBlock: makes pool the owner of block (igArenaMemoryPool writes its index into the chunk header); fails in the base */ /* hand */
+    virtual bool isReassignable(igMemoryPool* other); /* 0x160 isReassignable: whether other may own this pool's blocks (igAliasMemoryPool keeps the answer in _isReassignable); bool: overrides return 0/1, igAliasMemoryPool::setAliasedMemoryPool stores it as a byte */ /* hand */
+    virtual int getBlockPoolIndex(void* block); /* 0x164 getBlockPoolIndex: the index of the pool that owns block, -1 if none */ /* hand */
     virtual void vfunc168(); /* 0x168 placeholder, signature unknown (func_00153DA0) */ /* hand */
     virtual void vfunc16C(); /* 0x16C placeholder, signature unknown (func_00153DB0) */ /* hand */
 };

@@ -20,7 +20,7 @@ public:
     IG_DECLARE_META(igTransform)
     virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
     virtual int getDefaultFlags(); /* hand */
-    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand */
+    virtual bool canApplyMatrix(); /* 0x60 override; signature from igNode */ /* hand */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x64 override; signature from igNode */ /* hand */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
     virtual void setM(const igMatrix44f& m); /* 0x8C */ /* hand */

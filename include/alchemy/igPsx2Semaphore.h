@@ -25,9 +25,9 @@ public:
     virtual unsigned int getMaxCount(); /* 0x6C override; signature from igSemaphore */ /* hand */
     virtual unsigned int getCount(); /* 0x70 hand: unsigned int, the class's vtable fills this slot (func_0018A800) */
     virtual igResult signal(); /* 0x74 hand: the class's vtable fills this slot (func_0018A980) */ /* hand: igResult */
-    virtual igResult vfunc78(); /* 0x78 hand: the class's vtable fills this slot (func_0018A9F0) */ /* hand: igResult */
+    virtual igResult signalFromInterrupt(); /* 0x78 hand: the class's vtable fills this slot (func_0018A9F0) */ /* hand: igResult */
     virtual igResult wait(bool block); /* 0x7C hand: the class's vtable fills this slot (func_0018AA60) */ /* hand: ruled igResult(bool wait) */
-    virtual igResult vfunc80(); /* 0x80 hand: the class's vtable fills this slot (func_0018AB90) */ /* hand: igResult */
+    virtual igResult pollFromInterrupt(); /* 0x80 hand: the class's vtable fills this slot (func_0018AB90) */ /* hand: igResult */
     virtual igResult vfunc84(); /* 0x84 hand: the class's vtable fills this slot (func_0018AB20) */ /* hand: igResult */
     virtual void destruct(); /* 2C: func_0018C030 (hand) */
     int _semaID; /* 0x0C igIntMetaField */

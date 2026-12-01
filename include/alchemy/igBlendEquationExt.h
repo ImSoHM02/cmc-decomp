@@ -13,7 +13,7 @@
 class igBlendEquationExt : public igContextExt {
 public:
     IG_DECLARE_META(igBlendEquationExt)
-    virtual void vfunc70() = 0; /* 0x70 applyEquation: sends the blend equation in _equation to the hardware, pure (0 in the vtable) */
+    virtual void applyEquation() = 0; /* 0x70 applyEquation: sends the blend equation in _equation to the hardware, pure (0 in the vtable) */
     int _equation; /* 0x14 igEnumMetaField */
 };
 

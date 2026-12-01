@@ -123,8 +123,8 @@ public:
     virtual void setColor(unsigned int color); /* 0xFC signature from 1027D0's calls */ /* hand (func_001B5CF0) */
     virtual void getColor(igVec4f* colour); /* 0x100 the current colour (0x3BC) as four floats scaled from bytes */ /* hand */
     virtual unsigned int getColor(); /* 0x104 */ /* hand */
-    virtual void vfunc108(const unsigned int* mask); /* 0x108 */ /* hand */
-    virtual igVisualMask vfunc10C(); /* 0x10C */ /* hand */
+    virtual void setGeometryMask(const unsigned int* mask); /* 0x108 */ /* hand */
+    virtual igVisualMask getGeometryMask(); /* 0x10C */ /* hand */
     virtual void drawPrimitives(int prim, unsigned int count, unsigned int offset); /* 0x110 */ /* hand */
     virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex); /* 0x11C */ /* hand */
     virtual void setLightingEnabled(bool enabled); /* 0x120 */ /* hand */
@@ -175,9 +175,9 @@ public:
     virtual int createTexture(unsigned int width, unsigned int height, int format, int arg3, int arg4); /* 0x1D4 returns a handle */ /* hand */
     virtual void vfunc1D8(); /* 0x1D8 placeholder, signature unknown */
     virtual void vfunc1DC(); /* 0x1DC placeholder, signature unknown */
-    virtual bool vfunc1E0(int texture, int red, int green, int blue, int alpha); /* 0x1E0 channel bits to entry words 0x74..0x80, format to 0x70 */ /* hand */
+    virtual bool setTextureChannelBits(int texture, int red, int green, int blue, int alpha); /* 0x1E0 channel bits to entry words 0x74..0x80, format to 0x70 */ /* hand */
     virtual int vfunc1E4(); /* 0x1E4 */ /* hand */
-    virtual void vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e); /* 0x1E8 */ /* hand */
+    virtual void getTextureChannelBits(int texture, int* a, int* b, int* c, int* d, bool* e); /* 0x1E8 */ /* hand */
     virtual void vfunc1EC(); /* 0x1EC placeholder, signature unknown */
     virtual bool bindTexture(int texture, int unitID); /* 0x1F0 binds texture slot texture to texture unit unitID; true on success */ /* hand */
     virtual void bindTexture(int texture); /* 0x1F4 */ /* hand */
@@ -261,7 +261,7 @@ public:
     virtual bool getTextureMatrixState(int unitID); /* 0x33C */ /* hand */
     virtual void setVertexBlendingEnabled(bool begin); /* 0x340 1 before a render list is built, 0 after */ /* hand */
     virtual bool getVertexBlendingEnabled(); /* 0x344 */ /* hand */
-    virtual void vfunc354(int mask); /* 0x354 */ /* hand */
+    virtual void resetState(int mask); /* 0x354 */ /* hand */
     virtual void setAlphaEnable(bool enabled); /* 0x358 */ /* hand */
     virtual bool getAlphaEnable(); /* 0x35C */ /* hand */
     virtual void setAlphaFunc(IG_GFX_ALPHA_FUNCTION func); /* 0x360 */ /* hand */

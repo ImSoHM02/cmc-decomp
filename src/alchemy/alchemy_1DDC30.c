@@ -16354,7 +16354,7 @@ void igNode::setFlagBits(int flags, bool on) {
 
 /* True when the group has at most one parent and every child answers slot 0x60 the same way, so
    the whole subtree is unshared. */
-bool igGroup::vfunc60() {
+bool igGroup::canApplyMatrix() {
     if (getParentCount() > 1) {
         return false;
     }
@@ -16363,7 +16363,7 @@ bool igGroup::vfunc60() {
         count = _childList->_count;
     }
     for (unsigned int i = 0; i < count; i++) {
-        if (!((igNode**)_childList->_data)[i]->vfunc60()) {
+        if (!((igNode**)_childList->_data)[i]->canApplyMatrix()) {
             return false;
         }
     }
@@ -16372,7 +16372,7 @@ bool igGroup::vfunc60() {
 
 /* True when the node has at most one parent, so it is not shared in the graph (groups also ask
    their children). */
-bool igNode::vfunc60() {
+bool igNode::canApplyMatrix() {
     return getParentCount() < 2;
 }
 
@@ -20648,18 +20648,18 @@ void igTransform::setUp(int arg) {
 
 /* True when the transform has at most one parent and, when a transform source drives it, the
    source says the same through its slot 0x6C. */
-bool igTransform::vfunc60() {
+bool igTransform::canApplyMatrix() {
     if (getParentCount() > 1) {
         return false;
     }
     if (_transformInput == NULL) {
         return true;
     } else {
-        return _transformInput->vfunc6C();
+        return _transformInput->canApplyMatrix();
     }
 }
 
-bool igTransformSource::vfunc6C() {
+bool igTransformSource::canApplyMatrix() {
     return false;
 }
 
@@ -20749,7 +20749,7 @@ void igTransformSequence::vfunc84(int index, igMatrix44f* m) {
 
 /* True when the centre of rotation equals the vector at D_004372C8; igTransform's slot 0x60 asks
    it. */
-bool igTransformSequence::vfunc6C() {
+bool igTransformSequence::canApplyMatrix() {
     return !(_centerOfRotation.x != D_004372C8[0] || _centerOfRotation.y != D_004372C8[1] ||
              _centerOfRotation.z != D_004372C8[2]);
 }
@@ -21441,7 +21441,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__22igTransformSeq
 
 /* True when the centre of rotation equals the vector at D_004372C8 and no interpolation data
    list is set; igTransform's slot 0x60 asks it. In assembly. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc6C__22igTransformSequence1_5Fv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", canApplyMatrix__22igTransformSequence1_5Fv);
 
 void func_0022E830(igMetaObject* meta) {
     func_0022E840(D_00473FF8, meta);
@@ -23091,7 +23091,7 @@ void igEnvironmentMapShader2::vfunc74() {
 }
 
 /* A shader never reports itself unshared (slot 0x60). */
-bool igEnvironmentMapShader2::vfunc60() {
+bool igEnvironmentMapShader2::canApplyMatrix() {
     return false;
 }
 
@@ -23571,7 +23571,7 @@ igMetaObject* igCommonTraversal::getMeta() {
 
 /* A camera never reports itself unshared (slot 0x60), so it is not treated as a single-parent
    subtree. */
-bool igCamera::vfunc60() {
+bool igCamera::canApplyMatrix() {
     return false;
 }
 
@@ -23626,7 +23626,7 @@ igMetaObject* igActor::getMeta() {
 }
 
 /* An actor never reports itself unshared (slot 0x60). */
-bool igActor::vfunc60() {
+bool igActor::canApplyMatrix() {
     return false;
 }
 
@@ -23786,7 +23786,7 @@ igMetaObject* igBillboard::getMeta() {
 }
 
 /* A billboard never reports itself unshared (slot 0x60). */
-bool igBillboard::vfunc60() {
+bool igBillboard::canApplyMatrix() {
     return false;
 }
 

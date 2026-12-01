@@ -10014,7 +10014,7 @@ extern "C" const char D_00435148[];
    texture units, 8 blending, 0x80 stencil, 0x10 fog, 0x20 masks, clear values and shading mode,
    0x40 alpha test, culling, depth, dither, scissor and the vertex array 2 slots. Shading and
    cull modes come from the registry. */
-void igVisualContext::vfunc354(int flags) {
+void igVisualContext::resetState(int flags) {
     igRegistry* registry = D_00470908->_registry;
     int shadingMode;
     bool cullEnable;
@@ -10079,7 +10079,7 @@ void igVisualContext::vfunc354(int flags) {
     if (flags & 0x20) {
         func_0023DA10(registry, 4, D_00435118, &shadingMode, 1, 1);
         mask = 0xFFFFFFFF;
-        vfunc108(&mask);
+        setGeometryMask(&mask);
         igVec4f clearColor(0.0f, 0.0f, 0.0f, 1.0f);
         setClearColor(&clearColor);
         setClearDepth(1.0f);
@@ -12591,12 +12591,12 @@ unsigned int igPsx2VisualContext::getColor() {
 }
 
 /* Sets the visual mask _vMask. */
-void igPsx2VisualContext::vfunc108(const unsigned int* mask) {
+void igPsx2VisualContext::setGeometryMask(const unsigned int* mask) {
     _vMask = *mask;
 }
 
 /* Returns the visual mask (_vMask). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc10C__19igPsx2VisualContextFv);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", getGeometryMask__19igPsx2VisualContextFv);
 
 /* Binds the vertex array to draw from, counting a redundant bind. */
 void igPsx2VisualContext::setVertexArray(igVertexArray* array) {
@@ -12880,7 +12880,7 @@ extern "C" void ig_ps2_gs_set_alpha(int a, int b, int c, int d, int fix);
 /* Sends the GS alpha-blend setting for the blend equation: 1 subtracts the frame buffer from the
    source, 2 subtracts the source from the frame buffer (scaled by destination alpha when the
    blend functions are DESTINATION_ALPHA and ONE); 0 (add) leaves the normal setting. */
-void igPsx2BlendEquationExt::vfunc70() {
+void igPsx2BlendEquationExt::applyEquation() {
     if (_equation == 2) {
         IG_GFX_BLENDING_FUNCTION src = _context->getBlendSrcMode();
         IG_GFX_BLENDING_FUNCTION dst = _context->getBlendDestMode();
@@ -13700,13 +13700,13 @@ void igPsx2MultiTextureExt::attachToContext(igContext* context) {
 
 /* Sets texture unit unitID's texture function on the context (slot 0x244) to the function for
    stageType from the table D_004356C0; functionType is unused. */
-void igPsx2MultiTextureExt::vfunc70(int unitID, int functionType, unsigned int stageType) {
+void igPsx2MultiTextureExt::setTexStageType(int unitID, int functionType, unsigned int stageType) {
     _context->setTexStageFunc(unitID, D_004356C0[stageType]);
 }
 
 /* Stores mode as the stage's blend function and sends the GS alpha-blend setting for unitID
    (func_001B8BD0); functionType is unused. */
-void igPsx2MultiTextureExt::vfunc74(int unitID, int functionType, int mode) {
+void igPsx2MultiTextureExt::setTexStageFunc(int unitID, int functionType, int mode) {
     _blendFunction = (TEXTURE_FUNCTION_PSX2)mode;
     func_001B8BD0(this, unitID);
 }
@@ -15116,7 +15116,7 @@ extern "C" void func_001BCB80(igPsx2VisualContext* context) {
     context->setMatrixStackDepth(1, 4);
     context->setMatrixStackDepth(2, 4);
     context->setViewport(0, 0, context->_iDisplayWidth, context->_iDisplayHeight, 0.0f, 1.0f);
-    context->vfunc354(-1);
+    context->resetState(-1);
     ig_psx2_visual_context_set_matrix_optimization_enable(context, true);
 }
 
@@ -15134,8 +15134,8 @@ extern "C" void func_001BD440(igPsx2VisualContext* context, int on);
 
 /* The base reset, then the PS2 groups in mask (texture unit 4, decal 0x40, 2, face 0x20) and the
    fixed state: identity matrix 0xE, the half-grey colour, the dither matrix, then slot 0x2AC. */
-void igPsx2VisualContext::vfunc354(int mask) {
-    igVisualContext::vfunc354(mask);
+void igPsx2VisualContext::resetState(int mask) {
+    igVisualContext::resetState(mask);
     if (mask & 4) {
         func_001C5090(this, getTexStageFunc(0), true);
     }
@@ -17044,7 +17044,7 @@ static inline int firstChannel(int red, int green, int blue) {
 /* Stores a texture's channel bit counts and classifies the layout: alpha only (0x10), colour
    without alpha (2 for three channels, 4 for one), colour with alpha (1 for three, 8 for one).
    The kind and the bit total select the entry's pixel format; false for an unknown layout. */
-bool igPsx2VisualContext::vfunc1E0(int texture, int red, int green, int blue, int alpha) {
+bool igPsx2VisualContext::setTextureChannelBits(int texture, int red, int green, int blue, int alpha) {
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
     int kind;
     unsigned int bits;
@@ -17124,7 +17124,7 @@ void igPsx2VisualContext::vfunc1EC() {
 }
 
 /* Returns words 0x74-0x80 of texture's entry and one flag. */
-void igPsx2VisualContext::vfunc1E8(int texture, int* a, int* b, int* c, int* d, bool* e) {
+void igPsx2VisualContext::getTextureChannelBits(int texture, int* a, int* b, int* c, int* d, bool* e) {
     igPsx2TexEntry* entry = ((igPsx2TexList*)_pTexList)->at(texture);
     *a = entry->_74;
     *b = entry->_78;

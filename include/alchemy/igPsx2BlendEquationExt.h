@@ -16,7 +16,7 @@ class igPsx2BlendEquationExt : public igBlendEquationExt {
 public:
     IG_DECLARE_META(igPsx2BlendEquationExt)
     virtual void attachToContext(igContext* context); /* 0x6C hand: the class's vtable fills this slot (func_001B6EB0) */
-    virtual void vfunc70(); /* 0x70 hand: the class's vtable fills this slot (func_001B6ED0) */
+    virtual void applyEquation(); /* 0x70 hand: the class's vtable fills this slot (func_001B6ED0) */
     igPsx2VisualContext* _context; /* 0x18 igObjectRefMetaField */
 };
 

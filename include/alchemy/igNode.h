@@ -28,7 +28,7 @@ public:
     virtual int getParentCount(); /* 0x54 */ /* hand */
     virtual igNode* getParent(int index); /* 0x58 */ /* hand */
     virtual bool hasChildren(); /* 0x5C whether the node has children (igGroup: _childList not empty) */ /* hand */
-    virtual bool vfunc60(); /* 0x60 canApplyMatrix: whether applyMatrix (0x64) may bake a matrix into the subtree; true when the node has at most one parent (igGroup also asks every child; igTransform asks its transform source's 0x6C; igCamera, igActor and igBillboard return false) */ /* hand */
+    virtual bool canApplyMatrix(); /* 0x60 canApplyMatrix: whether applyMatrix (0x64) may bake a matrix into the subtree; true when the node has at most one parent (igGroup also asks every child; igTransform asks its transform source's 0x6C; igCamera, igActor and igBillboard return false) */ /* hand */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x64 bakes the matrix into what the node holds (igGroup recurses, igGeometry its vertices, igLightSet its lights, igTransform its _m) */ /* hand */
     virtual void setFlagBits(int flags, bool on); /* 0x68 sets (on) or clears the given _flags bits */ /* hand */
     virtual void setFlags(int arg); /* 0x6C */ /* hand */

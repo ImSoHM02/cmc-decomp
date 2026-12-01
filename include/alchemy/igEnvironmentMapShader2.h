@@ -29,7 +29,7 @@ public:
     IG_DECLARE_META(igEnvironmentMapShader2)
     virtual void setUp(int arg); /* 0x20 override; signature from igObject */ /* hand */
     virtual void tearDown(); /* 0x24 override; signature from igGroup */ /* hand */
-    virtual bool vfunc60(); /* 0x60 override; signature from igNode */ /* hand */
+    virtual bool canApplyMatrix(); /* 0x60 override; signature from igNode */ /* hand */
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
     virtual void setEnvMapTexture(igTextureCubeAttr* envMapTexture); /* 0x8C */ /* hand: setter of the field at 0x20 (slot order follows the fields) */
     virtual void setDiffuseTextureBind(igTextureBindAttr* diffuseTextureBind); /* 0x90 */ /* hand */
