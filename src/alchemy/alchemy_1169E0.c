@@ -13942,12 +13942,6 @@ extern "C" char D_00427ED0[];
 extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name,
                               igRef<igStringObj>* value, const char* defaultValue, int a);
 extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
-/* One name = value line of a driver database settings block (invented). */
-struct UnkDriverDatabaseValue {
-    igStringObj* _name;
-    igStringObj* _value;
-};
-
 /* Writes each name = value pair of a settings block into the registry section, reading the
    current value first. */
 extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, igRegistry* registry,

@@ -16793,11 +16793,6 @@ struct UnkDriverDatabaseEntry {
     igDataList* _sectionValues;
 };
 
-struct UnkDriverDatabaseValue {
-    igStringObj* _name;
-    igStringObj* _value;
-};
-
 extern "C" char D_0043A940[];
 extern "C" bool func_0016B220(igStringObj* string, const char* suffix);
 extern "C" igRef<igStringObj> func_0021C2F0(igIniShaderFactory* factory, const char* name);
