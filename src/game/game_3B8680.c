@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/sdk.h"
 #include "game/fileload.h"
 #include "game/sound.h"
 #include "game/scene.h"
@@ -63,7 +64,6 @@ s32 file_decompress(void *p, s32 src);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 void *ig_realloc(void *block, u32 size);
 void anim2d_set_flags(void *item, s32 value, s32 arg);
-void *SifAllocIopHeap(s32 size);
 extern u8 g_movie_sound_stream[];
 extern s32 (*g_movie_read_fn)(u8 *buf, s32 size);
 extern u32 g_movie_pump_ticks;

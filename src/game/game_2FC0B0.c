@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/sdk.h"
 #include "game/sound.h"
 #include "game/scene.h"
 #include "alchemy/igTypes.h"
@@ -42,16 +43,7 @@ extern s32 (*g_snd_cmd_handlers[])(void);
 extern s32 g_snd_load_dma_id; /* the SIF DMA id of the last load chunk */
 extern s8 g_snd_load_dma_ready; /* set once g_snd_load_dma_id is cleared */
 extern u32 D_00493378;
-typedef struct SifDmaData {
-    /* 0x00 */ u32 data;
-    /* 0x04 */ u32 addr;
-    /* 0x08 */ s32 size;
-    /* 0x0C */ s32 mode;
-} SifDmaData;
 extern SifDmaData g_snd_load_dma; /* the load chunk being sent */
-s32 sceSifSetDma(SifDmaData *data, s32 count);
-s32 sceSifDmaStat(s32 id);
-void FlushCache(s32 mode);
 
 void light_set_alpha(s32 index, s32 alpha, s32 frames, s32 packed);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
@@ -71,11 +63,6 @@ void snd_cmd_driver_song_ramp(void);
 void sprite_animate_corner_color(void *sprite, s32 index, ColorRGBA *color, s32 frames, s32 packed);
 void snd_channel_free(u8 channel);
 s32 snd_channel_play(s32 sound, u8 time, u8 volume, u8 pan, u16 delay);
-s32 sceSifCheckStatRpc(void *client);
-s32 sceSifCallRpc(void *client, u32 cmd, s32 mode, void *send, s32 sendSize, void *recv, s32 recvSize,
-void *done, void *arg);
-s32 sceSdRemote(s32 arg, s32 command, ...);
-void *SifAllocIopHeap(s32 size);
 s32 func_00289DA8(void *p);
 
 s32 snd_voice_songs_stream(void); s32 snd_voice_song_fill(SndSong *song); void snd_load_queue_update(void);

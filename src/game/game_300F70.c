@@ -3,6 +3,7 @@
  * (g_layer2d_texts); and the battle manager g_battle_mgr with its 0x1470-byte screen objects (create,
  * delete, show, move, fade, scale, layer, message text, edges). */
 #include "common.h"
+#include "sdk/sdk.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/sound.h"
 #include <string.h>
@@ -139,9 +140,6 @@ extern "C" s32 snd_cmd_nop_416350_14(void) {
     return 1;
 }
 
-extern "C" s32 sceSifCheckStatRpc(void *client);
-extern "C" s32 sceSifCallRpc(void *client, u32 cmd, s32 mode, void *send, s32 sendSize, void *recv,
-                             s32 recvSize, void *done, void *arg);
 /* Counts the queue's delay (D_0049BD84, reloaded from g_snd_queue_current) down and drops the command at
  * the ring's read pointer when it runs out; with no delay set, drops it at once. */
 extern "C" s32 snd_cmd_wait(void) {
@@ -323,9 +321,6 @@ extern "C" s32 snd_cmd_wait_song_ramp(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_300F70", snd_cmd_wait_song_ramp);
 #endif
 
-extern "C" {
-s32 sceSdRemote(s32 arg, s32 command, ...);
-}
 #ifdef NON_MATCHING
 /* Queue command: sets the song's volume to g_snd_queue_current (at most 0x7F) on its two voices, both
  * sides each at full scale when bit 0 of g_settings is set (left voice left only, right voice
