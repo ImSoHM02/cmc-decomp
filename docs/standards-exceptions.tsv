@@ -34,3 +34,4 @@ S5	src/alchemy/alchemy_251940.c	D_0047D560	extern volatile int D_0047D560;	ps2l8
 S5	include/alchemy/ps2layer.h	Ps2Thread	volatile signed char _state : 7;	alch91, alch92, vtab7, 2026-11-08	the scheduler re-reads the thread state at every compare
 S5	include/alchemy/ps2layer.h	D_003FCC40	extern volatile int D_003FCC40;	alch69, alch70, alch71, 2026-11-08	polled by 261EF0 while another thread sets it (no ruling names it)
 S5	include/alchemy/ps2layer.h	D_0047D550	extern volatile int D_0047D550;	sig2-sig4, alch150, 2026-11-09	the semaphore id, reloaded around stores
+S6	src/game/game_378090.c	script_op_side_sync_menu	} else if (mode == 3) {	codekept1, rule1 (owner delegation, 2026-11-13)	empty arm whose compare and branch to the end the game keeps
