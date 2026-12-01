@@ -37,25 +37,9 @@
 #include "alchemy/igActor.h"
 #include "alchemy/igAnimationSystem.h"
 
-/* The scene an actor draws into (view): the group its parts hang under. */
-/* A part an actor attaches (view): the clip keys it holds. */
-typedef struct UnkActorPart {
-    /* 0x00 */ char pad00[0x1C];
-    /* 0x1C */ igIntList *keys;
-
-    s32 getKeyCount() const {
-        s32 count = 0;
-
-        if (keys != NULL) {
-            count = keys->getCount();
-        }
-        return count;
-    }
-} UnkActorPart;
-
 extern "C" {
 u32 func_002AC750(Stage *stage, s32 value);
-void func_002001E0(void *group, UnkActorPart *part);
+bool func_002001E0(igAppearance *appearance, igModelViewMatrixBoneSelect *graph);
 }
 
 extern void *g_pool_set;
@@ -671,7 +655,7 @@ extern "C" void actor_show_entry(StageEntry *actor, s32 index) {
 }
 
 extern "C" {
-void func_002001D0(void *list, igObject *object);
+void func_002001D0(igAppearance *appearance, igModelViewMatrixBoneSelect *graph);
 }
 
 /* Makes a bone select for matrix `index` (mapped through the entry's table when it has one)
@@ -693,19 +677,19 @@ extern "C" igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, i
 }
 
 extern "C" {
-s32 actor_part_detach(StageEntry *actor, UnkActorPart *part);
+s32 actor_part_detach(StageEntry *actor, igModelViewMatrixBoneSelect *select);
 }
 
 /* Detaches a part: counts down the wait of each clip it keys (flag 0x800 once it reaches 0),
  * then removes it from the scene's group. */
-extern "C" s32 actor_part_detach(StageEntry *actor, UnkActorPart *part) {
+extern "C" s32 actor_part_detach(StageEntry *actor, igModelViewMatrixBoneSelect *select) {
     s32 i;
     s32 offset;
     u32 index;
 
-    if (part != NULL) {
-        for (i = 0, offset = 0; i < part->getKeyCount(); offset += 4, i++) {
-            index = func_002AC750(g_stage, *(s32 *)(part->keys->getData() + offset));
+    if (select != NULL) {
+        for (i = 0, offset = 0; i < group_count(select); offset += 4, i++) {
+            index = func_002AC750(g_stage, *(s32 *)(select->_childList->getData() + offset));
             if (index < 320) {
                 Clip *clip = &g_stage->clips[index];
 
@@ -717,7 +701,7 @@ extern "C" s32 actor_part_detach(StageEntry *actor, UnkActorPart *part) {
                 }
             }
         }
-        func_002001E0(actor->model->_appearance, part);
+        func_002001E0(actor->model->_appearance, select);
     }
     return 0;
 }
