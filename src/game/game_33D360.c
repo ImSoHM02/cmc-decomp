@@ -22,10 +22,10 @@ extern "C" void func_0014F780(void *p);
  * its bounds and four corners (image2d_rect_setup). */
 typedef struct Image2DRect {
     /* 0x00 */ u32 flags;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
+    /* 0x04 */ f32 bottom; /* the bounds, copied from the RectF image2d_rect_setup cuts */
+    /* 0x08 */ f32 top;
+    /* 0x0C */ f32 right;
+    /* 0x10 */ f32 left;
     /* 0x14 */ u16 unk14;
     /* 0x16 */ char pad16[2];
     /* 0x18 */ igVec4f corners[4];
@@ -197,10 +197,10 @@ extern "C" void image2d_rect_reset(Image2DRect *slot) {
         func_0033D810_color(slot->colors[1]);
         func_0033D810_color(slot->colors[2]);
         func_0033D810_color(slot->colors[3]);
-        slot->unk10 = 0.0f;
-        slot->unk8 = 0.0f;
-        slot->unkC = 0.0f;
-        slot->unk4 = 0.0f;
+        slot->left = 0.0f;
+        slot->top = 0.0f;
+        slot->right = 0.0f;
+        slot->bottom = 0.0f;
     }
 }
 
@@ -236,10 +236,10 @@ extern "C" void image2d_rect_setup(Image2DRect *slot, igImage *image, RectF *rec
 
     if (!(slot->flags & 1)) {
         slot->flags = 1;
-        slot->unk4 = rect->bottom;
-        slot->unk8 = rect->top;
-        slot->unkC = rect->right;
-        slot->unk10 = rect->left;
+        slot->bottom = rect->bottom;
+        slot->top = rect->top;
+        slot->right = rect->right;
+        slot->left = rect->left;
         func_0033D8E0_set(&slot->corners[0], rect->left, rect->top, 0.0f, 1.0f);
         func_0033D8E0_set(&slot->corners[1], rect->right, rect->top, 0.0f, 1.0f);
         func_0033D8E0_set(&slot->corners[2], rect->left, rect->bottom, 0.0f, 1.0f);
@@ -327,27 +327,16 @@ void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg
 }
 
 #ifdef NON_MATCHING
-/* A rectangle (bounds at 0x4-0x10) with four corner vectors at 0x18. */
-typedef struct UnkRect33D {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ f32 top;
-    /* 0x08 */ f32 bottom;
-    /* 0x0C */ f32 right;
-    /* 0x10 */ f32 left;
-    /* 0x14 */ char pad14[4];
-    /* 0x18 */ igVec4f corners[4];
-} UnkRect33D;
-
 extern "C" void func_001DB8C0(igMatrix44f *m, igVec4f *out, igVec4f *in, s32 count);
 
 /* When flags bit 0 is set: the rectangle's corners relative to pos, less half a pixel, at depth
  * 0, transformed in place by m (func_001DB8C0). */
-extern "C" void image2d_rect_transform(UnkRect33D *rect, igMatrix44f *m, f32 *pos) {
+extern "C" void image2d_rect_transform(Image2DRect *rect, igMatrix44f *m, f32 *pos) {
     if (rect->flags & 1) {
         f32 x = rect->left - pos[0];
-        f32 y = rect->bottom - pos[1];
+        f32 y = rect->top - pos[1];
         f32 w = rect->right - rect->left;
-        f32 h = rect->top - rect->bottom;
+        f32 h = rect->bottom - rect->top;
         igVec4f *c = rect->corners;
 
         c[0].x = x - 0.5f;
@@ -509,22 +498,22 @@ extern "C" void image2d_get_corners(Image2D *light, igVec4f *out) {
         e = light->entries;
         image2d_update_pose(light);
         for (i = 0; i < light->rectCount; i++, e++) {
-            if (e->unk10 == 0.0f && e->unk4 == 0.0f) {
+            if (e->left == 0.0f && e->bottom == 0.0f) {
                 out[0].x = e->corners[0].x;
                 out[0].y = e->corners[0].y;
                 out[0].z = e->corners[0].z;
                 out[0].w = e->corners[0].w;
-            } else if (e->unk10 == (f32)light->unk40 && e->unk4 == 0.0f) {
+            } else if (e->left == (f32)light->unk40 && e->bottom == 0.0f) {
                 out[1].x = e->corners[1].x;
                 out[1].y = e->corners[1].y;
                 out[1].z = e->corners[1].z;
                 out[1].w = e->corners[1].w;
-            } else if (e->unk10 == 0.0f && e->unk4 == (f32)light->unk42) {
+            } else if (e->left == 0.0f && e->bottom == (f32)light->unk42) {
                 out[2].x = e->corners[2].x;
                 out[2].y = e->corners[2].y;
                 out[2].z = e->corners[2].z;
                 out[2].w = e->corners[2].w;
-            } else if (e->unk10 == (f32)light->unk40 && e->unk4 == (f32)light->unk42) {
+            } else if (e->left == (f32)light->unk40 && e->bottom == (f32)light->unk42) {
                 out[3].x = e->corners[3].x;
                 out[3].y = e->corners[3].y;
                 out[3].z = e->corners[3].z;
