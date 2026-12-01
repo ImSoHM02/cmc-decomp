@@ -354,7 +354,7 @@ Called from 11 functions in other units (game_2A7270, game_2AB7A0, game_2BB7A0, 
 
 `0x2B4C10`, 16 bytes, C.
 
-Starts the node's border colour (borderColor, 0x188; anim_value_start type 2, four bytes) towards target over arg2, the colour camera_node_draw_border draws the border in.
+Starts the node's border colour (borderColor, 0x188; anim_value_start type 2, four bytes) towards target over `frames` frames, the colour camera_node_draw_border draws the border in.
 
 Called from 2 functions in other units (game_2BFB00, game_373860). Calls [`anim_value_start`](#anim_value_start).
 
@@ -362,7 +362,7 @@ Called from 2 functions in other units (game_2BFB00, game_373860). Calls [`anim_
 
 `0x2B4C20`, 48 bytes, C.
 
-Starts the node's border width (borderWidth, 0x18C; anim_value_start type 5, an int) towards target over arg2: camera_node_draw_border moves each edge of the border out by it.
+Starts the node's border width (borderWidth, 0x18C; anim_value_start type 5, an int) towards target over `frames` frames: camera_node_draw_border moves each edge of the border out by it.
 
 Called from 2 functions in other units (game_2BFB00, game_373860). Calls [`anim_value_start`](#anim_value_start).
 

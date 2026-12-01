@@ -468,7 +468,7 @@ Called from 1 function in other units (game_3AC190). Calls [`hit_area_build`](#h
 
 `0x3A4CC0`, 368 bytes, C.
 
-Gives a free hit area with this id (no script yet) the value arg2 and the script: the only one, or a random one when there are several (the generator first stepped D_00493378 times).
+Gives a free hit area with this id (no script yet) the byte `value` (at 0x02) and the script: the only one, or a random one when there are several (the generator first stepped D_00493378 times).
 
 Called from 1 function in other units (game_3AC190). Calls [`hit_area_list_find_next`](#hit_area_list_find_next); in other units [`rand_n`](game_2B2C00.md#rand_n).
 

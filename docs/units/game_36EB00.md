@@ -23,7 +23,7 @@ The functions that other units call, most callers first (the first 15 of 23). Fu
 | [`__dt__11Anim2DGroupFv`](#__dt__11anim2dgroupfv) | 2 (game_373860) | Anim2DGroup's deleting destructor (the destructor anim2d_release's array delete runs). |
 | [`anim2d_res_construct`](#anim2d_res_construct) | 1 (game_373860) | Constructor of a resource: cleared by anim2d_res_clear. |
 | [`anim2d_res_texture_bytes`](#anim2d_res_texture_bytes) | 1 (game_373860) | Returns the texture bytes of the resource's object (0 when it has none): a unit's model size, an image object's textures, a nested animation's total unless `skipNested` is set. |
-| [`anim2d_res_create_2d`](#anim2d_res_create_2d) | 1 (game_373860) | Creates the resource's object from the loaded file `id` (data `arg2`): an image object of g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and 16 become ... |
+| [`anim2d_res_create_2d`](#anim2d_res_create_2d) | 1 (game_373860) | Creates the resource's object from the loaded file `id` (data `data`): an image object of g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and 16 become ... |
 | [`__ct__11Anim2DGroupFv`](#__ct__11anim2dgroupfv) | 1 (game_373860) | Anim2DGroup's constructor, for the resource's group array (anim2d_load). |
 | [`anim2d_inst_get_corners`](#anim2d_inst_get_corners) | 1 (game_373860) | Reads the voice's four channel values (rounded) into out[3], out[1], out[2], out[0]. |
 | [`anim2d_inst_set_sort_key`](#anim2d_inst_set_sort_key) | 1 (game_373860) | Writes a sort key into the object of an active instance: the key field of its g_layer2d unit (kind 0) or image2d entry (kind 1), or anim2d_set_sort_key on a nested animation (kind 2). |
@@ -201,7 +201,7 @@ Called by [`anim2d_res_delete`](#anim2d_res_delete). Calls in other units [`laye
 
 `0x370B50`, 320 bytes, C.
 
-Creates the resource's object from the loaded file `id` (data `arg2`): an image object of g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and 16 become create flags 2 and 4. Returns 1, or 0 when there is no free slot.
+Creates the resource's object from the loaded file `id` (data `data`): an image object of g_image2d_bank (kind 1) when mode bit 1 is set, else a g_layer2d unit (kind 0); mode bits 0 and 16 become create flags 2 and 4. Returns 1, or 0 when there is no free slot.
 
 Called by [`anim2d_res_acquire`](#anim2d_res_acquire), [`anim2d_res_on_loaded`](#anim2d_res_on_loaded), [`anim2d_res_on_loaded_mark`](#anim2d_res_on_loaded_mark). Called from 1 function in other units (game_373860). Calls in other units [`layer2d_unit_create`](game_317E20.md#layer2d_unit_create), [`layer2d_free_slot`](game_31DE60.md#layer2d_free_slot), [`image2d_load_or_copy`](game_33D360.md#image2d_load_or_copy), [`image2d_bank_find_free`](game_33D360.md#image2d_bank_find_free).
 

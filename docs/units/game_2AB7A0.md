@@ -23,7 +23,7 @@ The functions that other units call, most callers first (the first 15 of 46). Fu
 | [`pose_follow`](#pose_follow) | 6 (game_2D2310, game_2D9980, game_37E970, game_3A63C0) | Copies the pose of `src` (a stage entry) to `pose` when `src` has one; 1 if copied, -1 when `src` has none, 0 when `src` is not on the stage. |
 | [`stage_entry_create_data`](#stage_entry_create_data) | 4 (game_2C3500, game_2CB350, game_2D2310, game_35A5E0) | Creates an entry in `slot` (or the first free slot from 16) whose clip is loaded from data and size (stage_start_clip_data); returns the slot, or -1. |
 | [`stage_entry_create_parts`](#stage_entry_create_parts) | 4 (game_2C3500, game_3239B0, game_37E970) | Creates one entry per part of a packed clip set: `data` holds pairs of little-endian offsets (start and end of each part, relative to the pair), ended by a zero end; without data, one entry per ... |
-| [`entry_set_object_matrix`](#entry_set_object_matrix) | 4 (game_2D9980, game_37E970, game_3B1960) | Gives the entry its node and object (made on first use) and passes `arg2` to the object (virtual 0x8C). |
+| [`entry_set_object_matrix`](#entry_set_object_matrix) | 4 (game_2D9980, game_37E970, game_3B1960) | Gives the entry its node and object (made on first use) and passes `matrix` to the object (virtual 0x8C). |
 | [`stage_entry_create_short`](#stage_entry_create_short) | 3 (game_2C3500, game_2D2310, game_2D9980) | The same body as stage_entry_create without its three unused arguments: creates an entry in `slot` (or the first free slot from 16) with a clip for `owner`; returns the slot, or -1. |
 | [`game_objects_create`](#game_objects_create) | 2 (game_2A7270) | The game's object creation at boot: the stage, the camera slots and the object at g_light_set. |
 | [`stage_start_clip_data`](#stage_start_clip_data) | 2 (game_3239B0, game_3654B0) | stage_start_clip for a clip given as data and size (stage_entry_create_data): reuses the owner's free clip unless flags has 0x8000000, else takes the first unused clip and queues its load; returns ... |
@@ -438,7 +438,7 @@ Called by [`stage_load_queued_clip`](#stage_load_queued_clip). Called from 7 fun
 
 `0x2AE720`, 352 bytes, guarded (97.6%).
 
-Gives the entry its node and object (made on first use) and passes `arg2` to the object (virtual 0x8C).
+Gives the entry its node and object (made on first use) and passes `matrix` to the object (virtual 0x8C).
 
 Called by [`fader_spawn`](#fader_spawn). Called from 4 functions in other units (game_2D9980, game_37E970, game_3B1960). Calls in other units `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `ig_animation_modifier_instantiate_from_pool` (Alchemy), [`actor_remap_index`](game_337FF0.md#actor_remap_index).
 

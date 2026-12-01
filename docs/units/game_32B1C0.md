@@ -161,7 +161,7 @@ Called from 2 functions in other units (game_2DF9B0, game_2E1850). Calls in othe
 
 `0x32C6C0`, 2704 bytes, asm.
 
-Marks every board cell's kind (bits 2-3 of 0x0E) by where it lies from the actor `arg0` (its cell is position x / 10, z / 10): 1 everywhere first, then by the actor's yaw (xform_get_angles y, in quarter turns split at +-pi/4 and +-3pi/4) 0 in the widening wedge of rows or columns on one side (widths 3, 5, 7, ... from the next row) and 2 in the wedge on the other side (widths 1, 3, 5, ... from the row before the actor's). With yaw 0 facing +z, 0 is the wedge in front of the actor and 2 the one behind it (the direction of yaw 0 is not checked here).
+Marks every board cell's kind (bits 2-3 of 0x0E) by where it lies from the actor `actor` (its cell is position x / 10, z / 10): 1 everywhere first, then by the actor's yaw (xform_get_angles y, in quarter turns split at +-pi/4 and +-3pi/4) 0 in the widening wedge of rows or columns on one side (widths 3, 5, 7, ... from the next row) and 2 in the wedge on the other side (widths 1, 3, 5, ... from the row before the actor's). With yaw 0 facing +z, 0 is the wedge in front of the actor and 2 the one behind it (the direction of yaw 0 is not checked here).
 
 Called by [`battle_attack_side`](#battle_attack_side). Calls in other units [`xform_get_angles`](game_2AFC10.md#xform_get_angles).
 
