@@ -303,15 +303,15 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 - Reflection strings give class and field names; asserts and file names give identifiers.
 
 ## 7. Tools and workspace
-- **Gates:** `bash build/LANE/gates.sh` runs `tools/equiv_check.py`, `behav_check.py` ... (log)
+- **Gates:** `bash tools/lane/gates.sh LANE` runs the four checkers; a merge adds no `WARN` or `HIT` missing from `config/gate_known.txt`.
 - **Known findings.** print `KNOWN`; a lane proposes `[fp ...]` with proof and a section 2 ... (log)
-- **Diagnosis tools:** `build/tools-shared/worker_tools/`, each with a README ... (log)
+- **Diagnosis tools:** `tools/mwdump.py`, `struct_diag.py`, `declsweep.py`.
 - **Near-miss diagnosis:** `tools/struct_diag.py --out build/diag` ... (log)
 - **Alchemy slot signatures:** in the base header, rerun `tools/alchemy_meta.py` ... (log)
 - **Allocator and scheduler dumps:** `python tools/mwdump.py SRC FUNC [--src-override FILE]` ... (log)
 - **Repeatable compiles:** mwccps2 2.3 sometimes schedules a tie the other way from the same ... (log)
 - **unguard_loop.sh.** : when the image stops matching it puts every guard back ... (log)
-- **Workspace:** copy tool folders, never link them. (log)
+- **Workspace:** copy tool folders; only the venv is linked (`tools/lane/setup.sh`). Scripts go in files (`python -` hangs).
 - **Refused shortcuts:** compiler forks, register pins, toolchain changes, junk statements. (log)
 - **stdarg:** `include/stdarg.h`: `va_list` is `char*` ... (log)
 
