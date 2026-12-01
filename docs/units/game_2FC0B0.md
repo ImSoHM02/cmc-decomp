@@ -37,11 +37,7 @@ Data tables (jump tables, handler tables, vtables) that list its functions, larg
 
 ## Types
 
-Defined in the C file. Size is the end of the last field, from the offset comments (blank when a field's type is not a plain one).
-
-| Type | Size | Comment |
-|---|---|---|
-| `SifDmaData` | 0x10 | (no comment yet) |
+The C file defines no types of its own.
 
 Game headers it includes:
 

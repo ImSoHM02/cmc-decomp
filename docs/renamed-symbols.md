@@ -5389,7 +5389,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `ScriptState.unk71` | `restartRequested` | field | - | fieldname1 | CALLS; script_op_restart_game sets it to 1 at its last step; main's frame loop ends when it is set (lbu D_0048FDB1 ... |
 | `ScriptThread.unk71` | `restartRequested` | field | - | fieldname1 | CALLS; script_thread_run copies g_script_data.unk71 in and out of it, script_thread_new clears it: the thread's copy of ... |
 | `ScriptThreadSave.unk71` | `restartRequested` | field | - | fieldname1 | CALLS; script_threads_run saves g_script_data.unk71 here before the threads run and restores it after |
-| `CardData.unk0C` | `value` | field | - | fieldname1 | CALLS; actor_calc_base_stats loads card 0x0C and stores it to the actor's value (Actor 0x158) before scaling it ... |
 | `BattleItem.flag1` | `selected` | field | - | fieldname1 | CALLS; script_op_item_list_toggle sets and clears it and counts the set ones against cardLimit; battle_side_items_value ... |
 | `BattleItem.unk2_4` | `exp` | field | - | fieldname1 | CALLS; written from the actor's info exp and the part record's exp (game_2D9980, game_385700, battle_item_take's ... |
 | `BattlePart.unk0_1` | `exp` | field | - | fieldname1 | CALLS; copied to and from the actor's info exp (game_2D9980, game_34A070, game_353BD0, game_37E970, game_38B320); reset ... |

@@ -31,7 +31,8 @@ Game headers it includes:
 
 - [`game/random.h`](../../include/game/random.h): no types.
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
-- [`game/fileload.h`](../../include/game/fileload.h): `CdFile`.
+- [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2DRect`, `Image2D`, `Image2DSlot`, `Image2DBank`.
+- [`game/fileload.h`](../../include/game/fileload.h): no types.
 - [`game/sound.h`](../../include/game/sound.h): `SndSong`, `SndDriverSong`, `SndLoad`, `SndPositional`, `SndEmitter`, `SndState`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.

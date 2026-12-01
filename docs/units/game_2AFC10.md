@@ -51,7 +51,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/fileload.h`](../../include/game/fileload.h): `CdFile`.
+- [`game/fileload.h`](../../include/game/fileload.h): no types.
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.

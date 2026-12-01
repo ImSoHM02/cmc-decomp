@@ -43,7 +43,8 @@ Game headers it includes:
 - [`game/message.h`](../../include/game/message.h): `MsgLine`, `MsgBuf`, `GlyphSet`, `MsgWindow`, `MsgGroupInfo`, `MsgTable`.
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
 - [`game/layer2d.h`](../../include/game/layer2d.h): `UnkLayerVec4`, `UnkLayerVec2`, `SpriteRecord`, `Layer2DModel`, `ColorChannel`, `UnitWave`, `Layer2DUnit`, `Layer2D`.
-- [`game/fileload.h`](../../include/game/fileload.h): `CdFile`.
+- [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2DRect`, `Image2D`, `Image2DSlot`, `Image2DBank`.
+- [`game/fileload.h`](../../include/game/fileload.h): no types.
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.
 - [`game/cardman.h`](../../include/game/cardman.h): `CardManager`, `SaveChecksum`, `CardFile`, `SaveEntry`, `SaveImage`.

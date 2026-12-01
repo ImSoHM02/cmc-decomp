@@ -30,7 +30,7 @@ The C file defines no types of its own.
 Game headers it includes:
 
 - [`game/camera.h`](../../include/game/camera.h): `CamAnim`.
-- [`game/fileload.h`](../../include/game/fileload.h): `CdFile`.
+- [`game/fileload.h`](../../include/game/fileload.h): no types.
 - [`game/color.h`](../../include/game/color.h): `ColorRGBA`, `ColorWord`, `VtxColor`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.

@@ -57,6 +57,7 @@ Game headers it includes:
 - [`game/blockheap.h`](../../include/game/blockheap.h): `HeapBlock`, `BlockHeap`, `HeapStats`.
 - [`game/clock.h`](../../include/game/clock.h): no types.
 - [`game/pad.h`](../../include/game/pad.h): `PadMotor`, `Pad`, `Pads`.
+- [`game/filequeue.h`](../../include/game/filequeue.h): `FileReq`, `FileQueue`.
 
 ## Globals
 
