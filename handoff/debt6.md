@@ -16,5 +16,4 @@ actor_add_tile_bonus_mode's third is `setElement` (== 1 lets it write actor 0x13
 tools/lane/setup.sh: the compilers step now copies each mwcps2 version folder the lane lacks from
 the main checkout and runs download_tools.py with `--cache MAIN/build/tools-shared/downloads`.
 Cause of the download: the main checkout's 3.0.3-020716-bn, -al, -al2 and -al3 folders have no
-`.installed` marker, so every lane setup re-made them and fetched the licence-stub zip. Running
-`python tools/download_tools.py --only mwcps2` once in the main checkout would mark them.
+`.installed` marker, so every setup re-made them and fetched the stub zip (fix: one run there).
