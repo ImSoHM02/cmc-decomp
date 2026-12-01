@@ -5440,3 +5440,12 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `D_004FD820` | `g_snd_load_dma_id` | data | data_46E620 | cdraft41 | CALLS; snd_load_queue_update stores sceSifSetDma's id for the load chunk here and waits on it with sceSifDmaStat ... |
 | `D_004FD828` | `g_snd_load_dma_ready` | data | data_46E620 | cdraft41 | REASONED; byte set to 1 by snd_load_queue_update the first time it runs, after it clears g_snd_load_dma_id |
 | `D_004FD830` | `g_snd_load_dma` | data | data_46E620 | cdraft41 | CALLS; the sceSifDmaData descriptor snd_load_queue_update fills (source, IOP destination, size at most 0x10000, mode 0) ... |
+| `UnkStickDevice` | `igController` | type | - | typename22 | CALLS; app_on_stick and pads_store_stick get the interface manager's controller (app_init installs the callbacks on ... |
+| `UnkSlotOwner` | `igController` | type | - | typename22 | CALLS; pad_on_button_down/up index g_pads with the u16 from slot 0x78, igController::getId, the same device as the ... |
+| `UnkEventWindow` | `igWindow` | type | - | typename22 | CALLS; the mouse event's window at 0x10: slot 0x78 (int *width, int *height) gives the size the handlers scale the ... |
+| `ActorBase.unk15A` | `gain` | field | - | fieldname4 | CALLS; actor_calc_base_stats fills it from the card record's halfword 0x0C scaled by level (then the tile and cell ... |
+| `ActorBase.unk15C` | `expGain` | field | - | fieldname4 | CALLS; actor_add_exp adds the experience a fight gives to it (at least 1, at most 100, 0 at level 9) ... |
+| `CardData.value` | `gain` | field | - | fieldname4 | CALLS; actor_calc_base_stats copies 0x0C into the actor's 0x15A (gain) and 0x0E into 0x158 (value), so the old name and ... |
+| `ActorInfo.unk12` | `scale` | field | - | fieldname4 | CALLS; the actor's model size in percent: actor_spawn and actor_set_card set 100 and give cur.scale x, y and z the ... |
+| `ActorInfo.unk16` | `effectCard` | field | - | fieldname4 | CALLS; the card record id of the timed effect: actor_effect_start stores its first argument here beside ... |
+| `ActorInfo.unk15` | `evolvesLeft` | field | - | fieldname4 | CALLS; actor_set_card mode 1 fills it from the card form's byte 0x0A, actor_can_evolve requires it above 0 for an ... |

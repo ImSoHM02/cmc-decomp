@@ -19,6 +19,7 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 
 ### types
 - `UnkPlacementEx` -> `ActorBase`, handoff/typename21.md:10: 1. UnkPlacementEx -> ActorBase after the rows apply: ActorBase (actor.h) types 0xE8/0xF8 as igVec4f where
+- `UnkPlacementEx` -> `ActorBase:`, handoff/typename22.md:9: 1. UnkPlacementEx -> ActorBase: 0xE8/0xF8 are Vec4 by the copy constructor, but game_373860 passes
 
 ## Field proposals still open
 
@@ -653,6 +654,6 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 ## Closed
 
-Symbol proposals: 37 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 5 open.
+Symbol proposals: 38 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 6 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4034 mentions, 3274 closed (renamed or matched), 223 commented only, 537 open; 405 distinct functions still open.
+Open targets: 4035 mentions, 3275 closed (renamed or matched), 223 commented only, 537 open; 405 distinct functions still open.

@@ -103,7 +103,7 @@ s32 script_op_4410D0_57(void) {
 
     switch (op[1]) {
     case 0x1E:
-        actor->info->unk12 = (op[3] << 8) | op[2];
+        actor->info->scale = (op[3] << 8) | op[2];
         g_script_data.pos += 4;
         return 1;
     }
@@ -353,7 +353,7 @@ s32 script_op_points_add_from_actors(void) {
             if (g_battle_state.vars.side != info->owner || info->bits10.bit3) {
                 continue;
             }
-            player->points += g_card_data[info->id].value;
+            player->points += g_card_data[info->id].gain;
             if (!(player->points < player->pointsBound)) {
                 g_battle_state.players[g_battle_state.vars.side].points = g_battle_state.players[g_battle_state.vars.side].pointsBound;
                 break;

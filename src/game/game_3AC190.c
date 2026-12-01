@@ -1339,14 +1339,14 @@ s32 script_op_exp_award(void) {
             g_script_data.pos += 1;
             return 1;
         }
-        actor->unk15C = 0;
+        actor->expGain = 0;
     } else if (which == 2) {
         Actor *actor = g_attack.target;
         if (actor == NULL) {
             g_script_data.pos += 1;
             return 1;
         }
-        actor->unk15C = 0;
+        actor->expGain = 0;
     }
     g_script_data.pos += 1;
     return 1;
@@ -1367,7 +1367,7 @@ s32 script_op_exp_jump_if_none(void) {
     if (which == 0) {
         Actor *actor = g_attack.attacker;
         g_board_marker.selectedActor = actor - g_board_actors;
-        if (actor->unk15C == 0 || !(actor->flags & 1)) {
+        if (actor->expGain == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
             return 1;
@@ -1375,14 +1375,14 @@ s32 script_op_exp_jump_if_none(void) {
     } else if (which == 1) {
         Actor *actor = g_attack.target;
         g_board_marker.selectedActor = actor - g_board_actors;
-        if (actor->unk15C == 0 || !(actor->flags & 1)) {
+        if (actor->expGain == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
             return 1;
         }
     } else {
         Actor *actor = &g_board_actors[g_board_marker.selectedActor];
-        if (actor->unk15C == 0 || !(actor->flags & 1)) {
+        if (actor->expGain == 0 || !(actor->flags & 1)) {
             g_script_data.pos += (s16)((op[2] << 8) | op[1]);
             g_script_data.pos += 1;
             return 1;
@@ -1425,8 +1425,8 @@ s32 script_op_exp_commit(void) {
     } else if (which != 0) {
         actor = &g_board_actors[g_board_marker.selectedActor];
     }
-    actor->info->exp += actor->unk15C;
-    actor->unk15C = 0;
+    actor->info->exp += actor->expGain;
+    actor->expGain = 0;
     g_script_data.pos += 1;
     return 1;
 }

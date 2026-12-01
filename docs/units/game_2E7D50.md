@@ -38,6 +38,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
+- [`game/clock.h`](../../include/game/clock.h): no types.
 - [`game/random.h`](../../include/game/random.h): no types.
 - [`game/message.h`](../../include/game/message.h): `MsgLine`, `MsgBuf`, `GlyphSet`, `MsgWindow`, `MsgGroupInfo`, `MsgTable`.
 - [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
@@ -69,7 +70,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_script_saved` | `0x492460` | (no comment yet) |
 | `g_script_vars` | `0x4935B0` | The script variables: an s32 array (game_2F5850's opcodes set, combine, test and clamp them; a variable can stand for an operand when the opcode's indirect bit is set). (from `include/game/script.h`) |
 
-Not named yet (23): `D_00486652`, `D_00486672`, `D_00486676`, `D_00486678`, `D_004867AA`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `D_00486818`, `D_00493380`, `D_0049B948`, `D_0049B950`, `D_0049BAF8`, `D_0049BB38`, `D_0049BB40`, `D_0049BB48`, `D_0049BB50`, `D_005099D0`, `D_0050A25C`, `D_0050A260`, `jtbl_00415F00`, `jtbl_00415F10`, `jtbl_00415F80`.
+Not named yet (22): `D_00486652`, `D_00486672`, `D_00486676`, `D_00486678`, `D_004867AA`, `D_004867CA`, `D_004867CE`, `D_004867D0`, `D_00486818`, `D_0049B948`, `D_0049B950`, `D_0049BAF8`, `D_0049BB38`, `D_0049BB40`, `D_0049BB48`, `D_0049BB50`, `D_005099D0`, `D_0050A25C`, `D_0050A260`, `jtbl_00415F00`, `jtbl_00415F10`, `jtbl_00415F80`.
 
 ## Functions
 

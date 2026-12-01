@@ -387,8 +387,8 @@ s32 script_op_side_exp_commit(void) {
             Actor *actor = &g_board_actors[D_00505630];
             actor->unk156 = 0;
             if (actor->flags & 1) {
-                actor->info->exp += actor->unk15C;
-                actor->unk15C = 0;
+                actor->info->exp += actor->expGain;
+                actor->expGain = 0;
             }
         }
         D_00505630 = start;
@@ -714,7 +714,7 @@ s32 script_op_actor_cell_rule_apply(void) {
     actor->info->cardHp = actor->cardMaxHp;
     actor->info->hp = actor->maxHp;
     actor->info->bits10.bit6 = 0;
-    actor->info->unk16 = 0;
+    actor->info->effectCard = 0;
     actor->info->effectFlags = 0;
     actor->info->effectAmount = 0;
     actor->info->effectCounter = 0;
@@ -751,7 +751,7 @@ s32 script_op_actor_clear_effects(void) {
     s32 index = (u8)actor_resolve_code(g_script_data.code[g_script_data.pos], 0);
     Actor *actor = &g_board_actors[index];
     actor->info->bits10.bit6 = 0;
-    actor->info->unk16 = 0;
+    actor->info->effectCard = 0;
     actor->info->effectFlags = 0;
     actor->info->effectAmount = 0;
     actor->info->effectCounter = 0;
@@ -938,7 +938,7 @@ s32 script_op_group_combo_apply(void) {
     actor->info->hp = actor->maxHp;
     actor->info->cardHp = actor->cardMaxHp;
     actor->info->bits10.bit6 = 0;
-    actor->info->unk16 = 0;
+    actor->info->effectCard = 0;
     actor->info->effectFlags = 0;
     actor->info->effectAmount = 0;
     actor->info->effectCounter = 0;

@@ -888,8 +888,8 @@ s32 script_op_points_add_actor_gain(void) {
 
     switch (g_script_data.step) {
     case 0:
-        if (g_battle_state.players[owner].gain + (u16)actor->unk15A < g_battle_state.players[owner].gainBound) {
-            D_00504138 = g_battle_state.players[owner].gain + (u16)actor->unk15A;
+        if (g_battle_state.players[owner].gain + (u16)actor->gain < g_battle_state.players[owner].gainBound) {
+            D_00504138 = g_battle_state.players[owner].gain + (u16)actor->gain;
         } else {
             D_00504138 = g_battle_state.players[owner].gainBound;
         }
@@ -1302,7 +1302,7 @@ s32 script_op_points_pay_cost(void) {
             s16 left = g_battle_state.players[owner].points - cost;
 
             D_00504148 = left;
-            actor->info->unk15--;
+            actor->info->evolvesLeft--;
         } else {
             s16 left = g_battle_state.players[owner].points - actor->cost;
 

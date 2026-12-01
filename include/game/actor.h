@@ -62,10 +62,10 @@ typedef struct ActorInfo {
             u8 : 1;
         } fields11b;
     };
-    /* 0x12 */ s16 unk12; /* the model size in percent: cur.scale is this / 100 */
+    /* 0x12 */ s16 scale; /* the model size in percent: cur.scale is this / 100 */
     /* 0x14 */ u8 unk14;
-    /* 0x15 */ u8 unk15;
-    /* 0x16 */ u16 unk16;
+    /* 0x15 */ u8 evolvesLeft;
+    /* 0x16 */ u16 effectCard;
     /* 0x18 */ u16 effectFlags;
     /* 0x1A */ u16 effectAmount;
     /* 0x1C */ u8 effectCounter;
@@ -197,9 +197,9 @@ struct ActorBase {
     };
     /* 0x156 */ u16 unk156;
     /* 0x158 */ u16 value;
-    /* 0x15A */ s16 unk15A; /* from the card record's 0x0C scaled by level (actor_calc_base_stats);
+    /* 0x15A */ s16 gain; /* from the card record's 0x0C scaled by level (actor_calc_base_stats);
                             * script_op_points_add_actor_gain adds it to the owner's gain */
-    /* 0x15C */ u8 unk15C; /* experience gained, at most 100 and 0 at level 9 (actor_add_exp);
+    /* 0x15C */ u8 expGain; /* experience gained, at most 100 and 0 at level 9 (actor_add_exp);
                            * the status screen shows info exp plus this */
     /* The card record's bytes 0x12, 0x13 and 0x14 scaled by level like the other stats
      * (actor_calc_base_stats), each shown on the level-up screen (script_op_level_up_stats)

@@ -607,7 +607,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_eval_criterion);
 
 /* Criterion 0's value handler (g_ai_value_funcs[0]): the actor's halfword at 0x15A. */
 extern "C" s32 ai_crit00_value(BattleAI *ai, Actor *actor) {
-    return actor->unk15A;
+    return actor->gain;
 }
 
 /* Criterion 0's score handler (g_ai_score_funcs[0]): 2 * (11 - rank), with no AI level test. */

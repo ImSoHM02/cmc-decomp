@@ -22,7 +22,7 @@ typedef struct CardData {
     /* 0x08 */ u16 defense; /* the card's defense, into 0x164 (or 0x148); printed with 4 digits
                           * (func_00351DC0) */
     /* 0x0A */ u16 cost; /* compared with the player's points (actor_can_pay_cost) */
-    /* 0x0C */ u16 value; /* actor_calc_base_stats starts the actor's gain (0x15A) from it, and
+    /* 0x0C */ u16 gain; /* actor_calc_base_stats starts the actor's gain (0x15A) from it, and
                           * script_op_points_add_from_actors adds it to the owner's points */
     /* 0x0E */ char pad0E[3]; /* 0x0E-0x0F: the u16 that actor_calc_base_stats starts the actor's
                                * value (0x158) from */

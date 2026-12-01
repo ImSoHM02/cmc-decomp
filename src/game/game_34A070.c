@@ -213,7 +213,7 @@ s32 func_0034A3B0(MsgBuf *pkt, MsgBuf *text) {
     if (mem != NULL) {
         font = msg_window_init(mem, 0x280, 0x20);
     }
-    msg = actor->info->unk16;
+    msg = actor->info->effectCard;
     width = (u16)(msg_line_width(font, msg_get(g_battle_mgr->msgs, 2, msg, 0), 0) + 0x2A);
     box = (width + 0x47) / 8 * 8;
     packet_put_box(pkt, 0x140 - box / 2, 0, box, 0x30);
@@ -239,7 +239,7 @@ s32 func_0034A4F0(MsgBuf *pkt, MsgBuf *text) {
     if (mem != NULL) {
         font = msg_window_init(mem, 0x280, 0x20);
     }
-    msg = actor->info->unk16;
+    msg = actor->info->effectCard;
     width1 = (u16)msg_line_width(font, msg_get(g_battle_mgr->msgs, 6, 0x402, 0), 0);
     width2 = (u16)msg_line_width(font, msg_get(g_battle_mgr->msgs, 2, msg, 0), 0);
     width2 += (u16)msg_line_width(font, msg_get(g_battle_mgr->msgs, 6, 0x404, 0), 0);
@@ -490,7 +490,7 @@ s32 script_op_player_first_actor_level(MsgBuf *pkt) {
     pkt->data[pkt->writePos++] = 0x19;
     msg_buf_put_u16(pkt, 0x179);
     if (actor->info->level < 9) {
-        msg_buf_put_digits(pkt, actor->info->exp + actor->unk15C, 3);
+        msg_buf_put_digits(pkt, actor->info->exp + actor->expGain, 3);
     } else {
         pkt->data[pkt->writePos++] = 0xF0;
         pkt->data[pkt->writePos++] = 0x9B;
@@ -558,7 +558,7 @@ s32 script_op_player_field_actor_list(MsgBuf *pkt) {
                 pkt->data[pkt->writePos++] = card / 56 + 20;
                 msg_buf_put_u16(pkt, (card / 156) << 8 | card % 156);
                 if (actor->info->level < 9) {
-                    msg_buf_put_digits(pkt, actor->info->exp + actor->unk15C, 3);
+                    msg_buf_put_digits(pkt, actor->info->exp + actor->expGain, 3);
                 } else {
                     pkt->data[pkt->writePos++] = 0xF0;
                     pkt->data[pkt->writePos++] = 0x9B;
@@ -591,7 +591,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_player_field_actor_li
  * the value and 100. Returns 1. */
 s32 script_op_selected_actor_exp(MsgBuf *pkt) {
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
-    s32 value = (u16)(actor->info->exp + actor->unk15C);
+    s32 value = (u16)(actor->info->exp + actor->expGain);
     if (value < 0xA) {
         msg_buf_put_u16(pkt, 0x1E);
     } else if (value < 0x64) {
@@ -608,7 +608,7 @@ s32 script_op_selected_actor_exp(MsgBuf *pkt) {
  * or 0xE by its digit count. Returns 1. */
 s32 func_0034DC10(MsgBuf *pkt) {
     Actor *actor = &g_board_actors[g_board_marker.selectedActor];
-    s32 value = actor->unk15C;
+    s32 value = actor->expGain;
     if (value < 0xA) {
         msg_buf_put_u16(pkt, 0x1E);
     } else if (value < 0x64) {
@@ -759,8 +759,8 @@ s32 script_op_level_up_stats(MsgBuf *pkt) {
         func_0034DFD0_line(pkt, now, later, 3);
     }
     {
-        s32 now = (u16)copy->unk15A;
-        s32 later = (u16)next->unk15A;
+        s32 now = (u16)copy->gain;
+        s32 later = (u16)next->gain;
 
         func_0034DFD0_line(pkt, now, later, 3);
     }
@@ -1226,7 +1226,7 @@ s32 func_00351DC0(MsgBuf *pkt) {
         s32 code = (s8)id;
         pkt->data[pkt->writePos++] = code - 0xFE;
     }
-    msg_buf_put_digits(pkt, card->value, 3);
+    msg_buf_put_digits(pkt, card->gain, 3);
     msg_buf_put_digits(pkt, card->hp, 4);
     msg_buf_put_digits(pkt, card->defense, 4);
     return 1;

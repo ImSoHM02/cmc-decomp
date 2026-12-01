@@ -45,6 +45,7 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
+- [`game/clock.h`](../../include/game/clock.h): no types.
 - [`game/actor.h`](../../include/game/actor.h): `Flags8`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
@@ -52,7 +53,7 @@ Game headers it includes:
 - [`game/actorlists.h`](../../include/game/actorlists.h): no types.
 - [`game/texture.h`](../../include/game/texture.h): `RectF`, `RectI`, `Texture`.
 - [`game/light.h`](../../include/game/light.h): `Light`, `EntryLight`, `EntryLightSet`, `LightSet`.
-- [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2D`, `Image2DSlot`, `Image2DBank`.
+- [`game/image2d.h`](../../include/game/image2d.h): `Image2DBankBase`, `Image2DRect`, `Image2D`, `Image2DSlot`, `Image2DBank`.
 - [`game/flags.h`](../../include/game/flags.h): no types.
 - [`game/scenegraph.h`](../../include/game/scenegraph.h): no types.
 
@@ -70,7 +71,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_pool_set` | `0x4FE0B8` | Byte 0x9A of the game flags (flag 0x4D2 picks the pool in mem_set_resource_pool), split off by splat. (from `src/game/game_317E20.c`) |
 | `_Meta__19ssBlendFunctionAttr` | `0x503338` | (no comment yet) |
 
-Not named yet (7): `D_004419E0`, `D_004419E4`, `D_00441A30`, `D_00459180`, `D_00470910`, `D_00470B30`, `D_00493380`.
+Not named yet (6): `D_004419E0`, `D_004419E4`, `D_00441A30`, `D_00459180`, `D_00470910`, `D_00470B30`.
 
 ## Functions
 

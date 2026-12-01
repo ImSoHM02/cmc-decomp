@@ -1320,7 +1320,7 @@ void actor_place(Actor *actor, igVec3f *pos, f32 angle) {
         actor->cur.scale.w = entry->pose.t.scale.w;
         actor->cur.flags = entry->pose.t.flags;
         actor->cur.flags |= 3;
-        scale = (u32)(u16)actor->info->unk12 / 100.0f;
+        scale = (u32)(u16)actor->info->scale / 100.0f;
         actor->cur.scale.x = scale;
         actor->cur.scale.y = scale;
         actor->cur.scale.z = actor->cur.scale.x;

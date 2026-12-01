@@ -482,7 +482,7 @@ u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags) {
     actor->unk1C8 = 0;
     actor->info->owner = flags & 0x7F;
     actor->unk137 = 3;
-    actor->info->unk12 = 100;
+    actor->info->scale = 100;
     actor->unk108[0] = &g_stage->clips[entry->clip];
     actor->clip.slot = 0;
     actor->clip.index = 0;

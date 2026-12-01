@@ -72,7 +72,7 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_rand_index` | `0x48FD28` | (no comment yet) |
 | `g_ray_probe` | `0x505628` | (no comment yet) |
 
-Not named yet (10): `D_004372F8`, `D_00487800`, `D_0048F840`, `D_0048F844`, `D_0048F848`, `D_0048F84C`, `D_0048FC50`, `D_00493380`, `D_004933A0`, `D_004933A8`.
+Not named yet (9): `D_004372F8`, `D_00487800`, `D_0048F840`, `D_0048F844`, `D_0048F848`, `D_0048F84C`, `D_0048FC50`, `D_004933A0`, `D_004933A8`.
 
 ## Functions
 

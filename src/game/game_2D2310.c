@@ -1684,7 +1684,7 @@ s32 script_op_actor_card_reload(void) {
         actor_set_card(actor, card->word.id, 3);
     } else if (op[0] == 2) {
         BattleCard *card = &g_battle_state.cards[index];
-        s8 count = actor->info->unk15;
+        s8 count = actor->info->evolvesLeft;
         u16 id;
 
         card->word.unk6_5 = 1;
@@ -1722,11 +1722,11 @@ s32 script_op_actor_card_reload(void) {
         if (count < 0) {
             count = 0;
         }
-        actor->info->unk15 = count;
+        actor->info->evolvesLeft = count;
         actor->info->fields11b.kind = D_00503120->fields11b.kind;
     } else if (op[0] == 3) {
         BattleCard *card = &g_battle_state.cards[index];
-        s8 count = actor->info->unk15;
+        s8 count = actor->info->evolvesLeft;
 
         card->word.unk6_5 = 1;
         card->word.flag4 = 0;
@@ -1736,7 +1736,7 @@ s32 script_op_actor_card_reload(void) {
         actor->info->bits10.bit3 = 1;
         actor_set_card(actor, card->word.id, 1);
         actor->info->bits10.bit3 = 1;
-        actor->info->unk15 = count;
+        actor->info->evolvesLeft = count;
         actor->info->fields11b.kind = D_00503120->fields11b.kind;
     }
     g_script_data.pos += 2;

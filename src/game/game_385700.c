@@ -1252,7 +1252,7 @@ s32 script_op_actors_restore_layout(void) {
             rot.z = 0.0f;
             rot.w = 1.0f;
             xform_turn_to_angles(actor, &rot, 0, 0);
-            scale = (u32)(u16)actor->info->unk12 / 100.0f;
+            scale = (u32)(u16)actor->info->scale / 100.0f;
             actor->cur.scale.x = scale;
             actor->cur.scale.y = scale;
             actor->cur.scale.z = actor->cur.scale.x;

@@ -220,11 +220,11 @@ void actor_set_card(Actor *actor, s32 id, s32 mode) {
         actor->info->variantHp = actor->variantMaxHp;
         actor->info->cardHp = actor->cardMaxHp;
         form = &D_0041AB90[Actor_cardId(actor)];
-        actor->info->unk15 = form->unk0A;
+        actor->info->evolvesLeft = form->unk0A;
         actor->info->unk14 = 0;
     }
-    actor->info->unk12 = 100;
-    size = (u32)(u16)actor->info->unk12 / 100.0f;
+    actor->info->scale = 100;
+    size = (u32)(u16)actor->info->scale / 100.0f;
     scale.x = size;
     scale.y = size;
     scale.z = size;
@@ -337,7 +337,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_add_cell_bonus_at);
 void actor_effect_apply(Actor *actor) {
     ActorInfo *info = actor->info;
     u8 kind = info->effectFlags;
-    CardForm *form = &D_0041AB90[info->unk16];
+    CardForm *form = &D_0041AB90[info->effectCard];
     s16 v = info->effectAmount;
     s32 count = info->effectCounter;
     u8 pair = form->unk07;
@@ -471,7 +471,7 @@ s32 actor_level_reached(Actor *actor) {
  * amount) and d go to info 0x16-0x1D, and twice `e` to the counter at 0x1C. */
 #ifdef NON_MATCHING
 void actor_effect_start(Actor *actor, u16 a, u16 b, u16 c, u8 d, s32 e) {
-    actor->info->unk16 = a;
+    actor->info->effectCard = a;
     actor->info->effectFlags = b;
     actor->info->effectAmount = c;
     actor->info->unk1D = d;
@@ -567,7 +567,7 @@ s32 actor_can_evolve(Actor *actor) {
             CardForm *form = &D_0041AB90[Actor_cardId(actor)];
 
             if (form->unk0A != 0) {
-                if (actor->info->unk15 > 0) {
+                if (actor->info->evolvesLeft > 0) {
                     return 1;
                 }
             } else {
@@ -1398,12 +1398,12 @@ void actor_add_exp(Actor *actor, s32 amount) {
         if (amount == 0) {
             amount = 1;
         }
-        actor->unk15C += (u8)amount;
-        if (actor->unk15C > 100) {
-            actor->unk15C = 100;
+        actor->expGain += (u8)amount;
+        if (actor->expGain > 100) {
+            actor->expGain = 100;
         }
     } else {
-        actor->unk15C = 0;
+        actor->expGain = 0;
     }
 }
 #else
