@@ -89,7 +89,6 @@ extern UnkPoolHolder *g_pool_set;
 void __dl__FPv(void *p);
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 void func_001B3F80(igObject *context, s32 arg);
-void scene_set_blend_mode(Scene *scene, u32 bits);
 s32 next_power_of_two(s32 n);
 void xform_reset(void *pose);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
@@ -118,7 +117,6 @@ void func_001B8B80(void *attr, s32 arg);
 void func_001B8B90(void *attr, s32 a, s32 b, s32 c, s32 d, s32 fix, s32 unitID);
 extern u32 g_traversal_masks[11];
 s32 anim_find_value(void *value);
-void scene_release_traversals(Scene *scene);
 void scene_create_traversals(Scene *scene);
 }
 
@@ -133,7 +131,6 @@ static inline igObject *UnkScene_psx2Context(igObject *object) {
 extern "C" {
 
 s32 anim_stop_value(void *value);
-void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
 
 
 void anim_stop_in_range(u32 start, u32 end);
@@ -143,23 +140,13 @@ void anim_set_callback(void *value, void (*callback)(void *, ColorChannel *), vo
 
 void layer2d_step_model_phases(Layer2D *mgr);
 s32 layer2d_free_slot_below(Layer2D *mgr, s32 count);
-void layer2d_create(void);
-void layer2d_destroy(void);
-UnitWave *layer2d_unit_new_wave(Layer2DUnit *unit);
 UnitWave *unit_wave_init(UnitWave *block);
-void unit_wave_set_shape(UnitWave *block, f32 x, f32 y, s32 frames, s32 mode, u32 flags);
-void unit_wave_set_phase(UnitWave *block, f32 start, f32 target, u32 frames, s32 mode);
 void colornode_mark_dirty(void *value, ColorChannel *node);
 ColorRGBA *rgba_init(ColorRGBA *color);
 void colornode4_mark_dirty(void *value, ColorChannel *nodes);
-void light_set_rect(s32 index, s32 *value, s32 frames, s32 packed);
 void light_set_alpha(s32 index, u8 alpha, s32 frames, s32 packed);
-void light_set_blend(s32 index, u32 bits);
 void light_set_list(s32 index, u32 value, s32 frames, u16 count);
-void light_set_pass(s32 index, s32 value);
-void scene_lights_update(void);
 void scene_lights_draw(void);
-void scene_lights_reset(void);
 void scene_draw_command(DrawCommand *state);
 igObjectRef *func_003213D0(igObjectRef *holder, s32 flags);
 igObjectRef *func_00321450(igObjectRef *slot);
@@ -170,12 +157,9 @@ void scene_traversal_set_mode1(Scene *scene, s32 index);
 void scene_traversal_set_mode2(Scene *scene, s32 index);
 void scene_traversals_reset(Scene *scene);
 void scene_traversal_set_mode0(Scene *scene, s32 index);
-void scene_apply_frame_state(Scene *scene);
 void scene_attrset_add_node(Scene *scene, s32 index, igNode *node);
 int scene_attrset_remove_node(Scene *scene, s32 index, igNode *node);
 void scene_fade_clear_color(Scene *scene, ColorRGBA *target, s32 frames, s32 mode);
-void scene_load_matrices(Scene *scene);
-void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
 void scene_list_push(Scene *scene, s32 list, DrawCommand *cmd);
 DrawCommand *scene_add_quad(Scene *scene, u32 list, s32 index, ColorRGBA *colors, u32 flags, f32 x, f32 y, f32 w, f32 h, f32 z);
 void scene_draw_fullscreen_quad(Scene *scene, ColorRGBA *colors, f32 z);
@@ -184,12 +168,9 @@ void sprite_stop_and_reset(Sprite *sprite, s32 arg);
 s32 sprite_multitex_callback(DrawCommand *state);
 void sprite_set_size(Sprite *sprite, u32 width, u32 height);
 Layer2DUnit *layer2d_find_unit_by_model_id(Layer2D *mgr, s32 id);
-s32 layer2d_find_slot_by_model_id(Layer2D *mgr, s32 id);
-void light_set_colors(s32 index, ColorRGBA *colors, s32 frames, s32 packed);
 void sprite_animate_corner_color(Sprite *sprite, s32 corner, s32 target, s32 frames, s32 mode);
 igRef<igVertexArray> scene_new_vertex_array(Scene *scene, u32 flags, s32 count);
 Sprite *sprite_init(Sprite *sprite, s32 arg);
-u16 scene_draw_light_lists(Scene *scene, s32 light);
 void layer2d_draw_units(Layer2D *mgr, Layer2DUnit **units, s32 count, s32 sort);
 void scene_draw_object_lists(Scene *scene);
 /* unit prototypes end */

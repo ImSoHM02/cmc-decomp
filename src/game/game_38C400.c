@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/random.h"
 #include "game/modelfit.h"
 #include "game/actor.h"
 #include "game/battle.h"
@@ -9,12 +10,6 @@
 /* The actors' card data: stats from the card tables, level and HP upkeep, the sound ids of a
  * card and the battle-state card records (docs/game-engine.md, "Battle actors"). Compiled as
  * C++, so the func_XXXXXXXX names are declared extern "C" below. */
-
-/* A 14-byte record of g_player_char_data, one per player character (31; player_char_data_get returns one):
- * element at 0x06, timer period at 0x09 and three limits at 0x0A (game_39B9F0's PlayerCharData). */
-typedef struct PlayerCharData {
-    /* 0x0 */ char pad0[0xE];
-} PlayerCharData;
 
 /* The object node_cluts_mark_dirty finds under a node: an RGBA word at 0x3C (actor_node_pulse_color). */
 typedef struct UnkNodeColor {
@@ -59,7 +54,6 @@ extern const u8 D_004242F8[];
 extern BattleCard g_battle_cards[];
 
 void entry_chain_set_color(StageEntry *entry, u8 *color, s32 frames, s32 mode);
-s32 board_cell_side_value(Board *board, s32 index, s32 side);
 s32 func_0036AA70(Board *board, s32 side);
 
 s32 script_op_nop_459710_30(void);
@@ -68,23 +62,17 @@ PlayerCharData *player_char_data_get(s32 index);
 CardModelFit *card_model_fit_get(s32 index);
 s32 battle_exp_level_scale(s32 index, u16 value);
 void actor_recalc_stats(Actor *actor);
-void actor_recalc_stats_mode(Actor *actor, s32 mode);
 s32 actor_element_bonus(Actor *actor, s32 id, s32 side, s32 scale);
 void actor_add_tile_bonus(Actor *actor, s32 id, s32 setElement);
-void actor_add_tile_bonus_mode(Actor *actor, s32 id, s32 setElement, s32 mode);
 void actor_add_cell_bonus_at(Actor *actor, s32 setElement, u32 x, u32 z, s32 mode);
-s32 actor_level_reached(Actor *actor);
 void actor_effect_start(Actor *actor, u16 a, u16 b, u16 c, u8 d, s32 e);
-void actor_effect_tick(Actor *actor);
 s32 actor_card_variant_id_pct(Actor *actor, s32 id, s32 percent);
 u16 actor_card_variant_id(Actor *actor, s32 id);
 s32 actor_element_variant_id_pct(Actor *actor, u16 id, s32 percent);
 u16 actor_element_variant_id(Actor *actor, u16 id);
-void actor_set_level(Actor *actor, s32 level);
 void func_00396840(Actor *actor);
 s32 actor_can_act(Actor *actor);
 s32 actor_card_mask_allows(Actor *actor, Actor *other);
-s32 func_0039AEE0(Actor *actor, s32 mode);
 void actor_add_exp(Actor *actor, s32 amount);
 void battle_card_remove(s32 index);
 void battle_item_free(s32 index);
@@ -104,7 +92,6 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag);
 
 s32 func_0036C130(Board *board, s32 id);
 s32 intlist_get(IntList *list, s32 index);
-s32 rand_n(s32 range);
 void *xform_move_to(void *pose, void *target, s32 time, s32 flags);
 void xform_move_y_to(StageEntry *entry, s32 time, s32 mode, f32 y);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);

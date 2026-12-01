@@ -59,7 +59,6 @@ extern void *g_pool_set;
 extern char D_00459BC0[];
 extern char D_00459BD0[];
 
-s32 file_unpacked_size(u16 table, u16 index);
 s32 file_decompress(void *p, s32 src);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 void *ig_realloc(void *block, u32 size);
@@ -129,11 +128,7 @@ s32 anim2d_key_msg_voice(s32 code, u32 msg, s32 value); MovieBuffers *movie_buff
  s32 movie_ipu_feed(void *owner);
  igVec3f *board_mesh_add_wall(igVec3f *out, s32 x, s32 z, s32 top, s32 bottom, s32 side); igVec3f *board_mesh_add_top(igVec3f *out, s32 x, s32 z, s32 height); igVec3f *board_grid_build_mesh(BoardGrid *grid, s32 *triangles);
 char *text_read_field(char *p, char *out); char *text_next_line(char *p);
-void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
-void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
-void light_set_blend(s32 index, u32 bits);
 void light_set_list(s32 index, u32 value, s32 frames, s32 count);
-void light_set_pass(s32 index, s32 value);
 
 }
 
@@ -948,7 +943,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_music);
 
 extern "C" {
 s32 snd_queue_command(u32 command);
-void snd_voice_cancel_queued(void);
 }
 
 #ifdef NON_MATCHING

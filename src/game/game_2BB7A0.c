@@ -37,13 +37,7 @@ void xform_turn_to_angles(Anim2D *item, UnkLayerVec4 *angles, s32 time, s32 mode
 void cam_move_target(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 void cam_move_target_vec4(CamNode *cam, UnkLayerVec4 *pos, s32 time, s32 mode);
 f32 cam_set_distance(CamNode *cam, f32 value, s32 time, s32 mode);
-igMatrix44f *camera_node_get_projection(CamNode *cam);
-CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
-void camera_nodes_select(CamNodes *slots, s32 index);
-s32 cam_anim_is_done(void);
-s32 layer2d_find_slot_by_model_id(Layer2D *set, s32 key);
 s32 func_00340270(Image2DBank *bank, s32 key);
-void func_00373860(Anim2D *item, s32 on);
 void anim2d_set_layer(Anim2D *item, u8 value);
 void anim2d_set_sort_key(Anim2D *item, u8 value);
 void anim2d_set_flags(Anim2D *item, u32 bits, s32 mode);

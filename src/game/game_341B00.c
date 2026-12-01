@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/message.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/shop.h"
 #include "game/script.h"
@@ -30,8 +31,6 @@ extern u8 g_current_actor;
 extern u8 D_0050323C;
 extern u8 g_battle_player;
 
-Layer2DUnit *layer2d_unit_copy(Layer2DUnit *unit, Layer2DUnit *other);
-Layer2DUnit *layer2d_unit_delete(Layer2DUnit *unit, s32 flags);
 s32 board_cursor_mark_actor(void);
 void battle_find_card_combos(void);
 s32 actor_can_use_card_effect(Actor *actor);
@@ -63,7 +62,6 @@ u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
 /* The text window of an object of the manager. */
-MsgWindow *battle_mgr_get_panel(BattleMgr *mgr, BattleObj *obj);
 
 extern const u8 g_element_glyph[];
 extern const u8 D_00424260[];
@@ -124,7 +122,6 @@ s32 script_op_points_panel(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_round_number(MsgBuf *pkt);
 void func_003453C0(MsgBuf *pkt, s32, u8 flags, s32 id);
 void func_003455E0(MsgBuf *pkt, s32, u8 flags, s32 id, s32 pos);
-void packet_put_box(MsgBuf *pkt, s32 x, s32 y, s32 w, s32 h);
 
 }
 
@@ -1050,7 +1047,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_tile_side_bonuses);
 #endif
 
 extern "C" {
-s32 board_cell_side_value(Board *board, s32 index, s32 side);
 extern s16 D_00416C28[6];
 }
 

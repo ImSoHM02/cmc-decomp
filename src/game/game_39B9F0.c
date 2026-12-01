@@ -39,16 +39,6 @@ typedef struct UnkBits05221 {
     u8 bits : 4;
 } UnkBits05221;
 
-/* A flag byte with a three-bit step (view of D_00505222, as game_378090's). */
-typedef struct UnkMenuFlags {
-    u8 bit0 : 1;
-    u8 count : 3;
-    u8 bit4 : 1;
-    u8 bit5 : 1;
-    u8 bit6 : 1;
-    u8 bit7 : 1;
-} UnkMenuFlags;
-
 /* A byte whose top three bits pick a sound (D_00493372). */
 typedef struct UnkBits5Top {
     u8 low : 5;
@@ -107,7 +97,6 @@ extern UnkFlags21 D_00505221;
 s32 file_entry_size(u16 table, u16 index);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void __dl__FPv(void *p);
-void actor_reset(Actor *actor);
 void actor_set_card(Actor *actor, u16 id, s32 mode);
 s32 actor_element_variant_id(Actor *actor, u16 id);
 s32 script_op_set_attacker_card(void);
@@ -134,12 +123,7 @@ s32 script_op_nop_424320_24(void);
 s32 script_op_return(void);
 void func_0039FDD0(void);
 s32 byte_rect_contains(UnkByteRect *rect, s32 x, s32 y);
-void hit_area_load_actor(HitArea *area);
-void hit_area_store_actor(HitArea *area);
-HitAreaList *hit_area_list_clear(HitAreaList *list);
-HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
 void hit_grid_flood(HitGrid *area, s32 x, s32 y, s32 depth, BoardCell *cells);
-void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 func_003A55B0(void);
 s32 script_op_markers_to_actor(void);
 s32 script_op_board_entry_to_actor(void);
@@ -814,15 +798,6 @@ typedef struct UnkPlayerLevel {
     u8 level : 6;
 } UnkPlayerLevel;
 
-/* A 14-byte record of g_player_char_data (game_38C400's PlayerCharData): a time at 0x9 and three
- * limits from 0xA. */
-typedef struct PlayerCharData {
-    /* 0x0 */ char pad0[9];
-    /* 0x9 */ u8 time;
-    /* 0xA */ u8 limits[3];
-    /* 0xD */ char padD;
-} PlayerCharData;
-
 extern "C" {
 extern PlayerCharData g_player_char_data[];
 }
@@ -1084,8 +1059,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", board_actor_squares_create);
 extern "C" {
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
 void entry_chain_set_color(StageEntry *entry, ColorRGBA *color, s32 frames, s32 mode);
-void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode);
-void board_highlight_show(Board *board, s32 on);
 void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 }
@@ -1613,7 +1586,6 @@ void entry_show(StageEntry *entry, s32 on);
 s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
-s32 entry_set_depth_off(StageEntry *entry, s32 data);
 }
 #ifdef NON_MATCHING
 /* Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_marker into

@@ -8,6 +8,7 @@
  * frame by file_loads_update, the unpacker file_decompress), IOP module loading, the Alchemy
  * configuration path and the camera node's set-up, destructor and flags. */
 #include "common.h"
+#include "game/fileload.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/orient.h"
 #include <stdio.h>
@@ -107,7 +108,6 @@ typedef struct FileLoader {
 
 extern "C" {
 
-void camera_node_free_points(CamNode *strip);
 void *func_0014F460(s32 size, s32 align);
 
 extern const char *D_00470C98;
@@ -131,19 +131,14 @@ igVec4f *func_002B12D0(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 void anim_set_elapsed_at(u8 *value, s32 elapsed);
 s32 xform_rot_is_animating(XformRotView *obj);
 s32 file_entry_size(u16 table, u16 index);
-s32 file_unpacked_size(u16 table, u16 index);
 s32 file_load_slot_size(s32 slot);
 u16 func_002B1790(s32 slot);
 u16 func_002B17B0(s32 slot);
 void *file_load_take(s32 slot);
-s32 file_load_size(s32 slot);
 void alchemy_set_ini_path(void);
 void cam_move_target_vec4(CamNode *obj, igVec4f *target, s32 time, s32 mode);
 f32 cam_set_distance(CamNode *obj, s32 time, s32 mode, f32 target);
 f32 cam_add_distance(CamNode *obj, s32 time, s32 mode, f32 delta);
-void camera_node_enable(CamNode *obj, s32 on);
-u32 camera_node_set_flags(CamNode *obj, u32 bits, s32 mode);
-CamNode *camera_node_delete(CamNode *strip, s32 flags);
 /* Registers `callback(value, arg)` on the animation of the value at `value`. */
 void anim_set_callback(void *value, void (*callback)(void *, XformFloats *), XformFloats *arg);
 void anim_set_elapsed_in_range(u8 *start, u8 *end, s32 value);
@@ -607,14 +602,6 @@ s32 xform_rot_is_animating(XformRotView *obj) {
  * "iop reset error"), starts the CD, looks up each archive name of g_archive_names as \NAME;1 and
  * keeps its disc position, then clears the 64 load slots. */
 #ifdef NON_MATCHING
-typedef struct CdFile {
-    /* 0x00 */ u32 lsn;
-    /* 0x04 */ u32 size;
-    /* 0x08 */ char name[16];
-    /* 0x18 */ u8 date[8];
-    /* 0x20 */ u32 flag;
-} CdFile;
-
 extern "C" {
 extern u8 D_00486FD1;
 extern u8 D_00486FD2;

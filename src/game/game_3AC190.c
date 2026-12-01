@@ -4,6 +4,7 @@
  * (jtbl_00424640) and the experience award after an attack (jtbl_00424660). It also holds the ray
  * probe g_ray_probe and the board cursor and marker stepping (board_cursor_pick_actor, board_marker_step). */
 #include "common.h"
+#include "game/random.h"
 #include "game/script.h"
 #include "game/flags.h"
 #include "game/actor.h"
@@ -66,14 +67,9 @@ extern UnkPanelFlags g_hit_sides;
 
 
 /* The six angles script_op_target_turn walks through, in degrees. */
-typedef struct AngleTable {
-    f32 v[6];
-} AngleTable;
-
 extern const AngleTable g_target_turn_angles;
 
 void *__nw__FUi(u32 size);
-CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void *__ct__9ActorBaseFv(UnkTempActor *actor);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 IntList *__ct__7IntListFv(void *list);
@@ -86,15 +82,11 @@ u8 *msg_get(MsgTable *table, s32 group, s32 n, s32 *size);
 void entry_show(StageEntry *entry, s32 on);
 void camera_set_state(u8 mode, s32 arg);
 void hit_area_delete(HitArea *item, s32 arg);
-void hit_area_load_actor(HitArea *item);
-void hit_area_store_actor(HitArea *item);
-HitAreaList *hit_area_list_clear(HitAreaList *list);
 HitAreaList *hit_area_list_delete(HitAreaList *list, s32 arg);
 void hit_area_list_add(HitAreaList *list, u8 a, u8 b, s32 c, u8 d, u8 e, u8 f, u8 g, s32 h, s32 i);
 void hit_area_list_assign(HitAreaList *list, u8 a, u8 b, u8 *script);
 s32 hit_area_list_find_next(HitAreaList *list, u8 a, s32 *out);
 s32 hit_area_list_find_key(HitAreaList *list, u8 a, s32 *out);
-void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_attack_test_setup(void);
 s32 script_op_nop_4243C0_69(void); s32 script_op_nop_4243C0_70(void); s32 script_op_nop_4243C0_71(void); s32 script_op_4243C0_72(void);
 s32 script_op_4243C0_73(void); s32 script_op_move_stage_id_along_line(void); s32 script_op_move_stage_id_random_cell(void); s32 script_op_card_effect_classify(void);
@@ -160,10 +152,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_move_stage_id_along_l
 /* NonMatching: the cell height index (the game divides z by 10 before x, mult z by the width) and one loop scheduling swap; see docs/hard-functions.md */
 extern "C" {
 extern u8 g_current_actor;
-void board_effect_range_show(u8 index, s32 mode);
-s32 rand_n(s32 range);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
-u16 special_id_get(u16 id);
 void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 
@@ -659,7 +648,7 @@ s32 script_op_target_turn(void) {
     f32 x = src->x;
     rot.x = x;
     rot.y = y;
-    rot.z = (3.141592f * table.v[index]) / 180.0f;
+    rot.z = (3.141592f * table.values[index]) / 180.0f;
     rot.w = 1.0f;
     xform_turn_to_angles((CamNode *)actor, &rot, 0, 0);
     if (g_script_data.step == 5) {
@@ -967,7 +956,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_hit_area_show_entry);
 
 extern "C" {
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
-u16 special_id_get(u16 id);
 void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
 }
 /* Script opcode: moves every stage entry with the id special_id_get(op[0..1]) at once

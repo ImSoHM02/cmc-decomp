@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/camera.h"
 #include "game/fileload.h"
 #include "game/color.h"
 #include "game/script.h"
@@ -36,29 +37,14 @@ extern Flags8 g_settings;
 extern igVec4f D_00493650;
 extern FogSet *g_fog_set;
 
-s32 stage_find_entry(Stage *stage, StageEntry *entry);
-s32 board_cursor_hit_test(void);
 void actor_remove(s32 slot);
 StageEntry *actor_stage_entry(Actor *actor);
 void func_0032E630(s32, s32, s32);
 s32 track_check_end(Track *track);
 void entry_set_flags(StageEntry *entry, u32 value, s32 arg);
 void entry_show(StageEntry *entry, s32 on);
-void board_clear(Board *board, s32 flags);
-void board_set_grid(Board *board, s32 index);
-void board_show(Board *board, s32 on);
-void board_show_part(Board *board, s32 part);
-void board_hide_part(Board *board, s32 part);
-void board_set_color(Board *board, ColorRGBA *color, s32 frames, s32 mode);
-void board_set_alpha(Board *board, s32 alpha, s32 frames, s32 mode);
-void board_set_rgb(Board *board, ColorRGBA *color, s32 frames, s32 mode);
-void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 frames, s32 mode);
-void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode);
-void board_highlight_clear(Board *board);
-void board_highlight_show(Board *board, s32 on);
 void func_003654B0(s32);
 void func_003654C0(s32);
-s32 cam_anim_set_clip(s32 index, s32 clipIndex, s32 set, s32);
 void fogset_set_color(FogSet *view, igVec4f *range, s32 frames, s32 mode);
 void fogset_set_range(FogSet *view, s32 frames, s32 mode, f32 fogNear, f32 fogFar);
 
@@ -77,13 +63,10 @@ void board_attack_range_update(u8 index, s32 mode);
 igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
 void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 mode);
 s32 xform_is_animating(CamNode *node);
-void entry_chain_resume(StageEntry *entry);
-void entry_chain_pause(StageEntry *entry);
 void stage_light_set_color_rgb(void *obj, ColorRGBA *color, s32 time, s32 packed);
 void stage_light_set_direction(void *obj, f32 x, f32 y, f32 z);
 void scene_set_clear_color(LightSet *set, u32 color);
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
-void actor_show(u8 slot, s32 on);
 void actor_show_part(StageEntry *entry, u8 part);
 void actor_hide_part(StageEntry *entry, u8 part);
 void entry_chain_set_alpha(StageEntry *entry, u8 alpha, s32 frames, s32 mode);

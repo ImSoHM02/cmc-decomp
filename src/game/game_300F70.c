@@ -42,13 +42,9 @@ void xform_scale_to(void *item, igVec4f *scale, s32 time, s32 mode);
 void anim_set_callback(void *value, void (*callback)(void *, void *), void *arg);
 s32 snd_cmd_wait_song_ramp(void);
 s32 snd_cmd_wait_voice_set_ramp(void);
-void layer2d_text_attach(s32 id, u8 *text);
-void layer2d_text_remove(s32 id);
 Layer2DText *layer2d_text_alloc(void);
 Layer2DText *layer2d_text_find(s32 id);
 void layer2d_text_set_active(s32 id, s32 show);
-void battle_mgr_create(void);
-void battle_mgr_destroy(void);
 BattleMgr *battle_mgr_init(BattleMgr *mgr);
 BattleMgr *battle_mgr_delete(BattleMgr *mgr, s16 flags);
 void battle_obj_remove(BattleMgr *mgr, s32 n);
@@ -58,7 +54,6 @@ void battle_obj_set_layer(BattleObj *owner, s32 layer);
 void battle_obj_free_units(BattleObj *obj);
 IntList *__dt__7IntListFv(void *p, s32 flags);
 void battle_obj_show(BattleObj *obj, u8 a);
-void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void battle_obj_update(BattleObj *obj);
 void battle_mgr_update_turn(void);
 void battle_side_script_update(void *arg);
@@ -871,8 +866,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_free_units);
 #ifdef NON_MATCHING
 extern "C" {
 void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
-igMatrix44f *camera_node_get_projection(CamNode *cam);
-void battle_obj_apply_position(BattleObj *obj);
 void battle_obj_run_msg(BattleObj *obj);
 }
 

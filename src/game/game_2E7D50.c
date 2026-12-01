@@ -4,6 +4,10 @@
  * load and save battles (through game_3D3290's command queue). Several opcodes are dispatchers
  * that call one handler from a table by their sub-opcode g_script_data.args[0]. */
 #include "common.h"
+#include "game/random.h"
+#include "game/message.h"
+#include "game/keymgr.h"
+#include "game/layer2d.h"
 #include "game/fileload.h"
 #include "game/actor.h"
 #include "game/script.h"
@@ -22,12 +26,9 @@ extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
 #include "game/board.h"
 #include "game/scene.h"
 #include "alchemy/igMemoryPool.h"
-extern "C" s64 card_save_time(void);
 extern "C" void card_sum_write(void *dst, void *src, u32 size);
-extern "C" s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActor *list);
 extern "C" igRef<igActor> board_grid_make_model(void *size);
 
-extern "C" s32 card_is_idle(void);
 
 /* A saved script context at g_script_saved (script_op_context_save): the battle state block, the script's
  * call stack, its current position as a pointer and the stack depth. */
@@ -60,9 +61,6 @@ typedef struct UnkFlags122 {
 extern "C" UnkFlags122 *D_00486818;
 extern "C" s32 (*jtbl_00415F10[])(void);
 extern "C" s32 (*jtbl_00415F80[])(void);
-extern "C" void card_play_time_start(void);
-extern "C" void card_play_time_stop(void);
-extern "C" void card_buffer_alloc(void);
 
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
@@ -79,8 +77,6 @@ void flag_clear(s32 flag);
 void flag_toggle(s32 flag);
 void flag_inc_number(s32 first, u8 count);
 void flag_dec_number(s32 first, u8 count);
-void card_save_reset(void);
-void card_play_time_reset(void);
 s32 func_002E7D50(void);
 s32 script_op_415ED0_0(void);
 s32 script_op_nop_415ED0_1(void);
@@ -88,9 +84,6 @@ s32 script_op_nop_415ED0_2(void);
 s32 script_op_actor_create_menu(void);
 s32 script_op_nop_415F70_2(void);
 s32 script_op_card_save_reset(void);
-void card_buffer_free(void);
-s32 card_queue(s32 cmd, s32 arg);
-void card_reset(void);
 s32 script_op_play_time_reset(void);
 
 }
@@ -126,11 +119,8 @@ extern u16 g_script_file_id;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
-MsgWindow *battle_mgr_get_panel(BattleMgr *mgr, BattleObj *obj);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
-void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
-void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 bool scene_lights_anim_done(void);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 }
@@ -372,12 +362,9 @@ extern "C" s32 script_op_nop_415F10_4(void) {
 extern "C" {
 extern u16 g_pad_held;
 extern u16 D_00486652;
-void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 extern s32 D_0049B948;
 extern s32 D_0049B950;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
-void board_grid_resize(BoardGrid *size, s32 width, s32 height);
-void board_set_grid(Board *board, s32 size);
 }
 /* Debug editor: pad 0x10/0x40 step through the board's grids that exist (index in regs[0],
  * 0..7), shown in window 0; 0x4000 makes that grid current (board_set_grid), 0x2000 leaves. */
@@ -597,7 +584,6 @@ extern "C" {
 extern u16 D_00486652;
 extern u8 g_tile_side_value[][8];
 s32 board_cell_tile_at(void *board, u16 x, u16 y);
-void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 void script_op_cell_side_values(MsgBuf *a, MsgBuf *b, s32 unused);
 }
 
@@ -1238,7 +1224,6 @@ extern "C" s32 script_op_flag_compare_jump(void) {
     return 1;
 }
 
-extern "C" s32 rand_n(s32 range);
 
 /* Script opcode: counts the u16 entries after the operand up to the 0xFFFF end, picks one with
  * rand_n and jumps by its s16 offset. */
@@ -1258,21 +1243,10 @@ extern "C" s32 script_op_random_jump(void) {
     return 1;
 }
 
-extern "C" void board_destroy(void);
-extern "C" void anim2d_mgr_destroy(void);
-extern "C" void battle_mgr_destroy(void);
 extern "C" void image2d_bank_delete(void);
-extern "C" void layer2d_destroy(void);
 extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
-extern "C" void scene_release_traversals(Scene *scene);
-extern "C" s32 scene_objects_delete(void);
 extern "C" void func_002AA810(void *slot);
-extern "C" void scene_objects_create(void);
-extern "C" void layer2d_create(void);
 extern "C" void image2d_bank_create(void);
-extern "C" void battle_mgr_create(void);
-extern "C" void anim2d_mgr_create(void);
-extern "C" void board_recreate(void);
 extern "C" u8 g_pads;
 extern "C" s64 D_00493380;
 
@@ -1334,10 +1308,6 @@ extern "C" s32 script_op_scene_rebuild(void) {
         return 0x81;
     }
     return 0x80;
-}
-
-extern "C" {
-s32 rand_n(s32 range);
 }
 
 #ifdef NON_MATCHING

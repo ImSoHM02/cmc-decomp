@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/random.h"
+#include "game/keymgr.h"
 #include "game/fileload.h"
 #include "game/sound.h"
 #include "game/scene.h"
@@ -73,17 +75,10 @@ void *file_load_take(s32 handle);
 void window_menu_setup(u8 side, u8 a, u8 b, u8 c, u16 d, u16 e, u16 f, u16 g, s32 h);
 void battle_side_set_color(u8 side, u16 x, u16 y, ColorRGBA *color);
 void battle_side_set_sound(u8 side, s32 channel, u16 value);
-void battle_side_clear(u8 side);
-s32 rand_n(s32 range);
 s32 scene_lights_anim_done(void);
-s32 scene_objects_delete(void);
-void scene_objects_create(void);
 void script_op_nop_415F70_0(void);
-void light_set_color(s32 index, ColorRGBA *color, s32 time, s32 packed);
 void image2d_bank_create(void);
 void image2d_bank_delete(void);
-void anim2d_mgr_create(void);
-void anim2d_mgr_destroy(void);
 
 }
 

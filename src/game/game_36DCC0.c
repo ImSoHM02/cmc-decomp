@@ -29,7 +29,6 @@ void node_visit_tree(igObject *root, void *meta, s32 (*callback)(void *, void **
 
 igVec4f *xform_get_angles(CamNode *cam);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
-CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 
 void camera_set_state(s32 mode, u8 index);
 s32 camera_state_copy_node(CamNode *cam);

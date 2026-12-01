@@ -2,6 +2,8 @@
  * come actor masks by board area or side and a three-key sort; the full list is in the comment
  * after the includes. */
 #include "common.h"
+#include "game/sort.h"
+#include "game/fileload.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/actor.h"
@@ -12,9 +14,6 @@ extern "C" {
 void actor_mask_sides(u64 *mask, u8 sides, s32 set);
 }
 
-extern "C" {
-void sort_run(s32 desc0, s32 desc1, s32 desc2);
-}
 /* The particle module file's tail (from 0x3D6B00): actor bit masks by board area or side, a
  * small three-key sort used by the AI and board code, the movie player's sound stream (an IOP
  * buffer fed over SIF DMA and played by an SPU2 block transfer), the file stream the movie
@@ -76,14 +75,6 @@ typedef union Qword {
     GsRegWrite reg;
 } Qword;
 
-/* The disc file record sceCdSearchFile fills (sceCdlFILE). */
-typedef struct CdFile {
-    /* 0x00 */ u32 lsn;
-    /* 0x04 */ u32 size;
-    /* 0x08 */ char name[16];
-    /* 0x18 */ u8 date[8];
-} CdFile;
-
 /* The disc read mode (sceCdRMode). */
 typedef struct CdReadMode {
     /* 0x00 */ u8 trycount;
@@ -121,7 +112,6 @@ typedef struct StreamFile {
     /* 0x10 */ s32 isCd;
     /* 0x14 */ s32 size;
     /* 0x18 */ CdFile file;
-    /* 0x38 */ char pad38[4];
     /* 0x3C */ void *iopBuffer;
     /* 0x40 */ s32 fd;
 } StreamFile;
@@ -130,7 +120,6 @@ typedef struct StreamFile {
 extern "C" {
 extern void *g_pool_set;
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
-void actor_mask_cells(s64 *mask, u8 *cells, s32 on);
 }
 extern StreamFile g_stream_file;
 
@@ -156,11 +145,7 @@ s32 sceCdStInit(u32 bufmax, u32 bankmax, u32 buffer);
 s32 sceCdSearchFile(CdFile *file, const char *name);
 s32 sceCdStStart(u32 lsn, CdReadMode *mode);
 
-void sort_alloc(u16 count);
 void sort_add(u16 id, s32 key0, s32 key1, s32 key2);
-void sort_read_u8(u8 *out);
-void sort_read_u16(u16 *out);
-void sort_free(void);
 s32 snd_stream_init(SoundStream *stream, u8 *ring, s32 ringSize, s32 iopBuf, s32 iopSize,
                   void *startData, s32 startAddr, s32 startSize);
 void snd_stream_play(SoundStream *stream);

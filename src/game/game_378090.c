@@ -1,4 +1,6 @@
 #include "common.h"
+#include "game/pad.h"
+#include "game/random.h"
 #include "game/scene.h"
 #include "game/sound.h"
 #include <string.h>
@@ -32,16 +34,6 @@ s32 script_op_side_script_voice_wait(void);
  * jtbl_00417480 (script_op_menu: choice and settings menus) and jtbl_004174A0 (func_0037C950:
  * the stage page and entry select, two chance rolls and a shuffled menu). */
 
-/* A flag byte with a three-bit field (view of D_00505222). */
-typedef struct UnkMenuFlags {
-    u8 bit0 : 1;
-    u8 count : 3;
-    u8 bit4 : 1;
-    u8 bit5 : 1;
-    u8 bit6 : 1;
-    u8 bit7 : 1;
-} UnkMenuFlags;
-
 /* Two records of 0x54 bytes (one object with the battle state; g_battle_state + 0x8E0, players[0].unk18 on). */
 typedef struct UnkScriptTimer {
     /* 0x00 */ s32 value;
@@ -63,7 +55,6 @@ typedef struct FogColor {
 } FogColor;
 
 extern "C" {
-s32 rand_n(s32 range);
 extern s32 D_00493378;
 }
 
@@ -102,7 +93,6 @@ s32 script_op_ring_text(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 track_check_end(void *track);
 void func_00161B00(igAttrList *list, igObject *item); /* adds item to the list */
 
-void actor_play_next_clip_object(Actor *actor);
 void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 byte08, u8 byte09, u8 clear);
 s32 script_op_side_sync_menu(void);
 s32 script_op_turn_timer_reset(void);
@@ -111,7 +101,6 @@ s32 script_op_attack_set_result_flags(void);
 s32 script_op_battle_screen(void);
 s32 script_op_roll_chances(void);
 s32 script_op_turn_order_init(void);
-void battle_side_clear(u8 side);
 void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *color);
 void battle_side_set_sound(u8 side, s32 i, s16 v);
 void battle_side_play_sound(u8 side, s32 i);
@@ -997,18 +986,12 @@ s32 script_op_side1_choice(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_side1_choice);
 #endif
 
-/* The pad state g_pad points to (view of game_2DF9B0's): pressed buttons at 0x102. */
-typedef struct UnkPadView {
-    /* 0x000 */ char pad000[0x102];
-    /* 0x102 */ u16 pressed;
-} UnkPadView;
-
 extern "C" {
 s32 snd_queue_command(u32 command);
 s32 script_op_settings_marks(MsgBuf *a, MsgBuf *b, s32 arg);
 s32 script_op_settings_menu(void);
 }
-extern "C" UnkPadView *g_pad;
+extern "C" Pad *g_pad;
 extern "C" u8 g_pads;
 extern "C" void pad_select(u8 *obj, u8 value);
 
@@ -1115,10 +1098,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_song_select_menu);
  * script_op_jump_if_no_item_within_value_limit jumps when it returns 0 outside two-player mode. The table row's halfword
  * is D_00424166[vars.unk149], the limit script_op_stage_values_load copies into players[0]. */
 extern "C" {
-void actor_set_level(Actor *actor, s32 level);
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 extern u8 g_battle_player;
-s32 battle_items_any_within_value_limit(void);
 }
 /* A 6-byte row of the table at D_00424160, one per vars.unk149; battle_items_any_within_value_limit reads the u16 at
  * +6 of the row (the first field of the next). The rows really start at D_00424166: the value

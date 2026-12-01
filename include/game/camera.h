@@ -31,6 +31,10 @@ extern "C" {
 #endif
 
 extern CamAnim g_cam_anims[6];
+s32 cam_anim_set_clip(s32 index, s32 clipIndex, s32 set, s32);
+s32 cam_anim_is_done(void);
+void cam_anim_set_end(f32 value);
+void cam_anim_set_flags(u32 value, s32 mode);
 
 #ifdef __cplusplus
 }

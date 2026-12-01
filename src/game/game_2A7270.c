@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/layer2d.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/scene.h"
 #include "game/actor.h"
@@ -823,11 +824,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_update);
 extern "C" {
 void __ct__5SceneFv(Scene *scene);
 void *__ct__6FogSetFv(void *fog);
-void scene_lights_reset(void);
-void layer2d_create(void);
 void image2d_bank_create(void);
 void battle_mgr_create(void);
-s32 game_objects_create(void);
 void anim2d_mgr_create(void);
 void effect_list_clear(void *list);
 extern s32 D_004933A0;
@@ -888,7 +886,6 @@ extern "C" {
 void __dt__6FogSetFv(void *fog, s32 flags);
 void __dt__5SceneFv(void *scene, s32 flags);
 s32 layer2d_model_release_pending(void *layer);
-s32 game_objects_delete(void);
 }
 
 /* Deletes the scene, the stage objects (game_objects_delete), the fog set and g_effect_list;
@@ -1042,7 +1039,6 @@ void image2d_bank_update(void *p);
 void battle_mgr_update(void *p);
 void layer2d_texts_update(void);
 void layer2d_update(void *p);
-void scene_lights_update(void);
 }
 
 /* The per-frame updates of the systems that exist, then clears the low byte of fadeFlags when it
@@ -1150,10 +1146,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", attr_set_cull_to_display_list);
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", game_draw_frame);
 
 extern "C" {
-void scene_apply_frame_state(Scene *scene);
-void scene_load_matrices(Scene *scene);
-u16 scene_draw_light_lists(Scene *scene, s32 light);
-void scene_set_blend_mode(Scene *scene, u32 bits);
 void layer2d_step_model_phases(void *mgr);
 }
 /* Redraws the scene's commands for one light (every light for -1) when that light is on,

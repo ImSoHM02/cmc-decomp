@@ -5,6 +5,10 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include "game/cardman.h"
+#include "game/sound.h"
+#include "game/board.h"
+#include "game/actor.h"
 #include "game/color.h"
 #include <math.h>
 #include "game/scene.h"
@@ -72,20 +76,12 @@ extern s32 D_0048F844;
 void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void xform_reset(CamNode *node);
 CamNode *camera_node_init(CamNode *node);
-CamNode *camera_node_delete(CamNode *node, s32 flags);
-void camera_node_copy_slot(CamNode *node, s32 index);
-void cam_stop_anims(CamNode *node);
 CamNode *camera_nodes_create(CamNode **slots, s32 index);
 void anim_stop_in_range(void *obj, void *end);
 void func_002B7480(igObject *object);
-void camera_node_set_near(CamNode *node, f32 value);
-void camera_node_set_far(CamNode *node, f32 value);
 void camera_node_set_offset_x(CamNode *node, s32 frames, s32 mode, f32 target);
-CamNodes *camera_nodes_init(CamNodes *slots);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
-s32 camera_nodes_find(CamNodes *slots, CamNode *node);
 void camera_node_set_border_color(CamNode *node, const void *target, s32 frames, s32 mode);
-void camera_node_set_border_width(CamNode *node, s32 target, s32 frames, s32 mode);
 void anim_node_set_callback(UnkPair *pair, s32 callback, s32 arg);
 s32 next_power_of_two(s32 n);
 
@@ -193,7 +189,6 @@ extern "C" void camera_reset_screen_offset(void) {
 }
 
 extern "C" {
-CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
 }
 
@@ -254,7 +249,6 @@ CamPose *cam_pose_copy(CamPose *dst, CamPose *src) {
  * strip's two vertex arrays; count 0 frees them (camera_node_free_points). Sets flags 0x24. */
 #ifdef NON_MATCHING
 extern "C" {
-void camera_node_free_points(CamNode *strip);
 igRef<igVertexArray> scene_new_vertex_array(Scene *scene, u32 flags, s32 count);
 }
 extern "C" void camera_node_set_points(CamNode *node, igVec2f *src, s32 count, s32 time, s32 flags) {
@@ -557,8 +551,6 @@ extern "C" void camera_node_set_color(CamNode *obj, u8 *color, s32 time, s32 fla
 }
 
 extern "C" {
-void scene_load_matrices(Scene *renderer);
-void scene_set_blend_mode(Scene *renderer, u32 bits);
 void scene_draw_fullscreen_quad(Scene *renderer, u8 *colors, f32 z);
 void camera_node_draw_border(CamNode *cam);
 }
@@ -1353,13 +1345,8 @@ extern "C" void app_register_classes(void) {
     registerClass__17igCommonTraversalFv();
 }
 
-extern "C" void card_init(void);
 extern "C" void anim_init(void);
 extern "C" s32 game_systems_create(void);
-extern "C" s32 snd_init(void);
-extern "C" void board_marker_reset(void);
-extern "C" void actors_init(void);
-extern "C" void board_recreate(void);
 extern "C" void file_queue_create(void);
 extern "C" void *operator_new(u32 size);
 extern "C" void *ray_probe_create(void *self);

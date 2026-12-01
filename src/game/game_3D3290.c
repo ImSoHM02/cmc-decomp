@@ -30,9 +30,6 @@ void *func_0014F4C0(u32 count, s32 size, s32 alignment);
 void iop_load_module(const char *path, const char *args);
 u8 *file_load_take(s32 index);
 
-void card_init(void);
-void card_buffer_alloc(void);
-void card_buffer_free(void);
 s32 card_poll_sync(void);
 s32 card_cmd_select_port(void);
 s32 card_cmd_clear_port(void);
@@ -47,15 +44,7 @@ s32 card_cmd_write_file(void);
 s32 card_cmd_read_named(void);
 s32 card_cmd_write_named(void);
 s32 card_cmd_delete_file(void);
-void card_save_reset(void);
-s64 card_save_time(void);
 void card_sum_write(SaveChecksum *sum, u16 *data, s32 size);
-void card_play_time_reset(void);
-void card_play_time_start(void);
-void card_play_time_stop(void);
-s32 card_queue(s32 cmd, s32 arg);
-s32 card_is_idle(void);
-void card_reset(void);
 s32 card_sum_check(SaveChecksum *sum, u16 *data, s32 size);
 void card_queue_clear(void);
 

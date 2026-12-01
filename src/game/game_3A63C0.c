@@ -3,6 +3,7 @@
  * entries by script slot, walk the actor list g_menu_list with its cursor g_actor_set.menu.index,
  * branch on card records (D_0041AB90) and actor effects, and set up the attacker and target. */
 #include "common.h"
+#include "game/random.h"
 #include "game/shop.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -44,13 +45,10 @@ s32 board_cell_is_solid(BoardCell *cell);
 extern "C" {
 
 extern char D_004934C0[];
-void func_00364D50(u8 index);
 void actor_card_effect_target_mask(Actor *actor, char *mask);
 
 void board_set_flags(Board *board, s32 mask, s32 mode);
-void board_highlight_clear(Board *board);
 extern void *g_scene;
-void actor_effect_tick(Actor *record);
 s32 script_op_nop_4243C0_13(void);
 s32 script_op_nop_4243C0_14(void);
 s32 script_op_board_flag15_set(void);
@@ -66,11 +64,8 @@ extern "C" {
 extern u8 g_snd_queue_count;
 extern u16 D_0049C030;
 void cell_snap(UnkActorVec4 *out, UnkActorVec4 *pos);
-void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 s32 snd_queue_command(s32 command);
 s32 snd_channel_play_scaled(s32 sound, f32 volume, s32 pan, s32 delay);
-s32 func_0039AEE0(Actor *actor, s32 mode);
-s32 board_cursor_hit_test(void);
 extern u16 D_004934E2;
 }
 
@@ -417,7 +412,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_jump_if_list_at_curso
  *   the text and steps over the operand. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actor_hp_drop);
 
-extern "C" s32 entry_set_depth_off(StageEntry *entry, s32 data);
 
 /* Script opcode: entry_set_depth_off(entry, 0) on the stage entry of the one-byte slot operand, which
  * through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets. */
@@ -472,7 +466,6 @@ s32 script_op_switch_card_kind(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_card_effect_result);
 
 extern "C" {
-s32 rand_n(s32 range);
 void actor_card_effect_list_targets(Actor *actor, u8 *list, u16 *count);
 }
 
@@ -961,7 +954,6 @@ extern "C" s32 script_op_set_attacker_card_value(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_set_attacker_card_value);
 #endif
 
-extern "C" s32 board_cell_solid_at(Board *board, s32 x, s32 y);
 
 /* Script branch: skips the 2-byte offset when board_cell_solid_at holds for the cell (g_board_marker.cell.x,
  * g_board_marker.cell.z), else jumps by it. */
@@ -978,7 +970,6 @@ extern "C" s32 script_op_jump_unless_cursor_solid(void) {
 }
 
 extern "C" {
-HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
 void *func_003A5010(void *p, s32 flags);
 }
 
@@ -1173,10 +1164,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_actors_attach_to_entr
 #endif
 
 #ifdef NON_MATCHING
-extern "C" {
-BoardGrid *board_grid_init(void *mem, u8 *data);
-void board_grid_resize(BoardGrid *grid, s32 w, s32 h);
-}
 /* Script opcode: builds the board's second grid (board_grid_init, board_grid_resize) as large as
  * the first, and copies into it every cell of tile 0x604, as tile 0xA14. NonMatching: the copy
  * reuses the compared id where the game reads it again; see docs/hard-functions.md */
@@ -1224,7 +1211,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3A63C0", script_op_board_grid1_build);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 pose_follow(Pose *pose, StageEntry *src);
 
 /* Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops
  * flag 0x400, moves the actor to the position of its entry's next entry and makes that chain

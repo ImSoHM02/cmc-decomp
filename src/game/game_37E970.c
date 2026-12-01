@@ -2,6 +2,7 @@
  * menus, the stage flags, the saved copies of the battle state for the deck screen) and entries 0-31 of
  * the sub-table jtbl_004594B0 (player records, points and costs, script files, actor removal and respawn). */
 #include "common.h"
+#include "game/sort.h"
 #include "game/fileload.h"
 #include "game/scene.h"
 #include "game/modelfit.h"
@@ -49,7 +50,6 @@ extern igMatrix44f D_004FE880;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
 s32 actor_build_remap(StageEntry *entry, UnkTime37 *time, s32 count);
-void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix);
 }
 extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;
@@ -61,7 +61,6 @@ extern s32 (*jtbl_004594B0[])(void);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *xform_move_to(void *pose, f32 *pos, s32 time, s32 mode);
 s32 bitset_test(u8 *bits, u16 bit);
-void board_move_range_show(u8 slot);
 s32 cam_anim_play(u8 index, s16 speed, u8 flags);
 void actors_clear_marks(void);
 
@@ -348,7 +347,6 @@ extern s8 D_004934EC;
 void *__ct__9ActorBaseFv(u8 *object);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
-void actor_set_level(Actor *actor, s32 level);
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 }
 /* Script opcode: loads player 0's values 0x0C, 0x02 and 0x0E from the D_00424166 tables at
@@ -461,11 +459,7 @@ s32 script_op_state_copies_free(void) {
  * the present part records of the side's copy without bit 12, sorts them (sort_run) on a stack
  * actor's values and resets the menu position and count. Jumps by op[0..1] when there are none. */
 extern "C" {
-void sort_alloc(u16 count);
 void sort_add(u16 key, u16 a, u16 b, u8 c);
-void sort_run(s32 a, s32 b, s32 c);
-void sort_read_u16(u16 *out);
-void sort_free(void);
 extern u8 g_battle_player;
 }
 
@@ -1668,9 +1662,6 @@ s32 script_op_card_value_to_reg(void) {
  * it gives more than 0 (squared distance), at the cell's centre and 1.25 times its height byte 0x0C; the bit
  * moves with it. Returns 1. */
 #ifdef NON_MATCHING
-extern "C" {
-s32 board_cell_solid_at(Board *board, s32 x, s32 y);
-}
 extern "C" s32 script_op_actors_move_to_solid_cells(void) {
     s32 bestX = 0;
     s32 bestZ = 0;

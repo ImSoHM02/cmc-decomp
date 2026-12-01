@@ -3,6 +3,10 @@
  * and entries 0-25 of jtbl_004157B0 (actor clones and effects, the card and item lists), plus the
  * battle actor's constructor pieces and its deleting destructor. */
 #include "common.h"
+#include "game/random.h"
+#include "game/sort.h"
+#include "game/scriptthreads.h"
+#include "game/camera.h"
 #include <string.h>
 #include "game/shop.h"
 #include "game/script.h"
@@ -45,12 +49,9 @@ extern s32 (*jtbl_004157B0[])(void);
 /* A list of slots (cards, items or actors) that the list opcodes fill, sort and walk; its cursor
  * and count are in D_004934D0 (game/shop.h) and its sort key in D_004934ED. */
 
-f32 func_0032B480(Actor *actor, s32 index);
 s32 actor_effect_add(Actor *actor, u8 kind, u8 index, s8 matrixIndex);
 s32 actor_effect_remove(Actor *actor, u8 kind, u8 index);
-void actor_show(u8 slot, s32 on);
 s32 actor_clip_owner(StageEntry *entry);
-void board_move_range_show(u8 slot);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
@@ -60,15 +61,12 @@ void board_set_flags(Board *board, s32 mask, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
-s32 actor_find_free(s32 start);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 
 extern ShakeAngles g_actor_shake_angles;
 extern u8 D_005098F1;
 extern u8 D_005098F2;
-s32 func_0032D6E0(void);
-s32 actor_step_to_free_cell(u8 slot, f32 range);
 extern u16 D_00486652;
 void func_0032D640(u8 cell, f32 *pos, f32 angle);
 s32 board_cursor_mark_actor(void);
@@ -76,11 +74,7 @@ CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 IntList *__ct__7IntListFv(void *list);
 void actor_add_tile_bonus(Actor *actor, u8 id, s32 setElement);
 void actor_add_cell_bonus_at(Actor *actor, s32 setElement, u8 x, u8 z, s32 mode);
-void sort_alloc(u16 count);
 void sort_add(u8 slot, u16 a, u16 b, u8 c);
-void sort_run(s32 a, s32 b, s32 c);
-void sort_read_u8(u8 *list);
-void sort_free(void);
 extern u8 *g_spawn_file;
 extern s32 g_spawn_index;
 extern s32 g_spawn_entry;
@@ -99,13 +93,8 @@ void xform_scale_to(void *pose, void *scale, s32 time, s32 mode);
 extern ActorListCompare g_actor_list_compare;
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
-s32 actor_in_attack(Actor *actor);
-s32 actor_is_visible(Actor *actor);
-s32 script_vars_alloc(u8 slot, s32 size);
 void qsort(void *base, u32 count, u32 size, u32 compare);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
-u32 stage_find_clip(Stage *stage, s32 owner);
-s32 rand_n(s32 range);
 void entry_set_flags(StageEntry *entry, s32 mask, s32 on);
 void entry_show(StageEntry *entry, s32 on);
 void func_0033BB80(StageEntry *entry);
@@ -117,7 +106,6 @@ void xform_turn_to_angles(void *pose, f32 *angles, s32 time, s32 mode);
 void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
 s32 actor_card_variant_id(Actor *actor, s32 id);
 s32 actor_element_variant_id(Actor *actor, u16 id);
-s32 cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
 s32 cam_anim_clear_clips(s32 a);
 void camera_set_state(s32 a, s32 b);
 
@@ -2003,9 +1991,6 @@ s32 script_op_list_sort_key_step(void) {
 extern "C" {
 extern u16 g_card_model_clip;
 extern s32 g_card_model_entry;
-s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
-s32 pose_follow(Pose *pose, StageEntry *src);
-void actor_reapply_state(StageEntry *entry);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(void *list, s32 value);
 }

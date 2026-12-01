@@ -17,7 +17,6 @@
 extern "C" u16 D_00486652;
 extern "C" s32 stage_find_id(Stage *stage, s32 id, s32 start);
 extern "C" void entry_show(StageEntry *entry, s32 on);
-extern "C" u16 special_id_get(u16 id);
 extern "C" {
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 s32 script_op_stage_stop_all(void);
@@ -498,7 +497,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_set_speed);
 extern "C" {
 void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 void entry_chain_set_mode(StageEntry *entry, u32 mode);
-void entry_chain_resume(StageEntry *entry);
 }
 #ifdef NON_MATCHING
 /* Script opcode: on every stage entry with the id special_id_get(op[0..1]): resumes its track
@@ -550,8 +548,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_set_mode);
 /* entry_chain_set_speed's walk with Track::resume: the chained entries, then the entry itself. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", entry_chain_resume);
 
-extern "C" void entry_chain_resume(StageEntry *entry);
-extern "C" void entry_chain_pause(StageEntry *entry);
 /* Script opcode: resumes (op[2] != 0) or pauses the track of every stage entry with the id
  * special_id_get(op[0..1]), and the entries linked after it (entry_chain_resume, entry_chain_pause). */
 extern "C" s32 script_op_entry_track_run(void) {
@@ -687,8 +683,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_spawn);
 extern "C" {
 igVec4f *xform_get_angles(Pose *pose);
 void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
-s32 entry_place_in_frame(StageEntry *entry, s32 slot);
-s32 entry_place_between(StageEntry *entry, s32 pair);
 }
 extern "C" s32 script_op_entry_place_on_actor(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -749,7 +743,6 @@ extern "C" s32 script_op_entry_place_on_actor(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_place_on_actor);
 #endif
 
-extern "C" s32 entry_place_at_camera(StageEntry *entry, s32 packed);
 
 /* Four signed bytes packed low byte first, as entry_place_at_camera reads them. */
 static inline s32 func_002C6460_pack(s8 x, s8 y, s8 z, s8 w) {
@@ -778,8 +771,6 @@ extern "C" s32 script_op_entry_follow_camera(void) {
     return 1;
 }
 
-extern "C" s32 entry_face_camera(StageEntry *entry);
-extern "C" s32 entry_take_camera_heading(StageEntry *entry);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0..1]) gets the follow routine
  * op[2] picks (0: entry_face_camera, 1: entry_take_camera_heading) and no leader. */
@@ -994,8 +985,6 @@ extern "C" s32 script_op_entry_create(void) {
     return 0x80;
 }
 
-extern "C" u16 entry_find_free_id(void);
-extern "C" void special_id_set(u16 id, u16 slot);
 
 /* Script opcode: gives special id slot op[0..1] a free entry id (special_id_set with
  * entry_find_free_id()). Returns 1. */
@@ -1010,8 +999,6 @@ extern "C" s32 script_op_special_id_assign(void) {
 extern "C" s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 extern "C" s32 stage_node_clear_bound(void);
 extern "C" s32 entry_copy_node_matrix(StageEntry *entry, s32 pair);
-extern "C" s32 entry_copy_node_position(StageEntry *entry, s32 pair);
-extern "C" s32 entry_copy_node_position_heading(StageEntry *entry, s32 pair);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0]) follows the actor
  * op[1] (its entry number, op[2] in the high half) with the follower op[3] picks, then
@@ -1059,7 +1046,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_follow_actor);
 #endif
 
 #ifdef NON_MATCHING
-extern "C" s32 actor_node_matrix(StageEntry *entry, igMatrix44f *out, s32 node);
 
 /* Script opcode: every stage entry with the id special_id_get(op[0]) moves (xform_move_to, at
  * once) to node op[2] of actor op[1]'s entry, offset by the 16-bit op[3..4], op[5..6],
@@ -1092,11 +1078,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_move_to_node);
 #endif
 
 extern "C" {
-s32 stage_clips_loading(Stage *stage);
 s32 file_load_start(s32 dest, u16 table, u16 index);
 void *file_load_take(s32 handle);
-s32 file_load_size(s32 handle);
-s32 stage_entry_create_part(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 unused, s32 *index);
 void actor_make_lists(StageEntry *entry);
 }
 #ifdef NON_MATCHING
@@ -1327,7 +1310,6 @@ extern "C" s32 script_op_marker_to_center(void) {
  *   xform_move_to); step 12 copies the marker's position. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_board_cursor);
 
-extern "C" s32 board_cursor_hit_test(void);
 
 /* Script opcode: a seven-way jump. The operand after the opcode holds one 16-bit offset per
  * value of board_cursor_hit_test; pos takes the chosen one plus 2 * (value + 1). */

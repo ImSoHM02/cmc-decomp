@@ -52,17 +52,13 @@ extern s32 g_file_queue;
 
 void qsort(void *base, u32 count, u32 size, s32 (*compare)(const void *, const void *));
 CellPos cell_pos_from_world(f32 x, f32 z);
-void board_cell_pos(igVec3f *out, Board *board, s32 x, s32 y);
 igVec4f *xform_get_angles(Transform *pose);
 s32 anim2d_res_create_2d(Anim2DRes *rec, s32 a, s32 b);
-s32 anim2d_inst_compare_id(const void *a, const void *b);
-void anim2d_link_insts(Anim2D *item);
 void anim2d_step_keys(Anim2D *item);
 void anim2d_step_groups(Anim2D *item);
 void anim2d_update_battle_obj(Anim2D *item);
 void entry_chain_set_color(void *entry);
 void entry_chain_set_alpha(void *entry, s32 alpha, s32 frames, s32 mode);
-void func_00373860(Anim2D *item, s32 on);
 s32 anim2d_file_queue_alloc(void);
 void actor_set_flags(Actor *actor, u32 mask, s32 mode);
 void board_cell_from_pos(CellPos *out, igVec3f *pos);
@@ -602,7 +598,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_373860", anim2d_rewind);
 extern "C" {
 u32 anim2d_inst_array_free(void ***insts, u32 *count);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
-void camera_node_enable(CamNode *node, s32 on);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 }
 
@@ -763,7 +758,6 @@ extern "C" Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s16 flags) {
 
 extern "C" s32 anim2d_texture_bytes(struct Anim2D *item, s32 mode);
 extern "C" void scene_list_push(void *renderer, s32 layer, void *node);
-extern "C" s32 clip_tick(Clip *clip, s32);
 extern "C" void *g_scene;
 
 /* The texture bytes of all 32 animations (anim2d_texture_bytes); anim2d_res_on_loaded keeps it under

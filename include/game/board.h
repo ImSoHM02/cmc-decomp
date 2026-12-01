@@ -224,6 +224,30 @@ s32 board_cell_index_at(Board *board, Vec4 pos);
 s8 board_cell_height_at(Board *board, Vec4 pos);
 /* The board cell under pos (game_3239B0). */
 BoardCell *board_cell_under(Board *board, Vec4 pos);
+void board_cell_pos(igVec3f *out, Board *board, s32 x, s32 y);
+void board_clear(Board *board, s32 flags);
+void board_destroy(void);
+void board_effect_range_show(u8 index, s32 mode);
+void board_entry_set_color(Board *board, s32 i, ColorRGBA *color, s32 frames, s32 mode);
+BoardGrid *board_grid_init(void *mem, u8 *data);
+void board_hide_part(Board *board, s32 part);
+void board_set_alpha(Board *board, s32 alpha, s32 frames, s32 mode);
+void board_set_color(Board *board, ColorRGBA *color, s32 frames, s32 mode);
+void board_set_rgb(Board *board, ColorRGBA *color, s32 frames, s32 mode);
+void board_show(Board *board, s32 on);
+void board_show_part(Board *board, s32 part);
+void func_00364D50(u8 index);
+void board_entry_set_alpha(Board *board, s32 i, s32 alpha, s32 frames, s32 mode);
+void board_grid_resize(BoardGrid *size, s32 width, s32 height);
+void board_highlight_clear(Board *board);
+void board_highlight_show(Board *board, s32 on);
+void board_move_range_show(u8 slot);
+void board_recreate(void);
+void board_set_grid(Board *board, s32 index);
+s32 board_cell_side_value(Board *board, s32 index, s32 side);
+s32 board_cell_solid_at(Board *board, s32 x, s32 y);
+void board_marker_reset(void);
+s32 board_cursor_hit_test(void);
 /* The per-frame board update (game_35A5E0), called by game_frame with g_board. */
 void board_update(Board *board);
 /* Called each frame by game_frame while the board's flag 1 is set (game_3239B0). */

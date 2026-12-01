@@ -124,6 +124,29 @@ extern "C" {
 extern Scene *g_scene;
 u32 scene_is_built(struct StageEntry *entry);
 void scene_light_fade(u8 bit, u16 time);
+s32 game_objects_create(void);
+s32 game_objects_delete(void);
+void light_set_color(s32 index, ColorRGBA *color, s32 time, s32 packed);
+void light_set_blend(s32 index, u32 bits);
+void light_set_pass(s32 index, s32 value);
+void light_set_rect(s32 index, s32 *rect, s32 frames, s32 packed);
+void light_set_colors(s32 index, ColorRGBA *colors, s32 frames, s32 packed);
+void scene_apply_frame_state(Scene *scene);
+u16 scene_draw_light_lists(Scene *scene, s32 light);
+void scene_lights_reset(void);
+void scene_lights_update(void);
+void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
+void scene_release_traversals(Scene *scene);
+void scene_set_blend_mode(Scene *scene, u32 bits);
+void scene_load_matrices(Scene *scene);
+void scene_build(StageEntry *scene);
+s32 scene_poll_build(StageEntry *entry);
+s32 scene_queue_build(StageEntry *entry);
+void scene_unlink(StageEntry *entry);
+void *scene_node_count(void *node, s32 *count);
+igObject *scene_shader_collect(igObject *object, struct ShaderBuffers *buffers);
+void scene_objects_create(void);
+s32 scene_objects_delete(void);
 /* Called each frame by game_frame while there is a scene (game_2A7270). */
 void game_systems_update(void);
 }

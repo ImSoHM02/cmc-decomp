@@ -108,6 +108,13 @@ extern SndSong g_snd_voice_songs[2];
 extern SndSong *g_snd_voice_song;
 s32 snd_voice_is_playing(void);
 s32 snd_voice_stop(void);
+void snd_game_set_master_volume(s32 value);
+void snd_channel_stop_all(void);
+void snd_effect_off(void);
+s32 snd_init(void);
+s32 snd_queue_free(void);
+s32 snd_sound_stop_all(void);
+void snd_voice_cancel_queued(void);
 /* Called each frame by game_frame (game_2FC0B0). */
 s32 snd_update(void);
 }

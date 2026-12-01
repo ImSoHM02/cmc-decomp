@@ -42,7 +42,6 @@
 #include "alchemy/igAnimationSystem.h"
 
 extern "C" {
-u32 func_002AC750(Stage *stage, s32 value);
 }
 
 extern void *g_pool_set;
@@ -116,7 +115,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_split_model_groups);
 
 extern "C" {
 int scene_attrset_remove_node(Scene *scene, s32 index, igNode *node);
-s32 actor_request_cancel(StageEntry *actor);
 }
 
 /* Takes back a pending flag-4 request: the object at heldObject off the list at root, else the
@@ -148,8 +146,6 @@ s32 actor_request_cancel(StageEntry *actor) {
 
 extern "C" {
 void scene_attrset_add_node(Scene *scene, s32 index, igNode *node);
-s32 actor_request_cancel(StageEntry *actor);
-void actor_request_anim(StageEntry *actor, s32 index);
 }
 
 /* Puts in a flag-4 request for animation `index` (any running one when negative) if it runs:
@@ -572,7 +568,6 @@ extern "C" s32 actor_node_matrix(StageEntry *actor, igMatrix44f *out, s32 index)
 extern "C" {
 extern CamNodes *g_camera_nodes;
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
-igMatrix44f *camera_node_get_projection(CamNode *cam);
 void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
 }
 
@@ -625,7 +620,6 @@ extern "C" {
 Image2D *image2d_init(void *obj);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
-void entry_chain_pause(StageEntry *entry);
 }
 
 /* Copies the current reference of entry `index`'s track into the actor's reference 0, sets the
@@ -1017,7 +1011,6 @@ void *func_001689F0(void *core, const char *name);
 void effect_list_remove_id(void *p, s32 slot);
 void clip_read_infos(s32 *out, void *data);
 void scene_teardown(StageEntry *entry);
-void scene_build(StageEntry *entry);
 void func_0033C050(void);
 void stage_loader_job_run(igResult *status, StageJob *job);
 }
@@ -1089,8 +1082,6 @@ extern "C" {
 extern void *_Meta__14igSimpleShader;
 void *func_0014F490(u32 count, s32 size);
 s32 node_visit_tree(void *list, void *meta, void *callback, void *arg);
-void *scene_node_count(void *node, s32 *count);
-igObject *scene_shader_collect(igObject *object, ShaderBuffers *buffers);
 }
 
 /* NonMatching: two argument moves swap at the first call; see docs/hard-functions.md */

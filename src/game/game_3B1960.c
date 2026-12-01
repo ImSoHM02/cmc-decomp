@@ -657,7 +657,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_add_marked_actor_part
 
 extern "C" {
 extern u16 D_005051AC;
-s32 actor_cell_rule_result(Actor *actor);
 s32 script_op_actor_cell_rule_apply(void);
 }
 

@@ -260,7 +260,6 @@ extern "C" void image2d_rect_setup(Image2DRect *slot, igImage *image, RectF *rec
 
 extern "C" {
 void vtx_write_textured_points_2d(void *vertices, u16 start, f32 *uv, f32 *pos, void *colors, s32 count, s32 step, f32 z);
-void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
 DrawCommand *image2d_rect_draw(Image2DRect *quad, s32 list, s32 index, s32 clut, u32 flags);
 }
 

@@ -55,6 +55,11 @@ extern "C" {
 
 extern HitAreaList *g_hit_areas;
 extern HitGrid *g_hit_grid;
+HitGrid *hit_area_init(HitGrid *area, s16 left, s16 top, s16 right, s16 bottom, u16 count);
+HitAreaList *hit_area_list_clear(HitAreaList *list);
+void hit_area_load_actor(HitArea *area);
+void hit_area_store_actor(HitArea *area);
+void hit_grid_test_point(HitGrid *area, s32 x, s32 y);
 
 #ifdef __cplusplus
 }

@@ -24,7 +24,6 @@ extern "C" {
 extern u16 D_00493860;
 extern s32 D_00493868;
 extern u8 g_current_actor;
-s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags);
 void __dt__7IntNodeFv(void *node, s32 flags);
 s32 intlist_append(IntList *list, s32 value);
 }
@@ -38,12 +37,6 @@ extern u16 g_script_file_id;
 extern s32 g_script_file_handle;
 s32 file_load_start(s32 dest, s32 table, u16 index);
 }
-
-/* Six angles in degrees, one per step of script_op_marked_actors_rotate_z, copied to the stack whole
- * (D_004158C0; game_3AC190 has the same shape for g_target_turn_angles). */
-typedef struct AngleTable {
-    f32 values[6];
-} AngleTable;
 
 /* The one-object view of three members of the attack's name block. */
 typedef struct UnkAttackNames {
@@ -88,7 +81,6 @@ void effect_list_set_value(void *a, u16 b, f32 c);
 void anim_stop_in_range(Actor *actor, f32 *y);
 s32 anim_update_in_range(Actor *actor, f32 *y, s32 c, f32 d);
 void anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, s32 mode, f32 time);
-void actor_fade_alpha(Actor *actor, s32 b, s32 c, s32 d, s32 e);
 void *xform_move_to(void *a, void *b, s32 c, s32 d);
 void xform_scale_to(void *a, void *b, s32 c, s32 d);
 u8 actor_spawn(s32 a, s32 b, s32 c);
@@ -101,15 +93,11 @@ void actor_refresh_dim(Actor *actor);
 void actor_set_card(Actor *actor, s32 id, s32 c);
 s32 actor_element_variant_id(Actor *actor, s32 id);
 void script_vars_free(void);
-s32 script_thread_find_owner(ScriptThreads *threads, s32 owner);
-s32 script_thread_find_same(ScriptThreads *threads, s32 i);
 s32 actor_card_variant_id(Actor *actor, s32 id);
 void actor_clip_slot_set(Actor *actor, s32 slot, void *clip);
-s32 script_vars_alloc(u8 slot, s32 size);
 void script_thread_set_value(ScriptThreads *threads, s32 i, s32 value);
 s32 script_thread_value_reached(ScriptThreads *threads, s32 i, s32 value);
 void script_thread_set_owner(ScriptThreads *threads, s32 i, u8 owner);
-s32 script_thread_find_free(ScriptThreads *threads, s32 i, s32 end);
 s32 script_op_actor_ring_place(void); s32 script_op_actor_ring_turn(void); s32 script_op_cursor_save(void); s32 script_op_cursor_restore(void);
 s32 script_op_player_read_leader(void); s32 script_op_actor_add_linked_entry(void); s32 script_op_4157B0_32(void); s32 script_op_actor_read_card_group(void);
 typedef struct UnkTime2D9 {
@@ -121,7 +109,6 @@ extern const UnkTime2D9 D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
 s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 count);
-void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix);
 }
 extern "C" {
 void board_cell_nearest_free(u8 *x, u8 *z);
@@ -151,11 +138,8 @@ typedef struct UnkSlotSet2D9 {
 extern "C" {
 extern UnkSlotSet2D9 *g_pool_set;
 void mem_set_resource_pool(void *slot);
-s32 stage_clips_loading(Stage *stage);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 s32 intlist_get(IntList *list, s32 i);
-void actor_reapply_state(StageEntry *entry);
-s32 pose_follow(Pose *pose, StageEntry *src);
 StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);

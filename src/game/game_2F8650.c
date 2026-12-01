@@ -50,8 +50,6 @@ void battle_obj_remove(BattleMgr *mgr, u8 side);
 s32 battle_mgr_obj_index(BattleMgr *mgr, BattleObj *obj);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
-void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
-void battle_obj_apply_position(BattleObj *obj);
 void battle_obj_set_layer(BattleObj *obj, u8 a);
 void battle_obj_scale_to(BattleObj *obj, u16 a, s32 b, f32 x, f32 y);
 void battle_obj_set_flags(BattleObj *obj, s32 a, s32 b);
