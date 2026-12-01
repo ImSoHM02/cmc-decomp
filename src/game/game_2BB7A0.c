@@ -9,6 +9,21 @@
 #include "game/image2d.h"
 #include "game/keymgr.h"
 #include "game/board.h"
+#include "game/fileload.h"
+
+extern "C" {
+extern u8 g_current_actor;
+/* The attack preview's target actor. */
+extern u8 D_00505220;
+extern u8 g_player_element[];
+/* The card entry shown in each player's second image unit (script_op_4152E0_2). */
+extern u16 D_004935C8[];
+s32 file_load_start(s32 dir, s32 archive, s32 entry);
+u8 *file_load_take(s32 handle);
+s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, void *data, u32 flags);
+s32 layer2d_unit_free(Layer2D *set, s32 index);
+void ig_free_block(void *block);
+}
 
 /* Event-script opcode handlers for the 2D animations of g_anim2d (game_36EB00; earlier notes
  * call them sound objects, but they are screen objects: opcodes move, scale, turn, colour and
@@ -681,7 +696,80 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_card_image_load);
  * - 1-2: once read, makes the unit with key 0x70000 | entry (layer2d_unit_create), frees the data;
  * - 3: keeps the entry in D_004935C8[owner] and steps over the operands.
  * Not named: what picture the second set holds next to the first is open (handbook). */
+#ifdef NON_MATCHING
+s32 script_op_4152E0_2(void) {
+    u8 *op = g_script_data.code + 2;
+    u8 owner = g_script_data.regs[1].b;
+    u16 entry = g_script_data.regs[2].hu;
+    s32 handle = g_script_data.regs[0].w;
+
+    switch (g_script_data.step) {
+    case 0: {
+        s32 current = op[0] & 0x80;
+        Actor *actor;
+
+        if (current) {
+            actor = &g_board_actors[g_current_actor];
+            owner = actor->info->owner;
+        } else {
+            actor = &g_board_actors[D_00505220];
+            owner = actor->info->owner;
+        }
+        entry = (op[2] << 8) | op[1];
+        if (entry == 0xFFFF) {
+            u16 card;
+
+            if (current) {
+                actor = &g_board_actors[g_current_actor];
+                card = actor->info->id;
+            } else {
+                actor = &g_board_actors[D_00505220];
+                card = actor->info->id;
+            }
+            entry = card + 0x200;
+            if (card == 0x115) {
+                entry += g_player_element[(owner & 1) * 0x54];
+            }
+        }
+        if (g_layer2d->units[owner + 0x2A] != NULL ? true : false) {
+            if (entry == D_004935C8[owner]) {
+                g_script_data.pos += 3;
+                return 1;
+            }
+            layer2d_unit_free(g_layer2d, owner + 0x2A);
+        }
+        handle = file_load_start(0, 7, entry);
+        g_script_data.regs[0].w = handle;
+        g_script_data.regs[1].w = owner;
+        g_script_data.regs[2].w = entry;
+        g_script_data.step++;
+    }
+    case 1:
+        if (!file_load_done(handle)) {
+            break;
+        }
+        g_script_data.step++;
+    case 2: {
+        u8 *data = file_load_take(handle);
+        s32 key = entry | 0x70000;
+
+        layer2d_unit_create(g_layer2d, owner + 0x2A, &key, data, 3);
+        if (data != NULL) {
+            ig_free_block(data);
+        }
+        g_script_data.step++;
+        break;
+    }
+    case 3:
+        D_004935C8[owner] = entry;
+        g_script_data.pos += 3;
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2BB7A0", script_op_4152E0_2);
+#endif
 
 /* Entry 3 of jtbl_004152E0, in steps: loads the image 0x200 + card of archive 7 into g_layer2d unit
  * 0x2A + code[2], the card picked by the mode byte code[3]; returns 0x80 while loading.

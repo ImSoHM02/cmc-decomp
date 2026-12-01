@@ -349,6 +349,9 @@ extern "C" {
 void entry_set_flags(StageEntry *actor, u32 mask, s32 on);
 void actor_show_part(StageEntry *actor, s32 part);
 void actor_hide_part(StageEntry *actor, s32 part);
+void anim_stop_in_range(u32 start, u32 end);
+void *anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, u16 count, u16 mode, f32 time);
+void func_00325090(IntListPair *lists, igVec4f *color, s32 frames, s32 mode);
 }
 
 #ifdef NON_MATCHING
@@ -374,12 +377,41 @@ extern "C" void actor_reapply_state(StageEntry *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_reapply_state);
 #endif
 
-/* Replaces the entry's own colour bytes 0x106-0x109 (the scale entry_chain_set_color applies) with
- * the four bytes at `color`, keeping the colour they scale: the track's bytes 0x40-0x43 are divided
- * by the old bytes and multiplied by the new ones (RGB over 255, alpha over 128), after their
- * running animations are stopped (anim_stop_in_range); then the same for the next entry of the
- * chain (0x128). script_op_actor_set_own_color calls it. */
+/* Replaces the entry's own colour ownColor (the scale entry_chain_set_color applies) with the four
+ * bytes at `color`, keeping the colour they scale: the track's colour is divided by the old bytes
+ * and multiplied by the new ones (RGB over 255, alpha over 128) and stored after the running
+ * animations of the colour are stopped (anim_stop_in_range); then the same for the next entry of
+ * the chain. script_op_actor_set_own_color calls it. */
+#ifdef NON_MATCHING
+extern "C" void entry_chain_set_own_color(StageEntry *entry, ColorRGBA *color) {
+    Track *track = entry->track;
+    u8 shown[4];
+    u8 red = track->color.r * 255 / entry->ownColor[0];
+    u8 green = track->color.g * 255 / entry->ownColor[1];
+    u8 blue = track->color.b * 255 / entry->ownColor[2];
+    u8 alpha = track->color.a * 128 / entry->ownColor[3];
+
+    entry->ownColor[0] = color->r;
+    entry->ownColor[1] = color->g;
+    entry->ownColor[2] = color->b;
+    entry->ownColor[3] = color->a;
+    shown[0] = red * entry->ownColor[0] / 255;
+    shown[1] = green * entry->ownColor[1] / 255;
+    shown[2] = blue * entry->ownColor[2] / 255;
+    shown[3] = alpha * entry->ownColor[3] / 128;
+    track = entry->track;
+    anim_stop_in_range((u32)&track->color, (u32)&track->cueSounds);
+    track->color.r = shown[0];
+    track->color.g = shown[1];
+    track->color.b = shown[2];
+    track->color.a = shown[3];
+    if (entry->next != NULL) {
+        entry_chain_set_own_color(entry->next, color);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_own_color);
+#endif
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
@@ -484,7 +516,49 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_alpha);
  * animated (anim_start per byte, count (mode & 0xFF) + 1, flags mode >> 8; the old animations of
  * 0x40-0x43 stopped unless the flags have 0x1028). The lists at 0x11C get the three as floats
  * with the alpha they already hold (func_00325090). The track's alpha byte is left alone. */
+#ifdef NON_MATCHING
+extern "C" void entry_chain_set_rgb(StageEntry *entry, u8 *color, s32 frames, s32 mode) {
+    u8 shown[3];
+    Track *track;
+
+    shown[0] = color[0] * entry->ownColor[0] / 255;
+    shown[1] = color[1] * entry->ownColor[1] / 255;
+    shown[2] = color[2] * entry->ownColor[2] / 255;
+    track = entry->track;
+    if (track != NULL) {
+        u16 count = (mode & 0xFF) + 1;
+        u16 flags = mode >> 8;
+
+        if (!(flags & 0x1028)) {
+            anim_stop_in_range((u32)&track->color, (u32)&track->color.a);
+        }
+        if (frames == 0) {
+            track->color.r = shown[0];
+            track->color.g = shown[1];
+            track->color.b = shown[2];
+        } else {
+            anim_start((u32)&track->color.r, 0, (u32)&track->color.r, (u32)&shown[0], 1, count, flags, frames);
+            anim_start((u32)&track->color.g, 0, (u32)&track->color.g, (u32)&shown[1], 1, count, flags, frames);
+            anim_start((u32)&track->color.b, 0, (u32)&track->color.b, (u32)&shown[2], 1, count, flags | 0x8000,
+                       frames);
+        }
+    }
+    if (entry->lists != NULL) {
+        igVec4f rgb;
+
+        rgb.x = shown[0] / 255.0f;
+        rgb.y = shown[1] / 255.0f;
+        rgb.z = shown[2] / 255.0f;
+        rgb.w = igVec4f(entry->lists->color).w;
+        func_00325090(entry->lists, &rgb, frames, mode);
+    }
+    if (entry->next != NULL) {
+        entry_chain_set_rgb(entry->next, color, frames, mode);
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_rgb);
+#endif
 
 /* Returns the owner of the actor's clip record in g_stage. */
 s32 actor_clip_owner(StageEntry *actor) {

@@ -148,6 +148,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `pads_store_stick` | compare only in the original | fine | The game's extra `slti` compares (`y < -64`, `x < 0x100`) are the copies it keeps after filling a branch slot with them (known difference 19): unreachable after a `b`, or repeated on both paths into the same test. Same values reach the same stores. |
 | `snd_load_queue_update` | across a call, exclusive paths | fine | The free of a slot in an unknown state is its own switch branch, laid out by the game after the DMA path and by ours before it; no path runs both. |
 | `script_op_card_marks_clear_all` | loop unrolled | fine | The game unrolls the 50-item loop by 8 (`< 0x2A` for the eight-a-pass part, then a one-a-pass tail); the same 50 bytes are cleared. |
+| `script_op_4152E0_2` | lost track; mask's place | fine | The entry is a `u16` built from two bytes and masked with 0xFFFF when it is set; ours keeps one masked copy for `file_load_start` and the compare with `D_004935C8[owner]`, the game masks again at the compare and passes the register itself. Both are the same 16-bit value. |
 
 `script_op_msg_wait` and `script_op_4157B0_53` are now read against the whole assembly (softtriage2): every return status, the
 ring-buffer walk and the actor offsets agree.
