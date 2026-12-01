@@ -389,7 +389,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_own_color);
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
-void func_00161B00(igAttrList *list, igObject *object);
 igResult func_00161CD0(igAttrList *list, igObject *object, s32 arg);
 igObject *attrlist_find_type(igAttrSet *set, igMetaObject *meta);
 extern igMetaObject *_Meta__19ssBlendFunctionAttr;
@@ -420,7 +419,7 @@ void actor_set_blend(StageEntry *actor, s32 flags) {
     igObject *found = attrlist_find_type(igDynamicCast<igAttrSet>(actor->attrs), meta);
     if (found == NULL) {
         blend.instantiate(NULL);
-        func_00161B00(actor->attrs->_attributes, blend);
+        actor->attrs->_attributes->append(blend);
     } else {
         blend = UnkBlend_cast(found);
     }
@@ -433,7 +432,7 @@ void actor_set_blend(StageEntry *actor, s32 flags) {
         material->setDiffuse(diffuse);
         igVec4f ambient(1.0f, 1.0f, 1.0f, 1.0f);
         material->setAmbient(ambient);
-        func_00161B00(actor->attrs->_attributes, material);
+        actor->attrs->_attributes->append(material);
         actor->material = material;
     } else {
         material = igDynamicCast<igMaterialAttr>(found);

@@ -46,7 +46,7 @@ public:
 };
 
 class igInfo;
-/* hand. Appends info to the directory's _infoList (func_00161B00) and sets
+/* hand. Appends info to the directory's _infoList (igObjectList::append) and sets
    info->_directory (0x13B8E0, name unknown). */
 extern "C" void func_0013B8E0(igDirectory* directory, igInfo* info);
 

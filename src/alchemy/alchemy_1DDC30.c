@@ -305,7 +305,6 @@ extern "C" igObject* func_0020C600(igObject* a, igObject* b);
 extern "C" int func_0020CB10(igObject* unused, igTransform* transform, igCommonTraversal* traversal);
 extern "C" void func_0020DC60(igCompiledGraph* graph);
 extern "C" void func_00163AB0(void* map);
-extern "C" void func_00161B00(void* list, igObject* item);
 extern "C" void func_00161A50(igDataList* list);
 extern "C" int func_00213F20(igGraphPath* path);
 extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix, long time);
@@ -9689,7 +9688,7 @@ int igAnimation::createBinding(igAnimationHierarchy* hierarchy, igAnimationBindi
     }
     if (bound) {
         created->_bindCount = bound;
-        func_00161B00(_bindingList, created);
+        _bindingList->append(created);
         *binding = created;
     } else {
         *binding = NULL;
@@ -10153,7 +10152,7 @@ extern "C" void func_001FDFB0(igAnimationCombiner* combiner, igAnimationHierarch
     int blendCount = hierarchy->getJointCount();
     for (int i = 0; i < boneCount; i++) {
         igAnimationCombinerBoneInfoList* list = igAnimationCombinerBoneInfoList::instantiateFromPool(NULL);
-        func_00161B00(combiner->_boneInfoListList, list);
+        combiner->_boneInfoListList->append(list);
         igObjectRef::release(list);
     }
     combiner->_boneInfoListBase->setCount(boneCount, sizeof(int));
@@ -10220,7 +10219,7 @@ void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* i
     int i;
     int priority;
     if (count == 0) {
-        func_00161B00(list, info);
+        list->append(info);
         combiner->_boneInfoListBase->set(bone, 0);
         combiner->_cacheValid = false;
         return;
@@ -10234,7 +10233,7 @@ void func_001FE350(igAnimationCombiner* combiner, igAnimationCombinerBoneInfo* i
         i++;
     } while (i != count);
     if (i == count) {
-        func_00161B00(list, info);
+        list->append(info);
     } else {
         list->insert(i, info);
         igIntList* base = combiner->_boneInfoListBase;
@@ -10337,7 +10336,7 @@ extern "C" bool func_001FE720(igAnimationCombiner* combiner, igAnimation* animat
     state->_status = (igAnimationState::Status)status;
     state->_new = true;
     state->_blendStartTime = 0;
-    func_00161B00(combiner->_animationStateList, state);
+    combiner->_animationStateList->append(state);
     for (i = 0; i < boneCount; i++) {
         int trackIndex = binding->_boneTrackIdxArray[i];
         igAnimationTrack* track = NULL;
@@ -10780,9 +10779,9 @@ extern "C" int func_00200050(igAppearance* appearance, igTraversal* traversal) {
     return result;
 }
 
-/* Appends graph to the appearance's attached graphs (func_00161B00, the list's append). */
+/* Appends graph to the appearance's attached graphs (igObjectList::append). */
 void igAppearance::attachGraph(igModelViewMatrixBoneSelect* graph) {
-    func_00161B00(_attachedGraphs, graph);
+    _attachedGraphs->append(graph);
 }
 
 /* Removes every occurrence of graph from the attached graphs (removeAll returns how many);
@@ -10886,7 +10885,7 @@ extern "C" void func_00200570(igMetaObject* meta) {
         }
         igMetaObjectList* list = D_00473BF8;
         if (list->find(meta) < 0) {
-            func_00161B00(list, meta);
+            list->append(meta);
             if (D_00473C00) {
                 int count = D_00473C00->_count;
                 for (int i = 0; i < count; i++) {
@@ -12638,7 +12637,7 @@ extern "C" void func_00208140(igCommonTraversal* traversal, const char* name, ig
     } else {
         stack = ((igNodeList**)traversal->_segmentOverrideStacks->_data)[index];
     }
-    func_00161B00(stack, graph);
+    stack->append(graph);
     igObjectRef::release(key);
 }
 #else
@@ -14163,8 +14162,8 @@ void igCompileTraversal::beginApply(igNode* node) {
         igMatrix44f m;
         func_00207860(this, &m);
         mvm->setM(_viewMat);
-        func_00161B00(_mvmList, mvm);
-        func_00161B00(_xformInfoList, xform);
+        _mvmList->append(mvm);
+        _xformInfoList->append(xform);
         func_00201A90(_attrStack, mvm);
     }
     if (_userTimeState) {
@@ -14245,8 +14244,8 @@ extern "C" igObject* func_0020C600(igObject* a, igObject* b) {
             xform->_moIdx = traversal->_moList->_count;
             traversal->_moList->append(((UnkJointNode*)transform)->_matrixObject);
         }
-        func_00161B00(traversal->_mvmList, mvm);
-        func_00161B00(traversal->_xformInfoList, xform);
+        traversal->_mvmList->append(mvm);
+        traversal->_xformInfoList->append(xform);
         igObjectRef::release(mvm);
         igObjectRef::release(xform);
         func_00201A90(manager, mvm);
@@ -14453,8 +14452,8 @@ extern "C" int func_0020CCA0(igTraversal* t, igNode* node) {
         xform->_boneIndex = -1;
         xform->_isNode = false;
         igModelViewMatrixAttr* mvm = func_00113160();
-        func_00161B00(traversal->_mvmList, mvm);
-        func_00161B00(traversal->_xformInfoList, xform);
+        traversal->_mvmList->append(mvm);
+        traversal->_xformInfoList->append(xform);
         func_00201A90(traversal->_attrStack, mvm);
         igAttrStackManager* m = traversal->_attrStack;
         igAttrStack* stack = ((igAttrStack**)m->_attrStacks->_data)[m->_attrStackIndexTable[meta->_id]];
@@ -14493,8 +14492,8 @@ extern "C" int func_0020CCA0(igTraversal* t, igNode* node) {
                 xform->_boneIndex = -1;
                 xform->_isNode = false;
                 mvm->setM(D_00437160);
-                func_00161B00(traversal->_mvmList, mvm);
-                func_00161B00(traversal->_xformInfoList, xform);
+                traversal->_mvmList->append(mvm);
+                traversal->_xformInfoList->append(xform);
                 func_00201A90(traversal->_attrStack, mvm);
                 pushed = true;
             }
@@ -14584,7 +14583,7 @@ extern "C" int func_0020D890(igTraversal* traversal, igNode* node) {
 extern "C" int func_0020D8A0(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     igEnvironmentMapShader2* shader = (igEnvironmentMapShader2*)node;
-    func_00161B00(compile->_environmentShader2List, shader);
+    compile->_environmentShader2List->append(shader);
     shader->vfuncA8(compile);
     return 0;
 }
@@ -14605,8 +14604,8 @@ extern "C" int func_0020D8F0(igTraversal* t, igNode* n) {
     mvm = igModelViewMatrixAttr::instantiateFromPool(NULL);
     xform = igCompiledTransform::instantiateFromPool(NULL);
     xform->_parentIdx = node->_matrixIndex;
-    func_00161B00(traversal->_mvmList, mvm);
-    func_00161B00(traversal->_xformInfoList, xform);
+    traversal->_mvmList->append(mvm);
+    traversal->_xformInfoList->append(xform);
     igObjectRef::release(mvm);
     igObjectRef::release(xform);
     func_00201A90(stack, mvm);
@@ -14633,7 +14632,7 @@ extern "C" int func_0020DA10(igTraversal* t, igNode* n) {
     stack = traversal->_attrStack._ptr;
     traversal->_isSkin = true;
     attr = igBlendMatrixPaletteAttr::instantiateFromPool(NULL);
-    func_00161B00(traversal->_bmpaList, attr);
+    traversal->_bmpaList->append(attr);
     igObjectRef::release(attr);
     count = node->_blendMatrixIndices->_count;
     if (attr->_capacity < count) {
@@ -14858,7 +14857,7 @@ extern "C" void func_0020E070(igCompiledGraph* graph, igCompileTraversal* traver
                     func_0013A480(restore, m + 1, sizeof(igAttr*));
                 }
                 ((igAttr**)restore->_data)[m] = copy;
-                func_00161B00(graph->_dupDefaultAttrs, copy);
+                graph->_dupDefaultAttrs->append(copy);
                 igObjectRef::release(copy);
             }
         }
@@ -14911,7 +14910,7 @@ extern "C" int func_0020E680(igCompiledGraph* graph, igCompileTraversal* travers
             igBlendMatrixPaletteAttr* palette;
             igBlendListRecord* record;
             record = igBlendListRecord::instantiateFromPool(NULL);
-            func_00161B00(graph->_bRecList, record);
+            graph->_bRecList->append(record);
             igObjectRef::release(record);
             palette = igBlendMatrixPaletteAttr::instantiateFromPool(NULL);
             record->_attr = palette;
@@ -14939,7 +14938,7 @@ extern "C" int func_0020E680(igCompiledGraph* graph, igCompileTraversal* travers
             }
         } else if (ig_object_is_of_type(attr, igBlendMatrixPaletteAttr::_Meta)) {
             igBlendListRecord* record = igBlendListRecord::instantiateFromPool(NULL);
-            func_00161B00(graph->_bRecList, record);
+            graph->_bRecList->append(record);
             igObjectRef::release(record);
             record->_attr = (igBlendMatrixPaletteAttr*)attr;
             record->_fwdPtr = &((igAttr**)graph->_compiledList->_data)[i];
@@ -15001,11 +15000,11 @@ extern "C" igCompiledGraph::igCompileError func_0020EA50(igCompiledGraph* graph,
     }
     int n = traversal->_mvmList->_count;
     for (int i = 0; i < n; i++) {
-        func_00161B00(graph->_mvmList, ((igObject**)traversal->_mvmList->_data)[i]);
+        graph->_mvmList->append(((igObject**)traversal->_mvmList->_data)[i]);
     }
     n = traversal->_xformInfoList->_count;
     for (int i = 0; i < n; i++) {
-        func_00161B00(graph->_xformInfoList, ((igObject**)traversal->_xformInfoList->_data)[i]);
+        graph->_xformInfoList->append(((igObject**)traversal->_xformInfoList->_data)[i]);
     }
     graph->_moCount = traversal->_moList->_count;
     if (D_0046E7A0 && traversal->_bound && !graph->_bound) {
@@ -15017,7 +15016,7 @@ extern "C" igCompiledGraph::igCompileError func_0020EA50(igCompiledGraph* graph,
     }
     n = traversal->_environmentShader2List->_count;
     for (int i = 0; i < n; i++) {
-        func_00161B00(graph->_environmentShader2List, ((igObject**)traversal->_environmentShader2List->_data)[i]);
+        graph->_environmentShader2List->append(((igObject**)traversal->_environmentShader2List->_data)[i]);
     }
     func_0020E070(graph, traversal);
     func_0020E4A0(graph, traversal);
@@ -15773,8 +15772,8 @@ void igEnvironmentMapShader2::vfuncB8(igCapabilityManager* manager) {
     _configured = true;
     if (_envMapTexture) {
         igAttrList* list = igAttrList::instantiateFromPool(func_00160E30(this));
-        func_00161B00(_attrPushLists, list);
-        func_00161B00(_attrPopLists, list);
+        _attrPushLists->append(list);
+        _attrPopLists->append(list);
         igObjectRef::release(list);
         _envMapTexture->_applyType = igTextureCubeAttr::SPHERE_MAP;
         bool hasImage = _envMapTexture->getImage(0) != NULL;
@@ -15784,10 +15783,10 @@ void igEnvironmentMapShader2::vfuncB8(igCapabilityManager* manager) {
                 func_00114410(_envMapTexture, 1);
             }
         }
-        func_00161B00(list, _envMapCoordSource);
-        func_00161B00(list, D_00473D40);
-        func_00161B00(list, _envMapTextureBind);
-        func_00161B00(list, _envMapTextureFunc);
+        list->append(_envMapCoordSource);
+        list->append(D_00473D40);
+        list->append(_envMapTextureBind);
+        list->append(_envMapTextureFunc);
     }
 }
 
@@ -17341,7 +17340,7 @@ extern "C" int func_0021E1A0(igTraversal* t, igNode* node) {
     if (!count) {
         return 0;
     }
-    func_00161B00(traversal->_nodeStack, group);
+    traversal->_nodeStack->append(group);
     int result = func_0021D310(traversal, group);
     if (!result) {
         result = func_0022ED40(traversal, group);
@@ -17374,7 +17373,7 @@ extern "C" int func_0021E2B0(igTraversal* t, igNode* node) {
         }
     }
     transform->updateMatrix(traversal->getTimeLong());
-    func_00161B00(traversal->_nodeStack, transform);
+    traversal->_nodeStack->append(transform);
     int result = func_0021D310(traversal, transform);
     if (!result) {
         traversal->_matStack->pushPreMultiply(&transform->_m);
@@ -17487,7 +17486,7 @@ extern "C" int func_0021E480(igTraversal* t, igNode* node) {
     }
     int result = 0;
     if (bound) {
-        func_00161B00(traversal->_nodeStack, geometry);
+        traversal->_nodeStack->append(geometry);
         result = func_0021D310(traversal, geometry);
         igNodeList* list = traversal->_nodeStack;
         list->removeAt(list->_count - 1);
@@ -18155,8 +18154,8 @@ void func_002218E0(igMultiTextureShader* shader) {
         mode->_pipelineMode = (IG_GFX_PIXEL_PIPELINE_MODE)3;
         igRef<igMultiPassStateAttr> multiPass(igMultiPassStateAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
         multiPass->setNumPasses(shader->_numTotalPasses - start);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], mode);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], multiPass);
+        ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(mode);
+        ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(multiPass);
         blendState->setEnabled(true);
         if (!blended) {
             blendFunction->setSrc((IG_GFX_BLENDING_FUNCTION)1);
@@ -18166,13 +18165,13 @@ void func_002218E0(igMultiTextureShader* shader) {
         }
     }
     blendState->setEnabled(blended);
-    func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], blendState);
+    ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(blendState);
     if (blended == true) {
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], blendFunction);
+        ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(blendFunction);
     }
     igRef<igAlphaStateAttr> alphaState(igAlphaStateAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     alphaState->setEnabled(false);
-    func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], alphaState);
+    ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(alphaState);
     for (j = 0; j < shader->_numTextureStages; j++) {
         if (next >= total) {
             break;
@@ -18189,15 +18188,15 @@ void func_002218E0(igMultiTextureShader* shader) {
             extra = ((igAttr**)all->_data)[next++];
         }
         a0->setCachedUnitID((short)j);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], a0);
+        ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(a0);
         a1->setCachedUnitID((short)j);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], a1);
+        ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(a1);
         a2->setCachedUnitID((short)j);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], a2);
+        ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(a2);
         a3->setCachedUnitID((short)j);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], a3);
+        ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(a3);
         if (more) {
-            func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[0], extra);
+            ((igAttrList**)shader->_platformAttrLists->_data)[0]->append(extra);
         }
     }
     int pass = 1;
@@ -18206,7 +18205,7 @@ void func_002218E0(igMultiTextureShader* shader) {
     if (next < total) {
         igRef<igPixelPipelineModeAttr> mode(igPixelPipelineModeAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
         mode->_pipelineMode = (IG_GFX_PIXEL_PIPELINE_MODE)0;
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[1], mode);
+        ((igAttrList**)shader->_platformAttrLists->_data)[1]->append(mode);
     }
     while (next < total) {
         int more = 0;
@@ -18223,19 +18222,19 @@ void func_002218E0(igMultiTextureShader* shader) {
         igRef<igBlendFunctionAttr> passBlend(igBlendFunctionAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
         igRef<igTextureFunctionAttr> function(igTextureFunctionAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
         int kind = func_00221680(shader, a0, function, passBlend, false);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], passBlendState);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], passBlend);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], alphaState);
+        ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(passBlendState);
+        ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(passBlend);
+        ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(alphaState);
         function->setCachedUnitID(0);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], function);
+        ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(function);
         a1->setCachedUnitID(0);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], a1);
+        ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(a1);
         a2->setCachedUnitID(0);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], a2);
+        ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(a2);
         a3->setCachedUnitID(0);
-        func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], a3);
+        ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(a3);
         if (more == 1) {
-            func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], extra);
+            ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(extra);
         }
         if (next < total && kind != 9) {
             igAttr* texture = ((igAttr**)all->_data)[next];
@@ -18254,15 +18253,15 @@ void func_002218E0(igMultiTextureShader* shader) {
                     extra = ((igAttr**)all->_data)[next++];
                 }
                 texture->setCachedUnitID((short)j);
-                func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], texture);
+                ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(texture);
                 b1->setCachedUnitID((short)j);
-                func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], b1);
+                ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(b1);
                 b2->setCachedUnitID((short)j);
-                func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], b2);
+                ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(b2);
                 b3->setCachedUnitID((short)j);
-                func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], b3);
+                ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(b3);
                 if (more == 1) {
-                    func_00161B00(((igAttrList**)shader->_platformAttrLists->_data)[pass], extra);
+                    ((igAttrList**)shader->_platformAttrLists->_data)[pass]->append(extra);
                 }
                 if (next < total) {
                     texture = ((igAttr**)all->_data)[next];
@@ -18479,9 +18478,9 @@ void igPlanarShadowShader::tearDown() {
 /* Records one shadow receiver: appends the geometry, its matrix and its blend matrices to the
    three lists. */
 void igPlanarShadowShader::vfunc94(igObject* geom, igObject* mat, igObject* blendMat) {
-    func_00161B00(_geoms, geom);
-    func_00161B00(_mats, mat);
-    func_00161B00(_blendmats, blendMat);
+    _geoms->append(geom);
+    _mats->append(mat);
+    _blendmats->append(blendMat);
 }
 
 /* Rebuilds the shadow matrices: for each light in _lights, the light's homogeneous position
@@ -18767,7 +18766,7 @@ extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, floa
 extern "C" void func_00223E80(UnkTransformNode* node) {
     int border = 1;
     igRef<igGeometryAttr> attr = func_002239D0(node->_width, node->_height, &border);
-    func_00161B00(node->_geometry->_attributes, attr);
+    node->_geometry->_attributes->append(attr);
     node->_geometry->setFlagBits(4, true);
     node->_attr98->setSize(node->_width, node->_height);
     node->_attrA8->setSize(node->_width, node->_height);
@@ -19145,7 +19144,7 @@ extern "C" void func_00224CF0() {
             ((igObject**)list->_data)[k] = NULL;
         }
         list->_count = 0;
-        func_00161B00(D_00473F60->_attributes, square);
+        D_00473F60->_attributes->append(square);
         func_001DAA00(&D_00473F68->_m, -1.0f, 1.0f, -1.0f, 1.0f, -5.0f, 5.0f);
         igVec3f eye;
         igVec3f center;
@@ -19619,9 +19618,9 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__12igShaderDataFi
 
 /* Appends one pass: its push list, pop list and child list. */
 void igShaderData::vfunc58(igObject* push, igObject* pop, igObject* child) {
-    func_00161B00(_attrPushLists, push);
-    func_00161B00(_attrPopLists, pop);
-    func_00161B00(_childLists, child);
+    _attrPushLists->append(push);
+    _attrPopLists->append(pop);
+    _childLists->append(child);
 }
 
 /* Empties the push, pop and child lists (releasing their entries) and drops the data pumps. */
@@ -20099,7 +20098,7 @@ extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStac
 /* Sorts a lone attribute: puts it in the sorter's empty geometry, adds that geometry
    (func_00229CC0) and empties its attribute list again. */
 extern "C" void func_002280E0(igSorter* sorter, igAttr* attr, igAttrStackManager* manager) {
-    func_00161B00(sorter->_emptyGeometry->_attributes, attr);
+    sorter->_emptyGeometry->_attributes->append(attr);
     func_00229CC0(sorter, sorter->_emptyGeometry, manager);
     igAttrList* list = sorter->_emptyGeometry->_attributes;
     int count = list->_count;
@@ -21990,7 +21989,7 @@ void igVertexArrayHelper::vfunc54(igGeometry* geometry, int limit) {
                     i--;
                     count--;
                 }
-                func_00161B00(created, split);
+                created->append(split);
             }
         }
     }
@@ -22827,26 +22826,26 @@ void igPsx2EnvironmentMapShader::vfuncB8(igCapabilityManager* manager) {
 extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager) {
     igRef<igAttrList> push(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
-    func_00161B00(shader->_attrPushLists, push);
-    func_00161B00(shader->_attrPopLists, pop);
+    shader->_attrPushLists->append(push);
+    shader->_attrPopLists->append(pop);
     shader->_multiPassEnable->setNumPasses(2);
-    func_00161B00(push, shader->_multiPassEnable);
-    func_00161B00(pop, shader->_multiPassEnable);
-    func_00161B00(push, D_00474118);
-    func_00161B00(pop, D_00474118);
-    func_00161B00(push, shader->_envMapTexGenMatrix);
-    func_00161B00(pop, shader->_envMapTexGenMatrix);
-    func_00161B00(push, D_00473D48);
-    func_00161B00(pop, D_00473D48);
-    func_00161B00(push, shader->_envMapCoordSource);
-    func_00161B00(pop, shader->_envMapCoordSource);
-    func_00161B00(push, D_00474058);
-    func_00161B00(pop, D_00474058);
-    func_00161B00(push, shader->_envMapTextureBind);
-    func_00161B00(pop, shader->_envMapTextureBind);
+    push->append(shader->_multiPassEnable);
+    pop->append(shader->_multiPassEnable);
+    push->append(D_00474118);
+    pop->append(D_00474118);
+    push->append(shader->_envMapTexGenMatrix);
+    pop->append(shader->_envMapTexGenMatrix);
+    push->append(D_00473D48);
+    pop->append(D_00473D48);
+    push->append(shader->_envMapCoordSource);
+    pop->append(shader->_envMapCoordSource);
+    push->append(D_00474058);
+    pop->append(D_00474058);
+    push->append(shader->_envMapTextureBind);
+    pop->append(shader->_envMapTextureBind);
     shader->_envMapTextureFunc->_mode = 0;
-    func_00161B00(push, shader->_envMapTextureFunc);
-    func_00161B00(pop, shader->_envMapTextureFunc);
+    push->append(shader->_envMapTextureFunc);
+    pop->append(shader->_envMapTextureFunc);
     if (shader->_reflectionAmount != 1.0f) {
         if (shader->_reflectionAmount > 1.0f || shader->_reflectionAmount < 0.0f) {
             shader->_reflectionAmount = 1.0f;
@@ -22857,29 +22856,29 @@ extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
         shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)1);
     }
     shader->_envMapBlendFunc->setDst((IG_GFX_BLENDING_FUNCTION)0);
-    func_00161B00(push, shader->_envMapBlendFunc);
-    func_00161B00(pop, shader->_envMapBlendFunc);
-    func_00161B00(push, D_004740D0);
-    func_00161B00(pop, D_004740D0);
-    func_00161B00(push, D_00473D40);
-    func_00161B00(pop, D_00473D40);
+    push->append(shader->_envMapBlendFunc);
+    pop->append(shader->_envMapBlendFunc);
+    push->append(D_004740D0);
+    pop->append(D_004740D0);
+    push->append(D_00473D40);
+    pop->append(D_00473D40);
     if (shader->_diffuseTextureBind) {
-        func_00161B00(push, D_00474070);
-        func_00161B00(pop, D_00474070);
+        push->append(D_00474070);
+        pop->append(D_00474070);
         igRef<igTextureBindAttr> bind(igTextureBindAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
         bind->setCachedUnitID(1);
         bind->setTexture(shader->_diffuseTextureBind->_texture);
-        func_00161B00(push, bind);
-        func_00161B00(pop, bind);
+        push->append(bind);
+        pop->append(bind);
         shader->_diffuseTextureFunc->setCachedUnitID(1);
         shader->_diffuseCoordSource->setCachedUnitID(1);
-        func_00161B00(push, shader->_diffuseTextureFunc);
-        func_00161B00(pop, shader->_diffuseTextureFunc);
-        func_00161B00(push, shader->_diffuseCoordSource);
-        func_00161B00(pop, shader->_diffuseCoordSource);
+        push->append(shader->_diffuseTextureFunc);
+        pop->append(shader->_diffuseTextureFunc);
+        push->append(shader->_diffuseCoordSource);
+        pop->append(shader->_diffuseCoordSource);
     } else {
-        func_00161B00(push, D_004740A0);
-        func_00161B00(pop, D_004740A0);
+        push->append(D_004740A0);
+        pop->append(D_004740A0);
     }
 }
 
@@ -22890,33 +22889,33 @@ extern "C" void func_00235FC0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
 extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager) {
     igRef<igAttrList> push1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
-    func_00161B00(shader->_attrPushLists, push1);
-    func_00161B00(shader->_attrPopLists, pop1);
+    shader->_attrPushLists->append(push1);
+    shader->_attrPopLists->append(pop1);
     igRef<igAttrList> push2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
-    func_00161B00(shader->_attrPushLists, push2);
-    func_00161B00(shader->_attrPopLists, pop2);
-    func_00161B00(push1, D_00474040);
-    func_00161B00(pop2, D_00474040);
+    shader->_attrPushLists->append(push2);
+    shader->_attrPopLists->append(pop2);
+    push1->append(D_00474040);
+    pop2->append(D_00474040);
     if (shader->_diffuseTextureBind) {
-        func_00161B00(push1, D_00473D40);
-        func_00161B00(pop2, D_00473D40);
-        func_00161B00(push1, shader->_diffuseTextureBind);
-        func_00161B00(pop1, shader->_diffuseTextureBind);
-        func_00161B00(push1, shader->_diffuseTextureFunc);
-        func_00161B00(pop1, shader->_diffuseTextureFunc);
-        func_00161B00(push1, shader->_diffuseBlendState);
-        func_00161B00(pop1, shader->_diffuseBlendState);
-        func_00161B00(push1, shader->_diffuseCoordSource);
-        func_00161B00(pop1, shader->_diffuseCoordSource);
+        push1->append(D_00473D40);
+        pop2->append(D_00473D40);
+        push1->append(shader->_diffuseTextureBind);
+        pop1->append(shader->_diffuseTextureBind);
+        push1->append(shader->_diffuseTextureFunc);
+        pop1->append(shader->_diffuseTextureFunc);
+        push1->append(shader->_diffuseBlendState);
+        pop1->append(shader->_diffuseBlendState);
+        push1->append(shader->_diffuseCoordSource);
+        pop1->append(shader->_diffuseCoordSource);
     } else {
-        func_00161B00(push2, D_00473D40);
-        func_00161B00(pop2, D_00473D40);
+        push2->append(D_00473D40);
+        pop2->append(D_00473D40);
     }
-    func_00161B00(push2, shader->_envMapTexGenMatrix);
-    func_00161B00(pop2, shader->_envMapTexGenMatrix);
-    func_00161B00(push2, D_00473D48);
-    func_00161B00(pop2, D_00473D48);
+    push2->append(shader->_envMapTexGenMatrix);
+    pop2->append(shader->_envMapTexGenMatrix);
+    push2->append(D_00473D48);
+    pop2->append(D_00473D48);
     if (shader->_reflectionAmount != 1.0f) {
         if (shader->_reflectionAmount > 1.0f || shader->_reflectionAmount < 0.0f) {
             shader->_reflectionAmount = 1.0f;
@@ -22924,17 +22923,17 @@ extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
         shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)11);
         shader->_envMapBlendFunc->_blendConstant = 128.0f * shader->_reflectionAmount;
     }
-    func_00161B00(push2, shader->_envMapBlendFunc);
-    func_00161B00(pop2, shader->_envMapBlendFunc);
-    func_00161B00(push2, shader->_envMapCoordSource);
-    func_00161B00(pop2, shader->_envMapCoordSource);
-    func_00161B00(push2, D_00474058);
-    func_00161B00(pop2, D_00474058);
-    func_00161B00(push2, shader->_envMapTextureBind);
-    func_00161B00(pop2, shader->_envMapTextureBind);
+    push2->append(shader->_envMapBlendFunc);
+    pop2->append(shader->_envMapBlendFunc);
+    push2->append(shader->_envMapCoordSource);
+    pop2->append(shader->_envMapCoordSource);
+    push2->append(D_00474058);
+    pop2->append(D_00474058);
+    push2->append(shader->_envMapTextureBind);
+    pop2->append(shader->_envMapTextureBind);
     shader->_envMapTextureFunc->_mode = 0;
-    func_00161B00(push2, shader->_envMapTextureFunc);
-    func_00161B00(pop2, shader->_envMapTextureFunc);
+    push2->append(shader->_envMapTextureFunc);
+    pop2->append(shader->_envMapTextureFunc);
 }
 
 /* Builds the PS2 environment-map shader's three passes when it has a gloss map: pass 1 the diffuse
@@ -22943,59 +22942,59 @@ extern "C" void func_002363E0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
 extern "C" void func_00236790(igPsx2EnvironmentMapShader* shader, igCapabilityManager* manager) {
     igRef<igAttrList> push1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop1(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
-    func_00161B00(shader->_attrPushLists, push1);
-    func_00161B00(shader->_attrPopLists, pop1);
+    shader->_attrPushLists->append(push1);
+    shader->_attrPopLists->append(pop1);
     igRef<igAttrList> push2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop2(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
-    func_00161B00(shader->_attrPushLists, push2);
-    func_00161B00(shader->_attrPopLists, pop2);
+    shader->_attrPushLists->append(push2);
+    shader->_attrPopLists->append(pop2);
     igRef<igAttrList> push3(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop3(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
-    func_00161B00(shader->_attrPushLists, push3);
-    func_00161B00(shader->_attrPopLists, pop3);
-    func_00161B00(push1, D_00474040);
-    func_00161B00(pop3, D_00474040);
+    shader->_attrPushLists->append(push3);
+    shader->_attrPopLists->append(pop3);
+    push1->append(D_00474040);
+    pop3->append(D_00474040);
     if (shader->_diffuseTextureBind) {
-        func_00161B00(push1, D_00473D40);
-        func_00161B00(pop3, D_00473D40);
-        func_00161B00(push1, shader->_diffuseTextureBind);
-        func_00161B00(pop1, shader->_diffuseTextureBind);
-        func_00161B00(push1, shader->_diffuseTextureFunc);
-        func_00161B00(pop1, shader->_diffuseTextureFunc);
-        func_00161B00(push1, shader->_diffuseBlendState);
-        func_00161B00(pop1, shader->_diffuseBlendState);
-        func_00161B00(push1, shader->_diffuseCoordSource);
-        func_00161B00(pop1, shader->_diffuseCoordSource);
+        push1->append(D_00473D40);
+        pop3->append(D_00473D40);
+        push1->append(shader->_diffuseTextureBind);
+        pop1->append(shader->_diffuseTextureBind);
+        push1->append(shader->_diffuseTextureFunc);
+        pop1->append(shader->_diffuseTextureFunc);
+        push1->append(shader->_diffuseBlendState);
+        pop1->append(shader->_diffuseBlendState);
+        push1->append(shader->_diffuseCoordSource);
+        pop1->append(shader->_diffuseCoordSource);
     } else {
-        func_00161B00(push2, D_00473D40);
-        func_00161B00(pop3, D_00473D40);
+        push2->append(D_00473D40);
+        pop3->append(D_00473D40);
     }
     shader->_envMapTextureFunc->_mode = 0;
-    func_00161B00(push2, shader->_envMapTextureFunc);
-    func_00161B00(pop3, shader->_envMapTextureFunc);
-    func_00161B00(push2, D_00473D50);
-    func_00161B00(pop2, D_00473D50);
-    func_00161B00(push2, shader->_glossMapCoordSource);
-    func_00161B00(pop2, shader->_glossMapCoordSource);
-    func_00161B00(push2, shader->_glossMapTextureBind);
-    func_00161B00(pop2, shader->_glossMapTextureBind);
-    func_00161B00(push2, D_00474100);
-    func_00161B00(pop2, D_00474100);
-    func_00161B00(push2, D_00473D68);
-    func_00161B00(pop2, D_00473D68);
-    func_00161B00(push3, shader->_envMapTexGenMatrix);
-    func_00161B00(pop3, shader->_envMapTexGenMatrix);
-    func_00161B00(push3, D_00473D48);
-    func_00161B00(pop3, D_00473D48);
+    push2->append(shader->_envMapTextureFunc);
+    pop3->append(shader->_envMapTextureFunc);
+    push2->append(D_00473D50);
+    pop2->append(D_00473D50);
+    push2->append(shader->_glossMapCoordSource);
+    pop2->append(shader->_glossMapCoordSource);
+    push2->append(shader->_glossMapTextureBind);
+    pop2->append(shader->_glossMapTextureBind);
+    push2->append(D_00474100);
+    pop2->append(D_00474100);
+    push2->append(D_00473D68);
+    pop2->append(D_00473D68);
+    push3->append(shader->_envMapTexGenMatrix);
+    pop3->append(shader->_envMapTexGenMatrix);
+    push3->append(D_00473D48);
+    pop3->append(D_00473D48);
     shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)8);
-    func_00161B00(push3, shader->_envMapBlendFunc);
-    func_00161B00(pop3, shader->_envMapBlendFunc);
-    func_00161B00(push3, shader->_envMapCoordSource);
-    func_00161B00(pop3, shader->_envMapCoordSource);
-    func_00161B00(push3, D_00474058);
-    func_00161B00(pop3, D_00474058);
-    func_00161B00(push3, shader->_envMapTextureBind);
-    func_00161B00(pop3, shader->_envMapTextureBind);
+    push3->append(shader->_envMapBlendFunc);
+    pop3->append(shader->_envMapBlendFunc);
+    push3->append(shader->_envMapCoordSource);
+    pop3->append(shader->_envMapCoordSource);
+    push3->append(D_00474058);
+    pop3->append(D_00474058);
+    push3->append(shader->_envMapTextureBind);
+    pop3->append(shader->_envMapTextureBind);
 }
 
 /* Builds the PS2 environment-map shader's single three-pass set-up with a gloss map (the multi-pass
@@ -23010,67 +23009,67 @@ extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
     }
     igRef<igAttrList> push(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
     igRef<igAttrList> pop(igAttrList::instantiateFromPool(func_00160E30(shader)), igTakeOver);
-    func_00161B00(shader->_attrPushLists, push);
-    func_00161B00(shader->_attrPopLists, pop);
+    shader->_attrPushLists->append(push);
+    shader->_attrPopLists->append(pop);
     shader->_multiPassEnable->setNumPasses(3);
-    func_00161B00(push, shader->_multiPassEnable);
-    func_00161B00(pop, shader->_multiPassEnable);
-    func_00161B00(push, D_00474118);
-    func_00161B00(pop, D_00474118);
-    func_00161B00(push, D_00473D48);
-    func_00161B00(pop, D_00473D48);
-    func_00161B00(push, shader->_envMapTexGenMatrix);
-    func_00161B00(pop, shader->_envMapTexGenMatrix);
-    func_00161B00(push, D_00473D40);
-    func_00161B00(pop, D_00473D40);
-    func_00161B00(push, shader->_envMapCoordSource);
-    func_00161B00(pop, shader->_envMapCoordSource);
-    func_00161B00(push, D_00474058);
-    func_00161B00(pop, D_00474058);
-    func_00161B00(push, shader->_envMapTextureBind);
-    func_00161B00(pop, shader->_envMapTextureBind);
+    push->append(shader->_multiPassEnable);
+    pop->append(shader->_multiPassEnable);
+    push->append(D_00474118);
+    pop->append(D_00474118);
+    push->append(D_00473D48);
+    pop->append(D_00473D48);
+    push->append(shader->_envMapTexGenMatrix);
+    pop->append(shader->_envMapTexGenMatrix);
+    push->append(D_00473D40);
+    pop->append(D_00473D40);
+    push->append(shader->_envMapCoordSource);
+    pop->append(shader->_envMapCoordSource);
+    push->append(D_00474058);
+    pop->append(D_00474058);
+    push->append(shader->_envMapTextureBind);
+    pop->append(shader->_envMapTextureBind);
     shader->_envMapTextureFunc->_mode = 0;
-    func_00161B00(push, shader->_envMapTextureFunc);
-    func_00161B00(pop, shader->_envMapTextureFunc);
+    push->append(shader->_envMapTextureFunc);
+    pop->append(shader->_envMapTextureFunc);
     shader->_envMapBlendFunc->setSrc((IG_GFX_BLENDING_FUNCTION)1);
     shader->_envMapBlendFunc->setDst((IG_GFX_BLENDING_FUNCTION)0);
-    func_00161B00(push, shader->_envMapBlendFunc);
-    func_00161B00(pop, shader->_envMapBlendFunc);
-    func_00161B00(push, D_00473D68);
-    func_00161B00(pop, D_00473D68);
+    push->append(shader->_envMapBlendFunc);
+    pop->append(shader->_envMapBlendFunc);
+    push->append(D_00473D68);
+    pop->append(D_00473D68);
     shader->_glossMapCoordSource->setCachedUnitID(1);
-    func_00161B00(push, shader->_glossMapCoordSource);
-    func_00161B00(pop, shader->_glossMapCoordSource);
+    push->append(shader->_glossMapCoordSource);
+    pop->append(shader->_glossMapCoordSource);
     shader->_glossMapTextureBind->setCachedUnitID(1);
-    func_00161B00(push, shader->_glossMapTextureBind);
-    func_00161B00(pop, shader->_glossMapTextureBind);
-    func_00161B00(push, D_00474070);
-    func_00161B00(pop, D_00474070);
+    push->append(shader->_glossMapTextureBind);
+    pop->append(shader->_glossMapTextureBind);
+    push->append(D_00474070);
+    pop->append(D_00474070);
     shader->_glossMapTextureFunc->setCachedUnitID(1);
     shader->_glossMapTextureFunc->_mode = 0;
-    func_00161B00(push, shader->_glossMapTextureFunc);
-    func_00161B00(pop, shader->_glossMapTextureFunc);
-    func_00161B00(push, D_00474130);
-    func_00161B00(pop, D_00474130);
-    func_00161B00(push, D_004740E8);
-    func_00161B00(pop, D_004740E8);
+    push->append(shader->_glossMapTextureFunc);
+    pop->append(shader->_glossMapTextureFunc);
+    push->append(D_00474130);
+    pop->append(D_00474130);
+    push->append(D_004740E8);
+    pop->append(D_004740E8);
     if (shader->_diffuseTextureBind) {
-        func_00161B00(push, D_00474088);
-        func_00161B00(pop, D_00474088);
+        push->append(D_00474088);
+        pop->append(D_00474088);
         igRef<igTextureBindAttr> bind(igTextureBindAttr::instantiateFromPool(func_00160E30(shader)), igTakeOver);
         bind->setCachedUnitID(2);
         bind->setTexture(shader->_diffuseTextureBind->_texture);
-        func_00161B00(push, bind);
-        func_00161B00(pop, bind);
+        push->append(bind);
+        pop->append(bind);
         shader->_diffuseTextureFunc->setCachedUnitID(2);
         shader->_diffuseCoordSource->setCachedUnitID(2);
-        func_00161B00(push, shader->_diffuseTextureFunc);
-        func_00161B00(pop, shader->_diffuseTextureFunc);
-        func_00161B00(push, shader->_diffuseCoordSource);
-        func_00161B00(pop, shader->_diffuseCoordSource);
+        push->append(shader->_diffuseTextureFunc);
+        pop->append(shader->_diffuseTextureFunc);
+        push->append(shader->_diffuseCoordSource);
+        pop->append(shader->_diffuseCoordSource);
     } else {
-        func_00161B00(push, D_004740B8);
-        func_00161B00(pop, D_004740B8);
+        push->append(D_004740B8);
+        pop->append(D_004740B8);
     }
 }
 

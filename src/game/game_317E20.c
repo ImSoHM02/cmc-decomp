@@ -179,7 +179,6 @@ void func_001DB8C0(igMatrix44f *m, UnkLayerVec4 *out, UnkLayerVec4 *in, s32 coun
 s32 layer2d_model_release(Layer2D *set, s32 index);
 void scene_prefix_textures(igSceneInfo *scene);
 
-void func_00161B00(igObjectList *list, igObject *object);
 void func_0013AA20(igDataList *list, s32 index);
 igObject *scene_node_set_depth_off(igObject *object, s32 disable);
 /* igAABox's corners (0x1D41C0) and its growth by a point (0x1D4FB0). */
@@ -221,7 +220,7 @@ s32 scene_geometry_select(void *traversal, igObject *object) {
     igMetaObject *meta = igGeometry::_Meta;
 
     if (object->getMeta() == meta && (((igNode *)object)->_flags & 4)) {
-        func_00161B00(g_scene_geometry_list, object);
+        g_scene_geometry_list->append(object);
     }
     return 2;
 }
@@ -348,7 +347,7 @@ igObject *scene_node_set_depth_off(igObject *object, s32 disable) {
             igRef<igDepthStateAttr> attr(igDepthStateAttr::instantiateFromPool(NULL),
                                          igTakeReference());
             attr->setEnabled(false);
-            func_00161B00(set->_attributes, attr);
+            set->_attributes->append(attr);
         } else {
             s32 i;
 

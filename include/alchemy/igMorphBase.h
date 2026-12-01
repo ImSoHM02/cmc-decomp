@@ -21,8 +21,8 @@ class igMorphBase : public igObject {
 public:
     IG_DECLARE_META(igMorphBase)
     virtual bool vfunc54(IG_GFX_DRAW primType, unsigned int numPrims, unsigned int offset); /* 0x54 */ /* hand: stores the three fields like igGeometryAttr1_5 slot 0x94 */
-    virtual void vfunc58(unsigned int index, unsigned int length); /* 0x58 hand: forwards to _stripLengths */
-    virtual unsigned int vfunc5C(unsigned int index); /* 0x5C hand: forwards to _stripLengths */
+    virtual void vfunc58(unsigned int index, unsigned int length); /* 0x58 sets strip index's length in _stripLengths (as igGeometryAttr's 0x98) */ /* hand */
+    virtual unsigned int vfunc5C(unsigned int index); /* 0x5C strip index's length from _stripLengths (as igGeometryAttr's 0x9C) */ /* hand */
     igRef<igVertexArray> _vertexArray; /* 0x08 igObjectRefMetaField (hand: counted reference) */
     igRef<igIndexArray> _indexArray; /* 0x0C igObjectRefMetaField (hand: counted reference) */
     int _vertCount; /* 0x10 igIntMetaField */

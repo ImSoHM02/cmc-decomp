@@ -7458,7 +7458,6 @@ void igDependencyMetaField::construct() {
 }
 
 extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name);
-extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" char D_004288F8[];
 extern "C" char D_00428900[];
 /* Builds igDependencyMetaField's member fields: two fields made by func_0011D500 at offsets 0
@@ -7468,13 +7467,13 @@ extern "C" void func_0012B170(igObjectList* owner) {
     ig_meta_field_set_field_name(field, D_004288F8);
     field->_offset = 0;
     func_0015C6B0(field);
-    func_00161B00(owner, field);
+    owner->append(field);
     igRef<igMetaField>::release(field);
     field = func_0011D500(func_001523F0());
     ig_meta_field_set_field_name(field, D_00428900);
     field->_offset = 4;
     func_0015C6B0(field);
-    func_00161B00(owner, field);
+    owner->append(field);
     igRef<igMetaField>::release(field);
 }
 
@@ -9820,7 +9819,6 @@ void igMemoryDescriptorMetaField::construct() {
 }
 
 extern "C" void ig_meta_field_set_field_name(igMetaField* field, igStringRef name);
-extern "C" void func_00161B00(igObjectList* list, igObject* object);
 extern "C" char D_004291F0[];
 /* Builds igMemoryDescriptorMetaField's member field: one field made by func_00117A90 at offset
    0, named D_004291F0, typed and appended to owner. */
@@ -9829,7 +9827,7 @@ extern "C" void func_001321B0(igObjectList* owner) {
     ig_meta_field_set_field_name(field, D_004291F0);
     field->_offset = 0;
     func_0015C6B0(field);
-    func_00161B00(owner, field);
+    owner->append(field);
     igRef<igMetaField>::release(field);
 }
 
@@ -12768,7 +12766,7 @@ igContextExt* igContext::getExtension(const char* name) {
                 igObjectRef::release(ext);
                 ext = NULL;
             } else {
-                func_00161B00(_pExtInstances, ext);
+                _pExtInstances->append(ext);
                 igObjectRef::release(ext);
                 ext->attachToContext(this);
             }
@@ -13223,11 +13221,10 @@ extern "C" void func_0013B7C0(igDirectory* directory, const char* name) {
    passes the one found by name. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_0013B800);
 
-extern "C" void func_00161B00(igObjectList* list, igObject* object);
 
 /* Appends an info object to the directory's info list and points it back at the directory. */
 extern "C" void func_0013B8E0(igDirectory* directory, igInfo* info) {
-    func_00161B00(directory->_infoList, info);
+    directory->_infoList->append(info);
     info->_directory = directory;
 }
 
@@ -15687,7 +15684,7 @@ bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
         entry->_refType = kObjectRef;
         entry->setRef(_ref);
         entry->_index = directory->_count;
-        func_00161B00(directory, entry);
+        directory->append(entry);
         return true;
     }
     return false;
@@ -16898,7 +16895,7 @@ extern "C" igResult func_0014A9B0(igIGBFile* file) {
         } else {
             field->getMeta(); /* the original makes this call and discards the result too */
         }
-        func_00161B00(file->_metaFieldListInFile, field);
+        file->_metaFieldListInFile->append(field);
         name += header[i * 3];
     }
     file->_mfBuf = NULL;
@@ -17130,7 +17127,7 @@ extern "C" igResult func_0014B870(igIGBFile* file) {
         }
         for (int i = 0; i < count; i++) {
             igDirectory* directory = func_00168720(file->_managingResource, name);
-            func_00161B00(file->_externalDirectoryList, directory);
+            file->_externalDirectoryList->append(directory);
             name += sizes[i];
         }
         file->_temporaryMemoryPool->freeBlock(file->_externalDirectoryBuffer);
@@ -18033,7 +18030,7 @@ extern "C" void func_0014DED0() {
 
 /* Adds a media to the media list D_00470A80. */
 extern "C" void func_0014DF40(igMedia* media) {
-    func_00161B00(D_00470A80, media);
+    D_00470A80->append(media);
 }
 
 /* Forgets the default media D_00470A68 and drops the media list D_00470A80. */
@@ -19121,7 +19118,7 @@ igDirEntry* igMemoryDirEntry::getSharedEntry(igIGBFile* file) {
             return entry;
         }
     }
-    func_00161B00(entries, this);
+    entries->append(this);
     return this;
 }
 
@@ -19234,7 +19231,7 @@ extern "C" void func_00151B50(const char* name, const char* data, int size) {
         ig_named_object_set_name(entry, name);
         entry->_size = size;
         entry->_buffer = (void*)data;
-        func_00161B00(D_00470A88, entry);
+        D_00470A88->append(entry);
     }
 }
 
@@ -21222,14 +21219,14 @@ extern "C" igMemoryPoolInfo* func_001596D0(igMemoryPoolContextInfo* info, int in
 /* Appends a new pool info to the list and drops the caller's reference (the list keeps its own). */
 extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
     if (item) {
-        func_00161B00(info->_memoryPoolInfos, item);
+        info->_memoryPoolInfos->append(item);
         igObjectRef::release(item);
     }
 }
 
 /* Appends a pool info to the list. */
 extern "C" void func_00159750(igMemoryPoolContextInfo* info, igMemoryPoolInfo* item) {
-    func_00161B00(info->_memoryPoolInfos, item);
+    info->_memoryPoolInfos->append(item);
 }
 
 extern "C" igResult func_00161CD0(igObjectList* list, igObject* object, int arg);
@@ -23783,7 +23780,7 @@ igDirEntry* igObjectDirEntry::getSharedEntry(igIGBFile* file) {
             return ((igObjectDirEntry**)list->_data)[i];
         }
     }
-    func_00161B00(entries, this);
+    entries->append(this);
     return this;
 }
 
@@ -23949,16 +23946,16 @@ extern "C" void func_00161A50(igObjectList* list) {
 }
 
 /* Appends object to the object list, adding a reference. */
-extern "C" void func_00161B00(igObjectList* list, igObject* object) {
+void igObjectList::append(igObject* object) {
     if (object) {
         object->_refCount++;
     }
-    int count = list->getCount();
-    if (count < list->getCapacity()) {
-        list->_count = count + 1;
-        ((igObject**)list->_data)[count] = object;
+    int count = getCount();
+    if (count < getCapacity()) {
+        _count = count + 1;
+        ((igObject**)_data)[count] = object;
     } else {
-        func_0013A710(list, (int)object);
+        func_0013A710(this, (int)object);
     }
 }
 
@@ -24020,7 +24017,7 @@ extern "C" int func_00161F10(igObjectList* list, igObject* object) {
     int index = list->find(object, 0);
     if (index == -1) {
         index = list->_count;
-        func_00161B00(list, object);
+        list->append(object);
     }
     return index;
 }
@@ -24591,8 +24588,8 @@ igObjectRefMetaField::igObjectRefMetaField(igMetaObject* meta, int flag) : igRef
 extern "C" void func_001638B0(igObjectStringMap* map, const char* name, igObject* object) {
     igRef<igNamedObject> entry(igNamedObject::instantiateFromPool(func_00160E30(map)), igTakeOver);
     ig_named_object_set_name(entry, name);
-    func_00161B00(map->_names, entry);
-    func_00161B00(map->_data, object);
+    map->_names->append(entry);
+    map->_data->append(object);
 }
 
 extern "C" int func_001639A0(igObjectStringMap* map, const char* name);
@@ -24797,7 +24794,7 @@ extern "C" void func_00164300(igPluginHelper* helper, const char* name, const ch
     ig_named_object_set_name(repository, name);
     repository->setLocation(location);
     repository->_locationType = type;
-    func_00161B00(helper->_repositoryList, repository);
+    helper->_repositoryList->append(repository);
 }
 
 #ifdef NON_MATCHING
@@ -24833,7 +24830,7 @@ extern "C" void func_00164420(igPluginHelper* helper, const char* name, const ch
         repository->setLocation(location);
         repository->_locationType = igPluginRepository::ABSOLUTE_BASE;
     }
-    func_00161B00(helper->_repositoryList, repository);
+    helper->_repositoryList->append(repository);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", func_00164420);
@@ -24902,7 +24899,6 @@ extern "C" int func_00164A40(igQueueThreadArgs* args) {
     return 0;
 }
 
-extern "C" void func_00161B00(igObjectList* list, igObject* object);
 
 /* Starts a service thread for the queue: func_00164A40 runs handler on each item it takes;
    the thread joins the queue's _serviceThreads once slot 0x70 starts it. */
@@ -24915,7 +24911,7 @@ extern "C" igThread* ig_queue_start_service_thread(igQueue* queue, igResult (*ha
     thread->setArg(args);
     thread->setStackSize(stackSize);
     if (thread->vfunc70() == D_0042B270) {
-        func_00161B00(queue->_serviceThreads, thread);
+        queue->_serviceThreads->append(thread);
     }
     return thread;
 }
@@ -25314,7 +25310,7 @@ extern "C" int func_00165E70(igRegistry* registry, const char* name, int create)
     if (create) {
         igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(registry)), igTakeOver);
         func_0016ACE0(string, name);
-        func_00161B00(registry->_additionalSectionNames, string);
+        registry->_additionalSectionNames->append(string);
         return count + 10;
     }
     return -1;
@@ -25995,7 +25991,7 @@ extern "C" igRef<igDirectory> func_00168110(igResource* resource, const char* na
 
 /* Adds a directory to the resource's directory list. */
 extern "C" void func_001681C0(igResource* resource, igDirectory* directory) {
-    func_00161B00(resource->_directoryList, directory);
+    resource->_directoryList->append(directory);
 }
 
 /* Registers the alignment of a class name for the IGB loader: the name list and the value list
@@ -26007,7 +26003,7 @@ extern "C" void func_001681D0(igResource* resource, const char* name, int alignm
     }
     igRef<igStringObj> string(igStringObj::instantiateFromPool(func_00160E30(resource)), igTakeOver);
     func_0016ACE0(string, name);
-    func_00161B00(resource->_alignmentStrings, string);
+    resource->_alignmentStrings->append(string);
     igIntList* list = resource->_alignmentValues;
     int index = list->getCount();
     if (index < list->getCapacity()) {

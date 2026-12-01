@@ -199,7 +199,6 @@ s32 stage_entry_clip(StageEntry *entry);
 StageEntry *stage_entry_next(StageEntry *entry);
 StageEntry *stage_entry_get_next(StageEntry *entry);
 igRef<igActor> func_002AE880(RefArray *array);
-void func_00161B00(void *list, igAnimationModifier *node);
 s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
@@ -1375,7 +1374,7 @@ void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix
         node->_boneIndex = value;
         node->_transform = object;
         node->_type = igAnimationModifier::kPre;
-        func_00161B00(entry->model->_modifierList, entry->node);
+        entry->model->_modifierList->append(entry->node);
     }
     entry->object->setM(*matrix);
 }

@@ -25,7 +25,7 @@ public:
     virtual void applyMatrix(const igMatrix44f* m); /* 0x70 applyMatrix (hand): igTransform::applyMatrix hands the matrix here when a source drives the transform; igTransformSequence applies it to every key frame; empty here */ /* hand */
     virtual long vfunc74(); /* 0x74 */ /* hand */
     virtual long vfunc78(); /* 0x78 */ /* hand */
-    virtual void vfunc7C(); /* 0x7C */ /* hand */
+    virtual void vfunc7C(); /* 0x7C resets the source's cached key search (igTransformSequence: _lastTime = 1); igTransform's slot 0x74 calls it */ /* hand */
 };
 
 #endif

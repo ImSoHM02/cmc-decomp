@@ -16,8 +16,8 @@ public:
     IG_DECLARE_META(igShaderProcessor)
     virtual int needsConfigure(igSimpleShader* shader); /* 0x54 needsConfigure: the processor's part of the shader's 0x8C test; 0 here */ /* hand */
     virtual bool configure(igSimpleShader* shader, void* arg); /* 0x58 configure: the shader's 0x90 stores the answer in _configured; here, whether the shader data has a pass; arg from igSimpleShader::configure */ /* hand */
-    virtual void vfunc5C(igSimpleShader* shader, igTraversal* traversal); /* 0x5C */ /* hand */
-    virtual int vfunc60(igSimpleShader* shader, igTraversal* traversal); /* 0x60 */ /* hand: returns 2 when a child traversal stops, else 0 */
+    virtual void vfunc5C(igSimpleShader* shader, igTraversal* traversal); /* 0x5C the processor's part of the shader's update (slot 0x94); empty here */ /* hand */
+    virtual int vfunc60(igSimpleShader* shader, igTraversal* traversal); /* 0x60 the processor's part of the shader's traversal (slot 0x98): pushes, traverses and pops each pass */ /* hand: returns 2 when a child traversal stops, else 0 */
 };
 
 #endif
