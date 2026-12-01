@@ -76,9 +76,9 @@ typedef struct BattlePlayer {
     /* 0x18 */ f32 turnTimer; /* a timer: battle_player_timer_update adds the frame time g_frame_time */
     /* 0x1C */ BattlePlayerBits bits1C;
     /* 0x1D */ u8 unk1D;
-    /* 0x1E */ u16 unk1E; /* 0x1E-0x22 copied from g_player_char_data (script_op_duelists_setup) */
-    /* 0x20 */ u16 unk20;
-    /* 0x22 */ u16 unk22;
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ s16 unk22;
     /* 0x24 */ u8 unk24_0 : 4; /* raised by script_op_points_apply from the shop state */
     /* 0x24 */ u8 unk24_4 : 4;
     /* 0x25 */ u8 unk25_0 : 4;
