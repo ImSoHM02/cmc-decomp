@@ -1243,7 +1243,7 @@ extern "C" s32 script_op_actors_detach_nodes(void) {
             actor->flags &= ~0x400;
             entry = g_stage->entries[actor->entry]->next;
             {
-                igMatrix44f matrix(entry->unkB0->m);
+                igMatrix44f matrix(entry->sceneTransform->_m);
                 igVec4f pos;
 
                 pos.x = matrix.m[3][0];

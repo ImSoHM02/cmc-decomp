@@ -7,6 +7,24 @@
 #include "alchemy/igObjectList.h"
 #include "game/track.h"
 
+/* A rectangle of an image in floats: bottom and top rows, right and left columns (texture_cut_image
+ * takes bottom - top as the height, right - left as the width; image2d_rect_setup puts its corners
+ * at (left, top), (right, top), (left, bottom), (right, bottom)). */
+typedef struct RectF {
+    /* 0x0 */ f32 bottom;
+    /* 0x4 */ f32 top;
+    /* 0x8 */ f32 right;
+    /* 0xC */ f32 left;
+} RectF;
+
+/* The same rectangle in whole pixels: image_rect_is_empty scans rows top to bottom. */
+typedef struct RectI {
+    /* 0x0 */ s32 bottom;
+    /* 0x4 */ s32 top;
+    /* 0x8 */ s32 right;
+    /* 0xC */ s32 left;
+} RectI;
+
 /* A texture cut from an image with its CLUTs (0x28 bytes; game_337FF0, game_33D360).
  * image2d_rect_setup makes one with new; texture_cut_image cuts the texture
  * into it; texture_set_cluts makes context handles for a CLUT list (flags bit 1), texture_set_cluts_with_handles

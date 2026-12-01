@@ -58,14 +58,6 @@ u32 func_002AC750(Stage *stage, s32 value);
 void func_002001E0(void *group, UnkActorPart *part);
 }
 
-/* A rectangle of floats: right, left, bottom, top (view). */
-typedef struct UnkRectF {
-    /* 0x0 */ f32 unk0;
-    /* 0x4 */ f32 unk4;
-    /* 0x8 */ f32 unk8;
-    /* 0xC */ f32 unkC;
-} UnkRectF;
-
 extern void *g_pool_set;
 
 extern "C" igThreadManager *D_00470B30;
@@ -131,7 +123,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_set_flags);
  * - For each child of the igGroup at refBC named "group<N>" (first letter in either case, no
  *   number counting as 1, N below 10), slot D_00441A30[N]: makes an igAttrSet there in unkD4 once,
  *   with the attributes of the list at refC4 + 0x20; the child goes under it, directly, or with
- *   unkB0 set under an igTransform with that object's matrix (unkB0 + 0x20, slot 0x8C) inside an
+ *   sceneTransform set, under a new igTransform given its matrix (setM, slot 0x8C) inside an
  *   igTimeTransform; it is removed from refBC (func_00214590) and kept in unkD8[slot].
  * The sets later go to the scene's slots with scene_attrset_add_node (index = slot). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_split_model_groups);
@@ -212,7 +204,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_show);
 
 /* Returns the object a stage entry's reference at 0xB0 holds (entry_show passes the reference's
  * address). */
-extern "C" UnkEntryXform *func_00339010(igRef<UnkEntryXform> *ref) {
+extern "C" igTransform *func_00339010(igRef<igTransform> *ref) {
     return ref->_ptr;
 }
 
@@ -1016,9 +1008,9 @@ extern "C" void *func_0033BCC0(void *obj, s32 flags) {
 
 /* Marks a request active and hands it to the stage renderer (slot 0x60). */
 void func_0033BD10(StageLink *request) {
-    request->active = 1;
-    request->self = request;
-    g_stage->renderer->vfunc60(&request->active, 1);
+    request->job.type = 1;
+    request->job.data = request;
+    g_stage->renderer->vfunc60(&request->job, 1);
 }
 
 extern "C" {
@@ -1052,26 +1044,6 @@ s32 request_destroy_owned(StageLink *req) {
     return 0;
 }
 
-/* A job the loader thread runs for the stage (stage_loader_job_run; view). */
-typedef struct UnkStageJob {
-    /* 0x00 */ u8 type;
-    /* 0x01 */ char pad01[3];
-    /* 0x04 */ void *data;
-} UnkStageJob;
-
-/* Jobs 2 and 4's data: a file opened by name, and two references (view). */
-typedef struct UnkFileJob {
-    /* 0x00 */ char pad00[4];
-    /* 0x04 */ igObject *ref4;
-    /* 0x08 */ igObject *ref8;
-    /* 0x0C */ char pad0C[0x14];
-    /* 0x20 */ u32 flags;
-    /* 0x24 */ char pad24[8];
-    /* 0x2C */ void *file;
-    /* 0x30 */ char pad30[8];
-    /* 0x38 */ char name[1];
-} UnkFileJob;
-
 extern "C" {
 extern void *D_00470910;
 extern void *g_effect_list;
@@ -1081,12 +1053,12 @@ void clip_read_infos(s32 *out, void *data);
 void scene_teardown(StageEntry *entry);
 void scene_build(StageEntry *entry);
 void func_0033C050(void);
-void stage_loader_job_run(igResult *status, UnkStageJob *job);
+void stage_loader_job_run(igResult *status, StageJob *job);
 }
 
 /* The stage's loader-thread job callback (game_objects_create installs it): runs one job with the
  * stage marked busy (unk7618), then sets *status to D_0042B270 (D_0042B278 with no job). */
-void stage_loader_job_run(igResult *status, UnkStageJob *job) {
+void stage_loader_job_run(igResult *status, StageJob *job) {
     if (job == NULL) {
         func_0033C050();
         status->_code = D_0042B278._code;
@@ -1115,10 +1087,10 @@ void stage_loader_job_run(igResult *status, UnkStageJob *job) {
         break;
     }
     case 2: {
-        UnkFileJob *file = (UnkFileJob *)job->data;
+        Clip *clip = (Clip *)job->data;
 
-        file->file = func_001689F0(D_00470910, file->name);
-        file->flags |= 8;
+        clip->file = func_001689F0(D_00470910, clip->name);
+        clip->flags |= 8;
         break;
     }
     case 3: {
@@ -1128,26 +1100,11 @@ void stage_loader_job_run(igResult *status, UnkStageJob *job) {
         break;
     }
     case 4: {
-        UnkFileJob *file = (UnkFileJob *)job->data;
-        igObject *old;
+        Clip *clip = (Clip *)job->data;
 
-        old = file->ref8;
-        if (old != NULL) {
-            old->_refCount--;
-            if ((old->_refCount & 0x7FFFFF) == 0) {
-                ig_object_release(old);
-            }
-        }
-        file->ref8 = NULL;
-        old = file->ref4;
-        if (old != NULL) {
-            old->_refCount--;
-            if ((old->_refCount & 0x7FFFFF) == 0) {
-                ig_object_release(old);
-            }
-        }
-        file->ref4 = NULL;
-        file->flags |= 0x40;
+        clip->ref08 = NULL;
+        clip->ref04 = NULL;
+        clip->flags |= 0x40;
         break;
     }
     }
@@ -1294,17 +1251,10 @@ void *image2d_slot_init(void *obj) {
 }
 
 #ifdef NON_MATCHING
-typedef struct UnkRectI337 {
-    /* 0x00 */ s32 bottom;
-    /* 0x04 */ s32 top;
-    /* 0x08 */ s32 right;
-    /* 0x0C */ s32 left;
-} UnkRectI337;
-
 /* NonMatching: known difference 22 (mult1); see docs/hard-functions.md */
 /* 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a
  * row) is zero, or the rectangle is empty; 0 at the first set byte. */
-extern "C" s32 image_rect_is_empty(u8 *pixels, s32 bits, s32 pitch, UnkRectI337 *rect) {
+extern "C" s32 image_rect_is_empty(u8 *pixels, s32 bits, s32 pitch, RectI *rect) {
     s32 x0 = (rect->left * bits) >> 3;
     s32 x1 = (rect->right * bits) >> 3;
     s32 skip = pitch - (x1 - x0);
@@ -1380,7 +1330,7 @@ void *pool_set_get(void *set, s32 index);
 }
 
 /* Makes the texture's igImage from a rectangle of the source image. */
-extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect) {
+extern "C" void texture_cut_image(Texture *slot, igImage *source, RectF *rect) {
     void *pool;
     igVisualContext *context;
     unsigned int width;
@@ -1393,8 +1343,8 @@ extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect
         return;
     }
     slot->flags |= 1;
-    slot->width = rect->unk8 - rect->unkC;
-    slot->height = rect->unk0 - rect->unk4;
+    slot->width = rect->right - rect->left;
+    slot->height = rect->bottom - rect->top;
     switch (source->_pfmt) {
     case 0x10001:
         slot->depth = 4;
@@ -1421,7 +1371,7 @@ extern "C" void texture_cut_image(Texture *slot, igImage *source, UnkRectF *rect
     pool = pool_set_get(g_pool_set, -2);
     slot->image.instantiate((igMemoryPool *)pool);
     slot->image->setFormat(source->_pfmt);
-    slot->image->vfunc58(source, (s32)rect->unkC, (s32)rect->unk4, slot->width, slot->height);
+    slot->image->vfunc58(source, (s32)rect->left, (s32)rect->top, slot->width, slot->height);
     width = slot->image->_px;
     height = slot->image->_py;
     format = slot->image->_pfmt;

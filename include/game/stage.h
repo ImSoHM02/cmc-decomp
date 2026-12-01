@@ -118,14 +118,6 @@ typedef struct IntListPair {
     /* 0x10 */ char pad10[0x10];
 } IntListPair;
 
-/* The object at a stage entry's 0xB0, held by reference (game_32E630's entry destructor releases it):
- * a matrix at 0x20 (game_3A63C0). */
-class UnkEntryXform : public igObject {
-public:
-    /* 0x08 */ char pad08[0x18];
-    /* 0x20 */ igMatrix44f m;
-};
-
 /* A stage entry (a scene object, 0x188 bytes; stage_entry_init constructs its base): flags at
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. The twelve references from 0xA8 to
  * 0xE8 are the ones game_32E630's entry destructor (stage_entry_delete) releases one by one; the
@@ -137,7 +129,7 @@ struct StageEntry {
     /* 0x074 */ char pad074[0x34];
     /* 0x0A8 */ igRef<igObject> refA8;
     /* 0x0AC */ char pad0AC[4];
-    /* 0x0B0 */ igRef<UnkEntryXform> unkB0; /* its matrix at 0x20 (script_op_actors_detach_nodes) */
+    /* 0x0B0 */ igRef<igTransform> sceneTransform; /* scene_build makes it (identity) between attrs and the model */
     /* 0x0B4 */ igRef<igActor> model; /* the entry's model (scene_build makes it): its _modifierList takes the entry's animation modifier */
     /* 0x0B8 */ igRef<igObject> refB8;
     /* 0x0BC */ igRef<igObject> refBC;
@@ -175,9 +167,7 @@ struct StageEntry {
         s32 actor;             /* a battle actor's number (actor_spawn); provisional */
     };
     /* 0x130 */ char pad130[4];
-    /* 0x134 */ u8 active; /* the render request scene_queue_build posts to the renderer (vfunc60): this byte, then the owner */
-    /* 0x135 */ char pad135[3];
-    /* 0x138 */ StageEntry *self;
+    /* 0x134 */ StageJob job; /* the loader job scene_queue_build posts to the renderer (vfunc60): 0, build the scene */
     /* 0x13C */ igRef<igAnimationModifier> node; /* its bone index from actor_remap_index, driving `object` */
     /* 0x140 */ igRef<igTransform> object;
     /* 0x144 */ Fader *fader;
@@ -196,16 +186,14 @@ struct StageEntry {
 };
 
 /* A stage slot's link (0x18 bytes; stage_entry_remove makes one with operator_new and
- * entryref_init): the entry, its slot and clip, a render request (the active byte, then the link
- * itself; func_0033BD10 posts it to the renderer's slot 0x60) and flags (0x400 removed; 0x800
- * owns the entry, which request_destroy_owned deletes). */
+ * entryref_init): the entry, its slot and clip, its loader job (1, tear the entry down;
+ * func_0033BD10 posts it to the renderer's slot 0x60) and flags (0x400 removed; 0x800 owns the
+ * entry, which request_destroy_owned deletes). */
 typedef struct StageLink {
     /* 0x00 */ StageEntry *entry;
     /* 0x04 */ s32 slot;
     /* 0x08 */ s32 clip;
-    /* 0x0C */ u8 active;
-    /* 0x0D */ char pad0D[3];
-    /* 0x10 */ struct StageLink *self;
+    /* 0x0C */ StageJob job;
     /* 0x14 */ u32 flags;
 } StageLink;
 
