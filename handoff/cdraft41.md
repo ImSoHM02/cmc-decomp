@@ -5,7 +5,7 @@ script_op_card_marks_clear_all (game_3B1960, compiler 16). Row for board_cell_ne
 behav HIT on the distance). battle_obj_apply_position row extended (three more colour tries).
 Header: SndLoad `u16 state` union member (sound.h). Names: D_004FD820/828/830 (renames.tsv block cdraft41).
 Open targets, in order:
-1. snd_load_queue_update: the free branch's placement (row has the tried shapes; try an if / else if chain).
+1. snd_load_queue_update: the free branch's placement (row has the tried shapes, an if chain included).
 2. board_cell_nearest_free: a distance spelling 2.3 does not fuse into maddu; the clearing loop's entry test.
 3. heap_alloc, snd_cmd_driver_song_ramp, ai_decide_queued_order (cdraft40 rows), not reached here.
 4. pick.py: view_input_update, entry_chain_set_own_color (div1 pairs), entry_chain_set_rgb, script_op_4152E0_2.
