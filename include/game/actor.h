@@ -62,7 +62,7 @@ typedef struct ActorInfo {
             u8 : 1;
         } fields11b;
     };
-    /* 0x12 */ s16 unk12;
+    /* 0x12 */ s16 unk12; /* the model size in percent: cur.scale is this / 100 */
     /* 0x14 */ u8 unk14;
     /* 0x15 */ u8 unk15;
     /* 0x16 */ u16 unk16;
