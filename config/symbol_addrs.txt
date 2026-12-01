@@ -12506,3 +12506,5 @@ g_snd_load_dma_id = 0x004FD820;
 g_snd_load_dma_ready = 0x004FD828;
 g_snd_load_dma = 0x004FD830;
 trackball_set_rot = 0x002A9540; // type:func
+g_side_level_sum_start = 0x0050418A;
+g_turn_order_column = 0x005051CD;

@@ -1553,7 +1553,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_turn_order_init);
  * D_005051C1/D_005051C3 on pad D_004867AA when switch 0x445 is 2, else the computer moves its cursor
  * each time the timer g_turn_order_cpu_timer runs out (rand_n, D_005051CE/D_005051CF set at side 0's pick) and,
  * after D_005051C5 moves, picks; with flag 0x4AA it only stops on a number below 4.
- * When both have picked, g_turn_order_winner and D_005051CD get the winner (side 0 also wins with flag 0x480),
+ * When both have picked, g_turn_order_winner and g_turn_order_column get the winner (side 0 also wins with flag 0x480),
  * the page moves on and the script jumps by the operand. Moves and picks play snd_channel_play_scaled. */
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_turn_order_pick);
 
@@ -1572,11 +1572,11 @@ s32 script_op_turn_order_page_set(void) {
 
 extern "C" {
 extern u8 g_turn_order_winner;
-extern u8 D_005051CD;
+extern u8 g_turn_order_column;
 extern u16 D_004867AA;
 }
 
-/* The winner of the turn-order game (side g_turn_order_winner) chooses to play first (column D_005051CD 0) or
+/* The winner of the turn-order game (side g_turn_order_winner) chooses to play first (column g_turn_order_column 0) or
  * second (1); the choice sets bit 0 of g_battle_state.vars.bits18A (the first player)
  * and the script jumps by the operand. Page 0 sets the computer's timer (20) and move count
  * (2 or 3); side 1 is the computer unless switch 0x445 is 2, and it toggles the column until its
@@ -1597,20 +1597,20 @@ s32 script_op_turn_order_choose(void) {
     case 1:
         if (g_turn_order_winner != 0) {
             if (flag_get_number(0x445, 2) == 2) {
-                if ((D_004867AA & 0x80) && D_005051CD != 0) {
-                    D_005051CD = 0;
+                if ((D_004867AA & 0x80) && g_turn_order_column != 0) {
+                    g_turn_order_column = 0;
                     snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                     g_script_data.pos += 2;
                     return 1;
                 }
-                if ((D_004867AA & 0x20) && D_005051CD == 0) {
-                    D_005051CD = 1;
+                if ((D_004867AA & 0x20) && g_turn_order_column == 0) {
+                    g_turn_order_column = 1;
                     snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                     g_script_data.pos += 2;
                     return 1;
                 }
                 if (D_004867AA & 0x4000) {
-                    if (D_005051CD != 0) {
+                    if (g_turn_order_column != 0) {
                         g_battle_state.vars.bits18A.bit0 = 0;
                     } else {
                         g_battle_state.vars.bits18A.bit0 = 1;
@@ -1627,18 +1627,18 @@ s32 script_op_turn_order_choose(void) {
             }
             if (D_005051C5 > 0 ||
                 (g_turn_order_winner == 1 &&
-                 ((g_chance[0].failed == 1 && D_005051CD == 0) || (g_chance[0].failed == 0 && D_005051CD == 1)))) {
+                 ((g_chance[0].failed == 1 && g_turn_order_column == 0) || (g_chance[0].failed == 0 && g_turn_order_column == 1)))) {
                 if (D_005051C5 > 0) {
                     D_005051C5--;
                 }
                 g_turn_order_cpu_timer = 20.0f;
-                D_005051CD++;
-                D_005051CD &= 1;
+                g_turn_order_column++;
+                g_turn_order_column &= 1;
                 snd_channel_play_scaled(0, 0x40, 0, 120.0f);
                 g_script_data.pos += 2;
                 return 1;
             }
-            if (D_005051CD != 0) {
+            if (g_turn_order_column != 0) {
                 g_battle_state.vars.bits18A.bit0 = 0;
             } else {
                 g_battle_state.vars.bits18A.bit0 = 1;
@@ -1647,20 +1647,20 @@ s32 script_op_turn_order_choose(void) {
             g_script_data.pos += (s16)((op[1] << 8) | op[0]);
             return 1;
         }
-        if ((D_00486652 & 0x80) && D_005051CD != 0) {
-            D_005051CD = 0;
+        if ((D_00486652 & 0x80) && g_turn_order_column != 0) {
+            g_turn_order_column = 0;
             snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             g_script_data.pos += 2;
             return 1;
         }
-        if ((D_00486652 & 0x20) && D_005051CD == 0) {
-            D_005051CD = 1;
+        if ((D_00486652 & 0x20) && g_turn_order_column == 0) {
+            g_turn_order_column = 1;
             snd_channel_play_scaled(0, 0x40, 0, 120.0f);
             g_script_data.pos += 2;
             return 1;
         }
         if (D_00486652 & 0x4000) {
-            if (D_005051CD != 0) {
+            if (g_turn_order_column != 0) {
                 g_battle_state.vars.bits18A.bit0 = 1;
             } else {
                 g_battle_state.vars.bits18A.bit0 = 0;

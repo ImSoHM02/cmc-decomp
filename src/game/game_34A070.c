@@ -66,7 +66,7 @@ extern u16 g_money_reward;
 extern u8 D_005051AA;
 extern u8 D_005051C0[];
 extern u8 g_turn_order_winner;
-extern u8 D_005051CD;
+extern u8 g_turn_order_column;
 
 s32 script_op_attacker_name(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_target_name(MsgBuf *pkt, MsgBuf *text);
@@ -1092,7 +1092,7 @@ s32 func_00350A70(MsgBuf *pkt) {
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_turn_order_tiles);
 
 /* The cursor frames of the menu at D_005051C0 by its page g_turn_order_page (0, 1 or other) and side
- * g_turn_order_winner, at column D_005051CD; the second side's frame byte follows switch 0x445. */
+ * g_turn_order_winner, at column g_turn_order_column; the second side's frame byte follows switch 0x445. */
 s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
     if (g_turn_order_page == 0) {
         msg_buf_put_u16(pkt, 0x244);
@@ -1103,7 +1103,7 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
         msg_buf_put_u16(pkt, 0x24B);
         if (g_turn_order_winner == 0) {
             pkt->data[pkt->writePos++] = 0xF0;
-            msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xB8);
+            msg_buf_put_u16(pkt, g_turn_order_column * 0x98 + 0xB8);
             msg_buf_put_u16(pkt, 0x70);
             u16 offset = -0x10;
             msg_buf_put_u16(pkt, offset);
@@ -1111,7 +1111,7 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
             msg_buf_put_u16(pkt, 0xFFF0);
         } else {
             pkt->data[pkt->writePos++] = 0xF0;
-            msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0x128);
+            msg_buf_put_u16(pkt, g_turn_order_column * 0x98 + 0x128);
             msg_buf_put_u16(pkt, 0x70);
             u16 offset = -0x10;
             msg_buf_put_u16(pkt, offset);
@@ -1129,14 +1129,14 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
         msg_buf_put_u16(pkt, 0xFFF0);
         if (g_turn_order_winner == 0) {
             pkt->data[pkt->writePos++] = 1;
-            msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xB8);
+            msg_buf_put_u16(pkt, g_turn_order_column * 0x98 + 0xB8);
             msg_buf_put_u16(pkt, 0x70);
             msg_buf_put_u16(pkt, 0x24C);
             pkt->data[pkt->writePos++] = 3;
             msg_buf_put_u16(pkt, 0x24C);
         } else {
             pkt->data[pkt->writePos++] = 2;
-            msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0x128);
+            msg_buf_put_u16(pkt, g_turn_order_column * 0x98 + 0x128);
             msg_buf_put_u16(pkt, 0x70);
             msg_buf_put_u16(pkt, 0x24D);
             if (flag_get_number(0x445, 2) == 2) {
@@ -1155,14 +1155,14 @@ s32 script_op_menu_cursor_frames(MsgBuf *pkt) {
         msg_buf_put_u16(pkt, 0x25D);
         if (g_turn_order_winner == 0) {
             pkt->data[pkt->writePos++] = 1;
-            msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xB8);
+            msg_buf_put_u16(pkt, g_turn_order_column * 0x98 + 0xB8);
             msg_buf_put_u16(pkt, 0x70);
             msg_buf_put_u16(pkt, 0x25C);
             pkt->data[pkt->writePos++] = 3;
             msg_buf_put_u16(pkt, 0x25C);
         } else {
             pkt->data[pkt->writePos++] = 2;
-            msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xC8);
+            msg_buf_put_u16(pkt, g_turn_order_column * 0x98 + 0xC8);
             msg_buf_put_u16(pkt, 0x128);
             msg_buf_put_u16(pkt, 0x25D);
             if (flag_get_number(0x445, 2) == 2) {
@@ -1184,10 +1184,10 @@ s32 script_op_menu_cursor_pos(MsgBuf *pkt) {
     return 1;
 }
 
-/* The position of column D_005051CD of script_op_menu_cursor_frames's menu: x = 0xF4 + 0x98 * column, y = 0x8C.
+/* The position of column g_turn_order_column of script_op_menu_cursor_frames's menu: x = 0xF4 + 0x98 * column, y = 0x8C.
  * Returns 1. */
 s32 script_op_menu_column_pos(MsgBuf *pkt) {
-    msg_buf_put_u16(pkt, D_005051CD * 0x98 + 0xF4);
+    msg_buf_put_u16(pkt, g_turn_order_column * 0x98 + 0xF4);
     msg_buf_put_u16(pkt, 0x8C);
     return 1;
 }

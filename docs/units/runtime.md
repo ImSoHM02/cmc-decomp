@@ -348,6 +348,7 @@ Sections of `docs/game-engine.md` that name the unit:
 - [2. Engine layers](../game-engine.md#2-engine-layers)
 - [2.2 Sony SDK and libc (log: sdknames1)](../game-engine.md#22-sony-sdk-and-libc-log-sdknames1)
 - [2.8 Core library: meta-field bootstrap (`alchemy_1169E0`, lane alch10)](../game-engine.md#28-core-library-meta-field-bootstrap-alchemy_1169e0-lane-alch10)
+- [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop)
 - [8. Cameras](../game-engine.md#8-cameras)
 - [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets)
 - [17.1 Compilers and flags per region (summary; the evidence is in `docs/compiler-id.md`)](../game-engine.md#171-compilers-and-flags-per-region-summary-the-evidence-is-in-docscompiler-idmd)

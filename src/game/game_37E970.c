@@ -54,7 +54,7 @@ s32 actor_build_remap(StageEntry *entry, UnkTime37 *time, s32 count);
 extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;
 extern u16 D_00504092;
-extern u8 D_005051CD;
+extern u8 g_turn_order_column;
 extern Flags8 D_005051D1;
 extern s32 (*jtbl_004594B0[])(void);
 
@@ -144,10 +144,10 @@ s32 script_op_jump4_menu_side(void) {
     return 1;
 }
 
-/* Script opcode: jumps by op[0..1] when the menu column D_005051CD is 0, else by op[2..3] (+2). */
+/* Script opcode: jumps by op[0..1] when the menu column g_turn_order_column is 0, else by op[2..3] (+2). */
 s32 script_op_jump_menu_column(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if (D_005051CD != 0) {
+    if (g_turn_order_column != 0) {
         g_script_data.pos += 2;
         g_script_data.pos += (s16)((op[3] << 8) | op[2]);
     } else {

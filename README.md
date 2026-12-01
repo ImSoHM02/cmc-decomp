@@ -57,12 +57,12 @@ Standards debt, counted by `tools/standards_lint.py --count` (rules in
 
 | Debt | Rule | Count |
 |---|---|---:|
-| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,144 |
+| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,143 |
 | Fields named by offset (`unkXX`) | S9 | 353 |
 | Fields reached as an offset through a cast pointer | S10 | 2 |
 | Types defined in more than one file | S11 | 8 |
 | Local prototypes of functions a header declares | S11 | 12 |
-| Functions whose prototype is repeated in several units | S11 | 307 |
+| Functions whose prototype is repeated in several units | S11 | 309 |
 | Names in `config/symbol_addrs.txt` without a source | S13 | 55 |
 | Imported libraries without an `UPSTREAM` file | S16 | 0 |
 

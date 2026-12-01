@@ -5549,3 +5549,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `BattlePlayer.unk24_4` | `gainLevel` | field | - | fieldname7 | CALLS; a 0-9 step count: actor_calc_base_stats and script_op_players_points_init add a tenth of 400 less leaderGain per ... |
 | `BattlePlayer.unk25_0` | `hpLevel` | field | - | fieldname7 | CALLS; a 0-9 step count: actor_calc_base_stats adds a tenth of 999 less leaderHp per step to the leader's HP, and ... |
 | `BattlePlayer.unk08` | `valueLeft` | field | - | fieldname7 | CALLS; script_op_item_list_window stores valueLimit less battle_side_items_value of the player (the value its picked ... |
+| `D_0050418A` | `g_side_level_sum_start` | data | data_46E620 | cdraft44 | REASONED; script_op_side_level_sum_transfer stores g_side_level_sum here before animating the sum to 0, divides each ... |
+| `D_005051CD` | `g_turn_order_column` | data | data_46E620 | cdraft44 | CALLS; the column (0 or 1) of the turn-order menu: script_op_turn_order_choose toggles it on pad 0x80/0x20 and turns it ... |
