@@ -70,6 +70,9 @@ public:
     static void operator delete(void *object) { ig_free(object); }
 };
 
+/* Returns a new reference to the clip's skeleton (game_32E630; actor_build_remap uses it). */
+extern "C" igRef<igSkeleton> func_00332D20(Clip *clip);
+
 /* The shader buffers at a track's 0x54 (game_337FF0's shaderbuf_collect fills them,
  * shaderbuf_free frees them; game_317E20's scene_shader_collect walks them). */
 typedef struct ShaderBuffers {
