@@ -12,6 +12,8 @@
 #include "alchemy/igDisplayListAttr.h"
 #include "alchemy/igNonRefCountedAttrList.h"
 #include "game/light.h"
+#include "game/battle.h"
+#include "game/keymgr.h"
 #include <math.h>
 
 /* The start of the game code, built on Alchemy's application framework: the window, the
@@ -825,8 +827,6 @@ extern "C" {
 void __ct__5SceneFv(Scene *scene);
 void *__ct__6FogSetFv(void *fog);
 void image2d_bank_create(void);
-void battle_mgr_create(void);
-void anim2d_mgr_create(void);
 void effect_list_clear(void *list);
 extern s32 D_004933A0;
 extern void *g_fog_set;
@@ -1025,18 +1025,16 @@ extern "C" bool scene_lights_anim_done(void) {
 
 #ifdef NON_MATCHING
 extern "C" {
-extern void *g_anim2d;
 extern void *g_camera_nodes;
 extern void *g_fog_set;
 extern void *g_stage;
 extern void *g_image2d_bank;
-extern void *g_battle_mgr;
-void anim2d_mgr_update(void *p);
+void anim2d_mgr_update(Anim2DMgr *mgr);
 void camera_nodes_update(void *p);
 void fogset_apply(void *p);
 void stage_update(void *p);
 void image2d_bank_update(void *p);
-void battle_mgr_update(void *p);
+void battle_mgr_update(BattleMgr *mgr);
 void layer2d_texts_update(void);
 void layer2d_update(void *p);
 }

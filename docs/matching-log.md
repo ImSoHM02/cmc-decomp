@@ -10272,3 +10272,28 @@ Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_n
   now `void (u8)`.
 - anim2d_set_sort_key (game_373860): stays assembly, the game inlines its own recursion once (difference 13).
 - snd_cmd_driver_song_ramp (game_300F70): stays assembly, first draft far off (per-case queue drop).
+
+## typename21
+
+- The placeholder class UnkFloat12 (twelve floats and a word, 0x34) is folded into actor.h's `Transform`
+  (pos, rot, scale as UnkActorVec4, flags), which moves with UnkActorVec4 into game/placement.h and gets
+  the class's constructors: an inline empty default one and an out-of-line copy constructor written
+  `Transform::Transform(const Transform &o) : pos(o.pos), rot(o.rot), scale(o.scale), flags(o.flags) {}`
+  (the three inlined UnkActorVec4 copies give the same twelve float copies as the old statement list).
+  Byte-identical. Until the merge applies the two function rows (`__ct__10UnkFloat12FRC10UnkFloat12` ->
+  `__ct__9TransformFRC9Transform`, `__ct__10UnkFloat12Fv` -> `__ct__9TransformFv`), the lane's objdiff
+  report shows the copy constructor at 0 (name mismatch) and UnkPlacementEx's copy constructor at
+  99.88 (its call's relocation names the new symbol); both are 100 again once the rows are applied.
+- game_2A7270 includes battle.h and keymgr.h: game_systems_update's draft uses the headers' typed
+  `g_battle_mgr` (BattleMgr *) and `g_anim2d` (Anim2DMgr *), and the unit's local prototypes of
+  battle_mgr_create and anim2d_mgr_create are gone. No score moved.
+- Frame clock words: not folded into ScriptOptions. Dropping the symbols `g_frame_time` and `D_00493380`
+  needs a symbol_addrs edit, and 49 unwritten functions' assembly names them; they stay separate symbols,
+  with comments in clock.h and options.h naming their place in the block (+0x2C, +0x10).
+- game_35A5E0's `UnkTerrain` labels are records of g_card_data (0x417800, 0x1C each):
+  D_004198EC = [301], D_00419908 = [302], D_0041995C = [305], D_00419978 = [306], D_004199B0 = [308];
+  the table ends at 0x419A3C (313 records) before g_card_model_fit. The guarded board_add_terrain_bonus
+  reads `g_card_data[N].unk06`; CardData's 0x06 is a u16. Score unchanged, equiv_check NOTE only.
+- Not done: UnkPlacementEx -> ActorBase (actor.h's ActorBase is the same object up to 0x1C4, but its
+  members are typed differently: igVec4f at 0xE8/0xF8 where the copy constructor copies Vec4, and the
+  union of Transform and UnkPlacement at 0); Image2DRect into image2d.h; DebugFont's second view.
