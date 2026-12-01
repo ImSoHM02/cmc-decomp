@@ -117,7 +117,6 @@ void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
 igObjectRef board_highlight_rebuild(Board *board, u32 flags, s32 texId, s32 blendFlags);
 igObjectRef board_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, s32 blendFlags, f32 heightOffset);
-igObjectRef board_move_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 igObjectRef board_cell_geometry_update(Board *board, s32 unused1, s32 unused2, f32 heightOffset);
 void board_save_colors(Board *board);

@@ -60,7 +60,6 @@ void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
 u16 func_0032C5C0(u16 id, s32);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
 void board_attack_range_update(u8 index, s32 mode);
-igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
 void *xform_move_to(StageEntry *entry, igVec4f *pos, s32 time, s32 mode);
 s32 xform_is_animating(CamNode *node);
 void stage_light_set_color_rgb(void *obj, ColorRGBA *color, s32 time, s32 packed);
