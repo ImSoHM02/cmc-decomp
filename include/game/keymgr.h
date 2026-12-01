@@ -159,6 +159,10 @@ extern "C" {
 #endif
 
 extern Anim2DMgr *g_anim2d;
+void anim2d_mgr_create(void);
+void anim2d_mgr_destroy(void);
+s32 anim2d_inst_compare_id(const void *pa, const void *pb);
+void anim2d_link_insts(Anim2D *owner);
 
 #ifdef __cplusplus
 }

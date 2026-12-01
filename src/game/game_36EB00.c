@@ -120,7 +120,6 @@ void anim2d_key_apply_image(Anim2D *obj, Anim2DInst *voice, Image2D *chan, u8 ty
                    f32 value);
 void anim2d_key_apply_anim(Anim2D *owner, Anim2DInst *voice, Anim2D *item, u8 type, Anim2DKeyArg *arg,
                    f32 value);
-s32 anim2d_inst_compare_id(const void *pa, const void *pb);
 s32 anim2d_inst_compare_order(const void *pa, const void *pb);
 void *bsearch(const void *key, const void *base, u32 n, u32 size,
               s32 (*compare)(const void *, const void *));
@@ -142,15 +141,12 @@ void xform_move_y_to(void *obj, s32 time, s32 mode, f32 target);
 void xform_scale_x_to(void *obj, s32 time, s32 mode, f32 target);
 void xform_scale_y_to(void *obj, s32 time, s32 mode, f32 target);
 void xform_turn_to_angles_wrapped(void *obj, igVec4f *target, s32 time, s32 mode);
-void anim2d_link_insts(Anim2D *owner);
 void image2d_set_color(void *chan, s32 index, u8 *rgba, s32 time, s32 mode);
 
 Anim2DMgr *anim2d_mgr_init(Anim2DMgr *mgr);
 Anim2DMgr *anim2d_mgr_delete(Anim2DMgr *mgr, s32 flags);
 void anim2d_file_tables_init(Anim2DMgr *mgr);
 
-void anim2d_mgr_create(void);
-void anim2d_mgr_destroy(void);
 u8 *anim2d_key_read_format0(u8 *src, Anim2DKeyHeader *header, f32 *out, Anim2DKeyArg *arg);
 u8 *anim2d_key_read_format3(u8 *src, Anim2DKeyHeader *header, f32 *out, Anim2DKeyInfo *info);
 u8 *anim2d_key_read_format7(u8 *src, Anim2DKeyHeader *header, f32 *out, Anim2DKeyInfo *info);

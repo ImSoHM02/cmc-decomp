@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/keymgr.h"
 #include "game/fileload.h"
 #include "game/sound.h"
 #include "game/scene.h"
@@ -78,8 +79,6 @@ s32 func_002A9B80(void);
 void script_op_nop_415F70_0(void);
 void image2d_bank_create(void);
 void image2d_bank_delete(void);
-void anim2d_mgr_create(void);
-void anim2d_mgr_destroy(void);
 
 }
 

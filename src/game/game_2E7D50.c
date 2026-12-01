@@ -4,6 +4,7 @@
  * load and save battles (through game_3D3290's command queue). Several opcodes are dispatchers
  * that call one handler from a table by their sub-opcode g_script_data.args[0]. */
 #include "common.h"
+#include "game/keymgr.h"
 #include "game/layer2d.h"
 #include "game/fileload.h"
 #include "game/actor.h"
@@ -1244,12 +1245,10 @@ extern "C" s32 script_op_random_jump(void) {
     return 1;
 }
 
-extern "C" void anim2d_mgr_destroy(void);
 extern "C" void image2d_bank_delete(void);
 extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 extern "C" void func_002AA810(void *slot);
 extern "C" void image2d_bank_create(void);
-extern "C" void anim2d_mgr_create(void);
 extern "C" u8 g_pads;
 extern "C" s64 D_00493380;
 
