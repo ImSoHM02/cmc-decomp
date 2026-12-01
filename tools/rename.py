@@ -1276,7 +1276,10 @@ def member_edits(todo, texts, skip=()):
 # ---------------------------------------------------------------- field rows (fieldren1)
 
 FIELD_OLD = re.compile(r"^([A-Za-z_]\w*)\.([A-Za-z_]\w*)$")
-DECLARATOR = re.compile(r"(?<![\w.>:])([A-Za-z_]\w*)\s*(?:\[[^\];{}]*\]\s*)*(?::\s*\w+\s*)?(?=[;,])")
+# a member declarator: `name`, `name[4]`, `name : 4`, or a function pointer's `(*name)(args)`
+DECLARATOR = re.compile(r"(?<![\w.>:])(?P<fp>(?<=\(\*)|(?<=\(\*\s))?(?P<name>[A-Za-z_]\w*)"
+                        r"(?(fp)\s*\)\s*\((?:[^;{}()]|\([^;{}()]*\))*\)\s*(?=[;,])"
+                        r"|\s*(?:\[[^\];{}]*\]\s*)*(?::\s*\w+\s*)?(?=[;,]))")
 
 
 def blanked(p):
@@ -1292,7 +1295,7 @@ def body_fields(cl, c, only=None):
     for p, s, e in cl.bodies.get(c, ()):
         if only is None or p == only:
             for m in DECLARATOR.finditer(blanked(p), s, e):
-                out[m.group(1)].append((p, m.start(1), m.end(1)))
+                out[m.group("name")].append((p, m.start("name"), m.end("name")))
     return out
 
 
@@ -1375,7 +1378,7 @@ def field_edits(rows, texts, skip=()):
             names = None
             for q, s, e in cl.spans(c):
                 if q in seen_here:
-                    names = (names or set()) | {m.group(1) for m in DECLARATOR.finditer(blanked(q), s, e)}
+                    names = (names or set()) | {m.group("name") for m in DECLARATOR.finditer(blanked(q), s, e)}
             view_memo[(c, p)] = names
         return view_memo[(c, p)]
     for r in rows:
@@ -1430,8 +1433,12 @@ def field_edits(rows, texts, skip=()):
         hits = [] if r["applied"] else list(fields[old])
         unresolved, unres_at = [], []
         visible = {}
-        acc = re.compile(r"(->|\.)\s*(" + re.escape(old) + r")(?![\w])(?!\s*\()")
-        bare = re.compile(r"(?<![\w.>:])" + re.escape(old) + r"(?![\w])(?!\s*\()")
+        # a function-pointer field (`void (*old)(...)`) is called as `x->old(...)`; any other
+        # name followed by `(` is a member function's call, not this field's
+        fptr = any(re.search(r"\(\s*\*\s*$", blanked(p)[max(0, s - 8):s]) for p, s, _e in fields.get(old, ()))
+        call = "" if fptr else r"(?!\s*\()"
+        acc = re.compile(r"(->|\.)\s*(" + re.escape(old) + r")(?![\w])" + call)
+        bare = re.compile(r"(?<![\w.>:])" + re.escape(old) + r"(?![\w])" + call)
         for p in srcs:
             if unit_p is not None and p != unit_p:
                 continue
