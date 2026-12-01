@@ -39,11 +39,14 @@ typedef struct ActorInfo {
     /* 0x07 */ u8 scriptCounter;
     /* 0x08 */ u16 hp;
     /* 0x0A */ u16 unk0A;
-    /* 0x0C */ u16 unk0C; /* kept at most Actor 0x13C as hp is at maxHp (actor_clamp_stats);
-                          * actor_set_card mode 3 stores the old hp here before refilling hp */
-    /* 0x0E */ u16 unk0E; /* kept at most Actor 0x13E (actor_clamp_stats) and refilled with hp in
-                          * actor_set_card; the battle AI (game_3BC880) treats it as the HP a
-                          * hit must reach to knock the actor out */
+    /* 0x0C */ u16 unk0C; /* the HP slot of the element-variant stats (info bit 3 of 0x10 set):
+                          * filled from and kept at most Actor 0x13C (actor_set_card mode 1,
+                          * actor_clamp_stats); actor_set_card mode 3 saves hp here as the actor
+                          * goes back to its card's own stats */
+    /* 0x0E */ u16 unk0E; /* the HP slot of the card's own stats (info bit 3 of 0x10 clear):
+                          * filled from and kept at most Actor 0x13E. Damage lowers only hp, yet
+                          * the battle AI (game_3BC880) treats this as the HP a hit must reach to
+                          * knock the actor out and as its health percentage */
     /* 0x10 */ Flags8 bits10;
     /* 0x11 */ union {
         Flags8 bits11;
@@ -155,17 +158,21 @@ struct ActorBase {
     /* 0x135 */ u8 unk135;
     /* 0x136 */ u8 element;
     /* 0x137 */ u8 unk137;
+    /* The stats in use (maxHp, 0x142, 0x144) are copied by actor_calc_base_stats from the card's
+     * own set (0x13E, 0x14A, 0x14C) or, with info bit 3 of 0x10 set, from the element-variant
+     * set (0x13C, 0x146, 0x148) of card record 0x116 + the card's byte 0x11. */
     /* 0x138 */ u16 maxHp;
     /* 0x13A */ u16 unk13A;
     /* 0x13C */ u16 unk13C;
-    /* 0x13E */ u16 unk13E;
+    /* 0x13E */ u16 unk13E; /* 0x160 after the tile, cell and effect bonuses; shown as the card's
+                           * HP on the status screens (game_34A070) */
     /* 0x140 */ s16 cost;
-    /* 0x142 */ s16 unk142;
-    /* 0x144 */ u16 unk144;
-    /* 0x146 */ char pad146[2];
+    /* 0x142 */ s16 unk142; /* battle_attack_calc_at multiplies the attacker's by 100 */
+    /* 0x144 */ u16 unk144; /* battle_attack_calc_at multiplies the target's by 100 */
+    /* 0x146 */ u16 variantAttack;
     /* 0x148 */ u16 unk148;
-    /* 0x14A */ u16 unk14A;
-    /* 0x14C */ u16 unk14C;
+    /* 0x14A */ u16 unk14A; /* 0x162 after the bonuses (script_op_current_actor_stat_diff) */
+    /* 0x14C */ u16 unk14C; /* 0x164 after the bonuses (script_op_target_stat_diff) */
     /* 0x14E */ char pad14E[4];
     /* 0x152 */ u8 movePattern;
     /* 0x153 */ u8 attackPattern;
@@ -192,6 +199,9 @@ struct ActorBase {
     /* 0x15D */ u8 unk15D;
     /* 0x15E */ u8 unk15E;
     /* 0x15F */ u8 unk15F;
+    /* The card's own HP, attack and defense from its CardData 0x04/0x06/0x08 scaled by level
+     * (the leader card 0x115's from its player's record), before any bonus
+     * (actor_calc_base_stats). */
     /* 0x160 */ u16 unk160;
     /* 0x162 */ u16 unk162;
     /* 0x164 */ u16 unk164;
