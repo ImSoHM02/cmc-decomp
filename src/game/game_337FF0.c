@@ -131,7 +131,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_set_flags);
  * - For each child of the igGroup at refBC named "group<N>" (first letter in either case, no
  *   number counting as 1, N below 10), slot D_00441A30[N]: makes an igAttrSet there in unkD4 once,
  *   with the attributes of the list at refC4 + 0x20; the child goes under it, directly, or with
- *   unkB0 set under an igTransform with that object's matrix (unkB0 + 0x20, slot 0x8C) inside an
+ *   sceneTransform set, under a new igTransform given its matrix (setM, slot 0x8C) inside an
  *   igTimeTransform; it is removed from refBC (func_00214590) and kept in unkD8[slot].
  * The sets later go to the scene's slots with scene_attrset_add_node (index = slot). */
 INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_split_model_groups);
@@ -212,7 +212,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_show);
 
 /* Returns the object a stage entry's reference at 0xB0 holds (entry_show passes the reference's
  * address). */
-extern "C" UnkEntryXform *func_00339010(igRef<UnkEntryXform> *ref) {
+extern "C" igTransform *func_00339010(igRef<igTransform> *ref) {
     return ref->_ptr;
 }
 

@@ -1273,7 +1273,7 @@ StageEntry *stage_entry_delete(StageEntry *scene, s32 flags) {
         scene->refBC.~igRef();
         scene->refB8.~igRef();
         scene->model.~igRef();
-        scene->unkB0.~igRef();
+        scene->sceneTransform.~igRef();
         if ((s16)flags > 0) {
             func_0014F780(scene);
         }

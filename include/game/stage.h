@@ -118,14 +118,6 @@ typedef struct IntListPair {
     /* 0x10 */ char pad10[0x10];
 } IntListPair;
 
-/* The object at a stage entry's 0xB0, held by reference (game_32E630's entry destructor releases it):
- * a matrix at 0x20 (game_3A63C0). */
-class UnkEntryXform : public igObject {
-public:
-    /* 0x08 */ char pad08[0x18];
-    /* 0x20 */ igMatrix44f m;
-};
-
 /* A stage entry (a scene object, 0x188 bytes; stage_entry_init constructs its base): flags at
  * 0xF0, id at 0xF4, its slot at 0xF6, clip number at 0xF8. The twelve references from 0xA8 to
  * 0xE8 are the ones game_32E630's entry destructor (stage_entry_delete) releases one by one; the
@@ -137,7 +129,7 @@ struct StageEntry {
     /* 0x074 */ char pad074[0x34];
     /* 0x0A8 */ igRef<igObject> refA8;
     /* 0x0AC */ char pad0AC[4];
-    /* 0x0B0 */ igRef<UnkEntryXform> unkB0; /* its matrix at 0x20 (script_op_actors_detach_nodes) */
+    /* 0x0B0 */ igRef<igTransform> sceneTransform; /* scene_build makes it (identity) between attrs and the model */
     /* 0x0B4 */ igRef<igActor> model; /* the entry's model (scene_build makes it): its _modifierList takes the entry's animation modifier */
     /* 0x0B8 */ igRef<igObject> refB8;
     /* 0x0BC */ igRef<igObject> refBC;

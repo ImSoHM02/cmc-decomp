@@ -6710,3 +6710,6 @@ vfunc210__19igPsx2VisualContextFi	getTextureImage__19igPsx2VisualContextFi	funct
 # typename16, 2026-12-01
 UnkStageJob	StageJob	type	typename16	REASONED; the {type byte, owner} pair StageLink (0x0C), StageEntry (0x134) and Clip (0x30) post to the stage renderer's slot 0x60 with themselves as data; stage_loader_job_run switches on the type
 UnkFileJob	Clip	type	typename16	CALLS; jobs 2 and 4 read 0x04/0x08 references, flags 0x20, file 0x2C and name 0x38 of their data, Clip's layout; clip_load_data posts job 2 with the clip as data
+UnkEntryXform	igTransform	type	typename16	CALLS; scene_build stores ig_transform_instantiate_from_pool's result in a stage entry's 0xB0 (setM slot 0x8C with D_00437160, then group_wrap_children under attrs); its matrix at 0x20 is igTransform::_m
+StageEntry.unkB0	sceneTransform	field	typename16	CALLS; the igTransform scene_build puts between the entry's attribute set and its model; actor_split_model_groups copies its matrix to each group's transform
+func_00339010	transform_ref_get	function	typename16	REASONED; returns the object an igRef<igTransform> holds (entry_show passes &entry->sceneTransform): the reference's conversion operator emitted out of line
