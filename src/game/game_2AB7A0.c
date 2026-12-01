@@ -17,6 +17,7 @@
 #include "alchemy/igTextureMatrixStateAttr.h"
 #include "alchemy/igLightingStateAttr.h"
 #include "alchemy/igTextureStateAttr.h"
+#include "alchemy/igAnimationModifierList.h"
 
 /* The stage (g_stage, 0x7634 bytes; game_objects_create creates it): 320 clips, 256 stage
  * entries and 256 links, and the scene objects it draws with. Also the table of memory

@@ -938,7 +938,7 @@ s32 script_op_selected_actor_status(MsgBuf *pkt) {
     s32 n;
 
     actor_set_card(actor, actor->info->id, 0);
-    actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
+    actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 0);
     actor_add_cell_bonus(actor, 1);
     actor_effect_apply(actor);
     actor_clamp_stats(actor);
@@ -992,7 +992,7 @@ s32 script_op_status_preview_cell(MsgBuf *pkt) {
     tmp.info->owner = actor->info->owner;
     tmp.info->bits10.bit3 = 0;
     actor_set_card(copy, id, 1);
-    actor_add_tile_bonus(copy, g_battle_state.vars.unk14E, 0);
+    actor_add_tile_bonus(copy, g_battle_state.vars.bonusTile, 0);
     actor_add_cell_bonus(copy, 1);
     actor_clamp_stats(copy);
     pkt->data[pkt->writePos++] = 0xB;
@@ -1042,7 +1042,7 @@ s32 script_op_status_preview_card(MsgBuf *pkt) {
     tmp.info->level = 1;
     tmp.info->exp = 0;
     actor_set_card(copy, id, 0);
-    actor_add_tile_bonus(copy, g_battle_state.vars.unk14E, 0);
+    actor_add_tile_bonus(copy, g_battle_state.vars.bonusTile, 0);
     xform_move_to(copy, &g_board_actors[g_actor_selection.current], 0, 0);
     actor_add_cell_bonus(copy, 1);
     actor_effect_apply(copy);
@@ -1226,7 +1226,7 @@ s32 func_00351DC0(MsgBuf *pkt) {
         s32 code = (s8)id;
         pkt->data[pkt->writePos++] = code - 0xFE;
     }
-    msg_buf_put_digits(pkt, card->unk0C, 3);
+    msg_buf_put_digits(pkt, card->value, 3);
     msg_buf_put_digits(pkt, card->unk04, 4);
     msg_buf_put_digits(pkt, card->unk08, 4);
     return 1;
@@ -1425,8 +1425,8 @@ s32 script_op_status_preview_part(MsgBuf *pkt) {
     __ct__7IntListFv(tmp.list);
     tmp.info = &tmp.infoData;
     id = g_part_list[g_actor_set.menu.index];
-    tmp.info->level = g_battle_state.parts[id].unk0_8;
-    tmp.info->exp = g_battle_state.parts[id].unk0_1;
+    tmp.info->level = g_battle_state.parts[id].level;
+    tmp.info->exp = g_battle_state.parts[id].exp;
     tmp.info->owner = 0;
     tmp.info->bits10.bit3 = 0;
     actor = (Actor *)&tmp;

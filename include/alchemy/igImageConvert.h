@@ -19,8 +19,8 @@ public:
     /* 0x54: the pixel converter for a format, one way or the other (igPsx2ImageConvert's returns
        func_001B8840-style routines or NULL; order is not read). Provisional: one implementation;
        the converters' own pointer types differ, so the type is generic. */ /* hand */
-    virtual igImageConvertFunc vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) = 0;
-    virtual igImageConvertFunc vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) = 0; /* 0x58 pure; can convert, from func_001A0890 and igPsx2ImageConvert; returns the converter, NULL when none */
+    virtual igImageConvertFunc getConverter(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) = 0;
+    virtual igImageConvertFunc getConverter(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) = 0; /* 0x58 pure; can convert, from func_001A0890 and igPsx2ImageConvert; returns the converter, NULL when none */
     virtual void vfunc5C(unsigned char* data, int count, const int* order) = 0; /* 0x5C pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (hand) */ /* hand */
     virtual void vfunc60(unsigned char* data, int count, const int* order) = 0; /* 0x60 pure (0 in the vtable): converts texels in place; igImage::vfunc80 passes the order (hand) */ /* hand */
     virtual void vfunc64(unsigned char* data, int count, const int* format) = 0; /* 0x64 pure (0 in the vtable): swaps 16-bit texels in place, two ways chosen by *format == 100 */ /* hand */

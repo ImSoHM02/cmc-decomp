@@ -116,7 +116,7 @@ Splits the actor's model into the scene's 11 attribute-set slots (actor_switch_c
 
 - For each child of the igGroup at refBC named "group<N>" (first letter in either case, no number counting as 1, N below 10), slot D_00441A30[N]: makes an igAttrSet there in unkD4 once, with the attributes of the list at refC4 + 0x20; the child goes under it, directly, or with sceneTransform set, under a new igTransform given its matrix (setM, slot 0x8C) inside an igTimeTransform; it is removed from refBC (igGroup::removeChild) and kept in unkD8[slot]. The sets later go to the scene's slots with scene_attrset_add_node (index = slot).
 
-Called by [`actor_switch_clip`](#actor_switch_clip). Calls in other units `func_0014F490` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_00161B00` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy) and 3 more.
+Called by [`actor_switch_clip`](#actor_switch_clip). Calls in other units `func_0014F490` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy) and 3 more.
 
 ### `actor_request_cancel`
 
@@ -228,7 +228,7 @@ Called from 1 function in other units (game_2CF6A0). Calls in other units [`anim
 
 Sets up the actor's attribute set (made on first use): finds or adds its blend function and its material (white diffuse and ambient), then with a blend mode in flags bits 29-30 sets the blend's source and destination from the mode's pair and links the material, else takes the blend function out of the set again (and the set off the node when that empties it).
 
-Called by [`actor_make_lists`](#actor_make_lists). Called from 2 functions in other units (game_2AB7A0). Calls in other units `instantiateFromPool__14igMaterialAttrFP12igMemoryPool` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_00161B00` (Alchemy), `func_00161CD0` (Alchemy), `instantiateFromPool__17igOverrideAttrSetFP12igMemoryPool` (Alchemy) and 5 more.
+Called by [`actor_make_lists`](#actor_make_lists). Called from 2 functions in other units (game_2AB7A0). Calls in other units `instantiateFromPool__14igMaterialAttrFP12igMemoryPool` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_00161CD0` (Alchemy), `instantiateFromPool__17igOverrideAttrSetFP12igMemoryPool` (Alchemy) and 5 more.
 
 ### `entry_chain_set_color`
 

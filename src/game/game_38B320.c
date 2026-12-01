@@ -388,8 +388,8 @@ extern "C" s32 script_op_part_list_sort(void) {
         rec = &g_battle_state.parts[part];
 
         actor->info->id = card;
-        actor->info->level = rec->unk0_8;
-        actor->info->exp = rec->unk0_1;
+        actor->info->level = rec->level;
+        actor->info->exp = rec->exp;
         actor->info->owner = 0;
         actor->info->bits10.bit3 = 0;
         actor_set_card(actor, card, 1);

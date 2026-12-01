@@ -16,8 +16,8 @@
 class igPsx2ImageConvert : public igImageConvert {
 public:
     IG_DECLARE_META(igPsx2ImageConvert)
-    virtual igImageConvertFunc vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse); /* 0x54 (func_001B8290) */ /* hand */
-    virtual igImageConvertFunc vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height); /* 0x58 hand: signature from func_001A0890 (func_001B7F70); returns the converter (the caller tests it unmasked) */
+    virtual igImageConvertFunc getConverter(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse); /* 0x54 (func_001B8290) */ /* hand */
+    virtual igImageConvertFunc getConverter(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height); /* 0x58 hand: signature from func_001A0890 (func_001B7F70); returns the converter (the caller tests it unmasked) */
     virtual void vfunc5C(unsigned char* data, int count, const int* order); /* 0x5C hand: the class's vtable fills this slot (func_001B7C40), empty */
     virtual void vfunc60(unsigned char* data, int count, const int* order); /* 0x60 hand: the class's vtable fills this slot (func_001B7C50), empty */
     virtual void vfunc64(unsigned char* data, int count, const int* format); /* 0x64 hand: 5-5-5-1 texel channel swap in place */

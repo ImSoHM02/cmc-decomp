@@ -916,7 +916,7 @@ alchemy/alchemy_1DDC30	func_00220EE0	struct		939
 alchemy/alchemy_1DDC30	vfunc8C__7igActorFP17igCommonTraversal	struct		940
 alchemy/alchemy_1DDC30	func_0021ED20	struct		941
 alchemy/alchemy_1DDC30	func_001FF030	struct		942
-alchemy/alchemy_1DDC30	vfunc60__17igShaderProcessorFP14igSimpleShaderP11igTraversal	struct		943
+alchemy/alchemy_1DDC30	traverse__17igShaderProcessorFP14igSimpleShaderP11igTraversal	struct		943
 alchemy/alchemy_1169E0	func_00147CC0	struct		944
 alchemy/alchemy_1169E0	func_00146EA0	struct		945
 alchemy/alchemy_1DDC30	func_0020A490	struct		946

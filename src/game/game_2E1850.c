@@ -353,7 +353,7 @@ s32 script_op_points_add_from_actors(void) {
             if (g_battle_state.vars.side != info->owner || info->bits10.bit3) {
                 continue;
             }
-            player->points += g_card_data[info->id].unk0C;
+            player->points += g_card_data[info->id].value;
             if (!(player->points < player->pointsBound)) {
                 g_battle_state.players[g_battle_state.vars.side].points = g_battle_state.players[g_battle_state.vars.side].pointsBound;
                 break;

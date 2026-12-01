@@ -32,6 +32,7 @@
 #include "alchemy/igMemoryRefMetaField.h"
 #include "game/clock.h"
 #include "game/scenegraph.h"
+#include "alchemy/igLightStateAttrList.h"
 extern "C" {
 extern igMetaObject *_Meta__6igFile;
 extern void *D_00470910;

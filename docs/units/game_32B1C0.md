@@ -377,11 +377,11 @@ Called by [`actor_init`](#actor_init). Calls in other units `func_001D9A20` (Alc
 
 Sections of `docs/game-engine.md` that name the unit:
 
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience)
 - [7.1 Actors](../game-engine.md#71-actors)
 
 Other sections that name its functions (most functions first):
 
-- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 12 functions
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 5 functions
 - [7.4 The board](../game-engine.md#74-the-board): 4 functions
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 3 functions
@@ -389,3 +389,4 @@ Other sections that name its functions (most functions first):
 - [5.2 The battle AI](../game-engine.md#52-the-battle-ai): 2 functions
 - [4.2 Script threads](../game-engine.md#42-script-threads): 1 function
 - [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function
+- [8. Cameras](../game-engine.md#8-cameras): 1 function

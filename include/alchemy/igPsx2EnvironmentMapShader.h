@@ -27,7 +27,7 @@ public:
     virtual void vfuncC4(igCapabilityManager* manager); /* hand */ /* C4: func_00235B40 (hand) */
     virtual void vfuncC8(igCapabilityManager* manager); /* hand */ /* C8: func_00235D20 (hand) */
     virtual void vfuncAC(igTraversal* traversal); /* 0xAC */ /* hand: copies the traversal matrix at 0xA4 with the translation row reset to (0,0,0,1) into _envMapTexGenMatrix (slot 0x78) */
-    virtual void vfuncB8(igCapabilityManager* manager); /* hand */ /* B8: func_00235EA0 (hand) */
+    virtual void configure(igCapabilityManager* manager); /* hand */ /* B8: func_00235EA0 (hand) */
     igRef<igBlendFunctionAttr> _envMapBlendFunc; /* 0x70 igObjectRefMetaField (hand: counted reference) */
     igRef<igTexGenMatrixAttr> _envMapTexGenMatrix; /* 0x74 igObjectRefMetaField (hand: counted reference) */
     igRef<igMultiPassStateAttr> _multiPassEnable; /* 0x78 igObjectRefMetaField (hand: counted reference) */

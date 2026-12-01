@@ -48,8 +48,8 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 
 | Part | Functions | Named | With a comment above | Types named (Unk* left) | Fields named (unkXX left) |
 |---|---:|---:|---:|---:|---:|
-| Game | 3,310 | 92.42% | 87.43% | 206 (111) | 1,335 (387) |
-| Alchemy | 7,570 | 68.06% | 90.83% | 670 (45) | 1,862 (1) |
+| Game | 3,310 | 92.42% | 87.43% | 206 (111) | 1,342 (380) |
+| Alchemy | 7,570 | 68.27% | 90.83% | 670 (45) | 1,862 (1) |
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
 Standards debt, counted by `tools/standards_lint.py --count` (rules in
@@ -57,12 +57,12 @@ Standards debt, counted by `tools/standards_lint.py --count` (rules in
 
 | Debt | Rule | Count |
 |---|---|---:|
-| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,151 |
-| Fields named by offset (`unkXX`) | S9 | 408 |
+| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,150 |
+| Fields named by offset (`unkXX`) | S9 | 401 |
 | Fields reached as an offset through a cast pointer | S10 | 2 |
 | Types defined in more than one file | S11 | 10 |
 | Local prototypes of functions a header declares | S11 | 16 |
-| Functions whose prototype is repeated in several units | S11 | 335 |
+| Functions whose prototype is repeated in several units | S11 | 334 |
 | Names in `config/symbol_addrs.txt` without a source | S13 | 55 |
 | Imported libraries without an `UPSTREAM` file | S16 | 0 |
 

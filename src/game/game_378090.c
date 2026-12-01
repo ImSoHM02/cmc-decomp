@@ -1131,7 +1131,7 @@ s32 battle_items_any_within_value_limit(void) {
                 if (g_battle_state_copies.cur[side]->items[i].present && !g_battle_state_copies.cur[side]->items[i].outOfUse) {
                     actor->info->owner = side;
                     actor_set_level(actor, g_battle_state_copies.cur[side]->items[i].level);
-                    actor->info->exp = g_battle_state_copies.cur[side]->items[i].unk2_4;
+                    actor->info->exp = g_battle_state_copies.cur[side]->items[i].exp;
                     actor->info->bits10.bit3 = 0;
                     actor_set_card(actor, g_battle_state_copies.cur[side]->items[i].id, 1);
                     if (actor->value < min) {
@@ -1157,7 +1157,7 @@ s32 battle_items_any_within_value_limit(void) {
                 if (actor->value < min) {
                     min = actor->value;
                 }
-                if (min < D_00424160[g_battle_state.vars.unk149 + 1].unk0) {
+                if (min < D_00424160[g_battle_state.vars.stageEntry + 1].unk0) {
                     found = 1;
                     break;
                 }
@@ -1194,7 +1194,7 @@ s32 script_op_stage_page_from_side(void) {
     g_battle_state.vars.stage = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->cursor;
     g_script_data.pos += 1;
     page = g_battle_state.vars.stage;
-    g_battle_state.vars.unk149 = page * 5 - 5;
+    g_battle_state.vars.stageEntry = page * 5 - 5;
     return 1;
 }
 
@@ -1291,15 +1291,15 @@ s32 script_op_stage_entry_to_side(void) {
     s8 page;
 
     i = 0;
-    cur = g_battle_state.vars.unk149;
+    cur = g_battle_state.vars.stageEntry;
     flag = g_battle_state.vars.stage * 5 - 4;
 
     for (; i < 5; i++, flag++) {
         if (flag_get_number(0x445, 2) == 0) {
             if (flag_test(flag + 0x340) != 0 && cur == flag - 1) {
-                g_battle_state.vars.unk149 = flag - 1;
-                side->cursor = g_battle_state.vars.unk149 % 5;
-                side->chosen = g_battle_state.vars.unk149 % 5;
+                g_battle_state.vars.stageEntry = flag - 1;
+                side->cursor = g_battle_state.vars.stageEntry % 5;
+                side->chosen = g_battle_state.vars.stageEntry % 5;
                 side->count = 5;
                 side->unk04 = 5;
                 g_script_data.pos += 1;
@@ -1307,9 +1307,9 @@ s32 script_op_stage_entry_to_side(void) {
             }
         } else {
             if (((u16)flag_test(flag + 0x320) | (u16)flag_test(0x500)) != 0 && cur == flag - 1) {
-                g_battle_state.vars.unk149 = flag - 1;
-                side->cursor = g_battle_state.vars.unk149 % 5;
-                side->chosen = g_battle_state.vars.unk149 % 5;
+                g_battle_state.vars.stageEntry = flag - 1;
+                side->cursor = g_battle_state.vars.stageEntry % 5;
+                side->chosen = g_battle_state.vars.stageEntry % 5;
                 side->count = 5;
                 side->unk04 = 5;
                 g_script_data.pos += 1;
@@ -1318,9 +1318,9 @@ s32 script_op_stage_entry_to_side(void) {
         }
     }
     page = g_battle_state.vars.stage;
-    g_battle_state.vars.unk149 = page * 5 - 5;
-    side->cursor = g_battle_state.vars.unk149 % 5;
-    side->chosen = g_battle_state.vars.unk149 % 5;
+    g_battle_state.vars.stageEntry = page * 5 - 5;
+    side->cursor = g_battle_state.vars.stageEntry % 5;
+    side->chosen = g_battle_state.vars.stageEntry % 5;
     side->count = 5;
     side->unk04 = 5;
     g_script_data.pos += 1;
@@ -1331,7 +1331,7 @@ s32 script_op_stage_entry_to_side(void) {
 s32 script_op_stage_entry_from_side(void) {
     s8 row = g_battle_mgr->menus[g_script_data.code[g_script_data.pos]]->cursor;
     s8 page = g_battle_state.vars.stage;
-    g_battle_state.vars.unk149 = row + page * 5 - 5;
+    g_battle_state.vars.stageEntry = row + page * 5 - 5;
     g_script_data.pos += 1;
     return 1;
 }
@@ -1339,7 +1339,7 @@ s32 script_op_stage_entry_from_side(void) {
 /* Jumps through the table of 16-bit offsets after the opcode, indexed by the entry. */
 s32 script_op_stage_entry_jump(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    s32 i = g_battle_state.vars.unk149 * 2;
+    s32 i = g_battle_state.vars.stageEntry * 2;
     g_script_data.pos += (op[i + 1] << 8) | op[i];
     g_script_data.pos += i;
     return 1;
@@ -1349,7 +1349,7 @@ s32 script_op_stage_entry_jump(void) {
  * else steps past it. */
 s32 script_op_stage_entry_jump_if_flag(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if (flag_get_number(0x445, 2) == 0 && flag_test(g_battle_state.vars.unk149 + 0x321) != 0) {
+    if (flag_get_number(0x445, 2) == 0 && flag_test(g_battle_state.vars.stageEntry + 0x321) != 0) {
         g_script_data.pos += (s16)((op[1] << 8) | op[0]);
         return 1;
     } else {
@@ -1449,7 +1449,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_stage_entry_menu);
 
 /* Sets the current entry vars.unk149 to the operand. */
 s32 script_op_stage_entry_set(void) {
-    g_battle_state.vars.unk149 = g_script_data.code[g_script_data.pos];
+    g_battle_state.vars.stageEntry = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
 }

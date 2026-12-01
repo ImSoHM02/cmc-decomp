@@ -441,7 +441,7 @@ Called by [`stage_load_queued_clip`](#stage_load_queued_clip). Called from 7 fun
 
 Gives the entry its node and object (made on first use) and passes `matrix` to the object (virtual 0x8C).
 
-Called by [`fader_spawn`](#fader_spawn). Called from 4 functions in other units (game_2D9980, game_37E970, game_3B1960). Calls in other units `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `ig_animation_modifier_instantiate_from_pool` (Alchemy), [`actor_remap_index`](game_337FF0.md#actor_remap_index).
+Called by [`fader_spawn`](#fader_spawn). Called from 4 functions in other units (game_2D9980, game_37E970, game_3B1960). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `ig_animation_modifier_instantiate_from_pool` (Alchemy), [`actor_remap_index`](game_337FF0.md#actor_remap_index).
 
 ### `func_002AE880`
 

@@ -314,8 +314,8 @@ extern "C" s32 script_op_shop_buy_marked(void) {
                 continue;
             }
             g_battle_state.parts[part].present = 1;
-            g_battle_state.parts[part].unk0_8 = 1;
-            g_battle_state.parts[part].unk0_1 = 0;
+            g_battle_state.parts[part].level = 1;
+            g_battle_state.parts[part].exp = 0;
             g_battle_state.parts[part].flag12 = 0;
             if (flag_test(0x463) != 0) {
                 for (j = 0; j < 50; j++) {
@@ -326,8 +326,8 @@ extern "C" s32 script_op_shop_buy_marked(void) {
                     g_battle_state.items[j].present = 1;
                     g_battle_state.items[j].sub = k;
                     g_battle_state.items[j].id = part / 5;
-                    g_battle_state.items[j].level = g_battle_state.parts[part].unk0_8;
-                    g_battle_state.items[j].unk2_4 = g_battle_state.parts[part].unk0_1;
+                    g_battle_state.items[j].level = g_battle_state.parts[part].level;
+                    g_battle_state.items[j].exp = g_battle_state.parts[part].exp;
                     break;
                 }
             }
@@ -397,7 +397,7 @@ s32 script_op_shop_toggle_sell(void) {
     __ct__7IntListFv(list);
     id = g_part_list[g_actor_set.menu.index];
     temp.info = &temp.infoData;
-    temp.info->level = g_battle_state.parts[id].unk0_8;
+    temp.info->level = g_battle_state.parts[id].level;
     actor_set_card((Actor *)&temp, id / 5, 1);
     price = actor_card_price((Actor *)&temp);
     entry = &g_part_marks[id];
@@ -711,8 +711,8 @@ s32 script_op_slot_put_part(void) {
         snd_channel_play_scaled(1, 0x40, 0, 120.0f);
         item->present = 1;
         item->id = id / 5;
-        item->level = g_battle_state.parts[id].unk0_8;
-        item->unk2_4 = g_battle_state.parts[id].unk0_1;
+        item->level = g_battle_state.parts[id].level;
+        item->exp = g_battle_state.parts[id].exp;
         item->sub = id % 5;
         g_battle_state.parts[id].flag12 = 1;
     } else {

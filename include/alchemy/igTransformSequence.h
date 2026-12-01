@@ -22,7 +22,7 @@ public:
     virtual bool getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time) = 0; /* 0x64, 0 in the vtable */
     virtual bool canApplyMatrix(); /* 0x6C override; signature from igTransformSource */ /* hand */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand */
-    virtual void vfunc7C(); /* 0x7C override; signature from igTransformSource */ /* hand */
+    virtual void reset(); /* 0x7C override; signature from igTransformSource */ /* hand */
     virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 key frame set, from vfunc70 */ /* hand */
     virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 key frame get, from vfunc70 */ /* hand */
     virtual void vfunc88(int index) = 0; /* 0x88 pure (0 in the vtable); index from igTransformSequence1_5 (hand) */ /* hand */

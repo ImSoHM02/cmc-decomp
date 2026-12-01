@@ -38,11 +38,11 @@ public:
     virtual void setGlossTextureCoordIndex(int glossTextureCoordIndex); /* 0x9C */ /* hand */
     virtual void setReflectionAmount(float reflectionAmount); /* 0xA0 */ /* hand */
     virtual void setIsTransparent(bool isTransparent); /* 0xA4 */ /* hand */
-    virtual void vfuncA8(igTraversal* traversal); /* 0xA8 draws the shader for a traversal: configures it (0xB8) when needed, sets it up (0xAC), then traverses the children once per pass with that pass's attributes pushed; the traversal callbacks call it */ /* hand */
+    virtual void traverse(igTraversal* traversal); /* 0xA8 draws the shader for a traversal: configures it (0xB8) when needed, sets it up (0xAC), then traverses the children once per pass with that pass's attributes pushed; the traversal callbacks call it */ /* hand */
     virtual void vfuncAC(igTraversal* traversal); /* 0xAC */ /* hand: vfuncA8 passes its traversal; the Psx2 override reads a matrix at its 0xA4 */
     virtual void vfuncB0(int mode); /* 0xB0 empty here and in igPsx2EnvironmentMapShader; igCompileTraversal calls it with 0 or 1 */ /* hand */
     virtual int vfuncB4(); /* 0xB4 */ /* hand */
-    virtual void vfuncB8(igCapabilityManager* manager); /* 0xB8 configures the shader: 0xC8, 0xBC and 0xC4 with manager (the Psx2 override queries capability 0x16 through its slot 0x54) */ /* hand */
+    virtual void configure(igCapabilityManager* manager); /* 0xB8 configures the shader: 0xC8, 0xBC and 0xC4 with manager (the Psx2 override queries capability 0x16 through its slot 0x54) */ /* hand */
     virtual void vfuncBC(igCapabilityManager* manager); /* 0xBC creates the shared attributes; 0xB8 passes its manager */ /* hand */
     virtual void vfuncC0(); /* 0xC0 placeholder, signature unknown */
     virtual void vfuncC4(igCapabilityManager* manager); /* 0xC4 builds the shader's attributes; 0xB8 passes its manager */ /* hand */

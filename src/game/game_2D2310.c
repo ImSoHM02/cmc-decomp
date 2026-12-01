@@ -1453,7 +1453,7 @@ s32 script_op_card_list_sort(void) {
         actor->info->owner = g_battle_state.vars.side;
         actor->info->bits10.bit3 = 0;
         actor_set_card(actor, g_battle_state.cards[slot].word.id, 0);
-        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
+        actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 0);
         actor_add_cell_bonus_at(actor, 0, g_board_marker.cell.x, g_board_marker.cell.z, 0);
         switch (D_004934ED.value) {
         case 0:
@@ -1831,7 +1831,7 @@ s32 script_op_item_list_sort(void) {
         actor->info->owner = g_battle_state.vars.side;
         actor->info->bits10.bit3 = 0;
         actor_set_card(actor, g_battle_state.items[slot].id, 0);
-        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 0);
+        actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 0);
         switch (D_004934ED.value) {
         case 0:
             sort_add(slot, actor->value, actor->info->id, actor->info->level);
@@ -1899,8 +1899,8 @@ s32 script_op_item_list_toggle(void) {
     temp.info = &temp.infoData;
     item = &g_battle_state.items[g_menu_list.entries[D_004934D0.index]];
     actor = (Actor *)&temp;
-    if (item->flag1) {
-        item->flag1 = 0;
+    if (item->selected) {
+        item->selected = 0;
         g_script_data.pos += 10;
         __dt__7IntListFv(list, -1);
         return 1;
@@ -1918,7 +1918,7 @@ s32 script_op_item_list_toggle(void) {
     actor_set_card(actor, item->id, 1);
     total += actor->value;
     for (i = 0; i < 50; i++) {
-        if (g_battle_state.items[i].present && g_battle_state.items[i].flag1) {
+        if (g_battle_state.items[i].present && g_battle_state.items[i].selected) {
             count++;
         }
     }
@@ -1931,7 +1931,7 @@ s32 script_op_item_list_toggle(void) {
             g_script_data.pos += 6;
             __dt__7IntListFv(list, -1);
         } else {
-            item->flag1 = 1;
+            item->selected = 1;
             if (count + 1 == g_battle_state.players[side].cardLimit) {
                 g_script_data.pos += (s16)((op[5] << 8) | op[4]);
                 g_script_data.pos += 4;
@@ -2082,7 +2082,7 @@ s32 script_op_jump_no_items_selected(void) {
     s32 i;
 
     for (i = 0; i < 50; i++) {
-        if (g_battle_state.items[i].present && g_battle_state.items[i].flag1) {
+        if (g_battle_state.items[i].present && g_battle_state.items[i].selected) {
             count++;
         }
     }

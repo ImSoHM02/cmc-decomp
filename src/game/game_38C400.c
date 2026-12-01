@@ -763,7 +763,7 @@ s32 battle_side_items_value(u8 side) {
     if (side < 2) {
         actor = (Actor *)&temp;
         for (i = 0; i < 50; i++) {
-            if (g_battle_state.items[i].present && g_battle_state.items[i].flag1) {
+            if (g_battle_state.items[i].present && g_battle_state.items[i].selected) {
                 item = &g_battle_state.items[i];
                 actor->info->id = item->id;
                 actor->info->level = g_battle_state.items[i].level;
@@ -1540,11 +1540,11 @@ u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag) {
                 BattleItem *item = &state->items[i];
 
                 item->present = 1;
-                item->flag1 = flag;
+                item->selected = flag;
                 item->id = id;
                 item->outOfUse = 0;
                 item->level = level;
-                item->unk2_4 = value;
+                item->exp = value;
                 item->sub = battle_part_take(id, level, value, 1);
                 break;
             }
@@ -1557,11 +1557,11 @@ u8 battle_item_take(s32 id, s32 level, u8 value, s32 flag) {
                 BattleItem *item = &g_battle_state.items[i];
 
                 item->present = 1;
-                item->flag1 = flag;
+                item->selected = flag;
                 item->id = id;
                 item->outOfUse = 0;
                 item->level = level;
-                item->unk2_4 = value;
+                item->exp = value;
                 item->sub = battle_part_take(id, level, value, 1);
                 break;
             }
@@ -1588,8 +1588,8 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag) {
 
         part->present = 1;
         part->flag12 = flag;
-        part->unk0_8 = kind;
-        part->unk0_1 = value;
+        part->level = kind;
+        part->exp = value;
     } else if (flag_get_number(0x445, 2) == 2) {
         BattleState *state = g_battle_state_copies.cur[player];
 
@@ -1600,8 +1600,8 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag) {
 
                 part->present = 1;
                 part->flag12 = flag;
-                part->unk0_8 = kind;
-                part->unk0_1 = value;
+                part->level = kind;
+                part->exp = value;
                 break;
             }
             i++;
@@ -1615,8 +1615,8 @@ s32 battle_part_take(s32 card, s32 kind, s32 value, s32 flag) {
 
                 part->present = 1;
                 part->flag12 = flag;
-                part->unk0_8 = kind;
-                part->unk0_1 = value;
+                part->level = kind;
+                part->exp = value;
                 break;
             }
             i++;

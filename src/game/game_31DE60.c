@@ -16,6 +16,7 @@
 #include "game/anim.h"
 #include "game/layer2d.h"
 #include "alchemy/igMemoryPool.h"
+#include "alchemy/igAttrList.h"
 
 /* The 2D scene renderer. It holds the 2D layer g_layer2d (game/layer2d.h): creating it,
  * drawing its units in batches, and the units' animated values and colour channels; then the

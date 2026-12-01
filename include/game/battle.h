@@ -19,7 +19,7 @@ typedef struct AttackSideState {
     /* 0x02 */ char pad02[2];
     /* 0x04 */ u16 unk04;
     /* 0x06 */ s16 damage;
-    /* 0x08 */ s16 unk08; /* the damage as battle_attack_calc_at works it out (stored with damage);
+    /* 0x08 */ s16 rawDamage; /* the damage as battle_attack_calc_at works it out (stored with damage);
                            * battle_attack_roll_hits scales it by game flags 0x413-0x41C and
                            * battle_attack_settle copies it into damage before the hit rules */
     /* 0x0A */ s16 unk0A;
@@ -128,13 +128,13 @@ typedef struct BattleCard {
 /* A 4-byte record of the battle state (0x2D8, 50 of them; battle_item_free, battle_side_items_value). */
 typedef struct BattleItem {
     /* 0x0 */ u16 present : 1;
-    /* 0x0 */ u16 flag1 : 1;
+    /* 0x0 */ u16 selected : 1;
     /* 0x0 */ u16 sub : 3;
     /* 0x0 */ u16 id : 9;
     /* 0x0 */ u16 outOfUse : 1; /* set: the item is out of use (not selectable, drawn grey, left out of the value-limit checks) */
     /* 0x0 */ u16 unk0_15 : 1;
     /* 0x2 */ u16 level : 4;
-    /* 0x2 */ u16 unk2_4 : 8; /* the card's experience: copied from and to the part record's bits 1-7
+    /* 0x2 */ u16 exp : 8; /* the card's experience: copied from and to the part record's bits 1-7
                                * (script_op_slot_put_part) and the actor's info exp */
     /* 0x2 */ u16 unk2_12 : 4;
 } BattleItem;
@@ -142,8 +142,8 @@ typedef struct BattleItem {
 /* A 2-byte record of the battle state (0xF08, five per card; battle_part_free). */
 typedef struct BattlePart {
     /* 0x0 */ u16 present : 1;
-    /* 0x0 */ u16 unk0_1 : 7;
-    /* 0x1 */ u16 unk0_8 : 4;
+    /* 0x0 */ u16 exp : 7;
+    /* 0x1 */ u16 level : 4;
     /* 0x0 */ u16 flag12 : 1;
     /* 0x0 */ u16 flag13 : 1;
     /* 0x0 */ u16 unk0_14 : 2;
@@ -193,13 +193,13 @@ typedef struct BattleVars {
     /* 0x0144 */ u16 unk144; /* a message file base (split name g_script_file_id) */
     /* 0x0146 */ u16 unk146;
     /* 0x0148 */ u8 stage;
-    /* 0x0149 */ u8 unk149; /* the current entry of the stage list, stage * 5 - 5 plus the cursor (five
+    /* 0x0149 */ u8 stageEntry; /* the current entry of the stage list, stage * 5 - 5 plus the cursor (five
                              * entries a stage): it indexes the limits rows D_00424160 and the
                              * flags 0x321/0x341 + entry, and picks the AI planner */
     /* 0x014A */ u8 unk14A;
     /* 0x014B */ u8 unk14B;
     /* 0x014C */ u16 unk14C;
-    /* 0x014E */ u8 unk14E; /* the tile whose side bonuses actor_add_tile_bonus applies in the card
+    /* 0x014E */ u8 bonusTile; /* the tile whose side bonuses actor_add_tile_bonus applies in the card
                             * lists of game_2D2310 and the debug stat views; set by
                             * script_op_bonus_tile_set, edited by the debug tile editors */
     /* 0x014F */ u8 round; /* counted up when play is back at the first player */

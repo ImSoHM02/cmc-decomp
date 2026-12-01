@@ -22,7 +22,7 @@ typedef struct ScriptThread {
     /* 0x05C */ s32 pos;
     /* 0x060 */ ScriptInstrCopy instr; /* bytes[0] is the opcode (0xFF when new) */
     /* 0x070 */ u8 unk70;
-    /* 0x071 */ u8 unk71;
+    /* 0x071 */ u8 restartRequested;
     /* 0x072 */ char pad072[2];
     /* 0x074 */ ScriptRegsCopy regs;
     /* 0x094 */ s32 value; /* set by another script (script_thread_set_value) and waited on until

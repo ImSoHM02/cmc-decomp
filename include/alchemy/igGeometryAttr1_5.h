@@ -33,7 +33,7 @@ public:
     virtual void setPrimLength(int index, unsigned int length); /* 0x98 */ /* hand */
     virtual unsigned int getPrimLength(int index); /* 0x9C override (0x116150) */ /* hand */
     virtual int vfuncA0(); /* 0xA0 vertex count: the strip lengths' sum, else by primitive type */ /* hand */
-    virtual igRef<igPrimLengthArray> vfuncA4(); /* 0xA4 override; signature from igGeometryAttr */ /* hand */
+    virtual igRef<igPrimLengthArray> getStripLengths(); /* 0xA4 override; signature from igGeometryAttr */ /* hand */
     virtual void convertFromAbstractProxy(igMetaObject* meta); /* 0x4C override */ /* hand */
     igRef<igPrimLengthArray> _stripLengths; /* 0x30 igObjectRefMetaField (hand: counted reference) */
 };

@@ -53,7 +53,7 @@ typedef struct ScriptState {
                               * some opcodes read the rest at fixed addresses (game_2DF9B0) and
                               * then move pos back by the bytes they did not use */
     /* 0x70 */ u8 unk70;
-    /* 0x71 */ u8 unk71; /* set by script_op_restart_game; main leaves its frame loop when it is set,
+    /* 0x71 */ u8 restartRequested; /* set by script_op_restart_game; main leaves its frame loop when it is set,
                           * shuts down and reloads the game's executable. script_start and
                           * script_run clear it; script threads keep their own copy */
     /* 0x72 */ char pad72[2];

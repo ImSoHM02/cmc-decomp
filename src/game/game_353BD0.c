@@ -343,8 +343,8 @@ s32 script_op_part_list_status(MsgBuf *pkt) {
     }
     copy->info = &tmp.infoData;
     part = &g_battle_state.parts[id];
-    copy->info->level = part->unk0_8;
-    copy->info->exp = part->unk0_1;
+    copy->info->level = part->level;
+    copy->info->exp = part->exp;
     copy->info->owner = who;
     copy->info->bits10.bit3 = 0;
     num = id / 5;
@@ -567,8 +567,8 @@ s32 script_op_battle_item_status(MsgBuf *pkt) {
     copy->info = &tmp.infoData;
     id = item->id;
     part = &g_battle_state.parts[id * 5 + item->sub];
-    copy->info->level = part->unk0_8;
-    copy->info->exp = part->unk0_1;
+    copy->info->level = part->level;
+    copy->info->exp = part->exp;
     copy->info->owner = who;
     copy->info->bits10.bit3 = 0;
     actor_set_card(copy, id, 1);
@@ -900,7 +900,7 @@ void shop_put_arrows(MsgBuf *pkt, s32 which, s32 value) {
         low = 0x64;
     } else {
         low = 1;
-        high = D_0042416A[g_battle_state.vars.unk149 * 6];
+        high = D_0042416A[g_battle_state.vars.stageEntry * 6];
     }
     if (g_actor_set.menu.values[2] == 1) {
         if (g_actor_set.menu.values[0] == which) {
@@ -1246,8 +1246,8 @@ s32 script_op_status_preview_side_part(MsgBuf *pkt) {
     tmp.info = &tmp.infoData;
     id = g_part_list[g_actor_set.menu.index];
     part = &g_battle_state_copies.cur[side]->parts[id];
-    tmp.info->level = part->unk0_8;
-    tmp.info->exp = part->unk0_1;
+    tmp.info->level = part->level;
+    tmp.info->exp = part->exp;
     tmp.info->owner = side;
     tmp.info->bits10.bit3 = 0;
     copy = (Actor *)&tmp;
@@ -1494,7 +1494,7 @@ s32 script_op_current_actor_stat_diff(MsgBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         actor_set_card(actor, (u16)id, 0);
-        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 1);
+        actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 1);
         actor_add_cell_bonus(actor, 1);
         actor_effect_apply(actor);
         actor_clamp_stats(actor);
@@ -1543,7 +1543,7 @@ s32 script_op_target_stat_diff(MsgBuf *pkt) {
     s32 owner;
     if (info->bits10.bit3 == 0) {
         actor_set_card(actor, id, 0);
-        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 1);
+        actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 1);
         actor_add_cell_bonus(actor, 1);
         actor_effect_apply(actor);
         actor_clamp_stats(actor);
@@ -1556,7 +1556,7 @@ s32 script_op_target_stat_diff(MsgBuf *pkt) {
     } else {
         CardData *card = &g_card_data[g_card_data[id].unk11 + 0x116];
         actor_set_card(actor, id, 0);
-        actor_add_tile_bonus(actor, g_battle_state.vars.unk14E, 1);
+        actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 1);
         actor_add_cell_bonus(actor, 1);
         actor_effect_apply(actor);
         actor_clamp_stats(actor);

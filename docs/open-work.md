@@ -622,6 +622,7 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 - handoff/read47.md:19: - D_0049BF88/D_0049C028 and the emitter slots at g_snd+0xA9C..0x1A9C look like members of `g_snd`'s
 - handoff/read47.md:20: struct (`SndState`); fold them when that struct is extended.
 - handoff/read47.md:21: - `ActorGroup.unk08`/`unk0A` are copied to `ActorGroups.unk1008`/`unk100C` by the group search; their
+- handoff/read50.md:11: - `battle.h` `vars.unk14E` -> `bonusTile` (the tile actor_add_tile_bonus takes; set by script_op_4594B0_1, shown by game_2E7D50).
 - handoff/read50.md:15: In-unit change: `UnkSourceView::unkFC` is now `getAnimationDuration` (igTransformSequence vtable 0xFC).
 - handoff/read51.md:10: - Track slots 0x20/0x24 (`include/game/track.h` `unk20`/`unk24`): 0x20 takes a start and end in frames (AnimTrack's func_003322F0 passes them to setRange as nanoseconds, TimedTrack's func_00331660 seeks to the start); a ...
 - handoff/read51.md:11: - `UnkLightSet` means two different types: game_3239B0's 64-slot class and game_32E630's 0x60-byte entry set (stage.h 0x10C, game_2AB7A0, 2C3500, 337FF0). Give game_32E630's one its own name (`EntryLightSet`) in stage.h ...

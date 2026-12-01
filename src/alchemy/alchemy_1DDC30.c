@@ -13866,26 +13866,26 @@ extern "C" int func_0020B5F0(igTraversal* t, igObject* o) {
     if (shader->needsConfigure() && !shader->configure(traversal->_capabilityManager)) {
         return func_0022ED40(traversal, shader);
     }
-    shader->vfunc94(traversal);
+    shader->update(traversal);
     sorted = shader->getUseRenderPackage();
     if (sorted) {
         func_0022AB20(traversal->_sorter, shader->getIsTransparent(), false);
     }
-    result = shader->vfunc98(traversal);
+    result = shader->traverse(traversal);
     if (sorted) {
         func_0022AC30(traversal->_sorter);
     }
     return result;
 }
 
-void igShader2::vfunc94(igTraversal* traversal) {
+void igShader2::update(igTraversal* traversal) {
 }
 
 /* igCompileTraversal's environment-map step with mode 0: the shader's slot 0xB0, then slot 0xA8
    with the traversal; returns 0. */
 extern "C" int func_0020B700(igCompileTraversal* traversal, igEnvironmentMapShader2* shader) {
     shader->vfuncB0(0);
-    shader->vfuncA8(traversal);
+    shader->traverse(traversal);
     return 0;
 }
 
@@ -13893,7 +13893,7 @@ extern "C" int func_0020B700(igCompileTraversal* traversal, igEnvironmentMapShad
    with the traversal; returns 0. */
 extern "C" int func_0020B760(igCompileTraversal* traversal, igEnvironmentMapShader2* shader) {
     shader->vfuncB0(1);
-    shader->vfuncA8(traversal);
+    shader->traverse(traversal);
     return 0;
 }
 
@@ -14584,7 +14584,7 @@ extern "C" int func_0020D8A0(igTraversal* traversal, igNode* node) {
     igCompileTraversal* compile = (igCompileTraversal*)traversal;
     igEnvironmentMapShader2* shader = (igEnvironmentMapShader2*)node;
     compile->_environmentShader2List->append(shader);
-    shader->vfuncA8(compile);
+    shader->traverse(compile);
     return 0;
 }
 
@@ -15659,11 +15659,11 @@ void igEnvironmentMapShader2::vfuncC8(igCapabilityManager* manager) {
    with no passes the children are traversed plainly, otherwise each pass pushes its attributes
    (a stack with no override takes the new top as its override), traverses the children and pops
    that pass's pop list in reverse order, inside a sorter section when _useRenderPackage is set. */
-void igEnvironmentMapShader2::vfuncA8(igTraversal* t) {
+void igEnvironmentMapShader2::traverse(igTraversal* t) {
     igCommonTraversal* traversal = (igCommonTraversal*)t;
     igAttrStackManager* manager = traversal->_attrStack._ptr;
     if (!_configured) {
-        vfuncB8(traversal->_capabilityManager);
+        configure(traversal->_capabilityManager);
     }
     vfuncAC(traversal);
     int passes = _attrPushLists->_count;
@@ -15765,7 +15765,7 @@ extern "C" void func_00114410(igTextureCubeAttr* attr, int mode);
    one attribute list (appended to both the push and pop lists) holding the coordinate source,
    the shared texturing state, the bind and the function, after setting the map's apply type to
    the sphere map (with no image: the map's default image, discarded when unused). */
-void igEnvironmentMapShader2::vfuncB8(igCapabilityManager* manager) {
+void igEnvironmentMapShader2::configure(igCapabilityManager* manager) {
     vfuncC8(manager);
     vfuncBC(manager);
     vfuncC4(manager);
@@ -17233,7 +17233,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
             indices = geom->_indexArray->lock16(0, 0, -1);
             indexArray = geom->_indexArray;
         }
-        lengths = geom->vfuncA4();
+        lengths = geom->getStripLengths();
     } else if (attr2) {
         igRef<igVertexArray2> array = func_00202E40(attr2);
         if (func_001A8930(array, 6, 0) || func_001A8930(array, 5, 0)) {
@@ -17250,7 +17250,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
             indices = ig_geometry_attr_get_index_array((igGeometryAttr*)attr2)->lock16(0, 0, -1);
             indexArray = ig_geometry_attr_get_index_array((igGeometryAttr*)attr2);
         }
-        lengths = geom->vfuncA4();
+        lengths = geom->getStripLengths();
     } else {
         return false;
     }
@@ -17719,7 +17719,7 @@ extern "C" void func_0021FD90(igMorphInstance* instance, long time) {
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", func_0021FDE0);
 
 /* Returns strip index's length. */
-unsigned int igMorphBase::vfunc5C(unsigned int index) {
+unsigned int igMorphBase::getPrimLength(unsigned int index) {
     return _stripLengths->getLength(index);
 }
 
@@ -19801,7 +19801,7 @@ bool igShaderProcessor::configure(igSimpleShader* shader, void* arg) {
 
 #ifdef NON_MATCHING
 extern "C" void func_00201EF0(igAttrStackManager* manager, igAttrStack* stack, int index);
-int igShaderProcessor::vfunc60(igSimpleShader* shader, igTraversal* traversal) {
+int igShaderProcessor::traverse(igSimpleShader* shader, igTraversal* traversal) {
     igAttrStackManager* manager;
     igShaderData* data;
     igBitMask* mask;
@@ -19861,7 +19861,7 @@ int igShaderProcessor::vfunc60(igSimpleShader* shader, igTraversal* traversal) {
     return done ? 2 : 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__17igShaderProcessorFP14igSimpleShaderP11igTraversal);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", traverse__17igShaderProcessorFP14igSimpleShaderP11igTraversal);
 #endif
 
 extern "C" void func_002277B0(igSimpleShader* shader, int pass, int enable);
@@ -19888,20 +19888,20 @@ bool igSimpleShader::configure(void* arg) {
 
 /* Set-up before a draw: updates the shader's data pumps to the traversal's time, when it has a
    data pump manager. */
-void igSimpleShader::vfunc94(igTraversal* traversal) {
+void igSimpleShader::update(igTraversal* traversal) {
     igDataPumpManager* manager = _dataPumpManager;
     if (manager) {
         manager->update(traversal->getTimeLong());
     }
-    _processor->vfunc5C(this, traversal);
+    _processor->update(this, traversal);
 }
 
-void igShaderProcessor::vfunc5C(igSimpleShader* shader, igTraversal* traversal) {
+void igShaderProcessor::update(igSimpleShader* shader, igTraversal* traversal) {
 }
 
 /* Draws the shader through its processor (processor slot 0x60). */
-int igSimpleShader::vfunc98(igTraversal* traversal) {
-    return _processor->vfunc60(this, traversal);
+int igSimpleShader::traverse(igTraversal* traversal) {
+    return _processor->traverse(this, traversal);
 }
 
 /* Sets the shader's data (a counted reference). */
@@ -20683,12 +20683,12 @@ int igTransform::getDefaultFlags() {
    and sets _m back to identity. */
 void igTransform::vfunc74() {
     if (_transformInput) {
-        _transformInput->vfunc7C();
+        _transformInput->reset();
         func_001D9A20(&_m);
     }
 }
 
-void igTransformSource::vfunc7C() {
+void igTransformSource::reset() {
 }
 
 extern "C" float func_001DB640(const igMatrix44f* m);
@@ -22798,7 +22798,7 @@ extern "C" void func_00236BE0(igPsx2EnvironmentMapShader* shader, igCapabilityMa
 
 /* hand. Releases and rebuilds the shader's attributes, then picks the PS2 pass builder
    by transparency, the gloss map and the manager's capability 0x16 level. */
-void igPsx2EnvironmentMapShader::vfuncB8(igCapabilityManager* manager) {
+void igPsx2EnvironmentMapShader::configure(igCapabilityManager* manager) {
     vfuncC8(manager);
     _configured = true;
     if (_envMapTexture) {
@@ -23246,7 +23246,7 @@ void igTransformSequence::setUniformTimeEnabled(bool uniformTimeEnabled) {
 }
 
 /* Resets the key search: _lastTime goes back to 1 (igTransform's slot 0x74 calls this). */
-void igTransformSequence::vfunc7C() {
+void igTransformSequence::reset() {
     _lastTime = 1;
 }
 
@@ -23485,7 +23485,7 @@ igMetaObject* igMorphBase::getMeta() {
 }
 
 /* Sets strip index's length. */
-void igMorphBase::vfunc58(unsigned int index, unsigned int length) {
+void igMorphBase::setPrimLength(unsigned int index, unsigned int length) {
     _stripLengths->setLength(index, length);
 }
 

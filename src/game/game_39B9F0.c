@@ -311,7 +311,7 @@ s32 script_op_item_pick(void) {
             if (!g_battle_state.items[i].present) {
                 g_battle_state.items[i].present = 1;
                 g_battle_state.items[i].id = id;
-                g_battle_state.items[i].flag1 = 0;
+                g_battle_state.items[i].selected = 0;
                 break;
             }
         }

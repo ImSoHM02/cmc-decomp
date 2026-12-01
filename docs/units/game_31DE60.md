@@ -406,7 +406,7 @@ Called from 1 function in other units (game_2A7270). Calls [`scene_create_traver
 
 Creates the attribute sets and cull traversals that are missing and sets each traversal's mask from g_traversal_masks.
 
-Called by [`__ct__5SceneFv`](#__ct__5scenefv), [`scene_rebuild_traversals`](#scene_rebuild_traversals). Calls [`scene_traversals_reset`](#scene_traversals_reset); in other units `ig_object_release` (Alchemy), `func_00161B00` (Alchemy), `instantiateFromPool__20igFrustCullTraversalFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy), `ig_frust_cull_traversal_set_outer_frust_cull_scale` (Alchemy), `ig_frust_cull_traversal_set_outer_scissor_window_scale` (Alchemy).
+Called by [`__ct__5SceneFv`](#__ct__5scenefv), [`scene_rebuild_traversals`](#scene_rebuild_traversals). Calls [`scene_traversals_reset`](#scene_traversals_reset); in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `instantiateFromPool__20igFrustCullTraversalFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy), `ig_frust_cull_traversal_set_outer_frust_cull_scale` (Alchemy), `ig_frust_cull_traversal_set_outer_scissor_window_scale` (Alchemy).
 
 ### `scene_release_traversals`
 

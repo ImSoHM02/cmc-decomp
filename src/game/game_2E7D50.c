@@ -609,12 +609,12 @@ extern "C" s32 script_op_edit_tile_side_bonus(void) {
 
     switch (g_script_data.step) {
     case 0:
-        D_0049BAF8 = g_battle_state.vars.unk14E;
+        D_0049BAF8 = g_battle_state.vars.bonusTile;
         text = UnkTextBuf_create();
         msg_window_reset(win);
         msg_buf_clear(text);
         msg_buf_clear(&win->buf);
-        msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.unk14E);
+        msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.bonusTile);
         msg_buf_put_end(text);
         if (!(win->flags & 0x800000)) {
             win->speed = 0.0f;
@@ -655,24 +655,24 @@ extern "C" s32 script_op_edit_tile_side_bonus(void) {
             changed = true;
         }
         if (D_00486652 & 0x10) {
-            g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen]++;
-            if (g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen] > 100) {
-                g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen] = 100;
+            g_tile_side_bonus[g_battle_state.vars.bonusTile][side->chosen]++;
+            if (g_tile_side_bonus[g_battle_state.vars.bonusTile][side->chosen] > 100) {
+                g_tile_side_bonus[g_battle_state.vars.bonusTile][side->chosen] = 100;
             }
             changed = true;
         } else if (D_00486652 & 0x40) {
-            if (g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen] > 0) {
-                g_tile_side_bonus[g_battle_state.vars.unk14E][side->chosen]--;
+            if (g_tile_side_bonus[g_battle_state.vars.bonusTile][side->chosen] > 0) {
+                g_tile_side_bonus[g_battle_state.vars.bonusTile][side->chosen]--;
             }
             changed = true;
         }
         if (changed) {
-            g_battle_state.vars.unk14E = D_0049BAF8;
+            g_battle_state.vars.bonusTile = D_0049BAF8;
             text = UnkTextBuf_create();
             msg_window_reset(win);
             msg_buf_clear(text);
             msg_buf_clear(&win->buf);
-            msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.unk14E);
+            msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.bonusTile);
             msg_buf_put_end(text);
             if (!(win->flags & 0x800000)) {
                 win->speed = 0.0f;
@@ -718,7 +718,7 @@ extern "C" s32 script_op_edit_tile_side_value(void) {
         msg_window_reset(win);
         msg_buf_clear(text);
         msg_buf_clear(&win->buf);
-        msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.unk14E);
+        msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.bonusTile);
         msg_buf_put_end(text);
         if (!(win->flags & 0x800000)) {
             win->speed = 0.0f;
@@ -763,7 +763,7 @@ extern "C" s32 script_op_edit_tile_side_value(void) {
             msg_window_reset(win);
             msg_buf_clear(text);
             msg_buf_clear(&win->buf);
-            msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.unk14E);
+            msg_buf_put_signed_number(text, 0x4102, g_battle_state.vars.bonusTile);
             msg_buf_put_end(text);
             if (!(win->flags & 0x800000)) {
                 win->speed = 0.0f;

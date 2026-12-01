@@ -440,7 +440,7 @@ void msg_field_element_table(MsgBuf *pkt) {
 
     for (i = 0; i < 8; i++) {
         pkt->data[pkt->writePos++] = g_element_glyph[i];
-        msg_buf_put_digits(pkt, g_tile_side_bonus[g_battle_state.vars.unk14E][i], 3);
+        msg_buf_put_digits(pkt, g_tile_side_bonus[g_battle_state.vars.bonusTile][i], 3);
     }
 }
 
@@ -971,7 +971,7 @@ extern s16 D_00416C60[15];
 extern "C" s32 script_op_tile_side_bonuses(MsgBuf *pkt) {
     u8 sides[8];
     u8 values[8];
-    s32 tile = g_battle_state.vars.unk14E;
+    s32 tile = g_battle_state.vars.bonusTile;
     s32 i;
     s32 count;
     s16 mark;

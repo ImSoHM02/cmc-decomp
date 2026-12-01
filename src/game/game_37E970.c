@@ -305,13 +305,13 @@ s32 script_op_stage_flag_count(void) {
             i++;
             id++;
         } while (i < 5);
-        if (flag_test(g_battle_state.vars.unk149 + 0x321) == 0) {
+        if (flag_test(g_battle_state.vars.stageEntry + 0x321) == 0) {
             i = 0;
             count = 0;
             id = g_battle_state.vars.stage * 5 - 4;
             do {
                 if (flag_test(id + 0x320) != 0) {
-                    g_battle_state.vars.unk149 = id - 1;
+                    g_battle_state.vars.stageEntry = id - 1;
                     break;
                 }
                 i++;
@@ -370,9 +370,9 @@ s32 script_op_stage_values_load(void) {
     D_004934EB = 0;
     D_004934EC = 0;
     tmp.info = &tmp.infoData;
-    g_battle_state.players[0].valueLimit = D_00424166[g_battle_state.vars.unk149].unk0;
-    g_battle_state.players[0].pointsBound = D_00424168[g_battle_state.vars.unk149].unk0;
-    g_battle_state.players[0].cardLimit = D_0042416A[g_battle_state.vars.unk149].unk0;
+    g_battle_state.players[0].valueLimit = D_00424166[g_battle_state.vars.stageEntry].unk0;
+    g_battle_state.players[0].pointsBound = D_00424168[g_battle_state.vars.stageEntry].unk0;
+    g_battle_state.players[0].cardLimit = D_0042416A[g_battle_state.vars.stageEntry].unk0;
     actor = (Actor *)&tmp;
     if (g_battle_state.players[0].valueLimit > 1000) {
         g_battle_state.players[0].valueLimit = 1000;
@@ -386,7 +386,7 @@ s32 script_op_stage_values_load(void) {
             if (g_battle_state_copies.cur[side]->items[i].present && !g_battle_state_copies.cur[side]->items[i].outOfUse) {
                 actor->info->owner = side;
                 actor_set_level(actor, g_battle_state_copies.cur[side]->items[i].level);
-                actor->info->exp = g_battle_state_copies.cur[side]->items[i].unk2_4;
+                actor->info->exp = g_battle_state_copies.cur[side]->items[i].exp;
                 actor->info->bits10.bit3 = 0;
                 actor_set_card(actor, g_battle_state_copies.cur[side]->items[i].id, 1);
                 if (actor->value < min) {
@@ -503,8 +503,8 @@ s32 script_op_part_list_build(void) {
         id = g_part_list[i];
         actor->info->bits10.bit3 = 0;
         actor->info->owner = side;
-        actor_set_level(actor, g_battle_state_copies.cur[side]->parts[id].unk0_8);
-        actor->info->exp = g_battle_state_copies.cur[side]->parts[id].unk0_1;
+        actor_set_level(actor, g_battle_state_copies.cur[side]->parts[id].level);
+        actor->info->exp = g_battle_state_copies.cur[side]->parts[id].exp;
         actor_set_card(actor, (u16)(id / 5), 1);
         sort_add(id, actor->element, actor->info->id, actor->info->level);
     }
@@ -655,7 +655,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_state_save);
  * bytes. */
 s32 script_op_jump_if_stage_entry(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    if (g_battle_state.vars.unk149 + 1 == op[0]) {
+    if (g_battle_state.vars.stageEntry + 1 == op[0]) {
         g_script_data.pos += 1;
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         return 1;
@@ -731,7 +731,7 @@ s32 script_op_battle_cards_backup(void) {
 /* Script opcode: stores the operand in vars.unk14E; zero also clears g_side_bonus. */
 s32 script_op_bonus_tile_set(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    g_battle_state.vars.unk14E = *op;
+    g_battle_state.vars.bonusTile = *op;
     if (*op == 0) {
         g_side_bonus[0] = 0;
         g_side_bonus[1] = 0;
@@ -814,7 +814,7 @@ s32 script_op_players_points_init(void) {
         g_battle_state.players[1].points = g_battle_state.players[1].gainBound;
         g_battle_state.players[1].gain = g_battle_state.players[1].gainBound;
     }
-    g_battle_state.vars.unk14E = 1;
+    g_battle_state.vars.bonusTile = 1;
     g_script_data.pos += 4;
     return 1;
 }

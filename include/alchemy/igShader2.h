@@ -22,8 +22,8 @@ public:
     virtual void vfunc74(); /* 0x74 override; signature from igNode */ /* hand */
     virtual bool needsConfigure(); /* 0x8C needsConfigure: true while _configured is clear (igSimpleShader also asks its processor); the traversal callback then runs 0x90 */ /* hand */
     virtual bool configure(void* arg) = 0; /* 0x90 configure, pure (0 in the vtable): igSimpleShader configures through its processor and keeps the answer in _configured; the argument is the traversal's capability manager */ /* hand */
-    virtual void vfunc94(igTraversal* traversal); /* 0x94 per-visit update before the traversal (igSimpleShader: data pumps to the traversal time, then its processor's 0x5C); empty here */ /* hand */
-    virtual int vfunc98(igTraversal* traversal) = 0; /* 0x98 the configured shader's traversal of its passes, in place of the plain group traversal */ /* hand: returns the traversal result (func_0020B5F0 returns it) */
+    virtual void update(igTraversal* traversal); /* 0x94 per-visit update before the traversal (igSimpleShader: data pumps to the traversal time, then its processor's 0x5C); empty here */ /* hand */
+    virtual int traverse(igTraversal* traversal) = 0; /* 0x98 the configured shader's traversal of its passes, in place of the plain group traversal */ /* hand: returns the traversal result (func_0020B5F0 returns it) */
     virtual bool getIsTransparent(); /* 0x9C */ /* hand */
     virtual void setUseRenderPackage(bool useRenderPackage); /* 0xA0 */ /* hand */
     virtual bool getUseRenderPackage(); /* 0xA4 */ /* hand */

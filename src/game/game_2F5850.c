@@ -649,7 +649,7 @@ s32 script_op_restart_game(void) {
         g_script_data.step++;
         break;
     case 5:
-        g_script_data.unk71 = 1;
+        g_script_data.restartRequested = 1;
         g_script_data.step++;
         break;
     case 6:

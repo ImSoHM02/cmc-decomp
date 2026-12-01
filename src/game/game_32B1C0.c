@@ -207,7 +207,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", battle_attack_calc_at);
 #ifdef NON_MATCHING
 void battle_attack_settle(AttackSideState *state, Actor *actor) {
     state->unk00 = actor->info->hp;
-    state->damage = state->unk08;
+    state->damage = state->rawDamage;
     switch (flag_get_number(0x429, 2)) {
     case 1:
         if (actor->info->owner == 1) {
@@ -287,36 +287,36 @@ void battle_attack_roll_hits(AttackSideState *state, Actor *actor, Actor *other)
     }
     if (actor->info->owner == 0) {
         if (flag_test(0x414)) {
-            state->unk08 = 0;
+            state->rawDamage = 0;
         }
         if (flag_test(0x415)) {
-            state->unk08 *= 2;
+            state->rawDamage *= 2;
         }
         if (flag_test(0x416)) {
-            state->unk08 *= 4;
+            state->rawDamage *= 4;
         }
         if (flag_test(0x417)) {
-            state->unk08 *= 16;
+            state->rawDamage *= 16;
         }
         if (flag_test(0x413)) {
-            state->unk08 = other->info->hp - 1;
+            state->rawDamage = other->info->hp - 1;
         }
     }
     if (actor->info->owner == 1) {
         if (flag_test(0x418)) {
-            state->unk08 = 0;
+            state->rawDamage = 0;
         }
         if (flag_test(0x419)) {
-            state->unk08 *= 2;
+            state->rawDamage *= 2;
         }
         if (flag_test(0x41A)) {
-            state->unk08 *= 4;
+            state->rawDamage *= 4;
         }
         if (flag_test(0x41B)) {
-            state->unk08 *= 16;
+            state->rawDamage *= 16;
         }
         if (flag_test(0x41C)) {
-            state->unk08 = other->info->hp - 1;
+            state->rawDamage = other->info->hp - 1;
         }
     }
     if (rand() % 100 < state->hitChance) {

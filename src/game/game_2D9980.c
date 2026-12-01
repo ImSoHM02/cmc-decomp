@@ -1043,8 +1043,8 @@ s32 script_op_cards_store_actor_levels(void) {
                 exp = info->exp;
                 g_battle_state.cards[i].word.level = level;
                 g_battle_state.cards[i].exp = exp;
-                g_battle_state.parts[0x115 * 5].unk0_8 = level;
-                g_battle_state.parts[0x115 * 5].unk0_1 = exp;
+                g_battle_state.parts[0x115 * 5].level = level;
+                g_battle_state.parts[0x115 * 5].exp = exp;
             } else {
                 info = actor->info;
                 item = &g_battle_state.items[g_battle_state.cards[i].unk4];
@@ -1054,9 +1054,9 @@ s32 script_op_cards_store_actor_levels(void) {
                 g_battle_state.cards[i].exp = exp;
                 part = &g_battle_state.parts[item->sub + item->id * 5];
                 item->level = level;
-                item->unk2_4 = exp;
-                part->unk0_8 = level;
-                part->unk0_1 = exp;
+                item->exp = exp;
+                part->level = level;
+                part->exp = exp;
             }
         }
     }
@@ -1350,7 +1350,7 @@ void script_start(s32 which) {
     g_script_data.op = 0xFF;
     g_script_data.unk4E = 0;
     g_script_data.unk70 = 0;
-    g_script_data.unk71 = 0;
+    g_script_data.restartRequested = 0;
     if (g_script_threads == NULL) {
         ScriptThreads *threads = (ScriptThreads *)operator_new(0x40C);
 
@@ -1488,7 +1488,7 @@ void script_thread_run(ScriptThread *thread, ScriptState *parent) {
     g_script_data.pos = thread->pos;
     D_0048FDA0 = thread->instr;
     g_script_data.unk70 = thread->unk70;
-    g_script_data.unk71 = thread->unk71;
+    g_script_data.restartRequested = thread->restartRequested;
     D_0048FDB4 = thread->regs;
     g_script_var_blocks = thread->vars;
     g_script_vars = thread->curVars;
@@ -1513,7 +1513,7 @@ void script_thread_run(ScriptThread *thread, ScriptState *parent) {
     thread->pos = g_script_data.pos;
     thread->instr = D_0048FDA0;
     thread->unk70 = g_script_data.unk70;
-    thread->unk71 = g_script_data.unk71;
+    thread->restartRequested = g_script_data.restartRequested;
     thread->regs = D_0048FDB4;
     thread->curVars = g_script_vars;
     thread->regs.items[0].w = g_script_data.regs[0].w;
@@ -1544,7 +1544,7 @@ void script_thread_new(ScriptThreads *threads, s32 i, u8 *code) {
         thread->instr.bytes[0] = 0xFF;
         thread->unk4E = 0;
         thread->unk70 = 0;
-        thread->unk71 = 0;
+        thread->restartRequested = 0;
         thread->owner = 0xFF;
         thread->start = code;
         memcpy(thread->vars, g_script_var_blocks, 0xB0);
@@ -1582,7 +1582,7 @@ typedef struct ScriptThreadSave {
     /* 0x5C */ s32 pos;
     /* 0x60 */ ScriptInstrCopy instr;
     /* 0x70 */ u8 unk70;
-    /* 0x71 */ u8 unk71;
+    /* 0x71 */ u8 restartRequested;
     /* 0x74 */ ScriptRegsCopy regs;
 } ScriptThreadSave;
 
@@ -1610,7 +1610,7 @@ void script_threads_run(ScriptThreads *threads) {
     saved.pos = g_script_data.pos;
     saved.instr = D_0048FDA0;
     saved.unk70 = g_script_data.unk70;
-    saved.unk71 = g_script_data.unk71;
+    saved.restartRequested = g_script_data.restartRequested;
     saved.regs = D_0048FDB4;
     varBlocks = g_script_var_blocks;
     vars = g_script_vars;
@@ -1641,7 +1641,7 @@ void script_threads_run(ScriptThreads *threads) {
     g_script_data.pos = saved.pos;
     D_0048FDA0 = saved.instr;
     g_script_data.unk70 = saved.unk70;
-    g_script_data.unk71 = saved.unk71;
+    g_script_data.restartRequested = saved.restartRequested;
     D_0048FDB4 = saved.regs;
     g_script_var_blocks = varBlocks;
     g_script_vars = vars;

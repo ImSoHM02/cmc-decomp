@@ -7426,7 +7426,7 @@ igMetaObject* igGeometryAttr1_5::getMeta() {
 }
 
 /* Slot 0xA4: returns `_stripLengths`. */
-igRef<igPrimLengthArray> igGeometryAttr1_5::vfuncA4() {
+igRef<igPrimLengthArray> igGeometryAttr1_5::getStripLengths() {
     return _stripLengths;
 }
 

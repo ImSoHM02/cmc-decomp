@@ -1816,7 +1816,7 @@ void ai_reset(BattleAI *ai) {
     }
     ai->masterElement = D_00500F66;
     ai->terrainElement = ai_terrain_element(ai);
-    ai->fieldElement = Bonus_best(g_tile_side_bonus[g_battle_state.vars.unk14E]);
+    ai->fieldElement = Bonus_best(g_tile_side_bonus[g_battle_state.vars.bonusTile]);
     count = 0;
     for (i = 16; i < 32; i++) {
         if ((g_board_actors[i].flags & 1) && !g_board_actors[i].info->bits10.bit4 &&
@@ -2183,7 +2183,7 @@ u16 ai_plan_same_card_attacks(BattleAI *ai, u8 index) {
                     actor_set_card(copy, attacker->info->id, 0);
                     actor_recalc_stats_mode(copy, 0);
                     before = copy->unk142;
-                    actor_add_tile_bonus_mode(copy, g_battle_state.vars.unk14E, 0, 0);
+                    actor_add_tile_bonus_mode(copy, g_battle_state.vars.bonusTile, 0, 0);
                     actor_add_cell_bonus_at(copy, 1, move->x, move->z, 0);
                     copy->flags = 0;
                     moveIndex[count] = i;

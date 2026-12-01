@@ -5569,8 +5569,8 @@ void igImage::vfunc5C(int width, int height, igImage* source) {
         int dstImageSize;
         func_001A27B0(this, (IG_GFX_TEXTURE_FORMAT)rowFormat, srcWidth, srcHeight, &imageSize, &depth, &bytesPerRow);
         srcRow = (unsigned char*)func_00160BE0(this, bytesPerRow, 0x80);
-        toFunc = convert->vfunc54(order, format, true);
-        fromFunc = convert->vfunc54(order, format, false);
+        toFunc = convert->getConverter(order, format, true);
+        fromFunc = convert->getConverter(order, format, false);
         func_001A27B0(this, (IG_GFX_TEXTURE_FORMAT)rowFormat, width, height, &dstImageSize, &depth, &dstBytesPerRow);
         dstRow = (unsigned char*)func_00160BE0(this, dstBytesPerRow, 0x80);
     }
@@ -5627,7 +5627,7 @@ extern "C" bool func_001A0890(igImage* image, IG_GFX_TEXTURE_FORMAT format, igRe
     if (format == image->_pfmt) {
         return true;
     }
-    if (converter->vfunc58(image->_order, image->_pfmt, format, image->_px, image->_py)) {
+    if (converter->getConverter(image->_order, image->_pfmt, format, image->_px, image->_py)) {
         ok = true;
         if (image->_pfmt == IG_GFX_TEXTURE_FORMAT_CLUT_INDEX8 && format == IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4) {
             if (!image->_pClut) {
@@ -5667,7 +5667,7 @@ extern "C" bool func_001A0950(igImage* image, int format, igImage* source) {
     if (done) {
         return done;
     }
-    igImageConvertFunc func = convert->vfunc58(source->_order, source->_pfmt, (IG_GFX_TEXTURE_FORMAT)format, image->_px, image->_py);
+    igImageConvertFunc func = convert->getConverter(source->_order, source->_pfmt, (IG_GFX_TEXTURE_FORMAT)format, image->_px, image->_py);
     if (source != image) {
         if (image->_pImage && image->_localImage) {
             ig_free_block(image->_pImage);
@@ -10696,7 +10696,7 @@ bool igFileImagePng::load(const char* name) {
         igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(this)), igTakeOver);
         func_001A27B0(this, (IG_GFX_TEXTURE_FORMAT)srcFormat, outWidth, outHeight, &rowImageSize, &rowDepth, &rowBufferSize);
         rowBuffer = (unsigned char*)func_00160BE0(this, rowBufferSize, 0x80);
-        conv = convert->vfunc54(_order, _pfmt, false);
+        conv = convert->getConverter(_order, _pfmt, false);
     }
     unsigned char** rows = (unsigned char**)func_00160BE0(this, outHeight * 4, 0x80);
     unsigned char* row = _pImage + _imageSize - _bytesPerRow;
@@ -13309,7 +13309,7 @@ extern "C" void func_001B8B00(void* dst, const void* src, int size);
 
 /* The converter from one texture format to another, or NULL when there is none (the same format
    included); order, width and height are not used here. */
-igImageConvertFunc igPsx2ImageConvert::vfunc58(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) {
+igImageConvertFunc igPsx2ImageConvert::getConverter(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) {
     switch (from) {
     case IG_GFX_TEXTURE_FORMAT_CLUT_INDEX4:
         switch (to) {
@@ -13438,7 +13438,7 @@ igImageConvertFunc igPsx2ImageConvert::vfunc58(unsigned int order, IG_GFX_TEXTUR
 /* Returns the PS2 row converter for the packed formats LA_44_8, RGBA_5551_16, RGB_565_16,
    RGBA_4444_16 and X_4: with reverse the one that widens format to 32-bit pixels, otherwise the
    one that packs 32-bit pixels into format; NULL for other formats. */
-igImageConvertFunc igPsx2ImageConvert::vfunc54(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) {
+igImageConvertFunc igPsx2ImageConvert::getConverter(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) {
     igImageConvertFunc result;
     switch (format) {
     case IG_GFX_TEXTURE_FORMAT_LA_44_8:
