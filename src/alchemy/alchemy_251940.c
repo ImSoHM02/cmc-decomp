@@ -11,7 +11,6 @@ extern int D_0047A550;
 extern unsigned int D_0047D754;
 extern volatile int D_0047EC40;
 extern volatile int D_0047EC48;
-extern "C" int WaitSema(int sema);
 extern int D_0047D600[];
 
 extern unsigned int D_004742F0[];
@@ -1650,7 +1649,6 @@ extern "C" void func_0025AF60(Ps2Alarm* alarm, int arg)
     }
 }
 
-struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
 extern s64 D_0047D5B8;
 extern volatile int D_0047D528;
 extern Ps2SemaParam D_003F96F0;
@@ -1663,7 +1661,6 @@ extern s64 D_0047D548;
 extern int D_0047D568;
 extern char D_0043B5E0[];
 extern char D_0043B600[];
-extern "C" int CreateSema(Ps2SemaParam* param);
 extern "C" int swapbuffersPredicate(s64 value);
 extern "C" int swapbuffersDrawPredicate(int value);
 extern "C" int ig_ps2_gs_signal_issue(int flag);
@@ -1850,8 +1847,6 @@ extern "C" void ig_ps2_frame_end()
 
 extern "C" s64 p2readGSPrivRegister(int reg);
 extern "C" void func_002462E0(int ch);
-extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* info);
-extern "C" int iSignalSema(int sema);
 
 static inline void Ps2FlipDone()
 {

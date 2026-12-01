@@ -436,11 +436,7 @@ extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object);
 extern "C" int D_003F0428;
 extern "C" int SleepThread(void);
 extern "C" int GetThreadId(void);
-extern "C" int DeleteSema(int semaId);
-extern "C" int SignalSema(int semaId);
-extern "C" int iSignalSema(int semaId);
 extern "C" int iPollSema(int semaId);
-extern "C" int WaitSema(int semaId);
 extern "C" int WakeupThread(int threadId);
 extern "C" int iWakeupThread(int threadId);
 extern "C" int SuspendThread(int threadId);
@@ -33221,20 +33217,11 @@ extern "C" void func_00188EF0() {
     }
 }
 
-struct SemaParam {
-    int count;
-    int max_count;
-    int init_count;
-    int wait_threads;
-    unsigned int attr;
-    unsigned int option;
-};
-extern "C" SemaParam D_003F06C0;
-extern "C" int CreateSema(SemaParam* param);
+extern "C" Ps2SemaParam D_003F06C0;
 
 void igPsx2IopRpcConnection::construct() {
     _sifData = func_00160BA0(this, 0x28);
-    SemaParam param = D_003F06C0;
+    Ps2SemaParam param = D_003F06C0;
     _sema = CreateSema(&param);
 }
 
@@ -33870,8 +33857,8 @@ igResult igPsx2Semaphore::create() {
     if (_semaID != -1) {
         return D_0042B278;
     }
-    SemaParam param;
-    new (&param) SemaParam[1]();
+    Ps2SemaParam param;
+    new (&param) Ps2SemaParam[1]();
     param.max_count = _maxCount;
     param.init_count = _initCount;
     _semaID = CreateSema(&param);
@@ -34151,23 +34138,6 @@ igResult igPsx2Thread::vfuncC4(Priority priority) {
     return D_0042B270;
 }
 
-/* The EE kernel's thread parameter block (CreateThread). */
-struct Ps2ThreadParam {
-    int status;
-    void* entry;
-    void* stack;
-    int stackSize;
-    void* gpReg;
-    int initPriority;
-    int currentPriority;
-    unsigned int attr;
-    unsigned int option;
-    int waitType;
-    int waitId;
-    int wakeupCount;
-};
-extern "C" int CreateThread(Ps2ThreadParam* param);
-extern "C" int StartThread(int id, void* arg);
 extern "C" void func_0018AE60(void* arg);
 extern "C" char D_00476670[];
 

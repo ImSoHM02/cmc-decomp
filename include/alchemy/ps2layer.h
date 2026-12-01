@@ -48,6 +48,32 @@ struct Ps2VramBlock {
     signed char _49;
 };
 
+/* The EE kernel's semaphore parameter block (CreateSema, iReferSemaStatus). */
+struct Ps2SemaParam {
+    int count;
+    int max_count;
+    int init_count;
+    int wait_threads;
+    unsigned int attr;
+    unsigned int option;
+};
+
+/* The EE kernel's thread parameter block (CreateThread). */
+struct Ps2ThreadParam {
+    int status;
+    void* entry;
+    void* stack;
+    int stackSize;
+    void* gpReg;
+    int initPriority;
+    int currentPriority;
+    unsigned int attr;
+    unsigned int option;
+    int waitType;
+    int waitId;
+    int wakeupCount;
+};
+
 /* Set while the GS is being reset (241750 saves, sets and restores it); the watchdog thread
    (261EF0) polls it, so it is volatile. */
 extern volatile int D_003FCC40;
@@ -145,6 +171,16 @@ int func_0025F770(Ps2VramBlock** block, int arg1, int arg2);
 /* Called in this order at the end of igPsx2VisualContext::vfunc2AC's frame (hand). */ /* hand */
 void ig_ps2_flip_request();
 void ig_ps2_frame_end();
+
+/* The EE kernel's semaphore and thread calls the layer and the Alchemy core make. */
+int CreateSema(Ps2SemaParam* param);
+int DeleteSema(int sema);
+int SignalSema(int sema);
+int iSignalSema(int sema);
+int WaitSema(int sema);
+int iReferSemaStatus(int sema, Ps2SemaParam* info);
+int CreateThread(Ps2ThreadParam* param);
+int StartThread(int id, void* arg);
 }
 
 #endif

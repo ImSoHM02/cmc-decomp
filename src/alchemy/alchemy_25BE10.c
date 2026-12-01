@@ -22,7 +22,6 @@ extern int D_003F8D38;
 extern int D_0047D888;
 extern "C" int DisableIntc(int cause);
 extern "C" int RemoveIntcHandler(int cause, int handlerId);
-extern "C" int DeleteSema(int sema);
 
 extern int D_0047A4B0;
 extern int D_0047A4B8;
@@ -48,10 +47,8 @@ extern int D_0047D764;
 extern int D_0047D898;
 extern int D_003FCB48;
 extern char D_003F98F0[];
-extern "C" int WaitSema(int sema);
 extern "C" unsigned int strlen(const char* s);
 
-struct Ps2SemaParam { int count; int max_count; int init_count; int wait_threads; unsigned int attr; unsigned int option; };
 union Ps2GsReg { s64 _v; int _w[2]; short _h[4]; };
 struct Ps2Clamp { u64 WMS : 2; u64 WMT : 2; u64 MINU : 10; u64 MAXU : 10; u64 MINV : 10; u64 MAXV : 10; u64 pad : 20; };
 struct Ps2DrawMode { char _00[0x30]; Ps2Tex0 _30; Ps2Tex0 _38; Ps2Clamp _40; Ps2Clamp _48; char _50[0x18]; unsigned short _68b0 : 1; unsigned short _68b1 : 1; unsigned short _68b2 : 3; unsigned short _68b5 : 1; unsigned short _68b6 : 3; unsigned short _68b9 : 7; unsigned char _6Alo : 3; unsigned char _6Ab3 : 2; char _6B; unsigned short _6Clo : 12; char _6E[2]; unsigned short _70b0 : 1; unsigned short _70b1 : 1; unsigned short _70b2 : 3; unsigned short _70b5 : 1; unsigned short _70b6 : 3; unsigned short _70b9 : 7; unsigned char _72lo : 3; unsigned char _72b3 : 2; char _73; unsigned short _74lo : 12; char _76[0x12]; Ps2GsReg _088; Ps2GsReg _090; char _098[0x18]; s64 _0B0; char _0B8[0x20]; char _D8; unsigned char _D9lo : 7; unsigned char _D9b7 : 1; char _DA[2]; char _DC; char _DD[0x83]; Ps2GsReg _160; Ps2GsReg _168; Ps2GsReg _170; Ps2GsReg _178; };
@@ -60,8 +57,6 @@ extern int D_003F94D8;
 extern s64 D_0047C4E8;
 extern int D_0047D5F0;
 extern "C" s64 p2readGSPrivRegister(int size);
-extern "C" int iReferSemaStatus(int sema, Ps2SemaParam* param);
-extern "C" int iSignalSema(int sema);
 
 extern "C" int func_002464F0(int i, s64 value);
 
@@ -84,7 +79,6 @@ extern int D_0047D8A0;
 extern int D_0047DC10;
 extern int D_0047DC18;
 extern "C" void ig_ps2_sleep_usec(int usec);
-extern "C" int SignalSema(int sema);
 
 /* Interrupt-time work for the GS interrupt handler 0x24D270: counts the interrupt in D_0047D5F0,
    keeps SIGLBLID (0x24DD50(0x48)) in D_0047D590 and signals semaphore D_0047D550 unless it is
@@ -810,7 +804,6 @@ extern "C" void ig_ps2_sleep_msec(int msec)
 
 extern const Ps2SemaParam D_003F98D0;
 extern int D_0047D75C;
-extern "C" int CreateSema(Ps2SemaParam* param);
 extern "C" void ig_ps2_alarm_set(int sema, int usec);
 /* Sleeps `usec` microseconds: arms an alarm (0x2611A0) on a new semaphore and waits on it,
    adding the clock ticks slept to D_0047D75C. igPsx2Thread's sleep slots call it. */
