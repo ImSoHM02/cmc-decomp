@@ -895,17 +895,13 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_make_lists);
 #endif
 
 
-typedef struct UnkLightSet337 {
-    /* 0x000 */ Light *lights[64];
-} UnkLightSet337;
-
 extern "C" {
-extern UnkLightSet337 *g_light_set;
+extern UnkLightSet *g_light_set;
 extern s64 D_00493380;
 igGroup *ig_transform_instantiate_from_pool(igMemoryPool *pool);
-s32 stage_lights_find_free(UnkLightSet337 *set);
-s32 stage_lights_set_shared(UnkLightSet337 *set, s32 index, igLightAttr *light, igLightStateAttr *state);
-s32 stage_lights_remove(UnkLightSet337 *set, s32 index);
+s32 stage_lights_find_free(UnkLightSet *set);
+s32 stage_lights_set_shared(UnkLightSet *set, s32 index, igLightAttr *light, igLightStateAttr *state);
+s32 stage_lights_remove(UnkLightSet *set, s32 index);
 }
 
 /* Misses on the loop entry (docs/hard-functions.md). */

@@ -40,22 +40,6 @@ extern "C" s32 node_visit_tree(void *list, void *meta, s32 (*callback)(void), vo
 
 /* A stage light: Light (game/light.h). */
 
-/* The light set (g_light_set): 64 slots, the slots a layer uses, and the group they hang from. */
-struct UnkLightSet {
-    /* 0x000 */ Light *lights[64];
-    /* 0x100 */ Light *active[64];
-    /* 0x200 */ s32 activeCount;
-    /* 0x204 */ igRef<igNode> root;
-    /* 0x208 */ igRef<igLightingStateAttr> lighting;
-    /* 0x20C */ igRef<igLightStateSet> stateSet;
-    /* 0x210 */ s32 unk210;
-    /* 0x214 */ s32 count;
-    UnkLightSet();  /* 0x3259B0 */
-    ~UnkLightSet(); /* 0x325B90, deleting (short flag) */
-    static void operator delete(void *object) { func_0014F780(object); }
-};
-
-
 /* An effect: particle pages, a blend amount and the scene object drawn with (0x403C bytes:
  * effect_list_add_node allocates that and fills the two colours at 0x4034 from the node name). */
 struct Effect {

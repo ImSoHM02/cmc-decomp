@@ -57,4 +57,26 @@ typedef struct EntryLightSet {
     /* 0x58 */ EntryLight *lights[2];
 } EntryLightSet;
 
+class igNode;
+class igLightingStateAttr;
+class igLightStateSet;
+extern "C" void func_0014F780(void *p);
+
+/* The stage's light set (g_light_set, game_3239B0): 64 slots, the slots a layer uses, and the group
+ * they hang from. The name is in its constructor's mangled symbol (__ct__11UnkLightSet), so a
+ * rename needs a symbol row first. */
+struct UnkLightSet {
+    /* 0x000 */ Light *lights[64];
+    /* 0x100 */ Light *active[64];
+    /* 0x200 */ s32 activeCount;
+    /* 0x204 */ igRef<igNode> root;
+    /* 0x208 */ igRef<igLightingStateAttr> lighting;
+    /* 0x20C */ igRef<igLightStateSet> stateSet;
+    /* 0x210 */ s32 unk210;
+    /* 0x214 */ s32 count;
+    UnkLightSet();  /* 0x3259B0 */
+    ~UnkLightSet(); /* 0x325B90, deleting (short flag) */
+    static void operator delete(void *object) { func_0014F780(object); }
+};
+
 #endif /* GAME_LIGHT_H */
