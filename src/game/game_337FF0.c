@@ -4,6 +4,7 @@
  * (_isTransparent); the bank singleton g_image2d_bank and the textures (Texture) of its
  * objects: images cut into rectangles, CLUT sets and their context handles. */
 #include "common.h"
+#include "game/anim.h"
 #include "game/scene.h"
 #include "game/stage.h"
 #include "game/actorlists.h"
@@ -754,7 +755,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_fade_diffuse);
 extern "C" {
 EntryLightSet *lightset_init(void *mem, void *arg1, igNode **objects);
 s32 lightset_set_light(EntryLightSet *set, s32 index, igVec4f *a, igVec4f *b, igVec4f *c);
-s32 anim_value_start(void *value, void *target, s32 frames, s32 kind, s32 mode);
 s32 actor_fade_to(StageEntry *actor, void *target, s32 time, s32 mode);
 }
 

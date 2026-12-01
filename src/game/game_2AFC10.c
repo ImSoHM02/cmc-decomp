@@ -8,6 +8,7 @@
  * frame by file_loads_update, the unpacker file_decompress), IOP module loading, the Alchemy
  * configuration path and the camera node's set-up, destructor and flags. */
 #include "common.h"
+#include "game/orient.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/anim.h"
@@ -446,7 +447,6 @@ extern "C" void xform_turn_to_quat(XformQuat *obj, igVec4f *target, s32 time, s3
 }
 
 extern "C" {
-void math_direction_to_angles(igVec4f *out, const igVec4f *q);
 void xform_turn_to_angles(XformAngles *obj, igVec4f *angles, s32 time, s32 mode);
 }
 

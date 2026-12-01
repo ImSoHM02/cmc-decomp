@@ -2,6 +2,7 @@
  * actor codes, the per-frame float and update), their effects, and the attack calculation and
  * dice rolls the battle scripts and the battle AI use. */
 #include "common.h"
+#include "game/anim.h"
 #include <math.h>
 #include <string.h>
 #include "alchemy/igObject.h"
@@ -58,7 +59,6 @@ void actor_play_next_clip_object(Actor *actor);
 void actor_sync_entry(Actor *actor);
 void board_actors_frame_update(void);
 s32 xform_is_animating(Actor *actor);
-s32 anim_find_in_range(u32 start, u32 end);
 void ai_rank_attackers(void);
 
 s32 actor_effect_add(Actor *actor, s32 kind, s32 index, s32 matrixIndex);

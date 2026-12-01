@@ -2,6 +2,7 @@
  * timed and animation tracks (time in nanoseconds, speed, pause, sound cues, alpha), the
  * clips of g_stage, the two-light sets of the stage entries and the entries' scene setup. */
 #include "common.h"
+#include "game/anim.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -166,7 +167,6 @@ void *operator_new(u32 size);
 void func_00161B00(void *list, igObject *object);
 s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
 EntryLight *light_init(EntryLight *light, f32 *pos, f32 *color0, f32 *color1);
-s32 anim_value_start(void *value, const void *target, s32 frames, s32 type, s32 mode);
 void lightset_clear_anims(EntryLightSet *set);
 StageEntry *stage_entry_delete(StageEntry *scene, s32 flags);
 void pause__9AnimTrackFv(AnimTrack *track);

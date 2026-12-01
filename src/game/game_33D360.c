@@ -3,6 +3,7 @@
  * colour slots, a draw level, flags and a small script, and is updated and drawn as CLUT
  * quads each frame. Also the ss* blend function attributes' slot functions. */
 #include "common.h"
+#include "game/anim.h"
 #include "game/texture.h"
 #include "game/layer2d.h"
 #include "game/image2d.h"
@@ -52,7 +53,6 @@ extern igMetaObject *_Meta__19igBlendFunctionAttr;
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
-s32 anim_find_in_range(u32 start, u32 end);
 void image2d_rect_reset(Image2DRect *slot);
 void image2d_reset(Image2D *light);
 void image2d_free(Image2D *light);
