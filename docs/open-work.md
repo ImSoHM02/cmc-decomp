@@ -639,4 +639,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 36 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 4 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4010 mentions, 3265 closed (renamed or matched), 221 commented only, 524 open; 395 distinct functions still open.
+Open targets: 4013 mentions, 3268 closed (renamed or matched), 221 commented only, 524 open; 395 distinct functions still open.
