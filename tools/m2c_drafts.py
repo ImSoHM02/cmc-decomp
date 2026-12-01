@@ -29,6 +29,11 @@ pointed at the function's labels. In a function without a switch table, `jr $reg
 is a tail call (through a vtable or a table of function pointers): it is drafted as
 `jalr $reg` plus a return, so read such a draft's call as `return f(...)`.
 
+With --context (build/m2c_context/context.c from tools/m2c_context.py) the drafts are typed
+by the project's headers and go to build/tools-shared/m2c-typed/; a function the context makes
+m2c fail on is drafted again without it (status `untyped`). --compare counts, per region, what
+the context changed against the untyped drafts (paired by address).
+
 Workers are separate processes in a job object that dies with this script.
 """
 import argparse
@@ -51,6 +56,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from twins import ROOT, functions  # noqa: E402
 
 TOOLS = ROOT / "build" / "tools-shared"
+CONTEXT = ROOT / "build" / "m2c_context" / "context.c"
 M2C_COMMIT = "c632946b8cfbe8fce442b522dba92dfa72f1f317"
 M2C_URL = f"https://codeload.github.com/matt-kempster/m2c/tar.gz/{M2C_COMMIT}"
 TARGETS = {
@@ -217,7 +223,11 @@ def worker(m2c_dir):
         try:
             sys.stdin = NamedStringIO(task["asm"])
             with redirect_stdout(out), redirect_stderr(err):
-                rc = run(parse_flags(["--target", task["target"], "--no-cache", "-"]))
+                ctx = ["--context", task["context"]] if task.get("context") else []
+                # with a context, m2c keeps its parse in a .m2c file beside it (build output): without
+                # it, every function would parse the context again (about 1.5 s each)
+                cache = [] if ctx else ["--no-cache"]
+                rc = run(parse_flags(["--target", task["target"], *cache, *ctx, "-"]))
         except SystemExit as e:
             rc = 1
             err.write(f"m2c exited ({e.code})")
@@ -314,18 +324,104 @@ def classify(reply):
     return "ok", ""
 
 
+METRICS = {
+    # an access through a raw offset: `x->unk158` (m2c's unknown struct), `*(s32 *)(x + 0x158)`,
+    # M2C_FIELD(x, s32 *, 0x158)
+    "raw": re.compile(r"->unk[0-9A-F]+\b|\*\(\s*[\w ]+\*+\s*\)\s*\([^()]*\+\s*0x[0-9A-Fa-f]+\)|\bM2C_FIELD\("),
+    # a member access by a name from the context (anything but m2c's unkNNN)
+    "named": re.compile(r"(?:->|\.)(?!unk[0-9A-F]+\b)[A-Za-z_]\w*"),
+    # a callee m2c had to guess a prototype for
+    "extern": re.compile(r"/\* extern \*/"),
+    # an unknown type
+    "unknown": re.compile(r"(?<![\w?])\?(?![\w?])"),
+}
+
+
+def metrics(text):
+    body = text.split("\n\n", 1)[-1] if "/* extern */" in text else text
+    return {k: len(r.findall(text if k == "extern" else body)) for k, r in METRICS.items()}
+
+
+def compare(untyped, typed):
+    """Per region: drafts in both folders, how many have fewer raw offset accesses, more named
+    members, fewer guessed prototypes or fewer unknown types with the context, and the totals.
+    Drafts are paired by address (func_XXXXXXXX or a config/symbol_addrs.txt name), so a folder
+    made before units and functions were renamed still pairs."""
+    addr = {}
+    for line in (ROOT / "config" / "symbol_addrs.txt").read_text().splitlines():
+        m = re.match(r"\s*(\S+)\s*=\s*0x([0-9A-Fa-f]+)", line)
+        if m:
+            addr.setdefault(m.group(1), int(m.group(2), 16))
+
+    def key(p):
+        m = re.fullmatch(r"func_([0-9A-Fa-f]{8})", p.stem)
+        return int(m.group(1), 16) if m else addr.get(p.stem, p.stem)
+    before = {(p.relative_to(untyped).parts[0], key(p)): p for p in untyped.rglob("*.c")}
+    rows = {}
+    for p in sorted(typed.rglob("*.c")):
+        rel = p.relative_to(typed)
+        region = rel.parts[0]
+        q = before.get((region, key(p)))
+        r = rows.setdefault(region, {"both": 0, "typed only": 0, "untyped": 0, "better": 0, "worse": 0,
+                                     **{f"{k} {s}": 0 for k in METRICS for s in ("before", "after")}})
+        t = p.read_text(encoding="utf-8", errors="replace")
+        if t.startswith("/* untyped:"):
+            r["untyped"] += 1
+        if q is None:
+            r["typed only"] += 1
+            continue
+        r["both"] += 1
+        a, b = metrics(q.read_text(encoding="utf-8", errors="replace")), metrics(t)
+        for k in METRICS:
+            r[f"{k} before"] += a[k]
+            r[f"{k} after"] += b[k]
+        gain = (a["raw"] - b["raw"]) + (b["named"] - a["named"]) + (a["extern"] - b["extern"]) + (a["unknown"] - b["unknown"])
+        if gain > 0:
+            r["better"] += 1
+        elif gain < 0:
+            r["worse"] += 1
+    fails = {}
+    summary = typed / "summary.tsv"
+    if summary.is_file():
+        for ln in summary.read_text().splitlines()[1:]:
+            unit, _, status = ln.split("\t")[:3]
+            fails.setdefault(unit.split("/")[0], {}).setdefault(status, 0)
+            fails[unit.split("/")[0]][status] += 1
+    cols = ["both", "better", "worse", "untyped", "raw before", "raw after", "named before", "named after",
+            "extern before", "extern after", "unknown before", "unknown after"]
+    print("region\t" + "\t".join(cols) + "\tstatuses")
+    for region, r in rows.items():
+        st = " ".join(f"{k}={v}" for k, v in sorted(fails.get(region, {}).items()))
+        print(region + "\t" + "\t".join(str(r[c]) for c in cols) + "\t" + st)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, default=TOOLS / "m2c")
+    ap.add_argument("--out", type=Path, default=None,
+                    help="output folder (default build/tools-shared/m2c, or m2c-typed with --context)")
     ap.add_argument("--m2c-dir", type=Path, default=TOOLS / "m2c-src")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--timeout", type=float, default=60.0, help="seconds per function")
     ap.add_argument("--unit", action="append", help="only these units (repeatable)")
+    ap.add_argument("--region", action="append", help="only these regions: game, alchemy, lib, cw, sdk (repeatable)")
+    ap.add_argument("--context", nargs="?", type=Path, const=CONTEXT, metavar="FILE",
+                    help="typed drafts with this m2c context (default build/m2c_context/context.c, "
+                         "written by tools/m2c_context.py)")
+    ap.add_argument("--compare", action="store_true",
+                    help="compare the typed drafts with the untyped ones, per region (no m2c run)")
+    ap.add_argument("--against", type=Path, default=TOOLS / "m2c", help="the untyped drafts for --compare")
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args()
 
     if args.worker:
         return worker(args.m2c_dir)
+    if args.compare:
+        return compare(args.against, args.out or TOOLS / "m2c-typed")
+    if args.out is None:
+        args.out = TOOLS / ("m2c-typed" if args.context else "m2c")
+    if args.context and not args.context.is_file():
+        sys.exit(f"no context {args.context}: run tools/m2c_context.py first")
 
     install(args.m2c_dir)
     kill_on_close_job()
@@ -333,12 +429,15 @@ def main():
     tasks = queue.Queue()
     n = 0
     for f in functions():
-        if args.unit and f.unit not in args.unit:
+        if args.unit and f.unit not in args.unit or args.region and f.region not in args.region:
             continue
         target = TARGETS.get(f.region)
         if target is None:
             continue
-        tasks.put((f.unit, f.name, {"asm": asm_input(f, blocks), "target": target}))
+        task = {"asm": asm_input(f, blocks), "target": target}
+        if args.context:
+            task["context"] = str(args.context.resolve())
+        tasks.put((f.unit, f.name, task))
         n += 1
     if not n:
         sys.exit("no functions found under asm/: run configure.py first")
@@ -353,19 +452,31 @@ def main():
                 unit, name, task = tasks.get_nowait()
             except queue.Empty:
                 break
+            fname = re.sub(r'[<>:"/\\|?*]', "_", name)  # a template name is no Windows file name
             reply = w.ask(task, args.timeout)
             status, reason = classify(reply)
-            d = args.out / unit
-            d.mkdir(parents=True, exist_ok=True)
-            for ext in (".c", ".txt"):
-                (d / f"{name}{ext}").unlink(missing_ok=True)
-            if status in ("ok", "partial"):
-                (d / f"{name}.c").write_text(reply["out"], encoding="utf-8", newline="\n")
-            else:
-                (d / f"{name}.txt").write_text(f"{status}: {reason}\n", encoding="utf-8", newline="\n")
             if reply in ("timeout", None):
                 w.kill()
                 w = Worker(args.m2c_dir)
+            if task.get("context") and status in ("failed", "timeout"):
+                # a context error must not lose a draft: run it again without the context
+                why = reason
+                reply = w.ask({k: v for k, v in task.items() if k != "context"}, args.timeout)
+                status, reason = classify(reply)
+                if status in ("ok", "partial"):
+                    reply["out"] = f"/* untyped: the run with the context failed: {why[:200]} */\n" + reply["out"]
+                    status, reason = "untyped", why
+                if reply in ("timeout", None):
+                    w.kill()
+                    w = Worker(args.m2c_dir)
+            d = args.out / unit
+            d.mkdir(parents=True, exist_ok=True)
+            for ext in (".c", ".txt"):
+                (d / f"{fname}{ext}").unlink(missing_ok=True)
+            if status in ("ok", "partial", "untyped"):
+                (d / f"{fname}.c").write_text(reply["out"], encoding="utf-8", newline="\n")
+            else:
+                (d / f"{fname}.txt").write_text(f"{status}: {reason}\n", encoding="utf-8", newline="\n")
             with lock:
                 results.append((unit, name, status, reason))
                 if len(results) % 1000 == 0:
@@ -382,8 +493,9 @@ def main():
     results.sort()
     args.out.mkdir(parents=True, exist_ok=True)
     summary = args.out / "summary.tsv"
-    if args.unit and summary.exists():
-        keep = [ln.split("\t") for ln in summary.read_text().splitlines()[1:] if ln.split("\t")[0] not in args.unit]
+    if (args.unit or args.region) and summary.exists():
+        done = {r[0] for r in results}
+        keep = [ln.split("\t") for ln in summary.read_text().splitlines()[1:] if ln.split("\t")[0] not in done]
         results = sorted([tuple(r) for r in keep] + results)
     summary.write_text("unit\tfunction\tstatus\treason\n" + "".join("\t".join(r) + "\n" for r in results),
                        encoding="utf-8", newline="\n")
@@ -393,9 +505,10 @@ def main():
         region = unit.split("/")[0]
         counts.setdefault(region, {}).setdefault(status, 0)
         counts[region][status] += 1
-    print(f"{'region':10} {'ok':>6} {'partial':>8} {'failed':>7} {'timeout':>8}")
+    print(f"{'region':10} {'ok':>6} {'partial':>8} {'untyped':>8} {'failed':>7} {'timeout':>8}")
     for region, c in counts.items():
-        print(f"{region:10} {c.get('ok', 0):6} {c.get('partial', 0):8} {c.get('failed', 0):7} {c.get('timeout', 0):8}")
+        print(f"{region:10} {c.get('ok', 0):6} {c.get('partial', 0):8} {c.get('untyped', 0):8} "
+              f"{c.get('failed', 0):7} {c.get('timeout', 0):8}")
     print(f"done in {time.time() - t0:.0f} s; {summary}")
 
 
