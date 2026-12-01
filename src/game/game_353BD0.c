@@ -85,7 +85,7 @@ s32 script_op_element_relation(MsgBuf *pkt);
 s32 script_op_element_relation_reverse(MsgBuf *pkt);
  s32 script_op_part_list_page(MsgBuf *pkt);  s32 script_op_part_list_status(MsgBuf *pkt);
 s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *pkt); s32 script_op_slot_row_first_half(MsgBuf *pkt); s32 script_op_slot_row_second_half(MsgBuf *pkt);
- s32 script_op_ring_text_ids(MsgBuf *pkt); s32 script_op_ring_text_ids_two_before(void); s32 script_op_nop_417200_108(void);
+ s32 script_op_ring_text_ids(MsgBuf *pkt); s32 script_op_ring_text_ids_two_before(MsgBuf *pkt); s32 script_op_nop_417200_108(void);
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
 s32 func_00357A50(MsgBuf *pkt);  s32 script_op_nop_417200_122(void); s32 script_op_nop_417200_123(void);
 s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 script_op_nop_417200_126(void); s32 script_op_song_list_text(MsgBuf *pkt);
@@ -800,7 +800,100 @@ s32 script_op_ring_text_ids(MsgBuf *pkt) {
  * 0x320-0x323 take the two table bytes of each of the two entries before it, 0x324/0x325 its own
  * bytes from two other tables, 0x330 a fifth table's byte (0x28-0x2D) and 0x326/0x327 the bytes
  * of the entry after it, all wrapping round the ring (msg_buf_put_u16 code, byte). */
-INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_ring_text_ids_two_before);
+s32 script_op_ring_text_ids_two_before(MsgBuf *pkt) {
+    WindowMenu *side = g_battle_mgr->menus[0];
+    u8 count;
+    u8 *mid;
+    u8 *prevA;
+    u8 *prevB;
+    u8 *curA;
+    u8 *curB;
+
+    if (flag_test(0x4DC)) {
+        mid = D_00416CF8;
+        prevA = D_00416D00;
+        prevB = D_00416D08;
+        curA = D_00416D10;
+        curB = D_00416D18;
+        count = 6;
+    } else {
+        mid = D_00416CD0;
+        prevA = D_00416CD8;
+        prevB = D_00416CE0;
+        curA = D_00416CE8;
+        curB = D_00416CF0;
+        count = 5;
+    }
+    if (side != NULL) {
+        s32 pos = side->chosen;
+
+        if (pos == 0) {
+            pkt->data[pkt->writePos++] = prevA[count - 2];
+            msg_buf_put_u16(pkt, 0x320);
+            pkt->data[pkt->writePos++] = prevB[count - 2];
+            msg_buf_put_u16(pkt, 0x321);
+            pkt->data[pkt->writePos++] = prevA[count - 1];
+            msg_buf_put_u16(pkt, 0x322);
+            pkt->data[pkt->writePos++] = prevB[count - 1];
+            msg_buf_put_u16(pkt, 0x323);
+            pkt->data[pkt->writePos++] = curA[0];
+            msg_buf_put_u16(pkt, 0x324);
+            pkt->data[pkt->writePos++] = curB[0];
+            msg_buf_put_u16(pkt, 0x325);
+            pkt->data[pkt->writePos++] = mid[0];
+            msg_buf_put_u16(pkt, 0x330);
+            pkt->data[pkt->writePos++] = prevA[1];
+            msg_buf_put_u16(pkt, 0x326);
+            pkt->data[pkt->writePos++] = prevB[1];
+            msg_buf_put_u16(pkt, 0x327);
+        } else {
+            s32 shifted = pos + count;
+            u8 i = (shifted - 2) % count;
+
+            pkt->data[pkt->writePos++] = prevA[i];
+            msg_buf_put_u16(pkt, 0x320);
+            pkt->data[pkt->writePos++] = prevB[i];
+            msg_buf_put_u16(pkt, 0x321);
+            i = (shifted - 1) % count;
+            pkt->data[pkt->writePos++] = prevA[i];
+            msg_buf_put_u16(pkt, 0x322);
+            pkt->data[pkt->writePos++] = prevB[i];
+            msg_buf_put_u16(pkt, 0x323);
+            i = pos;
+            pkt->data[pkt->writePos++] = curA[i];
+            msg_buf_put_u16(pkt, 0x324);
+            pkt->data[pkt->writePos++] = curB[i];
+            msg_buf_put_u16(pkt, 0x325);
+            pkt->data[pkt->writePos++] = mid[i];
+            msg_buf_put_u16(pkt, 0x330);
+            i = (pos + 1) % count;
+            pkt->data[pkt->writePos++] = prevA[i];
+            msg_buf_put_u16(pkt, 0x326);
+            pkt->data[pkt->writePos++] = prevB[i];
+            msg_buf_put_u16(pkt, 0x327);
+        }
+    } else {
+        pkt->data[pkt->writePos++] = prevA[count - 2];
+        msg_buf_put_u16(pkt, 0x320);
+        pkt->data[pkt->writePos++] = prevB[count - 2];
+        msg_buf_put_u16(pkt, 0x321);
+        pkt->data[pkt->writePos++] = prevA[count - 1];
+        msg_buf_put_u16(pkt, 0x322);
+        pkt->data[pkt->writePos++] = prevB[count - 1];
+        msg_buf_put_u16(pkt, 0x323);
+        pkt->data[pkt->writePos++] = curA[0];
+        msg_buf_put_u16(pkt, 0x324);
+        pkt->data[pkt->writePos++] = curB[0];
+        msg_buf_put_u16(pkt, 0x325);
+        pkt->data[pkt->writePos++] = mid[0];
+        msg_buf_put_u16(pkt, 0x330);
+        pkt->data[pkt->writePos++] = prevA[1];
+        msg_buf_put_u16(pkt, 0x326);
+        pkt->data[pkt->writePos++] = prevB[1];
+        msg_buf_put_u16(pkt, 0x327);
+    }
+    return 1;
+}
 
 /* Writes 0 in modes 1 and 2 of switch 0x445; in mode 0, 0 when game flag 0x48B is set, else 1; nothing in
  * mode 3. Returns 1. */
