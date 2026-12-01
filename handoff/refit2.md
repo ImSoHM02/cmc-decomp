@@ -5,8 +5,8 @@ Done: the 23 difference-3 rows rechecked; 9 keep `compiler 3` (the `sll sN, zero
 `msg_window_center_x`/`_y`; rows of `anim2d_mgr_*` and `image2d_free` moved to done.
 Open targets, in order:
 1. The inline-accessor lever (toolchain 5.13, last bullets): an `addu` with swapped operands came right
-   through an inline returning the address. Try it on `script_op_camera_add_distance` (a byte-pair reader)
-   and on other two-line `addu` order rows.
+   through an inline returning the address (a byte-pair reader inline did not help `script_op_camera_add_distance`).
+   Try it on other two-line `addu` order rows.
 2. AI criterion cell index inline in `game/board.h` (target 2 of refit2, not started).
 3. `board_set_grid`, `board_entry_link`, `ai_crit21_score`/`ai_crit48_score`, `script_op_camera_anim_time`:
    not retried.
