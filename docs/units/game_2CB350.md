@@ -162,7 +162,7 @@ Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), [`__dt
 
 ### `script_op_board_slots_set_flags`
 
-`0x2CCDF0`, 240 bytes, guarded (91.2%).
+`0x2CCDF0`, 240 bytes, guarded (98.8%).
 
 Calls entry_set_flags on the stage entries of board slots op[0]..op[1].
 
