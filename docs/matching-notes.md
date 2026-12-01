@@ -1,6 +1,6 @@
 # Matching notes (digest)
 
-Levers, one line each. A line ending in "(log)" was cut short to keep the digest under its cap: its full text is in `docs/matching-log.md` under the same section heading (log: docs5-notes, docs6). For other detail, grep the log for the function or phrase.
+Levers, one line each. A line ending in "... (log)" was cut short to keep the digest under its cap, and one ending in "(log)" has more: the full text is in `docs/matching-log.md` under the same section heading (log: docs5-notes, docs6). For other detail, grep the log for the function or phrase.
 
 Compiler, SDK and tool behaviour, by tool: `docs/toolchain.md`.
 
@@ -9,22 +9,22 @@ Compiler, SDK and tool behaviour, by tool: `docs/toolchain.md`.
 *(GC)*: from the owner's GameCube project, unproven for MWCC PS2; replace or delete once checked.
 
 ## 1. The gate and what to trust
-- Matched only when the unit is marked matching and the build prints the OK line from a fresh ... (log)
-- objdiff pairs functions by name: 100% each can still link in the wrong order ... (log)
+- Matched only when the unit is marked matching and the build prints the OK line from a fresh marker. (log)
+- objdiff pairs functions by name: 100% each can still link in the wrong order; compare symbol order first.
 - Masked pool and relocation fields hide wrong literals: compare the bytes.
 - The objdiff base object is not the object that links (fprcheck1). (log)
 - A bare `INCLUDE_ASM` function can score 100% too (count2): the base object holds a compiled ... (log)
 - The splitter can invent relocations from address-like data words ... (log)
-- Register-only diffs can hide behaviour (`a < b` and `b < a` can share instructions): run ... (log)
+- Register-only diffs can hide behaviour (`a < b` and `b < a` can share instructions): run the gates (section 7).
 - m2c (`mipsee-mwcc-c++`) gets control flow right, types and grouping wrong ... (log)
 
 ## 2. Compiler and flags
 Flags per region and file: the box at the top of `docs/compiler-id.md` ... (log)
 - Three toolchains: game and CW runtime (`paddub` moves, `sq` saves, `sd $ra`) ... (log)
-- Flags differ per file; *(GC)* the inline mode showed in the order of read-only pools. (log)
+- Flags differ per file; *(GC)* the inline mode showed in the order of read-only literal pools. (log)
 - *(GC)* Prototype before use: a math header made a call mangled C++ ... (log)
 - 3.0b38 `long` is 64 bits: 32-bit fields need `int` ... (log)
-- `-str readonly` puts strings in `.rodata` beside const data and jump tables ... (log)
+- `-str readonly` puts strings in `.rodata` beside const data and jump tables (zlib, libpng, `game_340C20`). (log)
 - Double arithmetic calls Metrowerks routines (`dpadd`, `dpmul`, `fptodp`...).
 - Carried state (game compiler): after the first runtime-helper call taking `a0`/`a1` in a ... (log)
 - Alchemy: 3.0b52; `-flag explicit_zero_data` puts `static int x = 0;` in `.data`. (log)
@@ -40,27 +40,27 @@ No C spelling gives these: a function missing only on them goes `NonMatching` ..
 1. **Mostly closed by `promote_cmp`:** narrow compares. 2.3 compared two operands of one ... (log)
 2. **Closed by `usefloatacc`:** float multiply-add, 2.3 `mula.s`/`madda.s`, the game `mul.s` ... (log)
 3. Loop induction: 2.3 walks a pointer (or starts an offset with `sll r, zero, 2`) ... (log)
-4. Short-loop padding: the game pads short loops with `nop`s, the loop branch's slot empty ... (log)
+4. Short-loop padding: the game pads short loops with `nop`s, the loop branch's slot empty; loop guards differ with it. (log)
 5. Epilogue: 2.3 moves `ld $ra` into the gap after `mtc1`, the game leaves `nop`s. (log)
 6. Forward branch-likely: 2.3 `bnel` where the game has `beqz`, `nop` ... (log)
 7. **Closed by `fast_fptosi`:** inline `cvt.w.s` + `mfc1` where 2.3 calls `fptosi` ... (log)
 8. **Closed by `hilo_nops`:** `nop`s between `div`/`multu` and `mfhi`/`mflo`. (log)
 9. **Closed by `ge_vreg`:** a compare in `$v0`/`$v1` where 2.3-991202 always uses `$at` ... (log)
-10. A switch's default block after the cases with a `nop` slot ... (log)
+10. A switch's default block after the cases with a `nop` slot, and a trailing `default: return`. (log)
 11. Constructors keeping `this` in a stack slot, reloaded per member (`game_32E630`).
 12. An address-taken `s8` parameter stored `sw`, read `lb`.
 13. A recursion inlined exactly once ... (log)
 14. 4-byte `u8` struct copies loading bytes 3..0 (`colornode_set_color`, `colornode4_set_color`).
 15. A low-half mask as `ori 0xFFFF; and` (2.3 `andi`).
 16. Unrolling: the game unrolls loops 2.3 keeps ... (log)
-17. Recursion inlined 5-6 levels (`layer2d_unit_world_matrix`, `layer2d_unit_changed`) ... (log)
+17. Recursion inlined 5-6 levels (`layer2d_unit_world_matrix`, `layer2d_unit_changed`), the bottom-up inliner too. (log)
 18. `a || b` as a value: `sltu; bnel; andi 0xFF` per operand. (log)
 19. The original instruction kept after a branch-likely slot fill (`sprite_record_get_corners`).
 20. A loaded byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use ... (log)
 21. `nop`s after `mtc1` and between `div.s` and a call ... (log)
 22. The second pipeline: `div1`/`mflo1` (`script_op_obj_fit_window`) ... (log)
 23. **Not a difference:** `g_script_timer` and `g_script_pos` are one object ... (log)
-24. A constant reused from a case compare's register ... (log)
+24. A constant reused from a case compare's register (`andi a0, v1, 1`, `func_002E2440`). (log)
 25. 0.0f stored from the live compare register ... (log)
 26. **Not a difference:** `g_battle_player` and `D_004906C0` are one object ... (log)
 27. **Not a difference:** `D_0049D6A8` and `D_0049D6AC` are one object ... (log)
@@ -81,7 +81,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching` ..
 - A stripped earlier function changes its unit's pools and codegen ... (log)
 - Each function and data object has its own section in source order ... (log)
 - Data objects are 8-aligned (16 from 16 bytes) and end unpadded ... (log)
-- C `.rodata` goes in the yaml as `{ type: .rodata, linker_section_order: .data }` at its ... (log)
+- C `.rodata` goes in the yaml as `{ type: .rodata, linker_section_order: .data }` at its image position. (log)
 - A unit whose data sits in a generic piece (`data_43AF20`) can't place its switch tables: ... (log)
 - (ps2l14) The PS2 layer (`alchemy_23DC20`..`alchemy_261EF0`, `SHARED_DATA_RANGE` in ... (log)
 - A game unit's switch tables in the shared piece `data_43DB24` link from C as they are: each ... (log)
@@ -113,10 +113,10 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 
 - **Globals that are one object.** stores to different symbols may swap ... (log)
 - Commutative weight: for `+` and `|`, a multiply, call ... (log)
-- `s32 *q = &p->q->v;` loads the base into a volatile and adds into the saved register ... (log)
+- `s32 *q = &p->q->v;` loads the base into a volatile and adds into the saved register; a pointer to offset 0 doesn't. (log)
 - 2.3 and 3.0b52 stack: larger objects lower ... (log)
 - A narrow value both tested raw and widened: ... (log)
-- A `void` function keeps `$v0` live back to its last call ... (log)
+- A `void` function keeps `$v0` live back to its last call (`.end r2` in a dump). (log)
 - `or a1, a1, v0` into an argument: `u32 bits = unit->flags; bits |= x; f(unit, bits);`. (log)
 - Scheduler ties: deadline, then the order of `--stage before-preallocation-scheduling`. (log)
 - The pre-allocation scheduler of the game build always runs in register-pressure ... (log: kdsched1)
@@ -142,7 +142,7 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 - Bitfields fill from bit 0 (`u16 lo:6, id:9, hi:1`); read `lhu`, written `sw -1`: a union ... (log)
 - Deleting destructor flags (`dsll32`/`dsra32` 16, `blez`): `s32` parameter, `(s16)flags > 0`.
 - A local unset on some switch paths takes the replaced parameter's register ... (log)
-- `daddiu reg, zero, imm`: a constant set on a `u8`/`u16` local in an if/else chain ... (log)
+- `daddiu reg, zero, imm`: a constant set on a `u8`/`u16` local in an if/else chain (a ternary gives `li`). (log)
 - `new T(args)`: `mem = op_new(size); obj = mem; if (mem) obj = ctor(mem, ...);`.
 - Stack order "result temp, then the rest in reverse": declare so, returned struct first.
 - A reused sub-expression: the assignment in the test, `count < (n = index + 1)`.
@@ -151,12 +151,12 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 - Inline evidence: an argument loaded ahead of tests it has no part in ... (log)
 - 2.3 emits a jump table only with about 3/4 of the range labelled.
 - Struct copies member by member (stack bytes, `lwc1`/`swc1` pairs, no padding): member ... (log)
-- A 5th argument spilled, copied `lw`/`sw`: a 4-byte class by value ... (log)
+- A 5th argument spilled, copied `lw`/`sw`: a 4-byte class by value; a member copy keeps the word copy. (log)
 - `multu`/`srl` pointer difference: `((u32)p - (u32)base) / sizeof(T)` ... (log)
 - A loop helper called from an inline helper stays out of line (`Bonus_best`): call both ... (log)
 - An inline setter: base+offset stores (`holder->ref = p`: address first) ... (log)
 - Script operands: an `s32` local of `(u16)(...)` masks at the definition and at a narrow ... (log)
-- An out-of-line `operator=` from an implicit assignment: a member defined after first use ... (log)
+- An out-of-line `operator=` from an implicit assignment: a member defined after first use, named in `config/symbol_addrs.txt`. (log)
 - Inline type tests reading the meta after the null test: one inline per class ... (log)
 - Bit setter (`li 1; movz; beqz`, stack word RMW): inline `set(bool on)` called with ... (log)
 - `li v0, 1` in each branch: a `return 1` per branch (one after an if/else fills the last slot).
@@ -165,7 +165,7 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 - A byte tested `& 0x80`, used `& 0x7F`, no `andi 0xFF`: `s32 code = *op;` ... (log)
 - A global loaded after the call it is compared with: `u8 now = f(); if (G != now)` ... (log)
 - `g_script_data` loaded before `g_script_pos`: `u8 *op = g_script_data + g_script_pos;` ... (log)
-- Adding to `g_script_pos` with no local `off`: `u8 *op = g_script_data + g_script_pos;` ... (log)
+- Adding to `g_script_pos` with no local `off`: `u8 *op = g_script_data + g_script_pos;`, `g_script_pos += n;`. (log)
 
 ### Alchemy, 3.0b52
 - Warning reports (`func_00167BD0`) are `IG_REPORT_WARNING(flag, format, ...)` from ... (log)
@@ -225,18 +225,18 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 - **Declaration-order sweep.** `python tools/declsweep.py UNIT FUNC BLOCKS [--max N]` tries ... (log)
 
 ## 5. Structure and inlining patterns
-- An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`; a shared tail a `goto`. (log)
-- `switch`: few cases a compare tree, ranges a range tree, dense cases a jump table ... (log)
+- An unfolded `bne body; b exit` is an `||`/`&&` chain in one `if`; a shared tail is a `goto`. (log)
+- `switch`: few cases a compare tree, ranges a range tree, dense cases a jump table; bodies in source order.
 - 3.0b52: six consecutive cases make a jump table, five a chain ... (log)
 - Two identical if/else arms are merged and the test dropped; identical case tails never are. (log)
-- Loops: while and for with an init rotate (test at the bottom), for (;;) { if (c) break ... (log)
-- Inline helpers show as repeated blocks, fresh global address loads mid-function ... (log)
+- Loops: while and for with an init rotate (test at the bottom), for (;;) { if (c) break; } keeps it on top. (log)
+- Inline helpers show as repeated blocks, fresh global address loads mid-function, or temps numbered as a helper's. (log)
 - Unrolled loops show as identical statements or a dead counter beside pointer induction variables.
 - Duplicate bodies (templates, shared helpers): match one, apply to every twin.
 - Compiled-out debug code leaves empty loops, unread buffers, empty calls.
 - One `igRef<T>` (`include/alchemy/igObject.h`): static `addRef`/`release` ... (log)
 - Inline depth: `release` is one level; game chains four (section 2), Alchemy's up to six.
-- A materialised bool test (`li v0, 1; movz; bnez`) is a boolean ternary: `inline bool` with ... (log)
+- A materialised bool test (`li v0, 1; movz; bnez`) is a boolean ternary: `inline bool` with `(_validity & 4) ? true : false`. (log)
 
 ### Game code, 2.3-991202-ra_sd
 - Emission order (game55): MWCC 2.3 holds back the code of a function that uses a class ... (log)
@@ -261,13 +261,13 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 - `instantiateVtable`: `new (NULL) T`, vtable read at `_vTablePointerOffset`, `delete`.
 - A vtable goes where the first declared virtual is defined (everywhere if none).
 - Zeros after `getMeta` are pure virtuals ... (log)
-- `if (p) { ...; return true; } return false;` and `if (!p) return false; ...` give different ... (log)
+- `if (p) { ...; return true; } return false;` and `if (!p) return false; ...` give different block orders. (log)
 - `igStringRef::operator=(const char*)`: counted-string assignment ... (log)
 - Twins: `tools/alchemy_twins.py`; measure on the objdiff base ... (log)
-- Counted members: those an `instantiateVtable` constructor zeroes and the destructor ... (log)
+- Counted members: those an `instantiateVtable` constructor zeroes and the destructor releases; others are raw pointers. (log)
 - A constructor is out of line only if its class's `instantiateVtable` calls it (or there is none).
 - An `instantiateVtable` that calls the base and member constructors out of line ... (log)
-- Typed lists and stacks derive from invented templates (`igTDataList<T>` and three more) ... (log)
+- Typed lists and stacks derive from invented templates (`igTDataList<T>` and three more), one per vtable. (log)
 - Template instances follow a file's functions in reverse order of first use ... (log)
 - A bare `INCLUDE_ASM` of a template or inline copy can simply be deleted when the compiled ... (log)
   - The members of class templates come at the file's end ... (log)
@@ -295,7 +295,7 @@ A unit's data is assembly pieces until the whole unit is C ... (log)
 
 ## 6. Headers and shared types
 - Cross-file prototypes come from the defining unit's header; local copies drift.
-- A prototype's types change callers' code: change a shared one only with the orchestrator ... (log)
+- A prototype's types change callers' code: change a shared one only with the orchestrator, and re-check dependents.
 - Use the array shapes the code shows; a value used as integer and struct is a union.
 - `igMatrix44f`: identity constructor (`0x1D9A20`; out of line `__ct__11igMatrix44fFv`) ... (log)
 - `igRef(T*)` counts; `igRef(T*, igTakeReference())` takes over ... (log)
