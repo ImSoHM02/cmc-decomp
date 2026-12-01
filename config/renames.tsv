@@ -6630,3 +6630,8 @@ func_00338600	entry_apply_colors	function	bigname19	CALLS; its whole body is tra
 func_002ADD50	stage_entries_apply_tint	function	bigname19	CALLS; entry_apply_tint on each of the stage's 256 entries that is shown (flag 2), not flagged 0x10000000 and has a track; game_draw_frame's first stage pass
 func_002ADDE0	stage_entries_apply_colors	function	bigname19	CALLS; entry_apply_colors (func_00338600) on each of the stage's 256 entries that scene_is_built accepts, not flagged 0x10000000, with a track; a game_draw_frame pass
 func_002ADE70	stage_entries_request_anim	function	bigname19	CALLS; actor_request_anim(entry, arg1) on each of the stage's 256 entries that scene_is_built accepts and that has a track; a game_draw_frame pass
+# cdraft34, 2026-12-01
+D_00509844	g_ai_weight_none	data	cdraft34	REASONED; percentage (100 after script_op_ai_reset, 0-200 in script_op_ai_tuning_menu) that script_op_ai_pick_actor multiplies the actor's first action-score pair (AIActionScores none) by; ai_decide_actor_action's weight for the same kind
+D_00509846	g_ai_weight_attack	data	cdraft34	REASONED; as g_ai_weight_none for the attack pair (decision 0x1000)
+D_00509848	g_ai_weight_walk	data	cdraft34	REASONED; as g_ai_weight_none for the walk pair (decision 0x2000)
+D_0050984A	g_ai_weight_effect	data	cdraft34	REASONED; as g_ai_weight_none for the card-effect pair (decision 0x3000)
