@@ -9,8 +9,7 @@ setTexCoordSource, setStencilState, stencil masks 0x290-0x29C, setStencilOperati
 setColorMask, setFogColor, bindTexture 0x1F0/0x1F4 (overloads), unloadTexture, setBlendMatrices, view matrix hint
 0x348-0x350, loadTexture 0x208 (overload of 0x204), getTextureImage. Also igViewportAttr 0x78 setViewport, igThread
 0xD8 setDeferred, igStringTable 0x54/0x58/0x5C getHashBucket/addToHashIndex/rebuildHashIndex. Handbook 2.13: PS2 lights.
-Useful: the PS2 state-name strings (`fog.color`, `light.point.position`, ...) sit together in .rodata (`near.py`);
-grepping `::apply(igVisualContext`/`::readFromContext` bodies for `vfunc` calls lists the attribute-driven slots left.
+Useful: grep `::apply(igVisualContext`/`::readFromContext` bodies for `vfunc` calls (attribute-driven slots left).
 Read, not named: igVisualContext 0x170 (no light id, returns 0; where the falloff getter would sit), 0x28C (empty, no
 callers); igCallStackTracer 0x6C/0x70 (empty in the base, only igEventTracker 0xB0/0xB4 forward to them); igGroup 0x88
 (0 for a group, 1 for igShader and igGeometry, no callers).
