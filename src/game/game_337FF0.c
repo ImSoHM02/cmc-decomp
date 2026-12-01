@@ -1270,7 +1270,7 @@ void *image2d_slot_init(void *obj) {
 }
 
 #ifdef NON_MATCHING
-/* NonMatching: known difference 22 (mult1); see docs/hard-functions.md */
+/* NonMatching: the game issues both products before either shift (scheduling); see docs/hard-functions.md */
 /* 1 when every byte of `rect` in the image at `pixels` (`bits` bits a pixel, `pitch` bytes a
  * row) is zero, or the rectangle is empty; 0 at the first set byte. */
 extern "C" s32 image_rect_is_empty(u8 *pixels, s32 bits, s32 pitch, RectI *rect) {
