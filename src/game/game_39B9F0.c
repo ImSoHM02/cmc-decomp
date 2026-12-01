@@ -1359,7 +1359,7 @@ extern "C" void hit_area_list_add(HitAreaList *list, u8 id, u8 entrySlot, s16 va
     }
 }
 
-/* Gives a free hit area with this id (no script yet) the value arg2 and the script: the only one,
+/* Gives a free hit area with this id (no script yet) the byte `value` (at 0x02) and the script: the only one,
  * or a random one when there are several (the generator first stepped D_00493378 times). */
 void hit_area_list_assign(HitAreaList *list, s32 id, u8 value, u8 *script) {
     HitArea *item;
