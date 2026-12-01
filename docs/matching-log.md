@@ -10651,3 +10651,35 @@ Open rows of `docs/hard-functions.md` that were a second (or third) row for the 
 - | alchemy/alchemy_1169E0 | `formatAddress__17igCallStackTracerFUiPcPci`, `findSymbol__17igCallStackTracerFUiPciPiPciPi`, `getMeta__12igMemoryFileFv`, `getMeta__6igFileFv` | 100% in the objdiff base object; the full build fails with them bare | The drafts as they are (tried them bare). | `cc.py`: `.vtables ['__vt__6igFile']` and `['__vt__12igMemoryFile']` (0xa0 bytes each) have "no address in the original ... | Make the two vtables match the original (contents, or the reference that places them), then try the four bare again. | equivalence: static; open (fprcheck1); log: docs5, fprcheck1 |
 - | game/game_30A050 | `msg_text_height` (assembly; its C draft is kept out, log: cdraft31) | kind: compiler 19. 196 diff (251 vs 256 words, the rest shifted); equiv_check WARN (`sll 8`, a load at p+2, `? lt 0x20` only in the game), behav_check SOFT (the jump-table range and the 0x16 loop) | (cdraft31) From the m2c draft and the guarded `msg_line_length` (the same code walk), three tries: `s32 c = *p` (a `u8` adds `andi 0xFF`), `height` declared before `u8 mode = win->mode` (the game's s0/s1), the scale values as `(u32)msg_buf_get_u16(&win->buf) / 10.0f` (the game masks the return with `andi 0xFFFF` before the unsigned conversion; a widening cast that changes code, for a ruling), the glyph height in an `s32` (an `f32` of the `u8` gives the unsigned conversion), indexed `glyphSizes[(win->style & 1) != 0][0x1D][1]` (the game's `sltu`), `p[1] << 8 | p[0]`; in cases 0x1D and 0x1E the glyph height and `win->lineScale - 1.0f` read before the stores (the game stores `lineScale`, `readPos` after the glyph load): both cases then match but for 0x1D's f0/f1. No gain: the `c >= 0x20` test as the `else` of `c < 0x20` around the switch (223), `mode` set after `savedPos` as in `msg_line_length` (207) | what is left is compiler shape: the game keeps a dead `addiu s2,s2,1` before the 0x16 loop's test after its `beql` fill (difference 19) and a second `addiu a0,s3,0x80C` before the first `msg_buf_get_u16` of case 0x1C although the `beqz` slot holds it; it keeps the `default` and the `c >= 0x20` `p++` blocks apart where ours merges them (3 words); the prologue schedules `paddub a1` before the `mode` extraction; 0x1D's 1.0 and `lineScale` swap f0/f1. The WARN and SOFT read these blocks (the dead `addiu` makes p+2 look loaded), the tests are the same on every path | a gate_known entry and a soft-triage line for the dead `addiu`/merged `p++` shape would let the draft in guarded; the same in `msg_line_length` (its twin) | kind: compiler 19; draft not committed; open |
 - | game/game_2A7270 | `scene_light_fade` (guarded; starts a fade of scene light 7: sets bit `bit` in the low byte of ...) | kind: colour (address form). | (2 builds): from m2c with the new `UnkSceneLight` at `sub` + 0x134 (its colour's alpha was `unk147`) and `memcpy(&color, &light->color, sizeof(ColorRGBA))` (the target calls memcpy ... | The game loads 0x18474 into `t0` (`lui v1; ori t0`) ... | Solve the address form on `func_002AA810` first (a `T *const` local or an inline taking the flag word by reference, with dump evidence); the same lever should close this one. | kind: colour; equivalence: static; open (cdraft1); log: docs5-rows, cdraft1; log: docs7-rows |
+
+## docs7-levels, 2026-12-02: equivalence levels for 28 guarded rows
+The guarded functions whose rows named no level, each run alone through the three checkers against the lane's objdiff report. None gave `WARN` or `HIT`, so each row now says `equivalence: static`. `NOTE` and `SOFT` are the checkers' advisory verdicts.
+
+- `view_input_update` (game/game_2A7270): equiv_check NOTE, behav_check OK, defuse_check not register-only.
+- `pads_store_stick` (game/game_2A7270): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
+- `heap_alloc` (game/game_2B7750): equiv_check NOTE, behav_check OK, defuse_check not register-only.
+- `script_op_4152E0_2` (game/game_2BB7A0): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
+- `script_op_entry_rotate` (game/game_2C3500): equiv_check NOTE, behav_check OK, defuse_check not register-only.
+- `script_op_actors_move_onto_board` (game/game_2D2310): equiv_check OK, behav_check OK, defuse_check not register-only.
+- `script_op_ai_pick_actor` (game/game_2E2C60): equiv_check OK, behav_check SOFT, defuse_check not register-only.
+- `snd_load_queue_update` (game/game_2FC0B0): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
+- `battle_obj_apply_position` (game/game_300F70): equiv_check OK, behav_check OK, defuse_check OK.
+- `msg_buf_put_number_capped` (game/game_30A050): equiv_check KNOWN, behav_check SOFT, defuse_check not register-only.
+- `msg_line_width` (game/game_30A050): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
+- `msg_text_height` (game/game_30A050): equiv_check KNOWN, behav_check SOFT, defuse_check not register-only.
+- `stage_lights_build_scene` (game/game_3239B0): equiv_check NOTE, behav_check OK, defuse_check not register-only.
+- `entry_chain_set_own_color` (game/game_337FF0): equiv_check NOTE, behav_check OK, defuse_check not register-only.
+- `entry_chain_set_rgb` (game/game_337FF0): equiv_check NOTE, behav_check OK, defuse_check not register-only.
+- `script_op_part_list_page` (game/game_353BD0): equiv_check OK, behav_check OK, defuse_check not register-only.
+- `cam_anim_load_clips` (game/game_3654B0): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
+- `cam_anim_base_matrix` (game/game_3654B0): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
+- `script_op_stage_entry_menu` (game/game_378090): equiv_check OK, behav_check OK, defuse_check OK.
+- `script_op_turn_order_choose` (game/game_378090): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
+- `script_op_attack_pair_place` (game/game_37E970): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
+- `script_op_part_list_sort` (game/game_38B320): equiv_check NOTE, behav_check OK, defuse_check not register-only.
+- `script_op_actors_attach_to_entry_nodes` (game/game_3A63C0): equiv_check OK, behav_check OK, defuse_check not register-only.
+- `script_op_side_level_sum_transfer` (game/game_3B1960): equiv_check OK, behav_check OK, defuse_check not register-only.
+- `script_op_card_marks_clear_all` (game/game_3B1960): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
+- `anim2d_key_msg_battle_objs_move` (game/game_3B8680): equiv_check OK, behav_check OK, defuse_check not register-only.
+- `board_grid_build_mesh` (game/game_3B8680): equiv_check NOTE, behav_check OK, defuse_check not register-only.
+- `ai_hit_area_cell_score` (game/game_3BC880): equiv_check NOTE, behav_check SOFT, defuse_check not register-only.
