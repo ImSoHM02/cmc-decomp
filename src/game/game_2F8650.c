@@ -103,8 +103,8 @@ s32 script_op_obj_move_to(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_obj_move_to);
 #endif
 
-/* Calls battle_obj_show(obj, op[1]) on object op[0]; the manager uses that call to stop an object
- * before deleting it, so op[1] is probably a stop mode. Returns 1. */
+/* Shows (op[1] nonzero) or hides manager object op[0] with battle_obj_show, which sets or clears
+ * its flag bit 0 and switches its units and message window. Returns 1. */
 s32 script_op_416100_2(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     BattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];

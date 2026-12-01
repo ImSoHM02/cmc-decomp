@@ -769,7 +769,8 @@ s32 script_op_4410D0_34(void) {
     return 1;
 }
 
-/* Jumps when bit 1 of the attack flags is set. */
+/* Jumps by op[0..1] when bit 1 of the attack flags is set, the bit that makes the attack opcodes
+ * use the target's state (script_op_4410D0_27 sets it); else steps over 2 bytes. */
 s32 script_op_4410D0_35(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
 
