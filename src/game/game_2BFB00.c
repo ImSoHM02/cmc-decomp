@@ -58,7 +58,6 @@ CamPreset *cam_anim_find_camera(s32 slot);
 void cam_state_copy(CamPose *dst, CamPose *src);
 igVec4f *vec4_copy(igVec4f *dst, igVec4f *src);
 CamPose *pose_copy(CamPose *dst, CamPose *src);
-void cam_set_focus_actors(u8 code);
 s32 script_op_camera_restore(void); s32 script_op_camera_anim_flags(void); s32 script_op_camera_anim_wait(void); s32 script_op_camera_turn_corner(void);
 s32 script_op_nop_415300_24(void); s32 script_op_nop_415300_25(void); s32 script_op_nop_415300_26(void); s32 script_op_nop_415300_27(void);
 s32 script_op_camera_move_to_state(void); s32 script_op_camera_set_on_node(void); s32 script_op_camera_select_node(void); s32 script_op_415300_31(void);
