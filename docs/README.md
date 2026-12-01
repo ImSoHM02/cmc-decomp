@@ -14,7 +14,7 @@ The top-level README says what the project is and how far it has got. To build i
 | see what lanes left open | `open-work.md` (generated from `../handoff/` and the rulings) |
 | learn how the game works, and how sure we are of each fact | `game-engine.md` (the handbook), including its corrections |
 | see the types and the evidence for their layouts | `game-structs.md`; for Alchemy's classes, `alchemy-classes.md` (generated from the executable's type data) |
-| see the compilers and flags, and the evidence for them | `compiler-id.md`; `compiler-study-kd22.md` is one study of two compiler differences |
+| see the compilers and flags, and the evidence for them | `compiler-id.md`; three studies of known compiler differences: `compiler-study-kd3.md` (3 and 20), `compiler-study-kd20.md` (20, 15, 25 and 34) and `compiler-study-kd22.md` (22 and 16) |
 | look up how a compiler, SDK, library or tool behaves | `toolchain.md` |
 | see the target build, its hash and the Phase 0 findings | `recon.md` |
 | see where the executable is cut into units, and the evidence for each cut | `units.md`; `recut-study.md` tests proposed cuts in the large Alchemy units |
