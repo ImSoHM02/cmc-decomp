@@ -244,19 +244,19 @@ Script opcode: starts a shake of g_camera, the two offsets it swings between (sh
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_40`
+### `script_op_camera_anim_set_offset`
 
 `0x2C1340`, 208 bytes, guarded (36.3%).
 
-Script opcode: sets the vector at 0xB0 of the current node's g_cam_anims entry from three s16 operands; returns 1. Its use is unknown.
+Script opcode: sets the offset at 0xB0 of the current node's g_cam_anims entry from three s16 operands (w 0); cam_anim_base_matrix adds it to the base matrix's translation. Returns 1.
 
 Listed in `jtbl_00415300`.
 
-### `script_op_415300_41`
+### `script_op_camera_anim_set_angles`
 
 `0x2C1410`, 240 bytes, guarded (57.8%).
 
-Script opcode: sets the vector at 0xC0 of the current node's g_cam_anims entry from three s16 operands in thousandths; returns 1. Its use is unknown.
+Script opcode: sets the angles at 0xC0 of the current node's g_cam_anims entry (pitch, yaw and roll in cam_anim_base_matrix) from three s16 operands in thousandths; returns 1.
 
 Listed in `jtbl_00415300`.
 

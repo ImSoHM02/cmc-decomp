@@ -1613,7 +1613,7 @@ void entry_show(StageEntry *entry, s32 on);
 s32 entry_link_flags(void *link);
 StageEntry *entry_link_next(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
-s32 func_002AE8B0(StageEntry *entry, s32 data);
+s32 entry_set_depth_off(StageEntry *entry, s32 data);
 }
 #ifdef NON_MATCHING
 /* Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_marker into
@@ -1640,14 +1640,14 @@ s32 script_op_marker_clip_show(void) {
                 if (entry->track != NULL) {
                     entry->track->setup(0, 0, 0.0f, 0.0f, -1.0f, 0.0f);
                 }
-                func_002AE8B0(entry, 1);
+                entry_set_depth_off(entry, 1);
                 g_script_data.pos += 2;
                 return 1;
             }
         }
         return 0x80;
     }
-    func_002AE8B0(g_stage->entries[g_board_marker.slots[op[1]]], 0);
+    entry_set_depth_off(g_stage->entries[g_board_marker.slots[op[1]]], 0);
     stage_entry_stop(g_stage, g_board_marker.slots[op[1]]);
     g_board_marker.slots[op[1]] = -1;
     g_script_data.pos += 2;

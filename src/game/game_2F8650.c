@@ -23,8 +23,8 @@ u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 extern u8 g_card_model_slot;
 extern u8 g_card_model_record;
 extern u16 g_card_model_id;
-s32 script_op_obj_create(void); s32 script_op_obj_move_to(void); s32 script_op_416100_2(void); s32 script_op_obj_delete(void);
-s32 script_op_416100_4(void); s32 script_op_obj_fade_to(void); s32 script_op_obj_refresh(void); s32 script_op_obj_set_layer(void);
+s32 script_op_obj_create(void); s32 script_op_obj_move_to(void); s32 script_op_obj_show(void); s32 script_op_obj_delete(void);
+s32 script_op_obj_scale_to(void); s32 script_op_obj_fade_to(void); s32 script_op_obj_refresh(void); s32 script_op_obj_set_layer(void);
 s32 script_op_side_copy(void); s32 script_op_objs_move_by(void); s32 script_op_obj_set_flags(void); s32 script_op_obj_place_relative(void);
 s32 script_op_obj_fit_window(void); s32 script_op_obj_find_free(void); s32 script_op_obj_attach_actor(void); s32 script_op_nop_416100_15(void);
 s32 script_op_nop_416100_16(void); s32 script_op_nop_416100_17(void); s32 script_op_nop_416100_18(void); s32 script_op_nop_416100_19(void);
@@ -105,7 +105,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_obj_move_to);
 
 /* Shows (op[1] nonzero) or hides manager object op[0] with battle_obj_show, which sets or clears
  * its flag bit 0 and switches its units and message window. Returns 1. */
-s32 script_op_416100_2(void) {
+s32 script_op_obj_show(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     BattleObj *obj = g_battle_mgr->objs[(u8)script_resolve_ref(op[0])];
 
@@ -126,7 +126,7 @@ s32 script_op_obj_delete(void) {
 /* Calls battle_obj_scale_to on object op[0] with op[5..6], the 32-bit op[7..10] and op[1..2], op[3..4]
  * as 8.8 fixed-point floats. Returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_416100_4(void) {
+s32 script_op_obj_scale_to(void) {
     u8 *op = &g_script_data.code[g_script_data.pos];
     u8 id = script_resolve_ref(op[0]);
     s32 x = (op[2] << 8) | op[1];
@@ -138,7 +138,7 @@ s32 script_op_416100_4(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_416100_4);
+INCLUDE_ASM("asm/nonmatchings/game/game_2F8650", script_op_obj_scale_to);
 #endif
 
 /* Calls battle_obj_fade_to on object op[0] with op[1] and the 16-bit op[2..3], op[4..5]. Returns 1. */

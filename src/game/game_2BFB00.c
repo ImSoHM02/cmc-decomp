@@ -75,7 +75,7 @@ s32 script_op_nop_415300_24(void); s32 script_op_nop_415300_25(void); s32 script
 s32 script_op_camera_move_to_state(void); s32 script_op_camera_set_on_node(void); s32 script_op_camera_select_node(void); s32 script_op_415300_31(void);
 s32 script_op_nop_415300_32(void); s32 script_op_nop_415300_33(void); s32 script_op_camera_move_target(void); s32 script_op_camera_turn(void);
 s32 script_op_camera_set_distance(void); s32 script_op_camera_set_fov(void); s32 script_op_camera_stop(void); s32 script_op_camera_shake(void);
-s32 script_op_415300_40(void); s32 script_op_415300_41(void); s32 script_op_camera_anim_time(void); s32 script_op_camera_anim_speed(void);
+s32 script_op_camera_anim_set_offset(void); s32 script_op_camera_anim_set_angles(void); s32 script_op_camera_anim_time(void); s32 script_op_camera_anim_speed(void);
 s32 script_op_camera_set_near_far(void); s32 script_op_camera_shift_target(void); s32 script_op_camera_mode_store(void); s32 script_op_camera_mode_apply(void);
 s32 script_op_camera_store_var(void); s32 script_op_camera_target_actor(void); s32 script_op_camera_turn_relative_to_actor(void); s32 script_op_camera_apply_preset(void);
 s32 script_op_camera_turn_side(void); s32 script_op_camera_add_distance(void); s32 script_op_camera_target_actor_cell(void);
@@ -524,7 +524,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_shake);
 /* Script opcode: sets the offset at 0xB0 of the current node's g_cam_anims entry from three s16
  * operands (w 0); cam_anim_base_matrix adds it to the base matrix's translation. Returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_415300_40(void) {
+s32 script_op_camera_anim_set_offset(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     CamAnim *entry = &g_cam_anims[g_camera_nodes->current];
     f32 x = (s16)(op[0] | (op[1] << 8));
@@ -538,13 +538,13 @@ s32 script_op_415300_40(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_40);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_anim_set_offset);
 #endif
 
 /* Script opcode: sets the angles at 0xC0 of the current node's g_cam_anims entry (pitch, yaw and
  * roll in cam_anim_base_matrix) from three s16 operands in thousandths; returns 1. */
 #ifdef NON_MATCHING
-s32 script_op_415300_41(void) {
+s32 script_op_camera_anim_set_angles(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     CamAnim *entry = &g_cam_anims[g_camera_nodes->current];
     f32 x = (s16)(op[0] | (op[1] << 8)) / 1000.0f;
@@ -558,7 +558,7 @@ s32 script_op_415300_41(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_415300_41);
+INCLUDE_ASM("asm/nonmatchings/game/game_2BFB00", script_op_camera_anim_set_angles);
 #endif
 
 /* Script opcode: op[0] 0 sets the current camera animation's position to op[1..2] frames (in

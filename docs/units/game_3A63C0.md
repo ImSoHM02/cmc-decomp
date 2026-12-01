@@ -14,7 +14,7 @@ No function of this unit is called directly from another unit.
 
 Data tables (jump tables, handler tables, vtables) that list its functions, largest first:
 
-- `jtbl_004243C0`: 64 functions, [`script_op_entry_to_actor`](#script_op_entry_to_actor) to [`script_op_4243C0_68`](#script_op_4243c0_68)
+- `jtbl_004243C0`: 64 functions, [`script_op_entry_to_actor`](#script_op_entry_to_actor) to [`script_op_nop_4243C0_68`](#script_op_nop_4243c0_68)
 
 ## Types
 
@@ -94,9 +94,9 @@ Listed in `jtbl_004243C0`.
 
 `0x3A6870`, 480 bytes, guarded (98.6%).
 
-Script opcode: raises the board cells of the rectangle x op[0]..op[2], z op[1]..op[3] (clamped to the grid) that are lower than op[4] to that height and id op[5..6], setting flag 0x20 when func_00366360 holds for the cell and func_003663B0 does not.
+Script opcode: raises the board cells of the rectangle x op[0]..op[2], z op[1]..op[3] (clamped to the grid) that are lower than op[4] to that height and id op[5..6], setting flag 0x20 when func_00366360 holds for the cell and board_cell_is_solid does not.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_00366360`](game_3654B0.md#func_00366360), [`func_003663B0`](game_3654B0.md#func_003663b0).
+Listed in `jtbl_004243C0`. Calls in other units [`func_00366360`](game_3654B0.md#func_00366360), [`board_cell_is_solid`](game_3654B0.md#board_cell_is_solid).
 
 ### `script_op_4243C0_10`
 
@@ -104,7 +104,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`func_00366360`](game_3654B0.md
 
 Sets the 2-bit scriptBits (cell byte 0xE, bits 4-5) of each shown cell from a script byte list (0xFF ends it); NonMatching: loop nops (difference 33), see docs/hard-functions.md
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_003663B0`](game_3654B0.md#func_003663b0).
+Listed in `jtbl_004243C0`. Calls in other units [`board_cell_is_solid`](game_3654B0.md#board_cell_is_solid).
 
 ### `script_op_board_highlight_fade_in`
 
@@ -144,7 +144,7 @@ Script opcode: sets or clears bit 15 of the board's flags from a one-byte operan
 
 Listed in `jtbl_004243C0`.
 
-### `script_op_4243C0_16`
+### `script_op_nop_4243C0_16`
 
 `0x3A7290`, 16 bytes, C.
 
@@ -160,7 +160,7 @@ Script opcode: sets or clears bit 19 of the board's flags from a one-byte operan
 
 Listed in `jtbl_004243C0`.
 
-### `script_op_4243C0_18`
+### `script_op_nop_4243C0_18`
 
 `0x3A7310`, 16 bytes, C; no comment yet.
 
@@ -232,9 +232,9 @@ Listed in `jtbl_004243C0`. Calls in other units `func_001D9A20` (Alchemy), `func
 
 `0x3A7DA0`, 128 bytes, C.
 
-Script opcode: func_002AE8B0(entry, 0) on the stage entry of the one-byte slot operand, which through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets.
+Script opcode: entry_set_depth_off(entry, 0) on the stage entry of the one-byte slot operand, which through scene_node_set_depth_off (flag 0) removes the igDepthStateAttrs of its attribute sets.
 
-Listed in `jtbl_004243C0`. Calls in other units [`func_002AE8B0`](game_2AB7A0.md#func_002ae8b0).
+Listed in `jtbl_004243C0`. Calls in other units [`entry_set_depth_off`](game_2AB7A0.md#entry_set_depth_off).
 
 ### `script_op_list_next_target`
 
@@ -300,7 +300,7 @@ Script opcode: sets the flags of the player's card (actor 0xFE) from byte 2 * id
 
 Listed in `jtbl_004243C0`. Calls in other units [`msg_get`](game_30A050.md#msg_get), [`flag_set`](game_317E20.md#flag_set), [`flag_clear`](game_317E20.md#flag_clear), [`flag_set_number`](game_317E20.md#flag_set_number), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
-### `script_op_4243C0_35`
+### `script_op_nop_4243C0_35`
 
 `0x3A9250`, 16 bytes, C; no comment yet.
 
@@ -558,13 +558,13 @@ Script opcode: sets or clears bit 6 of unk0E in every board cell of the rectangl
 
 Listed in `jtbl_004243C0`.
 
-### `script_op_4243C0_67`
+### `script_op_nop_4243C0_67`
 
 `0x3AC170`, 16 bytes, C; no comment yet.
 
 Listed in `jtbl_004243C0`.
 
-### `script_op_4243C0_68`
+### `script_op_nop_4243C0_68`
 
 `0x3AC180`, 16 bytes, C; no comment yet.
 
@@ -583,8 +583,8 @@ Sections of `docs/game-engine.md` that name the unit:
 Other sections that name its functions (most functions first):
 
 - [7.4 The board](../game-engine.md#74-the-board): 7 functions
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 3 functions
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 2 functions
-- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 2 functions
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
 - [7.1 Actors](../game-engine.md#71-actors): 1 function
 - [12. Sound and movies](../game-engine.md#12-sound-and-movies): 1 function

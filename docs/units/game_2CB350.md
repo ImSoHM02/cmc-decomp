@@ -127,7 +127,7 @@ Listed in `jtbl_00415540`. Calls in other units [`entry_show`](game_337FF0.md#en
 
 Multi-step (unverified: no matching body yet): with op[0] bit 7 clear it creates a stage entry for board entry n = op[0] & 0x7F (file op[2..3] of group op[1], kept in the board's word array at 0x8C), waits for it, links it to the board under id 0x64 + n (board_entry_link) and shows the board, hiding again the entries that were hidden; with bit 7 set it unlinks it (board_entry_unlink) and stops it.
 
-Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`node_visit_tree`](game_312140.md#node_visit_tree), [`func_003186D0`](game_317E20.md#func_003186d0) and 7 more.
+Listed in `jtbl_00415540`. Calls in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`node_visit_tree`](game_312140.md#node_visit_tree), [`stage_node_clear_bound`](game_317E20.md#stage_node_clear_bound) and 7 more.
 
 ### `script_op_board_load`
 
@@ -167,11 +167,11 @@ Calls entry_set_flags on the stage entries of board slots op[0]..op[1].
 
 Listed in `jtbl_00415540`. Calls in other units [`entry_set_flags`](game_337FF0.md#entry_set_flags).
 
-### `script_op_415540_9`
+### `script_op_board_camera_mode_store`
 
 `0x2CCEE0`, 64 bytes, C.
 
-Sets the board byte 0x46 to op[0]; what the byte does is not known yet.
+Stores op[0] as g_board's next camera mode (0x46), which script_op_camera_mode_apply makes the current one: the board opcode's copy of script_op_camera_mode_store. Returns 1.
 
 Listed in `jtbl_00415540`.
 
@@ -197,7 +197,7 @@ Listed in `jtbl_00415540`. Calls in other units [`func_003654C0`](game_3654B0.md
 
 Fills a rectangle of board cells with one cell id, and sets flag 0x20 where the two tests say so.
 
-Listed in `jtbl_00415540`. Calls in other units [`func_00366360`](game_3654B0.md#func_00366360), [`func_003663B0`](game_3654B0.md#func_003663b0).
+Listed in `jtbl_00415540`. Calls in other units [`func_00366360`](game_3654B0.md#func_00366360), [`board_cell_is_solid`](game_3654B0.md#board_cell_is_solid).
 
 ### `script_op_nop_415540_13`
 
@@ -560,8 +560,9 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
+- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 3 functions
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
 - [6. Cards, parts and the shop](../game-engine.md#6-cards-parts-and-the-shop): 1 function
-- [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 1 function
+- [8. Cameras](../game-engine.md#8-cameras): 1 function
 - [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 1 function

@@ -36,7 +36,7 @@ s32 script_thread_find_same(ScriptThreads *obj, s32 id);
 s32 script_thread_find_free(ScriptThreads *obj, s32 a, s32 b);
 s32 rand_n(s32 range);
 void mem_print_pools(void);
-void func_002FDCB0(s32 value);
+void snd_game_set_master_volume(s32 value);
 s32 snd_song_is_playing(u8 group, u8 song);
 s32 snd_queue_command(u32 command);
 s32 snd_queue_free(void);
@@ -60,7 +60,7 @@ s32 script_op_var_random(void); s32 script_op_var_count_bits(void); s32 script_o
 s32 script_op_var_read_mem(void); s32 script_op_mem_print_pools(void); s32 script_op_thread(void); s32 script_op_thread_start(void);
 s32 script_op_thread_end(void); s32 script_op_thread_set_value(void); s32 script_op_thread_wait_value(void); s32 script_op_thread_set_owner(void);
 s32 script_op_thread_wait_owner(void); s32 script_op_thread_end_owner(void); s32 script_op_thread_start_5D(void); s32 script_op_thread_start_5E(void);
-s32 script_op_jump_on_thread_same(void); s32 script_op_thread_end_same_owner(void); s32 script_op_jump_on_thread(void); s32 func_002F6D40(void);
+s32 script_op_jump_on_thread_same(void); s32 script_op_thread_end_same_owner(void); s32 script_op_jump_on_thread(void); s32 script_op_restart_game(void);
 s32 script_op_audio(void); s32 script_op_song_start(void); s32 script_op_song_volume_ramp(void); s32 script_op_song_set_volume(void);
 s32 script_op_song_pause_stop(void); s32 script_op_sound_play(void); s32 script_op_sound_play_if_loaded(void); s32 script_op_sound_stop(void);
 s32 script_op_sound_stop_all(void); s32 script_op_snd_buffer_alloc_reset(void); s32 script_op_snd_buffer_free_reset(void); s32 script_op_voice_play(void);
@@ -645,11 +645,11 @@ s32 script_op_jump_on_thread(void) {
  * on it stalls (0x80): main leaves its loop when that byte is set, shuts down and reloads the
  * game's own executable with LoadExecPS2("cdrom0:\SLUS_209.40;1"). The switch table is data the
  * image keeps as assembly. */
-s32 func_002F6D40(void) {
+s32 script_op_restart_game(void) {
     switch (g_script_data.step) {
     case 0:
         snd_effect_off();
-        func_002FDCB0(0);
+        snd_game_set_master_volume(0);
     case 1:
     case 2:
     case 3:

@@ -75,7 +75,7 @@ void battle_side_set_color(u8 side, u16 x, u16 y, ColorRGBA *color);
 void battle_side_set_sound(u8 side, s32 channel, u16 value);
 void battle_side_clear(u8 side);
 s32 rand_n(s32 range);
-s32 func_002A9B80(void);
+s32 scene_lights_anim_done(void);
 s32 scene_objects_delete(void);
 void scene_objects_create(void);
 void script_op_nop_415F70_0(void);
@@ -910,7 +910,7 @@ s32 script_op_4162C0_1(void) {
 }
 
 /* When option byte 1 bit 6 is set, starts scene_light_fade(1, 60) and returns 0x80 until
- * func_002A9B80() reports it done; otherwise returns 1 at once. */
+ * scene_lights_anim_done() reports it done; otherwise returns 1 at once. */
 s32 script_op_4162C0_2(void) {
     if (!g_script_options.unk1_6) {
         return 1;
@@ -921,7 +921,7 @@ s32 script_op_4162C0_2(void) {
         g_script_data.step++;
         break;
     case 1:
-        if (func_002A9B80()) {
+        if (scene_lights_anim_done()) {
             return 1;
         }
         break;
@@ -942,9 +942,9 @@ s32 script_op_scene_light_fade(void) {
     return 1;
 }
 
-/* Waits for the scene fade: returns 0x80 until func_002A9B80() reports it done, then 1. */
+/* Waits for the scene fade: returns 0x80 until scene_lights_anim_done() reports it done, then 1. */
 s32 script_op_scene_fade_wait(void) {
-    return func_002A9B80() != 0 ? 1 : 0x80;
+    return scene_lights_anim_done() != 0 ? 1 : 0x80;
 }
 
 /* Sets the scene's light 7 colour to op[1..4] over op[5..6] frames; op[0] picks the mode byte

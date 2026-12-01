@@ -132,7 +132,7 @@ void anim_set_elapsed_at(u8 *value, s32 elapsed);
 s32 xform_rot_is_animating(XformRotView *obj);
 s32 file_entry_size(u16 table, u16 index);
 s32 file_unpacked_size(u16 table, u16 index);
-s32 func_002B1770(s32 slot);
+s32 file_load_slot_size(s32 slot);
 u16 func_002B1790(s32 slot);
 u16 func_002B17B0(s32 slot);
 void *file_load_take(s32 slot);
@@ -724,7 +724,7 @@ s32 file_unpacked_size(u16 table, u16 index) {
 }
 
 /* A load slot's size, without file_load_size's handle check. */
-s32 func_002B1770(s32 slot) {
+s32 file_load_slot_size(s32 slot) {
     return g_file_loader.slots[slot].size;
 }
 

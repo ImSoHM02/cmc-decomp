@@ -590,7 +590,7 @@ Listed in `jtbl_004243C0`. Calls in other units [`xform_move_to`](game_2AFC10.md
 
 Script opcode: with op[0] set, creates a stage entry for the clip of the entry g_board_marker into slot g_board_marker.slots[op[1]] (step 0) and once it is ready (step 1) shows it with its link and track reset; with op[0] clear, hides and frees that entry and clears the slot.
 
-Listed in `jtbl_004243C0`. Calls in other units [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`func_002AE8B0`](game_2AB7A0.md#func_002ae8b0), [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags), [`entry_link_next`](game_2C3500.md#entry_link_next) and 3 more.
+Listed in `jtbl_004243C0`. Calls in other units [`stage_entry_create`](game_2AB7A0.md#stage_entry_create), [`stage_entry_stop`](game_2AB7A0.md#stage_entry_stop), [`entry_set_depth_off`](game_2AB7A0.md#entry_set_depth_off), [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags), [`entry_link_next`](game_2C3500.md#entry_link_next) and 3 more.
 
 ## In the handbook
 

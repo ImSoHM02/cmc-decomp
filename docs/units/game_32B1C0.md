@@ -381,7 +381,7 @@ Sections of `docs/game-engine.md` that name the unit:
 
 Other sections that name its functions (most functions first):
 
-- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 11 functions
+- [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 12 functions
 - [7.3 The stage and its entries](../game-engine.md#73-the-stage-and-its-entries): 5 functions
 - [7.4 The board](../game-engine.md#74-the-board): 4 functions
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 3 functions

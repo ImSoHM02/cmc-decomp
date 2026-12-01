@@ -162,7 +162,7 @@ s32 game_objects_delete(void);
 Stage *__ct__5StageFv(Stage *stage); /* the constructor called for its return value */
 igMetaObject *memfile_get_meta(void);
 igResult func_002ABC60(s32 arg);
-void func_002ACC40(Stage *stage);
+void stage_clips_unlock(Stage *stage);
 s32 stage_entry_remove(Stage *stage, s32 index);
 s32 stage_find_entry(Stage *stage, StageEntry *entry);
 s32 stage_find_id(Stage *stage, s32 id, s32 start);
@@ -223,7 +223,7 @@ StageEntry *stage_entry_next(StageEntry *entry);
 StageEntry *stage_entry_get_next(StageEntry *entry);
 void entry_set_object_matrix(StageEntry *entry, void *index, igMatrix44f *matrix);
 igRef<igActor> func_002AE880(RefArray *array);
-s32 func_002AE8B0(StageEntry *entry, s32 data);
+s32 entry_set_depth_off(StageEntry *entry, s32 data);
 void func_00161B00(void *list, igAnimationModifier *node);
 s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
@@ -443,7 +443,7 @@ Stage::~Stage() {
     for (i = 0; i < 256; i++) {
         stage_entry_remove(this, i);
     }
-    func_002ACC40(this);
+    stage_clips_unlock(this);
     for (i = 0; i < 320; i++) {
         Clip *clip = &clips[(u32)i];
         if (clip && clip->wait) {
@@ -812,7 +812,7 @@ s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igO
 
 /* Calls clip_unlock on every clip in use (flag 1); the stage destructor calls it before the
  * clips are destroyed. */
-void func_002ACC40(Stage *stage) {
+void stage_clips_unlock(Stage *stage) {
     s32 i;
 
     for (i = 0; i < 320; i++) {
@@ -1428,7 +1428,7 @@ igRef<igActor> func_002AE880(RefArray *array) {
 /* Runs scene_node_set_depth_off over every igAttrSet under the entry's root (node_visit_tree):
  * with `data` set each gets a disabled igDepthStateAttr, else their igDepthStateAttrs are
  * removed. Returns node_visit_tree's result. */
-s32 func_002AE8B0(StageEntry *entry, s32 data) {
+s32 entry_set_depth_off(StageEntry *entry, s32 data) {
     return node_visit_tree(entry->root, _Meta__9igAttrSet, (void *)scene_node_set_depth_off, data);
 }
 

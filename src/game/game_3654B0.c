@@ -38,7 +38,7 @@ void func_003654B0(void);
 void func_003654C0(void);
 igRef<igObject> board_make_border(void);
 s32 func_00366360(BoardCell cell);
-s32 func_003663B0(BoardCell cell);
+s32 board_cell_is_solid(BoardCell cell);
 s32 board_cell_world_height(BoardCell *cells, s32 x, s32 y);
 s32 board_edit_overlays_rebuild(Board *board, s32 texId);
 igRef<igObject> board_tile_bit3_outlines_build(Board *board, s32 a, s32 b, f32 c);
@@ -138,7 +138,7 @@ s32 func_00366360(BoardCell cell) {
 
 /* Returns 1 when the tile of `cell` is solid (board_tile_solid above 0); script_op_board_fill_cells
  * uses it with func_00366360. */
-s32 func_003663B0(BoardCell cell) {
+s32 board_cell_is_solid(BoardCell cell) {
     return board_tile_solid(g_board, cell.id) > 0;
 }
 

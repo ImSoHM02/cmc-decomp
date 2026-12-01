@@ -391,7 +391,7 @@ Called from 3 functions in other units (game_2E7D50, game_39B9F0). Calls in othe
 
 Builds a 0x58-byte grid (BoardGrid) in `mem` from a grid block of a board file: its cells (mem_alloc_zeroed), colours and fog colour and range (fogset_set_color/fogset_set_range); returns the grid. board_build_grids and script_op_board_grid1_build call it after operator_new(0x58).
 
-Called by [`board_build_grids`](#board_build_grids). Called from 1 function in other units (game_3A63C0). Calls in other units [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed), [`func_00366360`](game_3654B0.md#func_00366360), [`func_003663B0`](game_3654B0.md#func_003663b0), [`fogset_set_color`](game_378090.md#fogset_set_color), [`fogset_set_range`](game_378090.md#fogset_set_range).
+Called by [`board_build_grids`](#board_build_grids). Called from 1 function in other units (game_3A63C0). Calls in other units [`mem_alloc_zeroed`](game_317E20.md#mem_alloc_zeroed), [`func_00366360`](game_3654B0.md#func_00366360), [`board_cell_is_solid`](game_3654B0.md#board_cell_is_solid), [`fogset_set_color`](game_378090.md#fogset_set_color), [`fogset_set_range`](game_378090.md#fogset_set_range).
 
 ### `board_grid_init_text`
 
@@ -399,7 +399,7 @@ Called by [`board_build_grids`](#board_build_grids). Called from 1 function in o
 
 Builds a grid in `mem` like board_grid_init, but from text: fields and lines read with text_read_field and text_next_line. Its only caller is board_grid_create, used by the debug board opcode script_op_board_load_number; returns the grid.
 
-Called by [`board_grid_create`](#board_grid_create). Calls in other units `operator_new` (Alchemy), [`func_00366360`](game_3654B0.md#func_00366360), [`func_003663B0`](game_3654B0.md#func_003663b0), [`text_read_field`](game_3B8680.md#text_read_field), [`text_next_line`](game_3B8680.md#text_next_line).
+Called by [`board_grid_create`](#board_grid_create). Calls in other units `operator_new` (Alchemy), [`func_00366360`](game_3654B0.md#func_00366360), [`board_cell_is_solid`](game_3654B0.md#board_cell_is_solid), [`text_read_field`](game_3B8680.md#text_read_field), [`text_next_line`](game_3B8680.md#text_next_line).
 
 ### `board_grid_delete`
 

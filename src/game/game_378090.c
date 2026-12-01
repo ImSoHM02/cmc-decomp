@@ -773,7 +773,7 @@ s32 script_op_ring_set_cursor(void) {
 extern "C" s32 D_00504110;
 extern "C" s32 D_00504118;
 extern "C" u16 D_00486652;
-extern "C" bool func_002A9B80(void);
+extern "C" bool scene_lights_anim_done(void);
 extern "C" {
 extern s32 D_00504120;
 s32 script_op_ring_text_ids(MsgBuf *a, MsgBuf *b, s32 arg);
@@ -843,7 +843,7 @@ s32 script_op_choice_timed(void) {
         }
         break;
     case 4:
-        if (func_002A9B80()) {
+        if (scene_lights_anim_done()) {
             g_script_data.pos += (s16)(op[D_00504110 * 2 + 1] << 8 | op[D_00504110 * 2]);
             g_script_data.pos += D_00504110 * 2;
             return 0x81;
@@ -1112,7 +1112,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_song_select_menu);
  * - Otherwise: the slots of g_battle_state and the halfword of the 6-byte table at
  *   D_00424160 + 6 for vars.unk149 (value below it).
  * script_op_two_player_setup_menu asks it before a pad may get ready (0 plays sound 3), and
- * script_op_4594B0_76 jumps when it returns 0 outside two-player mode. The table row's halfword
+ * script_op_jump_if_no_item_within_value_limit jumps when it returns 0 outside two-player mode. The table row's halfword
  * is D_00424166[vars.unk149], the limit script_op_stage_values_load copies into players[0]. */
 extern "C" {
 void actor_set_level(Actor *actor, s32 level);

@@ -95,7 +95,7 @@ s32 intlist_get(IntList *list, s32 i);
 s32 file_load_start(s32 dest, u16 table, u16 index);
 void *file_load_take(s32 handle);
 s32 func_00366360(BoardCell *cell);
-s32 func_003663B0(BoardCell *cell);
+s32 board_cell_is_solid(BoardCell *cell);
 void board_cell_effect_start(f32 *pos, u8 arg);
 void actor_set_flags(Actor *actor, s32 value, s8 arg);
 void actor_set_alpha(Actor *actor, u8 alpha, s32 frames, s32 mode);
@@ -103,7 +103,7 @@ void actor_set_alpha(Actor *actor, u8 alpha, s32 frames, s32 mode);
 s32 script_op_jump_if_selected(void); s32 script_op_jump_on_cursor(void); s32 script_op_markers_release(void); s32 script_op_select_actor(void);
 s32 script_op_board(void); s32 script_op_nop_415540_0(void); s32 script_op_board_show(void); s32 script_op_board_slot_show(void);
 s32 script_op_board_entry_load(void); s32 script_op_board_load(void); s32 script_op_board_parts_load(void); s32 script_op_board_slot_track_setup(void);
-s32 script_op_board_slots_link(void); s32 script_op_board_slots_set_flags(void); s32 script_op_415540_9(void); s32 script_op_415540_10(void);
+s32 script_op_board_slots_link(void); s32 script_op_board_slots_set_flags(void); s32 script_op_board_camera_mode_store(void); s32 script_op_415540_10(void);
 s32 script_op_415540_11(void); s32 script_op_board_fill_cells(void); s32 script_op_nop_415540_13(void); s32 script_op_nop_415540_14(void);
 s32 script_op_nop_415540_15(void); s32 script_op_board_new_ref(void); s32 script_op_board_highlight_clear(void); s32 script_op_nop_415540_18(void);
 s32 script_op_board_slot_wait(void); s32 script_op_board_clear(void); s32 script_op_nop_415540_21(void); s32 script_op_nop_415540_22(void);
@@ -484,7 +484,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slots_set_flags
 
 /* Stores op[0] as g_board's next camera mode (0x46), which script_op_camera_mode_apply makes the
  * current one: the board opcode's copy of script_op_camera_mode_store. Returns 1. */
-s32 script_op_415540_9(void) {
+s32 script_op_board_camera_mode_store(void) {
     g_board->nextCameraMode = g_script_data.code[g_script_data.pos];
     g_script_data.pos += 1;
     return 1;
@@ -522,7 +522,7 @@ s32 script_op_board_fill_cells(void) {
 
             cell->id = id;
             cell->flags &= ~0x20;
-            if (func_00366360(cell) && !func_003663B0(cell)) {
+            if (func_00366360(cell) && !board_cell_is_solid(cell)) {
                 cell->flags |= 0x20;
             }
         }

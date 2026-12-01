@@ -111,7 +111,7 @@ Listed in `g_script_ops`. Calls in other units [`snd_queue_command`](game_2FC0B0
 
 Script opcode (step g_script_data.step, state in regs[0..2]): picks a message file and a script from a window (pad 0x10/0x40 the file in 0..op[1], 0x1000/0x8000 the script in 0..op[2]). 0x4000 loads file regs[1] of group 4 into the script's buffer and, with op[0] set, jumps to script regs[2] & 0x7F of it, else stores the choice in variable 8; 0x2000 jumps by op[4..3] (a jump to 0 keeps the window). The window closes at step 9.
 
-Listed in `g_script_ops`. Calls in other units `operator_new` (Alchemy), [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`func_002A9B80`](game_2A7270.md#func_002a9b80), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_done`](game_2AFC10.md#file_load_done), [`script_start`](game_2D9980.md#script_start) and 14 more.
+Listed in `g_script_ops`. Calls in other units `operator_new` (Alchemy), [`scene_light_fade`](game_2A7270.md#scene_light_fade), [`scene_lights_anim_done`](game_2A7270.md#scene_lights_anim_done), [`file_load_start`](game_2AFC10.md#file_load_start), [`file_load_done`](game_2AFC10.md#file_load_done), [`script_start`](game_2D9980.md#script_start) and 14 more.
 
 ### `script_op_actor_create_menu`
 

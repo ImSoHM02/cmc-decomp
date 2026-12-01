@@ -125,7 +125,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `vtx_write_points_2d`, `vtx_write_points`, `vtx_write_rect` | a4, a6 at `unk68` | fine | Leftover registers: the call takes two arguments (`vtx_write_points` by the finding and its twin). |
 | `board_move_range_update`, `board_effect_range_update` | a5-a7 at the step call | fine | Leftover registers: `steps[0](actor)` takes one (`board_effect_range_update` by the finding and its twin). |
 | `stage_find_id`, `stage_entry_stop_chain`, `pose_follow`, `next_power_of_two` | a compare on one side | fine | Loop shape only; `stage_entry_stop_chain` read in full (14 calls on both sides). |
-| `script_op_layer2d_rotate`, `script_op_layer2d_move`, `script_op_layer2d_scale`, `script_op_415300_41`, `script_op_screen_sprite_scale`, `script_op_screen_sprite_turn`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
+| `script_op_layer2d_rotate`, `script_op_layer2d_move`, `script_op_layer2d_scale`, `script_op_camera_anim_set_angles`, `script_op_screen_sprite_scale`, `script_op_screen_sprite_turn`, `ai_crit11_score`, `ai_crit25_score`, `ai_crit39_score`, `ai_crit40_score` | `f0 at return` | fine | A temporary left in `f0`: these return an integer status. |
 | `script_op_camera_set_points` | a2 at `operator_new` | fine | A leftover register. |
 | `script_op_camera_anim_time`, `track_set_frame` | `__divdi3` arguments | fine | The game's shifts multiply by exactly 1000000000; a2 and a3 are the 60. |
 | `script_op_board_slots_move`, `battle_obj_bottom` | `f0 at return` | fine | Assembly read; `battle_obj_bottom` really returns the float. |
