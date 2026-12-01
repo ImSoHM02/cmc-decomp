@@ -13,13 +13,13 @@ Compiler, SDK and tool behaviour, by tool: `docs/toolchain.md`.
 - objdiff pairs functions by name: 100% each can still link in the wrong order; compare symbol order first.
 - Masked pool and relocation fields hide wrong literals: compare the bytes.
 - The objdiff base object is not the object that links (fprcheck1). (log)
+- A bare `INCLUDE_ASM` function can score 100% too (count2): the base object holds a compiled ... (log)
 - The splitter can invent relocations from address-like data words (`lui`/`addiu` pairs, `%hi`/`%lo` in data).
 - Register-only diffs can hide behaviour (`a < b` and `b < a` can share instructions): run the gates (section 7).
 - m2c (`mipsee-mwcc-c++`) gets control flow right, types and grouping wrong, and lacks VU0/COP2 and EE FPU extras (`madd.s`, `adda.s`, `min.s`). (log)
 
 ## 2. Compiler and flags
 Flags per region and file: the box at the top of `docs/compiler-id.md`; flag rulings: `docs/rulings.md`.
-- Three toolchains: game and CW runtime (`paddub` moves, `sq` saves, `sd $ra`), Alchemy and zlib/libpng (`daddu` moves, `sq` saves), Sony's ee-gcc (`sd` saves). (log)
 - Flags differ per file; *(GC)* the inline mode showed in the order of read-only literal pools. (log)
 - *(GC)* Prototype before use: a math header made a call mangled C++; a missing varargs prototype dropped an instruction.
 - 3.0b38 `long` is 64 bits: 32-bit fields need `int`; a library typedef is a config change (`png_uint_32`). (log)
@@ -55,7 +55,7 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 19. The original instruction kept after a branch-likely slot fill (`sprite_record_get_corners`).
 20. A loaded byte zero-extended to 64 bits (`dsll32`/`dsrl32 0`) before use (`script_op_obj_fade_to`, `layer2d_unit_set_flags`).
 21. `nop`s after `mtc1` and between `div.s` and a call (`script_op_obj_scale_to`; recheck it: `script_op_timer_set`'s `nop` went under a one-object view). (log)
-22. The second pipeline: `div1`/`mflo1` (`script_op_obj_fit_window`), `mult1` (`board_cell_side_value_at`, `board_cell_side_value_add_at`, `colornode_get_color`).
+22. The second pipeline: `div1`/`mflo1` (`script_op_obj_fit_window`) ... (log)
 23. **Not a difference:** `g_script_timer` and `g_script_pos` are one object; a real struct gives the order (`script_op_timer_set`).
 24. A constant reused from a case compare's register (`andi a0, v1, 1`, `script_op_4410D0_94`). (log)
 25. 0.0f stored from the live compare register (`swc1 $f0`, 2.3 `sw zero`, `script_op_wait_or_button`). (log)
@@ -76,7 +76,6 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 - Literals are the nearest float; the game's own are short decimals (pi `3.141592f`).
 - One short `.rodata` shifts every later displacement (all at 99.9%): check section sizes first.
 - A stripped earlier function changes its unit's pools and codegen; a stand-in for its literals is a listed fakematch only.
-- Each function and data object has its own section in source order (strings, jump tables after their function); `tools/cc.py` dead-strips unreferenced ones. (log)
 - Data objects are 8-aligned (16 from 16 bytes) and end unpadded; the next unit's start shows the gap. (log)
 - C `.rodata` goes in the yaml as `{ type: .rodata, linker_section_order: .data }` at its image position. (log)
 - Game data in C needs `tools/cc.py` to raise alignment; asm after C data starts at the padding; an asm `.sbss` after C small data loses 4-alignment. (log)
@@ -91,10 +90,13 @@ No C spelling gives these: a function missing only on them goes `NonMatching`, i
 ### Working in a big unit (every Alchemy lane)
 A unit's data is assembly pieces until the whole unit is C; C data objects are placed inside them (`docs/building.md` "Data placement"):
 - An exact function links from C with its own data (data1): `python tools/unguard.py UNIT REPORT` drops its guard. (log)
+- Trying a block (toolsfix8): `bash tools/lane/try.sh UNIT BLOCKS [--keep] [-v]` puts the ... (log)
+- A constructor scores 100% only with every virtual of its vtable in ... (log)
 - With the last `INCLUDE_ASM` gone, one lane moves the data and drops `NON_MATCHING`.
 
 ## 4. Register allocation and scheduling
 - Register puzzles: dump the compiler's internals (`tools/mwdump.py`, `Raikaru/mwccps2-debugger`).
+- What moves registers: declaration order, point, initialiser, scope; reused or fresh local ... (log)
 - **Saved-register order of two locals.** Locals get virtual registers in the order of their ... (log)
 - **2.3 register rule: scratch registers follow the pre-allocation order.** (log)
 - **2.3 numbering.** Temporaries are numbered in code-selection order above all variables. (log)
@@ -117,7 +119,6 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - `void *` member indexed: `((T **)list->data)[i]` (Alchemy lists stay `void *`). (log)
 - Table value in the index's register: `index = table[index]`; `s32 bit = (u16)(1 << i); field |= bit;` keeps the `andi`.
 - Lookup returning the table value or the argument: two `return`s, `int` argument; a constant in `a3` before a virtual call: a 4th argument. (log)
-- Store order follows statements (`a = b = x` stores `b` first); operands in locals: loads, then stores; one-store set-or-mask: `mask |= p->flags; p->flags = mask;`. (log)
 - Floats: `if (f)`: `c.eq.s f, 0`; `f != 0.0f`, `f == 0.0f`: `c.eq.s 0, f`; decode integers, convert after (`s32 ox = ...; f32 x = ox;`).
 - 64-bit: `lo = v & 0xFFFFFFFF`, `hi = v >> 32`; OR chains keep their order. (log)
 - Bitfields fill from bit 0 (`u16 lo:6, id:9, hi:1`); read `lhu`, written `sw -1`: a union; a handle used as an index without `andi`: `u32` local. (log)
@@ -128,11 +129,9 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - Stack order "result temp, then the rest in reverse": declare so, returned struct first.
 - A reused sub-expression: the assignment in the test, `count < (n = index + 1)`.
 - Passed to a call and used after: a second local first (`u32 n = size; p = f(size, a); memset(p, 0, n);`). (log)
-- Inline evidence: an argument loaded ahead of tests it has no part in; a repeated `slt; xori; beqz` chain (`Board_isValid`); `idx*4 + base` on a global table. (log)
 - 2.3 emits a jump table only with about 3/4 of the range labelled.
 - A 5th argument spilled, copied `lw`/`sw`: a 4-byte class by value; a member copy keeps the word copy. (log)
 - `multu`/`srl` pointer difference: `((u32)p - (u32)base) / sizeof(T)`; `abs()` (`stdlib.h`): `neg`/`movz`; a 9th argument: `sd` at `0($sp)`. (log)
-- An inline setter: base+offset stores (`holder->ref = p`: address first); a counted member released before its replacement's call: module-local inline on `&member`. (log)
 - An out-of-line `operator=` from an implicit assignment: a member defined after first use, named in `config/symbol_addrs.txt`. (log)
 - Bit setter (`li 1; movz; beqz`, stack word RMW): inline `set(bool on)` called with `(f & m) ? true : false`; multi-bit: `v &= mask; v |= n << 16;`. (log)
 - `li v0, 1` in each branch: a `return 1` per branch (one after an if/else fills the last slot).
@@ -153,7 +152,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - Interpolation factors are named locals; by-value vector results stay in FP registers when declared, then assigned. (log)
 - **FP register numbers.** Same rule as for integers: in one colouring sweep the higher ... (log)
 - **Static callees.** When the target keeps `a0`..`a3` (or a copy of an argument) live across ... (log)
-- **Delay slots left `nop` where the original has the next block's first instruction (dslot2).** This is a whole-function switch, not a local one. (log)
+- **Delay slots left `nop` where the original has the next block's first instruction.** (log)
 
 - **Null-default delay slot.** 30 unmatched functions (survey below, the `joins.py`; log: nulldef1) ... (log)
 
@@ -172,8 +171,11 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - **Stack slots of inline temporaries follow inline depth.** The frame offsets are already ... (log)
 - **An inline accessor's result is numbered after every named local.** `modifier = modifiers-> (log)
 
+- **Reads of a compiler temporary's frame slot are not CSE'd; a named local's are.** (log)
+- **A dispatch branch's slot is filled from its target only when the target's first register is free in the dispatch.** (log)
 - **Commutative operands are ordered at code selection, not by the C.** `corners[j][0] + pos.x (log)
 - **A named local is always the lower operand of a commutative op.** Named locals are ... (log)
+- **Stack slots: alignment round, then list order; spill slots widen when the variable was a coalesce root (`compiler-id.md` "Stack-slot order (kdframe1)").** (log: kdframe1)
   - 3.0b52 places memory objects top-down, all 1-aligned ones first, then 2, 4, 8 and up. (log)
   - Parameter homes come after the list, in reverse parameter order, and spill slots after that, in vreg order.
   - A spilled variable or parameter takes a home of its own type's size. (log)
@@ -183,7 +185,11 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 
 `tools/mwdump_read.py` shows the colouring order, first coloured first; `--sim` reproduces it (`compiler-id.md`; wording: log). (log)
 - **The PS2 layer's compiler 3.0.3-020716 has a profile.** Its allocator matches 3.0b52's: k ... (log)
+- **3.0.3 pads every fall-through block that ends in a load, and the game never does.** (log)
 - **A `lui $at` in a conditional branch's delay slot.** In PCode the instruction just before ... (log)
+- **Two argument loads before a call are ordered by the pre-allocation scheduler.** (log)
+- **A named local coalesced with the optimiser's copy of its value takes the lower (named) number.** (log)
+- **An instruction in a branch slot that both schedulers left in place came from the nop-fill stage.** (log)
 - **A loop's pointer local assigned in the test colours by declaration.** (log)
 - **Declaration-order sweep.** `python tools/declsweep.py UNIT FUNC BLOCKS [--max N]` tries ... (log)
 
@@ -202,6 +208,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - A materialised bool test (`li v0, 1; movz; bnez`) is a boolean ternary: `inline bool` with `(_validity & 4) ? true : false`. (log)
 
 ### Game code, 2.3-991202-ra_sd
+- Emission order, check (order1): `tools/lane/try.sh` now compares the full-build object's ... (log)
 - `func_` names in an `extern "C" { }` block atop the unit; shared prototypes in `include/game/*.h`, `__cplusplus` guards. (log)
 - A virtual call is `obj->vtbl[n]`, 8-byte vtable header (first virtual at 0x08).
 - A release before the creating call is written out (`operator=` calls first); `operator=` adds before releasing; `return obj->ref;` is the copy getter. (log)
@@ -244,6 +251,7 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - Cross-file prototypes come from the defining unit's header; local copies drift.
 - A prototype's types change callers' code: change a shared one only with the orchestrator, and re-check dependents.
 - Use the array shapes the code shows; a value used as integer and struct is a union.
+- `igRef(T*)` counts; `igRef(T*, igTakeReference())` takes over ... (log)
 - Release, create, store uncounted: `ref.instantiate(pool)`; counted assignment from an untagged temporary: `igTakeReference take;` (ruling pending). (log)
 - Reflection strings give class and field names; asserts and file names give identifiers.
 
@@ -251,7 +259,9 @@ A unit's data is assembly pieces until the whole unit is C; C data objects are p
 - **Gates:** `bash tools/lane/gates.sh LANE` runs the four checkers; a merge adds no `WARN` or `HIT` missing from `config/gate_known.txt`.
 - **Known findings.** print `KNOWN`; a lane proposes `[fp ...]` with proof and a section 2 ... (log)
 - **Diagnosis tools:** `tools/mwdump.py`, `struct_diag.py`, `declsweep.py`.
+- **Near-miss diagnosis:** `tools/struct_diag.py --out build/diag` ... (log)
 - **Alchemy slot signatures:** in the base header, rerun `tools/alchemy_meta.py`, then `worker_tools/toolsfix6/merge_overrides.py` (`docs/building.md`). (log)
+- **Allocator and scheduler dumps:** `python tools/mwdump.py SRC FUNC [--src-override FILE]` ... (log)
 - **Repeatable compiles:** mwccps2 2.3 sometimes schedules a tie the other way from the same ... (log)
 - **unguard_loop.sh.** : when the image stops matching it puts every guard back ... (log)
 - **Workspace:** copy tool folders; only the venv is linked (`tools/lane/setup.sh`). Scripts go in files (`python -` hangs).
