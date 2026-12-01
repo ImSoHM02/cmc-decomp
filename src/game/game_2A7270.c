@@ -164,7 +164,7 @@ void trackball_release(Trackball *cursor, s32 x, s32 y);
 void trackball_add_quats(Trackball *cursor, f32 *a, f32 *b, f32 *out);
 f32 *trackball_update(Trackball *cursor, f32 *out);
 igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src);
-void func_002A9540(Trackball *cursor, f32 x, f32 y, f32 z, f32 w);
+void trackball_set_rot(Trackball *cursor, f32 x, f32 y, f32 z, f32 w);
 void pad_key_down(s32 bit, s32 key);
 void pad_key_up(s32 mask, s32 key);
 
@@ -245,7 +245,7 @@ static inline void scaleEvent(UnkEvent *event) {
         s32 width;
         s32 height;
 
-        event->window->vfunc78(&width, &height);
+        event->window->getSize(&width, &height);
         event->nx = 2.0f * ((f32)event->x / (f32)width - 0.5f);
         event->ny = 2.0f * ((f32)event->y / (f32)height - 0.5f);
         event->scaled = 1;
@@ -517,7 +517,7 @@ extern "C" igMatrix44f *view_input_update(igMatrix44f *out) {
         drag = turnQuat;
         trackball_update(input->cursor, now);
         trackball_add_quats(input->cursor, &drag.x, now, &sum.x);
-        func_002A9540(input->cursor, sum.x, sum.y, sum.z, sum.w);
+        trackball_set_rot(input->cursor, sum.x, sum.y, sum.z, sum.w);
     }
     if (input->turnSpeed != 0.0f) {
         input->turn -= input->turnSpeed * step;
@@ -715,7 +715,7 @@ void trackball_normalize_quat(void *, igVec4f *v) {
 }
 
 /* Sets the trackball's rotation quaternion (view_input_update writes the stick turn back with it). */
-void func_002A9540(Trackball *cursor, f32 x, f32 y, f32 z, f32 w) {
+void trackball_set_rot(Trackball *cursor, f32 x, f32 y, f32 z, f32 w) {
     cursor->rot[0] = x;
     cursor->rot[1] = y;
     cursor->rot[2] = z;

@@ -9976,7 +9976,7 @@ igMatrix44f* igAnimationCombiner::vfunc58(igCommonTraversal* traversal, igActor*
                     if (info->_transformSource) {
                         int reflect;
                         if (!info->_useAnimationTranslation) {
-                            info->_transformSource->vfunc60((igQuaternionf*)&info->_constantQuaternion, state->_localTime, &info->_lastKeyframe, 0);
+                            info->_transformSource->getRotation((igQuaternionf*)&info->_constantQuaternion, state->_localTime, &info->_lastKeyframe, 0);
                         } else {
                             info->_transformSource->vfunc68((igQuaternionf*)&info->_constantQuaternion, &info->_constantTranslation, state->_localTime, &info->_lastKeyframe, 0);
                         }
@@ -10126,7 +10126,7 @@ bool igTransformSource::vfunc58(igMatrix44f& m, long time, int* extra, int extra
 }
 
 /* Like slot 0x5C, but through slot 0x58 with the key search state (extra, extra2) passed on. */
-bool igTransformSource::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
+bool igTransformSource::getRotation(igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
     func_001DBAC0(q, (const igMatrix44f*)m);
@@ -10679,7 +10679,7 @@ extern "C" bool func_001FF840(igAnimationDatabase* database, igObjectList* list,
 }
 
 #ifdef NON_MATCHING
-bool igAnimationDatabase::vfunc54(igIGBFile* file, igObject* object) {
+bool igAnimationDatabase::resolve(igIGBFile* file, igObject* object) {
     if (object == this) {
         return func_00145B40(file, this, _name._string ? _name._string : D_0042F108, object);
     }
@@ -10725,7 +10725,7 @@ bool igAnimationDatabase::vfunc54(igIGBFile* file, igObject* object) {
     return false;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", resolve__19igAnimationDatabaseFP9igIGBFileP8igObject);
 #endif
 
 extern "C" long D_003F6730; /* hand: the time of the last conversion */
@@ -13840,7 +13840,7 @@ extern "C" int func_0020B4D0(igTraversal* t, igObject* o) {
         func_0022AF20(pool, (igObject* (*)(igMemoryPool*))igTimeAttr::instantiateFromPool);
     }
     attr = ((igTimeAttr**)pool->_data)[pool->_freeIndex++];
-    time = node->vfunc9C(traversal->getTimeLong());
+    time = node->transformTimeLong(traversal->getTimeLong());
     traversal->pushTimeLong(time);
     attr->_time = time;
     func_00201A90(stack, attr);
@@ -16211,7 +16211,7 @@ extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix,
                 func_001D9D70(matrix, &transform->_m);
             }
         } else if (func_0015DE80(node->getMeta(), igTimeTransform::_Meta)) {
-            time = ((igTimeTransform*)node)->vfunc9C(time);
+            time = ((igTimeTransform*)node)->transformTimeLong(time);
         }
     }
 }
@@ -19764,7 +19764,7 @@ void func_00226FE0() {
 
 /* For an object that is one of its factories and does not use the persistent cache, hands it to
    the file under the factory's name (func_00145B40) and returns true; false otherwise. */
-bool igShaderInfo::vfunc54(igIGBFile* file, igObject* object) {
+bool igShaderInfo::resolve(igIGBFile* file, igObject* object) {
     igShaderFactoryList* list = _factoryList;
     int index = list->find((igShaderFactory*)object);
     if (index == -1) {
@@ -20622,7 +20622,7 @@ void igTimeTransform1_5::convertFromAbstractProxy(igMetaObject* meta) {
 
 /* Maps a time through the transform: scaled in units of 2^18 by _scaleFloat, then _biasLong
    added. */
-long igTimeTransform1_5::vfunc9C(long time) {
+long igTimeTransform1_5::transformTimeLong(long time) {
     float scaled = (unsigned int)(time >> 18);
     scaled *= _scaleFloat;
     return ((long)scaled << 18) + _biasLong;
@@ -21330,7 +21330,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc68__22igTransformSeq
 /* Gives the rotation at a time through slot 0x60, resuming the key search from the sequence's
    own _lastTime. */
 bool igTransformSequence1_5::getRotation(igQuaternionf* q, long time) {
-    return vfunc60(q, time, &_lastTime, 0);
+    return getRotation(q, time, &_lastTime, 0);
 }
 
 #ifdef NON_MATCHING
@@ -21338,7 +21338,7 @@ extern "C" float fmodf(float x, float y);
 extern "C" void func_0022D670(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t, int* lastTime);
 extern "C" void func_0022D800(igTransformSequence1_5* sequence, long time, int* index0, int* index1, float* t);
 /* The rotation at time, as vfunc54 with the last-key cache in *lastTime instead of _lastTime. */
-bool igTransformSequence1_5::vfunc60(igQuaternionf* q, long time, int* lastTime, int extra2) {
+bool igTransformSequence1_5::getRotation(igQuaternionf* q, long time, int* lastTime, int extra2) {
     long first;
     long last;
     igLongList* list;
@@ -21426,7 +21426,7 @@ bool igTransformSequence1_5::vfunc60(igQuaternionf* q, long time, int* lastTime,
 /* Gives the rotation at a time (func_0022D5C0), after the same key lookup as slot 0x54; in
    assembly. */
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc60__22igTransformSequence1_5FP13igQuaternionflPii);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getRotation__22igTransformSequence1_5FP13igQuaternionflPii);
 #endif
 
 /* True when the centre of rotation equals the vector at D_004372C8 and no interpolation data
@@ -23251,7 +23251,7 @@ igMetaObject* igTransformSequence::getMeta() {
 
 /* Takes the rotation quaternion out of the matrix from slot 0x58; returns the matrix getter's
    result. */
-bool igTransformSequence::vfunc60(igQuaternionf* q, long time, int* extra, int extra2) {
+bool igTransformSequence::getRotation(igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
     func_001DBAC0(q, (const igMatrix44f*)m);

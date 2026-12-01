@@ -1655,7 +1655,7 @@ void igPsx2Window::vfunc74() {
 
 /* Slot 0x78: returns 640 by 448, the PS2 screen. The game's mouse handlers read the event
    window's size through this slot (game_2A7270, scaleEvent), so it is probably the window size. */
-void igPsx2Window::vfunc78(int* width, int* height) {
+void igPsx2Window::getSize(int* width, int* height) {
     *width = 640;
     *height = 448;
 }

@@ -18,7 +18,7 @@ public:
     virtual float getScaleFloat(); /* 0x90 */ /* hand */
     virtual void setBiasLong(long bias); /* 0x94 */ /* hand */
     virtual long getBiasLong(); /* 0x98 */ /* hand */
-    virtual long vfunc9C(long time); /* 0x9C */ /* hand */
+    virtual long transformTimeLong(long time); /* 0x9C */ /* hand */
     virtual void convertFromAbstractProxy(igMetaObject* meta); /* 0x4C override */ /* hand */
     float _scaleFloat; /* 0x30 igFloatMetaField */
     long _biasLong; /* 0x38 igLongMetaField */

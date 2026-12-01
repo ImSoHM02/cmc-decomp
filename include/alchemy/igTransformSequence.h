@@ -55,7 +55,7 @@ public:
     virtual long getKeyframeTimeOffset() = 0; /* 0xF4 */ /* hand */
     virtual void setAnimationDuration(long duration) = 0; /* 0xF8 */ /* hand */
     virtual long getAnimationDuration() = 0; /* 0xFC */ /* hand */
-    virtual bool vfunc60(igQuaternionf* q, long time, int* extra, int extra2); /* 60: func_00237630 (hand) */ /* hand */
+    virtual bool getRotation(igQuaternionf* q, long time, int* extra, int extra2); /* 60: func_00237630 (hand) */ /* hand */
     igRef<igVec3fList> _xlateList; /* 0x08 igObjectRefMetaField (hand: counted reference) */
     igRef<igQuaternionfList> _quatList; /* 0x0C igObjectRefMetaField (hand: counted reference) */
     igRef<igVec3fList> _scaleList; /* 0x10 igObjectRefMetaField (hand: counted reference) */

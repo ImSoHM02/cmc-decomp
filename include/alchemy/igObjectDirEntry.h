@@ -18,13 +18,13 @@ class igMetaObject;
 class igObjectDirEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igObjectDirEntry)
-    virtual void vfunc84(igIGBFile* file); /* 0x84 */ /* hand */
+    virtual void readFilePostProcess(igIGBFile* file); /* 0x84 */ /* hand */
     virtual void setRef(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand */
     virtual void destruct(); /* 2C: func_00160F20 (hand) */
     virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 60: func_00160F60 (hand) */ /* hand */
     virtual void vfunc64(void* ref); /* 64: func_00161350 (hand) */ /* hand */
     virtual void vfunc68(igObject* object); /* 68: func_00161370 (hand; object argument) */
-    virtual void vfunc90(igIGBFile* file); /* 90: func_00161590 (hand) (hand) */
+    virtual void writeObject(igIGBFile* file); /* 90: func_00161590 (hand) (hand) */
     virtual void vfunc88(igIGBFile* file); /* 88: func_00161600 (hand) */
     virtual void vfunc8C(igIGBFile* file); /* 8C: func_00161660 (hand) */
     virtual void vfunc80(bool useTypeMeta); /* 80: func_001616F0 (hand) (hand) */

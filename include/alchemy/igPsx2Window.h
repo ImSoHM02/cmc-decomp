@@ -29,7 +29,7 @@ public:
     virtual void vfunc6C(); /* 0x6C */ /* hand */
     virtual void getPosition(int* x, int* y); /* 0x70 */ /* hand */
     virtual void vfunc74(); /* 0x74 */ /* hand */
-    virtual void vfunc78(int* width, int* height); /* 0x78 */ /* hand */
+    virtual void getSize(int* width, int* height); /* 0x78 */ /* hand */
     virtual void vfunc7C(int* width, int* height); /* 0x7C */ /* hand */
     virtual bool vfunc80(int a, int width, int height, int bpp); /* 0x80 */ /* hand */
     virtual void vfunc84(bool* a, int* width, int* height, int* bpp); /* 0x84 */ /* hand */

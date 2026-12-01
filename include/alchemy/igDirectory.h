@@ -22,7 +22,7 @@ class igShortListList;
 class igDirectory : public igTObjectList<igDirEntry> { /* hand: template base at 0x00463BE0 (slot 0x58: getElementMeta__27igTObjectList<10igDirEntry>Fv) */
 public:
     IG_DECLARE_META(igDirectory)
-    virtual bool vfunc5C(igExternalDirEntry* entry); /* 0x5C resolves an external entry: finds it by _entryName (or _entryIndex when unnamed), gives the entry the found entry's _ref (setRef), true when found */ /* hand */
+    virtual bool resolve(igExternalDirEntry* entry); /* 0x5C resolves an external entry: finds it by _entryName (or _entryIndex when unnamed), gives the entry the found entry's _ref (setRef), true when found */ /* hand */
     virtual void destruct(); /* 2C: func_0013B150 (hand) */
     igStringRef _name; /* 0x14 igStringMetaField (hand: counted string) */
     igRef<igDirectoryList> _externalDirectoryList; /* 0x18 igObjectRefMetaField (hand: counted reference) */

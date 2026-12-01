@@ -16,7 +16,7 @@ class igIGBFile; /* hand */
 class igInfo : public igNamedObject {
 public:
     IG_DECLARE_META(igInfo)
-    virtual bool vfunc54(igIGBFile* file, igObject* object); /* 0x54: the IGB writer asks the infos whose _resolveState is set whether they cover object; the base records it under the name of the reference field that holds it (func_00145B40) and returns true, igShaderInfo, igTextureInfo and igAnimationDatabase search their own lists */ /* hand */
+    virtual bool resolve(igIGBFile* file, igObject* object); /* 0x54: the IGB writer asks the infos whose _resolveState is set whether they cover object; the base records it under the name of the reference field that holds it (func_00145B40) and returns true, igShaderInfo, igTextureInfo and igAnimationDatabase search their own lists */ /* hand */
     virtual igObject* findObject(const char* name); /* 0x58: the object the info holds under name, or NULL: here the reference field called name (hand); igSceneInfo, igTextureInfo and igAnimationDatabase search their own lists */
     igDirectory* _directory; /* 0x0C igObjectRefMetaField */
     bool _resolveState; /* 0x10 igBoolMetaField */

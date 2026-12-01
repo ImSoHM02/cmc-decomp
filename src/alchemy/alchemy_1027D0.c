@@ -6735,7 +6735,7 @@ igObject* igTextureInfo::findObject(const char* name) {
 
 /* Slot 0x54 (the IGB writer's hook): records a known texture attribute, or an image owned by one,
    under its description (handbook 2.5). */
-bool igTextureInfo::vfunc54(igIGBFile* file, igObject* object) {
+bool igTextureInfo::resolve(igIGBFile* file, igObject* object) {
     bool result = false;
     char* desc;
     char* name;

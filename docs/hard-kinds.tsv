@@ -46,7 +46,7 @@ game/game_2B7750	line2d_intersect	colour		58
 game/game_2A7270	trackball_add_quats	sched		59
 alchemy/alchemy_1911B0	func_001B84D0	sched		60
 alchemy/alchemy_1911B0	func_001AE030,func_001AE0F0	type		61
-alchemy/alchemy_1DDC30	vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject	colour		62
+alchemy/alchemy_1DDC30	resolve__19igAnimationDatabaseFP9igIGBFileP8igObject	colour		62
 alchemy/alchemy_1169E0	func_0014AD20	type		63
 alchemy/alchemy_1169E0	func_0015C780,getMemorySize__17igStringMetaFieldFP8igObject,getMemorySize__19igCompoundMetaFieldFP8igObject	colour		64
 alchemy/alchemy_1169E0	valueToMemory__14igRefMetaFieldFPvPvP11igDirectoryb	struct		65
@@ -596,7 +596,7 @@ alchemy/alchemy_1911B0	func_001B8460,func_001B8740,func_001B87C0,func_001B8900	s
 alchemy/alchemy_1911B0	func_001C8420	sched		609
 game/game_2BFB00	script_op_camera_target_actor_cell	stack		610
 game/game_3A63C0	script_op_4243C0_36	type		611
-alchemy/alchemy_1027D0	vfunc54__13igTextureInfoFP9igIGBFileP8igObject	slot		612
+alchemy/alchemy_1027D0	resolve__13igTextureInfoFP9igIGBFileP8igObject	slot		612
 alchemy/alchemy_1911B0	func_001A8930	colour		613
 alchemy/alchemy_1911B0	vfuncF4__16igVertexArray1_1Fv	colour		614
 alchemy/alchemy_1911B0	func_001A75C0	type		615
@@ -938,7 +938,7 @@ alchemy/alchemy_1DDC30	func_002211F0	struct		961
 alchemy/alchemy_1DDC30	func_002132F0	struct		962
 alchemy/alchemy_1DDC30	func_0021E480	struct		963
 alchemy/alchemy_1DDC30	getMatrix__22igTransformSequence1_5FR11igMatrix44fl	struct		964
-alchemy/alchemy_1DDC30	vfunc60__22igTransformSequence1_5FP13igQuaternionflPii,vfunc68__22igTransformSequence1_5FP13igQuaternionfP7igVec3flPii	struct		965
+alchemy/alchemy_1DDC30	getRotation__22igTransformSequence1_5FP13igQuaternionflPii,vfunc68__22igTransformSequence1_5FP13igQuaternionfP7igVec3flPii	struct		965
 alchemy/alchemy_1DDC30	vfunc68__19igVertexArrayHelperFP14igGeometryAttrP14igGeometryAttrP17igUnsignedIntList	struct		966
 alchemy/alchemy_1DDC30	func_00209FF0	struct		967
 alchemy/alchemy_1DDC30	applyMatrix__15igMorphInstanceFPC11igMatrix44f	struct		968

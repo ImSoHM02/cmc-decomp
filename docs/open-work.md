@@ -39,7 +39,7 @@ Old name, proposed name, source and note (a pending row is in `config/renames.ts
 
 Functions an open-target list names that are neither renamed nor matched, by unit (most bytes first), then by size; the last hand-off that named it is the source. `commented` means a comment is in place but the placeholder name stays.
 
-### alchemy/alchemy_1DDC30 (58, 75228 bytes)
+### alchemy/alchemy_1DDC30 (57, 73904 bytes)
 - `func_00217420` 6556 B, commented; aread9; handoff/aread9.md:9
 - `func_00219A80` 6104 B, commented; alch14, alch210, aread9, dslot1, nulldef; handoff/nulldef.md:24
 - `func_00215EA0` 5500 B, commented; aread9, nulldef; handoff/nulldef.md:24
@@ -57,7 +57,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_002281E0` 1624 B, commented; alch1ddc, alch1ddc_large, aread9; handoff/aread9.md:9
 - `func_00205030` 1600 B, commented; alch1ddc, alch1ddc_large, aread9; handoff/aread9.md:9
 - `func_00203400` 1368 B, 100.0%; alch212, alch1ddc, alch1ddc_large, alchnear1, tagref2; handoff/tagref2.md:6
-- `vfunc54__19igAnimationDatabaseFP9igIGBFileP8igObject` 1324 B, 99.9%; alch14, sig15; handoff/sig15.md:18
 - `func_002253A0` 1296 B; alch210, alch1ddc, alch1ddc_large, ruling alch468; docs/rulings.md:615
 - `func_00201FF0` 1296 B, 97.8%; alch1ddc, alch1ddc_large, ruling alch468; docs/rulings.md:615
 - `func_0020C600` 1284 B, 99.8%; alch1ddc, alchnear1; handoff/alchnear1.md:23
@@ -305,7 +304,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 
 ### game/game_2BB7A0 (3, 2160 bytes)
 - `script_op_4152E0_3` 1236 B, commented; game20; handoff/game20.md:5
-- `script_op_4152E0_2` 812 B, commented; bigname10, bigname14, bigname15, bigname16, bigname20, cdraft40, cdraft41, game20; handoff/game20.md:5
+- `script_op_4152E0_2` 812 B, 94.4%; bigname10, bigname14, bigname15, bigname16, bigname20, cdraft40, cdraft41, cdraft42, game20; handoff/game20.md:5
 - `script_op_4152E0_0` 112 B, 97.0%; game20, nearmiss6; handoff/nearmiss6.md:17
 
 ### game/game_385700 (3, 2012 bytes)
@@ -656,4 +655,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 38 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 6 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4035 mentions, 3275 closed (renamed or matched), 223 commented only, 537 open; 405 distinct functions still open.
+Open targets: 4037 mentions, 3277 closed (renamed or matched), 215 commented only, 545 open; 404 distinct functions still open.

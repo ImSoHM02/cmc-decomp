@@ -13012,11 +13012,11 @@ bool igDirEntry::vfunc98() {
 
 /* Base body of slot 0x94 (igMemoryDirEntry copies its memory into the file's chunks): does
    nothing. */
-void igDirEntry::vfunc94(igIGBFile* file) {
+void igDirEntry::writeMemory(igIGBFile* file) {
 }
 
 /* Base body of slot 0x90 (igObjectDirEntry writes its object at the file's place): does nothing. */
-void igDirEntry::vfunc90(igIGBFile* file) {
+void igDirEntry::writeObject(igIGBFile* file) {
 }
 
 /* Base body of slot 0x88 (igObjectDirEntry applies its object's write proxy): does nothing. */
@@ -13029,7 +13029,7 @@ void igDirEntry::vfunc8C(igIGBFile* file) {
 
 /* Base body of slot 0x7C (igMemoryDirEntry reads its memory from the file's chunks): does
    nothing. */
-void igDirEntry::vfunc7C(igIGBFile* file) {
+void igDirEntry::readMemory(igIGBFile* file) {
 }
 
 /* Base body of slot 0x80 (igObjectDirEntry finishes its read object): does nothing. */
@@ -13037,7 +13037,7 @@ void igDirEntry::vfunc80(bool useTypeMeta) {
 }
 
 /* Base body of slot 0x84 (igObjectDirEntry runs its object's slot 0x40): does nothing. */
-void igDirEntry::vfunc84(igIGBFile* file) {
+void igDirEntry::readFilePostProcess(igIGBFile* file) {
 }
 
 /* Base body of slot 0x74 (read the entry's object): does nothing. */
@@ -13246,7 +13246,7 @@ extern "C" igInfo* func_0013B940(igDirectory* directory, int index) {
 extern "C" bool func_0013B980(igDirectory* directory, igIGBFile* file, igObject* object) {
     for (int i = 0; i < directory->_infoList->_count; i++) {
         igInfo* info = ((igInfo**)directory->_infoList->_data)[i];
-        if (info->_resolveState == true && info->vfunc54(file, object) == true) {
+        if (info->_resolveState == true && info->resolve(file, object) == true) {
             return true;
         }
     }
@@ -13457,7 +13457,7 @@ extern "C" void ig_directory_set_name(igDirectory* directory, const char* name) 
 
 /* Resolves an external entry against this directory: by its entry name when it has one, else by
    its entry index; the entry takes the found entry's _ref. Returns true when found. */
-bool igDirectory::vfunc5C(igExternalDirEntry* entry) {
+bool igDirectory::resolve(igExternalDirEntry* entry) {
     if (entry->_entryName._string) {
         igDirEntry* found = (igDirEntry*)func_0013C380(this, entry->_entryName._string);
         if (found) {
@@ -15376,7 +15376,7 @@ igResult igEventTracker::writeFile(const char* name) {
     {
         igRef<igIGBFile> file(igIGBFile::instantiateFromPool(func_00160E30(this)), igTakeOver);
         func_0013BBF0(file, this, D_003F0038, 0);
-        result = file->vfunc68(name);
+        result = file->writeFile(name);
     }
     _flags = locked ? _flags | 2 : _flags & ~2;
     return result;
@@ -15597,7 +15597,7 @@ extern "C" void func_00145340(igEventRecord* record, int i, int* out) {
    when nothing was found, and records the object at the entry's index (func_0013B360). */
 void igExternalDirEntry::vfunc6C(igIGBFile* file) {
     _externalFilePath = file->_basePath;
-    vfunc9C(file->_userLoadFunction);
+    resolve(file->_userLoadFunction);
     if (!_ref) {
         IG_REPORT_FAILURE(D_0046E81C, D_00429E30, _entryName._string, _externalFilePath._string);
     }
@@ -15654,7 +15654,7 @@ extern "C" void func_001681C0(igResource* resource, igDirectory* directory);
    ark core's resource when it has none): the directory's vfunc5C, else vfuncA0, else the user
    load function. When resolved, a copy of the entry (an object reference to the same object)
    is appended to the directory; returns whether it was resolved. */
-bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
+bool igExternalDirEntry::resolve(void* userLoadFunction) {
     igMemoryPool* pool;
     igResource* resource = (igResource*)D_00470908->_unknown40;
     igRef<igDirectory> directory = func_00168110(resource, _directoryName._string);
@@ -15664,7 +15664,7 @@ bool igExternalDirEntry::vfunc9C(void* userLoadFunction) {
         ig_directory_set_name(directory, _directoryName._string);
         func_001681C0(resource, directory);
     }
-    directory->vfunc5C(this);
+    directory->resolve(this);
     if (!_ref) {
         vfuncA0(userLoadFunction);
     }
@@ -16286,7 +16286,7 @@ extern "C" igResult func_00148090(igIGBFile* file) {
     file->_objectBufferPlace = file->_objBuf;
     count = file->_count;
     for (i = 0; i < count; i++) {
-        func_0013B450(file, i)->vfunc90(file);
+        func_0013B450(file, i)->writeObject(file);
     }
     return D_0042B270;
 }
@@ -16352,7 +16352,7 @@ extern "C" igResult func_00148290(igIGBFile* file) {
         file->_file->write((char*)file + igIGBFile_k_infoListPlace->_offset, 4, 1);
     }
     int objects = file->_file->write(file->_objBuf, file->_objectBufferSize, 1);
-    int memory = file->vfunc80();
+    int memory = file->writeMemory();
     if (metaObjects + entries + objects + memory + metaFields + alignments + indices == 0) {
         return D_0042B278;
     }
@@ -16417,7 +16417,7 @@ extern "C" void func_00162210(igObjectList* list, igMetaField* field);
 
 /* Writes the named file: opens it, lays out the info list, the meta fields and objects, the
    entries and the objects, writes the buffers and closes it; returns _count, 0 on a failure. */
-int igIGBFile::vfunc68(const char* fileName) {
+int igIGBFile::writeFile(const char* fileName) {
     if (func_00146B20(this, fileName) == D_0042B278) {
         return 0;
     }
@@ -16485,7 +16485,7 @@ int igIGBFile::vfunc68(const char* fileName) {
         return 0;
     }
     if (_autoWriteFilePostProcessState == true) {
-        vfunc78();
+        makeConcrete();
     }
     return _count;
 }
@@ -17171,7 +17171,7 @@ extern "C" igResult func_0014BC40(igIGBFile* file) {
 extern "C" igResult func_0014BCF0(igIGBFile* file) {
     int i;
     for (i = 0; i < file->_count; i++) {
-        func_0013B450(file, i)->vfunc84(file);
+        func_0013B450(file, i)->readFilePostProcess(file);
     }
     return D_0042B270;
 }
@@ -17260,7 +17260,7 @@ int igIGBFile::readFile(const char* fileName) {
     if (ig_igb_file_read_object_buffer(this) == D_0042B278) {
         return func_0014BC00(this);
     }
-    if (vfunc7C() == D_0042B278) {
+    if (readMemory() == D_0042B278) {
         return func_0014BC00(this);
     }
     if (_magicVersion < 3) {
@@ -17298,7 +17298,7 @@ int igIGBFile::readFile(const char* fileName) {
 }
 
 /* Makes the file's directory concrete (func_0013C390) unless it already is. */
-igResult igIGBFile::vfunc78() {
+igResult igIGBFile::makeConcrete() {
     if (!_concreteState) {
         func_0013C390(this);
     }
@@ -17342,7 +17342,7 @@ igResult igIGBFile::vfunc74() {
 /* Writes the memory of every entry: allocates a write chunk (the forced size, else the file's
    optimal write size, at most the memory-ref buffer size), runs each entry's slot 0x94, then
    frees the chunk. Returns 1. */
-int igIGBFile::vfunc80() {
+int igIGBFile::writeMemory() {
     _chunkSize = _forceChunkSize;
     if (_chunkSize < 0) {
         _chunkSize = _file->_optimalWriteChunkSize;
@@ -17355,7 +17355,7 @@ int igIGBFile::vfunc80() {
     _memoryBytesCopied = 0;
     _bytesRemainingInChunk = _chunkSize;
     for (int i = 0; i < _count; i++) {
-        func_0013B450(this, i)->vfunc94(this);
+        func_0013B450(this, i)->writeMemory(this);
     }
     _temporaryMemoryPool->freeBlock(_chunk);
     _chunk = NULL;
@@ -17388,7 +17388,7 @@ extern "C" igResult func_0014C620(igIGBFile* file, int size) {
 
 /* Reads the memory of every entry: resets the memory place counters and runs each entry's slot
    0x7C. */
-igResult igIGBFile::vfunc7C() {
+igResult igIGBFile::readMemory() {
     int count;
     int i;
     _memoryBufferPlace = 0;
@@ -17396,14 +17396,14 @@ igResult igIGBFile::vfunc7C() {
     _bytesRemainingInChunk = 0;
     count = _count;
     for (i = 0; i < count; i++) {
-        func_0013B450(this, i)->vfunc7C(this);
+        func_0013B450(this, i)->readMemory(this);
     }
     return D_0042B270;
 }
 
 extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name, igObject* object);
 
-bool igInfo::vfunc54(igIGBFile* file, igObject* object) {
+bool igInfo::resolve(igIGBFile* file, igObject* object) {
     igMetaObject* meta = getMeta();
     for (int i = 0; i < func_0015E070(meta); i++) {
         igMetaField* field = func_0015DB30(meta, i);
@@ -19011,7 +19011,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc6C__16igMemoryDirEnt
 
 /* Writes the entry's memory block into the file's chunks, element by element of its type, moving
    the file's memory place on. */
-void igMemoryDirEntry::vfunc94(igIGBFile* file) {
+void igMemoryDirEntry::writeMemory(igIGBFile* file) {
     int chunkSize = file->_chunkSize;
     int place = file->_memoryBufferPlace;
     int copied = file->_memoryBytesCopied;
@@ -19123,7 +19123,7 @@ igMetaObject* igMemoryDirEntry::getMeta() {
 
 /* Reads the entry's memory block from the file's chunks into _ref, loading a new chunk when the
    current one runs out. */
-void igMemoryDirEntry::vfunc7C(igIGBFile* file) {
+void igMemoryDirEntry::readMemory(igIGBFile* file) {
     int done = 0;
     int size = _memSize;
     char* dst = (char*)_ref;
@@ -23820,7 +23820,7 @@ void igObjectDirEntry::setRef(void* arg) {
 
 extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igMetaObjectList* metaObjects, bool endianSwap);
 /* Writes the entry's object at the file's place (func_0015FBB0) and moves the place past it. */
-void igObjectDirEntry::vfunc90(igIGBFile* file) {
+void igObjectDirEntry::writeObject(igIGBFile* file) {
     char* place = file->getCurrentPlace();
     int size = func_0015FBB0((igObject*)_ref, place, file, file->_metaObjectListInFile, file->_endianSwap);
     file->setCurrentPlace(place + size);
@@ -23866,7 +23866,7 @@ void igObjectDirEntry::vfunc80(bool useTypeMeta) {
 }
 
 /* Runs the entry object's slot 0x40. */
-void igObjectDirEntry::vfunc84(igIGBFile* file) {
+void igObjectDirEntry::readFilePostProcess(igIGBFile* file) {
     ((igObject*)_ref)->readFilePostProcess();
 }
 
