@@ -11,12 +11,6 @@
  * card and the battle-state card records (docs/game-engine.md, "Battle actors"). Compiled as
  * C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
-/* A 14-byte record of g_player_char_data, one per player character (31; player_char_data_get returns one):
- * element at 0x06, timer period at 0x09 and three limits at 0x0A (game_39B9F0's PlayerCharData). */
-typedef struct PlayerCharData {
-    /* 0x0 */ char pad0[0xE];
-} PlayerCharData;
-
 /* The object node_cluts_mark_dirty finds under a node: an RGBA word at 0x3C (actor_node_pulse_color). */
 typedef struct UnkNodeColor {
     /* 0x00 */ char pad00[0x3C];

@@ -808,15 +808,6 @@ typedef struct UnkPlayerLevel {
     u8 level : 6;
 } UnkPlayerLevel;
 
-/* A 14-byte record of g_player_char_data (game_38C400's PlayerCharData): a time at 0x9 and three
- * limits from 0xA. */
-typedef struct PlayerCharData {
-    /* 0x0 */ char pad0[9];
-    /* 0x9 */ u8 time;
-    /* 0xA */ u8 limits[3];
-    /* 0xD */ char padD;
-} PlayerCharData;
-
 extern "C" {
 extern PlayerCharData g_player_char_data[];
 }

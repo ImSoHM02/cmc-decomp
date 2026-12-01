@@ -96,6 +96,15 @@ typedef struct UnkActorSkill {
     /* 0x7 */ char pad7;
 } UnkActorSkill;
 
+/* A 14-byte record of g_player_char_data, one per player character (31; player_char_data_get
+ * returns one): element at 0x06, timer period at 0x09 and three limits at 0x0A. */
+typedef struct PlayerCharData {
+    /* 0x0 */ char pad0[9];
+    /* 0x9 */ u8 time;
+    /* 0xA */ u8 limits[3];
+    /* 0xD */ char padD;
+} PlayerCharData;
+
 struct IntNode;
 
 /* The int list of game_341B00: the first node and the node count. Constructed by
