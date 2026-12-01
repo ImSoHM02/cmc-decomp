@@ -81,7 +81,7 @@ void func_0014CB20(igMetaField *field, int value);
 void func_0014DDE0(igMetaField *field, long value);
 void func_001375E0(igMetaField *field, bool value);
 void func_001465F0(igMetaField *field, float value);
-igMetaEnum *func_0015BF90(int *values, const char **names, void **arg2, int count);
+igMetaEnum *func_0015BF90(int *name, const char **names, void **values, int count);
 igObjectRef ig_particle_array_ark_register(void);
 igObjectRef arkRegister__11igSceneInfoFv(void);
 igObjectRef ig_geometry_ark_register(void);
