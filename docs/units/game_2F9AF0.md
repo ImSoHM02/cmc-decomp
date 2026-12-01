@@ -29,11 +29,13 @@ The C file defines no types of its own.
 
 Game headers it includes:
 
-- [`game/fileload.h`](../../include/game/fileload.h): no types.
+- [`game/random.h`](../../include/game/random.h): no types.
+- [`game/keymgr.h`](../../include/game/keymgr.h): `Anim2DResSlot`, `Anim2DRes`, `Anim2DInst`, `Anim2DGroupFrame`, `Anim2DGroup`, `Anim2DXform`, `Anim2D`, `Anim2DMgr`.
+- [`game/fileload.h`](../../include/game/fileload.h): `CdFile`.
 - [`game/sound.h`](../../include/game/sound.h): `SndSong`, `SndDriverSong`, `SndLoad`, `SndPositional`, `SndEmitter`, `SndState`.
 - [`game/scene.h`](../../include/game/scene.h): `SceneLight`, `SceneLightSet`, `SceneVertexBuffers`, `DrawCommand`, `Scene`.
-- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
+- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `UnkMenuFlags`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
 - [`game/pad.h`](../../include/game/pad.h): `PadMotor`, `Pad`, `Pads`.
 - [`game/flags.h`](../../include/game/flags.h): no types.

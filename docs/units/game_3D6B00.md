@@ -41,7 +41,6 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `GsRegWrite` | 0x10 | One GS register write in a packet (data and register number, as four words). |
 | `GifTag` | 0x10 | A GIF tag, as four words. |
 | `Qword` | 0x10 | A quadword of a DMA packet. |
-| `CdFile` | 0x20 | The disc file record sceCdSearchFile fills (sceCdlFILE). |
 | `CdReadMode` | 0x4 | The disc read mode (sceCdRMode). |
 | `SifDmaData` | 0x10 | The SIF DMA transfer descriptor (sceSifDmaData). |
 | `SortTable` | 0xC | The sort table (sort_alloc stores its count after its capacity, in statement order). |
@@ -49,7 +48,9 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 
 Game headers it includes:
 
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/sort.h`](../../include/game/sort.h): no types.
+- [`game/fileload.h`](../../include/game/fileload.h): `CdFile`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
 
 ## Globals

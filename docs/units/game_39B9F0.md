@@ -44,21 +44,19 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 |---|---|---|
 | `UnkByteRect` | 0x14 | A rectangle of four bytes at 0x10 (byte_rect_contains tests a point against it). |
 | `UnkBits05221` | 0x1 | (no comment yet) |
-| `UnkMenuFlags` | 0x1 | A flag byte with a three-bit step (view of D_00505222, as game_378090's). |
 | `UnkBits5Top` | 0x1 | A byte whose top three bits pick a sound (D_00493372). |
 | `UnkSubScript` | 0x1C | A sub-script slot: battle_side_start_script starts one (battle_pick_side_script finds the script). |
 | `UnkFlags21` | 0x2 | D_00505221 and D_00505222 are one object (a load after a store into it is repeated: battle_mgr_update_turn); D_00505220 before them may belong to it too. |
 | `UnkPlayerLevel` | 0x1 | The player record's byte at 0x1C as battle_player_timer_update reads it: two flags and a 6-bit level. |
-| `PlayerCharData` | 0xE | A 14-byte record of g_player_char_data (game_38C400's PlayerCharData): a time at 0x9 and three limits from 0xA. |
 | `UnkHitCellIds` | 0x24 | The ids of the hit grid's six-by-six cells (hit_grid_cell_highlight copies it to the stack). |
 
 Game headers it includes:
 
-- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
+- [`game/actor.h`](../../include/game/actor.h): `Flags8`, `UnkActorVec4`, `Transform`, `ActorInfo`, `UnkActorSkill`, `PlayerCharData`, `IntList`, `UnkIds8`, `UnkFloat8`, `ActorClip`, `ActorBase`, `Actor`, `ActorSelection`, `UnkTempActor`, `TempActor`.
 - [`game/anim.h`](../../include/game/anim.h): no types.
-- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
+- [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `UnkMenuFlags`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
-- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `UnkSceneAudio`.
+- [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
 - [`game/flags.h`](../../include/game/flags.h): no types.

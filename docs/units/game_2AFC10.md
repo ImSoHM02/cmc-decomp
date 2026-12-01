@@ -48,10 +48,10 @@ Defined in the C file. Size is the end of the last field, from the offset commen
 | `UnkAngles2B1` | 0xC | xform_wrap_angles_step's views: an object whose 0x04 points to three Euler angles, and the object whose flags at 0x30 it marks. |
 | `UnkAngleSrc2B1` | 0x8 | (no comment yet) |
 | `XformFlagsView` | 0x34 | (no comment yet) |
-| `CdFile` | 0x24 | The disc file system's start-up (main): resets the IOP with IOPRP271.IMG (retrying with "iop reset error"), starts the CD, looks up each archive name of g_archive_names as \NAME;1 and keeps its disc position, then clears the 64 load slots. |
 
 Game headers it includes:
 
+- [`game/fileload.h`](../../include/game/fileload.h): `CdFile`.
 - [`game/orient.h`](../../include/game/orient.h): no types.
 - [`game/anim.h`](../../include/game/anim.h): no types.
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
