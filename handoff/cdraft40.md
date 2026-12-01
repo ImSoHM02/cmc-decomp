@@ -12,7 +12,5 @@ Open targets, in order:
 4. pick.py: view_input_update (trackball math, many Alchemy inlines), snd_load_queue_update,
    script_op_4152E0_2; skip battle_mgr_init (difference 11) and __dt__11igSceneInfoFv.
 Worked: an `if / else if / else` falling through to one shared error tail (heap_alloc).
-Avoid: declsweep for FPR colour (no effect here); guarding drafts whose checkers WARN on unrolling or
-inlining (snd_channel_free, anim2d_set_sort_key).
-Rows: hard-functions.md (six rows at the end of Open); soft-triage.md (pads_store_stick); toolchain.md
-5.8; log: matching-log "## cdraft40".
+Avoid: declsweep for FPR colour (no effect here); guarding drafts whose checkers WARN on unrolling or inlining (snd_channel_free, anim2d_set_sort_key).
+Rows: hard-functions.md (six, end of Open); soft-triage.md; toolchain.md 5.8; matching-log "## cdraft40".
