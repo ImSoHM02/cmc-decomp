@@ -36,7 +36,7 @@ public:
     virtual void setPrimLength(int index, unsigned int length) = 0; /* 0x98 sets strip length index (hand: from igGeometryAttr1_5::convertFromAbstractProxy); name: setPrimLength, the setter of 0x9C getPrimLength */
     virtual unsigned int getPrimLength(int index); /* 0x9C (0x110AD0) */ /* hand */
     virtual int vfuncA0() = 0; /* 0xA0 pure: vertex count the primitives use */ /* hand */
-    virtual igRef<igPrimLengthArray> vfuncA4() = 0; /* 0xA4 */ /* hand */
+    virtual igRef<igPrimLengthArray> vfuncA4() = 0; /* 0xA4 the strip lengths (igGeometryAttr1_5 returns _stripLengths) */ /* hand */
     igRef<igVertexArray> _vertexArray; /* 0x0C igObjectRefMetaField (hand: counted reference) */
     igRef<igIndexArray> _indexArray; /* 0x10 igObjectRefMetaField (hand: counted reference) */
     IG_GFX_DRAW _primType; /* 0x14 igEnumMetaField enum IG_GFX_DRAW */
