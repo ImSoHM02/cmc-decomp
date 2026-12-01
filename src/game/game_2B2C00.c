@@ -1355,7 +1355,6 @@ extern Pads g_pads;
 extern igObject *g_controller_mgr;
 extern void *g_ray_probe;
 extern igLongTimer *D_0048FC50;
-extern s64 D_00493380;
 extern s32 D_004933A0;
 extern s64 D_004933A8;
 

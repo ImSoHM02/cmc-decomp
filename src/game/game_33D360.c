@@ -19,21 +19,6 @@ extern "C" void ig_free(void *p);
 
 extern "C" void ig_free(void *p);
 
-/* A rectangle of an Image2D (0x6C bytes, Image2D.entries): a textured rectangle, its bounds and
- * four corners (image2d_rect_setup); image2d_rect_reset resets it while flags bit 0 is clear. */
-typedef struct Image2DRect {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ f32 bottom; /* the bounds, copied from the RectF image2d_rect_setup cuts */
-    /* 0x08 */ f32 top;
-    /* 0x0C */ f32 right;
-    /* 0x10 */ f32 left;
-    /* 0x14 */ u16 unk14; /* only cleared (image2d_rect_reset) */
-    /* 0x16 */ char pad16[2];
-    /* 0x18 */ igVec4f corners[4];
-    /* 0x58 */ u8 colors[4][4]; /* one RGBA per corner, reset to grey 0xCD with alpha 0x80 */
-    /* 0x68 */ Texture *texture;
-} Image2DRect;
-
 extern "C" {
 
 extern void *_Meta__21ssExBlendFunctionAttr;

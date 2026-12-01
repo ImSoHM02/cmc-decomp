@@ -1,10 +1,13 @@
 #include "common.h"
+#include "game/clock.h"
 #include "game/layer2d.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/scene.h"
 #include "game/actor.h"
 #include "game/color.h"
 #include "game/pad.h"
+#include "alchemy/igController.h"
+#include "alchemy/igWindow.h"
 #include "string.h"
 #include "alchemy/igVisualContext.h"
 #include "alchemy/igVertexArray.h"
@@ -107,118 +110,15 @@ typedef struct ViewInput {
     /* 0x6C */ f32 turnScale;
 } ViewInput;
 
-/* The window an event comes from: its virtual at 0x78 gives its width and height. */
-class UnkEventWindow {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void getSize(s32 *width, s32 *height);
-};
-
-/* The device a stick event comes from: app_on_stick calls its virtual at 0x78 first. */
-class UnkStickDevice {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual void unk78();
-};
-
 typedef struct UnkEvent {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ s16 x;
     /* 0x0E */ s16 y;
-    /* 0x10 */ UnkEventWindow *window;
+    /* 0x10 */ igWindow *window; /* its slot 0x78 gives its width and height */
     /* 0x14 */ u8 scaled; /* nx and ny are set */
     /* 0x18 */ f32 nx;    /* x across the window, -1 to 1 */
     /* 0x1C */ f32 ny;
 } UnkEvent;
-
-/* The object passed to the bit callbacks pad_on_button_down and pad_on_button_up (app_init stores
- * them in g_interface_mgr at 0x28 and 0x2C): its virtual at 0x78 returns its g_pads index. */
-class UnkSlotOwner {
-public:
-    virtual void unk08();
-    virtual void unk0C();
-    virtual void unk10();
-    virtual void unk14();
-    virtual void unk18();
-    virtual void unk1C();
-    virtual void unk20();
-    virtual void unk24();
-    virtual void unk28();
-    virtual void unk2C();
-    virtual void unk30();
-    virtual void unk34();
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C();
-    virtual void unk50();
-    virtual void unk54();
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-    virtual void unk64();
-    virtual void unk68();
-    virtual void unk6C();
-    virtual void unk70();
-    virtual void unk74();
-    virtual u16 unk78();
-};
 
 extern "C" {
 
@@ -232,7 +132,6 @@ extern Pad D_004866A8;
 /* The 16 keys whose bits pad_key_down and pad_key_up set and clear. */
 extern s32 D_00415130[16];
 extern Flags8 g_settings;
-extern s64 D_00493380;
 
 void ss_module_register(void);
 void particle_module_register(void);
@@ -348,7 +247,7 @@ static inline void scaleEvent(UnkEvent *event) {
         s32 width;
         s32 height;
 
-        event->window->getSize(&width, &height);
+        event->window->vfunc78(&width, &height);
         event->nx = 2.0f * ((f32)event->x / (f32)width - 0.5f);
         event->ny = 2.0f * ((f32)event->y / (f32)height - 0.5f);
         event->scaled = 1;
@@ -381,10 +280,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", app_on_mouse_move);
 
 /* Stick moved: stick 0 sets g_view_input's x and y values (0x64, 0x68) outside a 0.25 dead
  * zone, stick 1 its turn speed (0x60) from y scaled by 0x6C; inside the dead zone they are 0. */
-extern "C" void app_on_stick(s32, UnkStickDevice *device, u16 stick, f32 x, f32 y) {
+extern "C" void app_on_stick(s32, igController *device, u16 stick, f32 x, f32 y) {
     ViewInput *mgr;
 
-    device->unk78();
+    device->getId();
     mgr = g_view_input;
     if (stick == 0) {
         if (x > 0.25f || x < -0.25f) {
@@ -1259,18 +1158,18 @@ void pad_key_up(s32 mask, s32 key) {
 
 /* The interface manager's stick callback (stored at 0x24 by app_init): after app_on_stick it turns
  * the stick's two floats (-1 to 1) into pad bytes 0-255 centred on 0x80 and stores them in the
- * record of the controller's pad (g_pads, index from the controller's slot 0x78) at 0x134/0x135
+ * record of the controller's pad (g_pads, index from the controller's getId) at 0x134/0x135
  * for stick 0 or 0x136/0x137 for the other. With bit 3 of the Pads flags (D_00486804) the mapping
  * is straight; without it a dead zone of 64 around the centre is cut out and the rest doubled.
  * The vertical axis is inverted. */
 #ifdef NON_MATCHING
-extern "C" void pads_store_stick(s32 ctx, UnkSlotOwner *device, u16 stick, f32 x, f32 y) {
+extern "C" void pads_store_stick(s32 ctx, igController *device, u16 stick, f32 x, f32 y) {
     Pad *pad;
     s32 px;
     s32 py;
 
-    app_on_stick(ctx, (UnkStickDevice *)device, stick, x, y);
-    pad = &g_pads.pads[device->unk78()];
+    app_on_stick(ctx, device, stick, x, y);
+    pad = &g_pads.pads[device->getId()];
     if (g_pads.flags & 8) {
         px = 128.0f * (1.0f + x);
         py = 128.0f * (1.0f - y);
@@ -1320,9 +1219,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pads_store_stick);
 
 #ifdef NON_MATCHING
 /* Sets bit (below 16) in the unk110 mask of obj's g_pads entry. */
-extern "C" void pad_on_button_down(void *ctx, UnkSlotOwner *obj, s32 bit) {
+extern "C" void pad_on_button_down(void *ctx, igController *obj, s32 bit) {
     if (bit < 16) {
-        Pad *entry = &g_pads.pads[obj->unk78()];
+        Pad *entry = &g_pads.pads[obj->getId()];
         entry->unk110 |= (1 << bit) & 0xFFFF;
     }
 }
@@ -1332,9 +1231,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", pad_on_button_down);
 
 #ifdef NON_MATCHING
 /* Clears bit (below 16) in the unk110 mask of obj's g_pads entry. */
-extern "C" void pad_on_button_up(void *ctx, UnkSlotOwner *obj, s32 bit) {
+extern "C" void pad_on_button_up(void *ctx, igController *obj, s32 bit) {
     if (bit < 16) {
-        Pad *entry = &g_pads.pads[obj->unk78()];
+        Pad *entry = &g_pads.pads[obj->getId()];
         entry->unk110 &= ~(1 << bit) & 0xFFFF;
     }
 }

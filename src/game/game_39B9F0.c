@@ -139,7 +139,7 @@ HitArea *hit_area_build(HitArea *item, u8 id, u8 entrySlot, s16 value, u8 left, 
 void *__nw__FUi(u32 size);
 void hit_area_delete(HitArea *item, s32 flags); HitAreaList *hit_area_list_delete(HitAreaList *list, s16 flags);
 void hit_area_list_assign(HitAreaList *list, s32 id, u8 value, u8 *script); s32 rand_n(s32 range); extern u8 D_00493378;
-s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out); s32 hit_area_list_find_key(HitAreaList *list, u8 id, s32 *out); s32 hit_area_list_find_flagged(HitAreaList *list); void *func_003A5010(void *obj, s32 flags);
+s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out); s32 hit_area_list_find_key(HitAreaList *list, s32 slot, s32 *out); s32 hit_area_list_find_flagged(HitAreaList *list); void *func_003A5010(void *obj, s32 flags);
 s32 script_op_board_stage_entry_set(void); s32 script_op_board_stage_entry_switch(void); s32 script_op_marker_clip_show(void);
 
 }
@@ -1383,10 +1383,20 @@ s32 hit_area_list_find_next(HitAreaList *list, s32 id, s32 *out) {
 INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_list_find_next);
 #endif
 
-/* Finds the first hit area of `list` (64 pointers) whose byte 0x01 (not the id at 0x00 that
- * hit_area_list_find_next compares) is `id`: stores its index in *out and returns 1, or returns 0.
+/* Finds the first hit area of `list` (64 pointers) whose entry slot (byte 0x01, not the id at 0x00 that
+ * hit_area_list_find_next compares) is `slot`: stores its index in *out and returns 1, or returns 0.
  * Unlike hit_area_list_find_next it reads every slot without a NULL test. */
-INCLUDE_ASM("asm/nonmatchings/game/game_39B9F0", hit_area_list_find_key);
+s32 hit_area_list_find_key(HitAreaList *list, s32 slot, s32 *out) {
+    s32 i;
+
+    for (i = 0; i < 64; i++) {
+        if (list->items[i]->entrySlot == (u8)slot) {
+            *out = i;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 /* Returns the index of the first hit area of `list` (64 pointers) whose rectangle (bytes
  * 0x10-0x13) holds a board cell with flag 0x10, else -1. */

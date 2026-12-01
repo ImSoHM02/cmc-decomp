@@ -297,10 +297,10 @@ void board_border_hide(Board *board) {
 #ifdef NON_MATCHING
 /* Gives every cell flagged 0x2000 the id `id`, in the board and in the shown grid. Returns 0. */
 s32 board_marked_cells_set_id(void *self, s16 id) {
-    BoardCell *cell = g_board->cells;
     BoardGrid *grid = g_board->grids[g_board->gridIndex];
     s32 count = grid->w * grid->h;
     BoardCell *shown = grid->cells;
+    BoardCell *cell = g_board->cells;
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -318,26 +318,25 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_marked_cells_set_id);
 #endif
 
 #ifdef NON_MATCHING
-/* Bubble sort of a list of cell indices by the cells' heights, lowest first. */
+/* Bubble sort of a list of cell indices by the cells' heights, lowest first; each pass stops at the
+ * last swap of the pass before. */
 void board_sort_cells_by_height(Board *board, u16 *list, s32 count) {
-    s32 pass, i, last;
+    s32 pass, i, last, swapped;
 
-    last = count - 1;
-    for (pass = count - 1; pass > 0; pass--) {
-        s32 swapped = 0;
-
+    swapped = count - 1;
+    for (pass = swapped; pass > 0; pass--) {
+        last = swapped;
+        swapped = 0;
         for (i = 0; i < last; i++) {
-            u16 *pair = &list[i];
-            u16 a = pair[0];
-            u16 b = pair[1];
+            u16 b = list[i + 1];
+            u16 a = list[i];
 
             if (board->cells[b].height < board->cells[a].height) {
-                pair[0] = b;
-                pair[1] = a;
+                list[i] = b;
+                list[i + 1] = a;
                 swapped = i + 1;
             }
         }
-        last = swapped;
     }
 }
 #else

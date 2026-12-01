@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/fogset.h"
 #include "game/message.h"
 #include "alchemy/igObject.h"
 #include <string.h>
@@ -28,45 +29,6 @@
 
 
 typedef UnkActorVec4 UnkVec4; /* hand: the actors' vector type, not igVec4f */
-
-/* The camera object of g_fog_set (virtual 0x78 updates it). */
-class UnkCamera {
-public:
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-    virtual void v2C();
-    virtual void v30();
-    virtual void v34();
-    virtual void v38();
-    virtual void v3C();
-    virtual void v40();
-    virtual void v44();
-    virtual void v48();
-    virtual void v4C();
-    virtual void v50();
-    virtual void v54();
-    virtual void v58();
-    virtual void v5C();
-    virtual void v60();
-    virtual void v64();
-    virtual void v68();
-    virtual void v6C();
-    virtual void v70();
-    virtual void v74();
-    virtual void update(s32 arg);
-};
-
-typedef struct DebugFont {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ UnkCamera *camera;
-} DebugFont;
 
 /* The object entry_link_next returns for a stage entry's member at 0x120. */
 typedef struct UnkEntryLink {
@@ -138,9 +100,9 @@ s32 board_tile_solid(Board *board, u16 id);
 BoardGrid *board_grid_init_text(void *mem, void *data, s32 unused, s32 mode);
 void board_add_terrain_bonus(Board *board);
 void scene_set_clear_color(void *set, ColorRGBA color);
-void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 frames, s32 mode);
-void fogset_set_range(DebugFont *view, s32 frames, s32 mode, f32 fogNear, f32 fogFar);
-extern DebugFont *g_fog_set;
+void fogset_set_color(FogSet *view, UnkVec4 *range, s32 frames, s32 mode);
+void fogset_set_range(FogSet *view, s32 frames, s32 mode, f32 fogNear, f32 fogFar);
+extern FogSet *g_fog_set;
 BoardGrid *board_grid_delete(BoardGrid *size, s32 flags);
 
 extern void *g_pool_set;
@@ -662,7 +624,7 @@ void board_build_grids(Board *board, u8 *data) {
         fogset_set_color(g_fog_set, &range, 0, 0);
         fogset_set_range(g_fog_set, 0, 0, board->grids[board->gridIndex]->fogNear,
                       board->grids[board->gridIndex]->fogFar);
-        g_fog_set->camera->update(1);
+        g_fog_set->state->setEnabled(true);
     }
 }
 #else
