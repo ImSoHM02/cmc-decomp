@@ -73,8 +73,10 @@ typedef struct BattlePlayer {
     /* 0x02 */ u16 pointsBound;
     /* 0x04 */ u16 gain; /* added to the points up to pointsBound (script_op_points_add_gain) */
     /* 0x06 */ u16 gainBound; /* the upper bound of gain (script_op_points_add_actor_gain) */
-    /* 0x08 */ s16 unk08; /* set with unk0A by script_op_player_values_set */
-    /* 0x0A */ s16 unk0A;
+    /* 0x08 */ s16 unk08; /* valueLimit less the picked cards' value (script_op_item_list_window);
+                          * the first player's is added to the money reward bonus
+                          * (script_op_money_reward_compute); cleared by script_op_player_values_set */
+    /* 0x0A */ s16 unk0A; /* set from an operand by script_op_player_values_set; no reader found */
     /* 0x0C */ u16 valueLimit;
     /* 0x0E */ u8 cardLimit;
     /* 0x0F */ u8 unk0F; /* the side's live actors as script_op_count_live_actors last counted them */
