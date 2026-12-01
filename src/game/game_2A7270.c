@@ -1018,7 +1018,9 @@ extern "C" void scene_light_fade(u8 bit, u16 time) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", scene_light_fade);
 #endif
 
-/* True while bit 16 of the scene's flags at 0x185D8 is clear. */
+/* True when no light colour animation runs: bit 16 of the light set's flags (0x185D8), which
+ * light_set_color and light_set_colors set when they start one and scene_lights_update clears once
+ * no animation is left on the set. */
 extern "C" bool func_002A9B80(void) {
     return !(g_scene->lights.flags & 0x10000);
 }

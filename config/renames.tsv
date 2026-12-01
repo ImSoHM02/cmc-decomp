@@ -6850,3 +6850,9 @@ script_op_416100_4	script_op_obj_scale_to	function	bigname21	CALLS; battle_obj_s
 script_op_415300_40	script_op_camera_anim_set_offset	function	bigname21	REASONED; stores three s16 operands as the f32 vector at 0xB0 of the current node's g_cam_anims entry (w 0), the offset cam_anim_base_matrix adds to the base matrix's translation
 script_op_415300_41	script_op_camera_anim_set_angles	function	bigname21	REASONED; stores three s16 operands / 1000 at 0xC0 of the current node's g_cam_anims entry, the pitch, yaw and roll cam_anim_base_matrix reads
 script_op_4594B0_76	script_op_jump_if_no_item_within_value_limit	function	bigname21	CALLS; jumps by op[0..1] when flag_get_number(0x445, 2) is not 2 and battle_items_any_within_value_limit returns 0
+func_002A9B80	scene_lights_anim_done	function	bigname21	REASONED; returns !(g_scene->lights.flags & 0x10000), the bit light_set_color/light_set_colors set when they start a colour animation and scene_lights_update clears when none is left; script_op_4162C0_2 waits on it after scene_light_fade
+script_op_4410D0_31	script_op_fade_wait_then_clear	function	bigname21	CALLS; returns 0x80 until func_002A9B80 (no light animation running), then scene_light_fade(1, 0), the full-screen light to alpha 0 at once, and 0x81
+func_002ACC40	stage_clips_unlock	function	bigname21	CALLS; clip_unlock on each of the stage's 320 clips with flag 1; called by the stage destructor before the clips go
+func_002AE8B0	entry_set_depth_off	function	bigname21	CALLS; node_visit_tree(entry->root, igAttrSet meta, scene_node_set_depth_off, data): adds a disabled igDepthStateAttr to each attribute set (data 1) or removes them (0); script_op_slot_entry_depth_reset passes 0
+func_002B1770	file_load_slot_size	function	bigname21	REASONED; returns g_file_loader.slots[slot].size, the value file_load_size returns after its handle check
+func_003663B0	board_cell_is_solid	function	bigname21	CALLS; board_tile_solid(g_board, cell.id) > 0 for a BoardCell

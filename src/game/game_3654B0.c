@@ -136,7 +136,8 @@ s32 func_00366360(BoardCell cell) {
     return func_0036BF60(g_board, cell.id) != 0;
 }
 
-/* Returns 1 when the tile of `cell` is solid (board_tile_solid above 0). */
+/* Returns 1 when the tile of `cell` is solid (board_tile_solid above 0); script_op_board_fill_cells
+ * uses it with func_00366360. */
 s32 func_003663B0(BoardCell cell) {
     return board_tile_solid(g_board, cell.id) > 0;
 }

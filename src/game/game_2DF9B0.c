@@ -721,7 +721,8 @@ s32 script_op_stall_4410D0_30(void) {
     return 0x80;
 }
 
-/* Returns 0x80 until func_002A9B80 is true, then calls scene_light_fade(1, 0) and returns 0x81. */
+/* Waits (0x80) until no light animation runs (func_002A9B80), then clears the full-screen fade
+ * light at once (scene_light_fade(1, 0): alpha 0 in no frames) and returns 0x81. */
 s32 script_op_4410D0_31(void) {
     if (func_002A9B80()) {
         scene_light_fade(1, 0);
