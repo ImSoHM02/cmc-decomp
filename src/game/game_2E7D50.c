@@ -24,6 +24,7 @@
 extern "C" void actor_set_card(Actor *actor, s32 id, s32 mode);
 extern "C" s32 actor_card_variant_id(Actor *actor, s32 id);
 extern "C" s32 actor_element_variant_id(Actor *actor, u16 id);
+extern "C" u16 D_00486652;
 #include "game/card.h"
 #include "game/board.h"
 #include "game/scene.h"
@@ -291,7 +292,129 @@ extern "C" s32 script_op_actor_create_menu_reset(void) {
 /* Card placing menu, sub-op 1: pad 0x10/0x40 picks the row (regs[7]), 0x80/0x20 change the
  * battle slot (regs[4], skipping slots whose actor is live), the card id (regs[5], 0..0x114) or
  * the level (regs[6], 0..9); 0x4000 jumps by op[2..3] (place), 0x2000 or no free slot by op[0..1]. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_actor_create_menu_input);
+extern "C" s32 script_op_actor_create_menu_input(void) {
+    s32 tries = 0;
+    u8 *op = &g_script_data.code[g_script_data.pos];
+    s32 slot = g_script_data.regs[4].w;
+    s32 card = g_script_data.regs[5].w;
+    s32 level = g_script_data.regs[6].w;
+    s32 row = g_script_data.regs[7].w;
+
+    do {
+        if ((u32)g_script_data.regs[4].w >= 0x20) {
+            g_script_data.regs[4].w = 0;
+        }
+        if (!(g_board_actors[g_script_data.regs[4].w].flags & 1)) {
+            break;
+        }
+        g_script_data.regs[4].w++;
+        tries++;
+    } while (tries < 0x20);
+    if (tries == 0x20) {
+        g_script_data.pos = (s16)((op[1] << 8) | op[0]);
+        g_script_data.pos += 2;
+        return 0x81;
+    }
+    if (D_00486652 & 0x4000) {
+        g_script_data.pos = (s16)((op[3] << 8) | op[2]);
+        g_script_data.pos += 4;
+        return 0x81;
+    }
+    if (D_00486652 & 0x2000) {
+        g_script_data.pos = (s16)((op[1] << 8) | op[0]);
+        g_script_data.pos += 2;
+        return 0x81;
+    }
+    if (D_00486652 & 0x10) {
+        if (g_script_data.regs[7].w != 0) {
+            g_script_data.regs[7].w--;
+        } else {
+            g_script_data.regs[7].w = 2;
+        }
+    } else if (D_00486652 & 0x40) {
+        if ((u32)g_script_data.regs[7].w < 2) {
+            g_script_data.regs[7].w++;
+        } else {
+            g_script_data.regs[7].w = 0;
+        }
+    } else {
+        switch (g_script_data.regs[7].w) {
+        case 0:
+            if (D_00486652 & 0x80) {
+                if (g_script_data.regs[4].w != 0) {
+                    g_script_data.regs[4].w--;
+                } else {
+                    g_script_data.regs[4].w = 0x1F;
+                }
+                /* Steps down past live actors with no lower bound: from slot 0 it reads
+                 * g_board_actors[-1]. */
+                tries = 0;
+                do {
+                    if (!(g_board_actors[g_script_data.regs[4].w].flags & 1)) {
+                        break;
+                    }
+                    g_script_data.regs[4].w--;
+                    tries++;
+                } while (tries < 0x20);
+            } else if (D_00486652 & 0x20) {
+                if ((u32)g_script_data.regs[4].w < 0x1F) {
+                    g_script_data.regs[4].w++;
+                } else {
+                    g_script_data.regs[4].w = 0;
+                }
+                tries = 0;
+                do {
+                    if ((u32)g_script_data.regs[4].w >= 0x20) {
+                        g_script_data.regs[4].w = 0;
+                    }
+                    if (!(g_board_actors[g_script_data.regs[4].w].flags & 1)) {
+                        break;
+                    }
+                    g_script_data.regs[4].w++;
+                    tries++;
+                } while (tries < 0x20);
+            }
+            break;
+        case 1:
+            if (D_00486652 & 0x80) {
+                if (g_script_data.regs[5].w != 0) {
+                    g_script_data.regs[5].w--;
+                } else {
+                    g_script_data.regs[5].w = 0x114;
+                }
+            } else if (D_00486652 & 0x20) {
+                if ((u32)g_script_data.regs[5].w < 0x114) {
+                    g_script_data.regs[5].w++;
+                } else {
+                    g_script_data.regs[5].w = 0;
+                }
+            }
+            break;
+        case 2:
+            if (D_00486652 & 0x80) {
+                if (g_script_data.regs[6].w != 0) {
+                    g_script_data.regs[6].w--;
+                } else {
+                    g_script_data.regs[6].w = 9;
+                }
+            } else if (D_00486652 & 0x20) {
+                if ((u32)g_script_data.regs[6].w < 9) {
+                    g_script_data.regs[6].w++;
+                } else {
+                    g_script_data.regs[6].w = 1;
+                }
+            }
+            break;
+        }
+    }
+    if (slot != g_script_data.regs[4].w || card != g_script_data.regs[5].w ||
+        level != g_script_data.regs[6].w || row != g_script_data.regs[7].w) {
+        g_script_data.pos = (s16)((op[5] << 8) | op[4]);
+        g_script_data.pos += 6;
+        return 0x81;
+    }
+    return 0x80;
+}
 
 /* Puts a new card (id regs[5], level regs[6]) in battle slot regs[4] and makes it the current
  * actor: slots 0 and 16 take the fixed id 0x115. regs[1]: the load result; regs[2]: the side. */
@@ -363,7 +486,6 @@ extern "C" s32 script_op_nop_415F10_4(void) {
 
 extern "C" {
 extern u16 g_pad_held;
-extern u16 D_00486652;
 extern s32 D_0049B948;
 extern s32 D_0049B950;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);

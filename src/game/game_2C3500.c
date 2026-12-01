@@ -13,10 +13,13 @@
 #include "game/actor.h"
 #include <math.h>
 #include "game/board.h"
+#include "game/clock.h"
+#include "game/anim.h"
 #include "alchemy/igMemoryPool.h"
 extern "C" u16 D_00486652;
 extern "C" s32 stage_find_id(Stage *stage, s32 id, s32 start);
 extern "C" void entry_show(StageEntry *entry, s32 on);
+extern "C" void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
 extern "C" {
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 s32 script_op_stage_stop_all(void);
@@ -922,11 +925,91 @@ extern "C" s32 script_op_entry_effect(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_effect);
 #endif
 
-/* Script opcode in steps (unverified: no matching body yet): fades the entries with an id in (entry_chain_set_alpha alpha 0,
- * then 0x80 over a time), waits for their animations (anim_find_in_range), holds for a time
- * counted in D_0048FDB8 with g_frame_time, then fades them out the same way. Returns 0x80 while
- * it runs. */
-INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_fade_in_out);
+/* Script opcode in steps: the entries with id op[0] are set to alpha 0 and fade to 0x80 over
+ * op[1..2] frames; once their track animations end (anim_find_in_range) it holds op[3..4] frames
+ * (a float count in regs[1], adding g_frame_time), fades them to 0 over op[5..6], waits for the
+ * animations and holds op[7..8]. regs[0] counts the passes: while it is below op[9..10] it goes
+ * back to the fade in and returns 0; then it moves past the 11 operand bytes and returns 1.
+ * Returns 0x80 while it runs. */
+extern "C" s32 script_op_entry_fade_in_out(void) {
+    s32 i;
+    u8 *op = &g_script_data.code[g_script_data.pos];
+
+    u8 id = op[0];
+    u16 fadeIn = (op[2] << 8) | op[1];
+    u32 holdIn = (u16)((op[4] << 8) | op[3]);
+    u16 fadeOut = (op[6] << 8) | op[5];
+    u32 holdOut = (u16)((op[8] << 8) | op[7]);
+    u16 count = (op[10] << 8) | op[9];
+    f32 timer;
+    bool busy = false;
+
+    switch (g_script_data.step) {
+    case 0:
+        g_script_data.regs[0].w = 0;
+        g_script_data.step++;
+    case 1:
+        for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+            StageEntry *entry = g_stage->entries[i];
+
+            entry_chain_set_alpha(entry, 0, 0, 0);
+            entry_chain_set_alpha(entry, 0x80, fadeIn, 0);
+        }
+        g_script_data.step++;
+    case 2:
+        for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+            Track *track = g_stage->entries[i]->track;
+
+            if (anim_find_in_range((u32)track + 0x40, (u32)track + 0x44)) {
+                busy = true;
+            }
+        }
+        if (busy) {
+            break;
+        }
+        g_script_data.regs[1].w = 0;
+        g_script_data.step++;
+    case 3:
+        timer = *(f32 *)&g_script_data.regs[1];
+        if (timer < holdIn) {
+            timer += g_frame_time;
+            g_script_data.regs[1].w = *(s32 *)&timer;
+            break;
+        }
+        for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+            entry_chain_set_alpha(g_stage->entries[i], 0, fadeOut, 0);
+        }
+        g_script_data.step++;
+    case 4:
+        for (i = stage_find_id(g_stage, id, 0); i >= 0; i = stage_find_id(g_stage, id, i + 1)) {
+            Track *track = g_stage->entries[i]->track;
+
+            if (anim_find_in_range((u32)track + 0x40, (u32)track + 0x44)) {
+                busy = true;
+            }
+        }
+        if (busy) {
+            break;
+        }
+        g_script_data.regs[1].w = 0;
+        g_script_data.step++;
+    case 5:
+        timer = *(f32 *)&g_script_data.regs[1];
+        if (timer < holdOut) {
+            timer += g_frame_time;
+            g_script_data.regs[1].w = *(s32 *)&timer;
+            break;
+        }
+        g_script_data.regs[0].w++;
+        if ((u32)g_script_data.regs[0].w < count) {
+            g_script_data.step = 1;
+            return 0;
+        }
+        g_script_data.pos += 11;
+        return 1;
+    }
+    return 0x80;
+}
 
 /* Script opcode: script_op_entry_track_wait's wait, skipped when the second operand's bits are set in
  * D_00486652; the operands are 4 bytes. */
@@ -1181,7 +1264,6 @@ s32 script_op_marker(void) {
 
 extern "C" {
 extern u8 *g_markers_file;
-void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 }
 #ifdef NON_MATCHING
