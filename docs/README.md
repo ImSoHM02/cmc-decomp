@@ -12,6 +12,7 @@ The top-level README says what the project is and how far it has got. To build i
 | read the full story of a unit or a lever, or the whole of a digest line or `hard-functions.md` row cut short with `log:` | `matching-log.md` |
 | see the functions a lane could not match, and the fakematch list | `hard-functions.md`; `hard-kinds.tsv` gives each row's kind of difference, and `hard-functions-done.md` keeps the rows whose function has since become exact |
 | see what lanes left open | `open-work.md` (generated from `../handoff/` and the rulings) |
+| choose what to work on next | no doc ranks the work yet: `open-work.md` lists open targets by unit and size, `building.md` "Picking functions that can be exact" gives a method, `toolchain.md` 5.11 counts the rows each open compiler difference holds, and `python tools/hardkind.py --list colour` lists the rows where only registers differ |
 | learn how the game works, and how sure we are of each fact | `game-engine.md` (the handbook), including its corrections |
 | see the types and the evidence for their layouts | `game-structs.md`; for Alchemy's classes, `alchemy-classes.md` (generated from the executable's type data) |
 | see the compilers and flags, and the evidence for them | `compiler-id.md`; three studies of known compiler differences: `compiler-study-kd3.md` (3 and 20), `compiler-study-kd20.md` (20, 15, 25 and 34) and `compiler-study-kd22.md` (22 and 16) |
