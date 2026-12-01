@@ -127,7 +127,7 @@ void func_0030AC60(MsgBuf *buf, u64 value, u16 flags);
 u16 msg_buf_get_u16(MsgBuf *buf);
 void msg_buf_put_text(MsgBuf *buf, u8 *src);
 /* The callers pass a fourth argument (0) that the body does not read. */
-void msg_buf_put_msg(MsgBuf *buf, s32 group, s32 n, s32 arg3);
+void msg_buf_put_msg(MsgBuf *buf, s32 group, s32 n, s32 unused);
 void msg_buf_put_pos(MsgBuf *buf, s32 xArg, s32 yArg);
 void msg_buf_put_style(MsgBuf *buf, u16 style);
 void msg_buf_put_end(MsgBuf *buf);
@@ -170,7 +170,7 @@ MsgLine *msg_line_init(MsgLine *line);
 MsgLine *msg_line_delete(MsgLine *line, s32 flags);
 void msg_line_clear(MsgLine *line);
 s32 msg_line_compile(MsgLine *line, u8 *src);
-void msg_line_layout(MsgLine *line, s32 arg1, u8 *p, MsgBuf *buf);
+void msg_line_layout(MsgLine *line, s32 index, u8 *p, MsgBuf *buf);
 
 /* Glyph sets (the layer-unit ones are declared in game_30A050). */
 GlyphSet *msg_glyphs_init(GlyphSet *set, s32 width, s32 height);

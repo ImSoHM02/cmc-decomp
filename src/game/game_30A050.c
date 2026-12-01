@@ -1425,7 +1425,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_line_compile);
 #endif
 
 /* Lays a compiled line out into the form a window shows (its second line), with longer codes;
- * `arg1` is the window's index in the message table. */
+ * `index` is the window's index in the message table. */
 INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_line_layout);
 
 /* Constructs a glyph set for a width and height: a q_ image of 0x16C-byte glyph records in pool
