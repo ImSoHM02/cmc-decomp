@@ -23,10 +23,10 @@ public:
     virtual unsigned int getMaxCount() = 0; /* 0x6C */ /* hand */
     virtual unsigned int getCount() = 0; /* 0x70 pure (0 in the vtable): current count */ /* hand */
     virtual igResult signal() = 0; /* 0x74 placeholder, pure (0 in the vtable) */ /* hand: igResult; SignalSema, the release after 0x7C(true); name: signal */
-    virtual igResult vfunc78() = 0; /* 0x78 placeholder, pure (0 in the vtable) */ /* hand: igResult; iSignalSema, 0x74 from an interrupt handler */
+    virtual igResult vfunc78() = 0; /* 0x78 signalFromInterrupt: signal for interrupt handlers, pure (0 in the vtable) */ /* hand: igResult; iSignalSema, 0x74 from an interrupt handler */
     virtual igResult wait(bool block) = 0; /* 0x7C pure (0 in the vtable) */ /* hand: ruled igResult(bool wait); WaitSema when block is set, else PollSema; name: wait */
-    virtual igResult vfunc80() = 0; /* 0x80 placeholder, pure (0 in the vtable) */ /* hand: igResult; iPollSema */
-    virtual igResult vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable) */ /* hand: igResult; WaitSema without 0x7C's thread bookkeeping */
+    virtual igResult vfunc80() = 0; /* 0x80 pollFromInterrupt: a non-blocking take for interrupt handlers, pure (0 in the vtable) */ /* hand: igResult; iPollSema */
+    virtual igResult vfunc84() = 0; /* 0x84 placeholder, pure (0 in the vtable): a blocking take without wait's thread bookkeeping; igThreadManager locks its thread list with it */ /* hand: igResult; WaitSema without 0x7C's thread bookkeeping */
 };
 
 /* hand. A scoped lock on an igSemaphore:
