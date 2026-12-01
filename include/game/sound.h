@@ -108,6 +108,13 @@ extern SndSong g_snd_voice_songs[2];
 extern SndSong *g_snd_voice_song;
 s32 snd_voice_is_playing(void);
 s32 snd_voice_stop(void);
+void func_002FDCB0(s32 value);
+void snd_channel_stop_all(void);
+void snd_effect_off(void);
+s32 snd_init(void);
+s32 snd_queue_free(void);
+s32 snd_sound_stop_all(void);
+void snd_voice_cancel_queued(void);
 }
 
 #endif /* GAME_SOUND_H */

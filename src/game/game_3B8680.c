@@ -944,7 +944,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B8680", anim2d_key_msg_music);
 
 extern "C" {
 s32 snd_queue_command(u32 command);
-void snd_voice_cancel_queued(void);
 }
 
 #ifdef NON_MATCHING

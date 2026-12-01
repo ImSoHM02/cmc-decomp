@@ -68,7 +68,6 @@ extern UnkPadView *g_pad;
 extern char g_pads[];
 
 void pad_select(void *obj, s32 value);
-void snd_voice_cancel_queued(void);
 
 int rand(void);
 void srand(unsigned int seed);
