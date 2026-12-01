@@ -154,7 +154,8 @@ struct StageEntry {
     /* 0x0FE */ u16 unkFE; /* a mask of part bits (1 << index, game_337FF0) */
     /* 0x100 */ u16 *remap; /* maps an index to a matrix index (actor_build_remap, actor_bone_select_add) */
     /* 0x104 */ u16 remapCount;
-    /* 0x106 */ char pad106[6];
+    /* 0x106 */ u8 ownColor[4]; /* red, green, blue, alpha: scale the colour entry_chain_set_color gives the track (255 and 128 are 1) */
+    /* 0x10A */ char pad10A[2];
     /* 0x10C */ struct EntryLightSet *lights; /* game/light.h; lightset_clear_anims (game_2AB7A0), game_32E630 and game_337FF0 */
     /* 0x110 */ char pad110[8];
     /* 0x118 */ s32 (*follow)(Pose *pose, StageEntry *leader);
