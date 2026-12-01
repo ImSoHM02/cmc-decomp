@@ -144,7 +144,7 @@ struct ActorBase {
     /* 0x0E8 */ igVec4f unkE8; /* D_00437420 turned by the actor's matrix (func_00377B90) */
     /* 0x0F8 */ igVec4f unkF8; /* turned by the matrix of xform_build_matrix (actor_sync_entry) */
     /* 0x108 */ void *unk108[4];
-    /* 0x118 */ s32 unk118;
+    /* 0x118 */ f32 unk118; /* copied through an FPR (__ct__14UnkPlacementExFRC14UnkPlacementEx) */
     /* 0x11C */ ActorClip clip; /* the clip object playing (actor_play_clip_object sets it) */
     /* 0x124 */ ActorClip nextClip; /* played once the playing clip's track ends
                                      * (actor_play_next_clip_object); -1 for none */
