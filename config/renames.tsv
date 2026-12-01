@@ -7104,3 +7104,21 @@ vfunc94__16igHashedUserInfoFP10igProperty	addProperty__16igHashedUserInfoFP10igP
 vfunc98__11igLightAttrFP15igVisualContext	setVisualContext__11igLightAttrFP15igVisualContext	function	avname21	META; the reflected _vc (igObjectRefMetaField to igVisualContext); REASONED; igLightAttr 0x98: whole body `_vc = vc`; igCommonTraversal's setter of its _vc has the same name
 vfunc78__16igRenderListAttrFP15igVisualContext	setVisualContext__16igRenderListAttrFP15igVisualContext	function	avname21	META; the reflected _vc (igObjectRefMetaField to igVisualContext); REASONED; igRenderListAttr 0x78: whole body `_vc = vc`; igCommonTraversal's setter of its _vc has the same name
 vfunc88__13igTextureAttrFP15igVisualContext	setVisualContext__13igTextureAttrFP15igVisualContext	function	avname21	META; the reflected _vc (igObjectRefMetaField to igVisualContext); REASONED; igTextureAttr 0x88: whole body `_vc = vc`; igCommonTraversal's setter of its _vc has the same name
+func_001D9A20	ig_matrix44f_make_identity	function	avname21	REASONED; writes the identity matrix (1 on the diagonal, 0 elsewhere); igMatrix44f's default constructor calls it; the style of ig_matrix44f_make_translation
+func_001D9A70	ig_matrix44f_transpose	function	avname21	REASONED; transposes the matrix in place through a stack copy (element [i][j] from [j][i])
+func_001D9B10	ig_matrix44f_multiply_aligned	function	avname21	REASONED; hand-written VU0 product dst = a * b (rows of a times b) on 16-byte aligned operands; func_001D9B90 takes this path when all three pointers are aligned
+func_001D9B90	ig_matrix44f_multiply	function	avname21	REASONED; out = a * b for operands of any alignment (the aligned path is func_001D9B10's code); igMatrixStack and game units multiply matrices through it
+func_001D9F90	ig_matrix44f_copy	function	avname21	REASONED; copies other into matrix (four quadwords when both are aligned, else sixteen floats); igMatrix44f's copy constructor and operator= call it
+func_001DA0B0	ig_matrix44f_set_translation	function	avname21	REASONED; whole body stores the vector's x, y, z in row 3 (the translation row of ig_matrix44f_make_translation); the pair of func_001DA0D0
+func_001DA0D0	ig_matrix44f_get_translation	function	avname21	REASONED; whole body copies row 3's x, y, z into the vector; the pair of func_001DA0B0
+func_001DA220	ig_matrix44f_make_scale	function	avname21	REASONED; the identity (func_001D9A20) with the vector's x, y, z on the diagonal; the scale form of ig_matrix44f_make_translation
+func_001DA270	ig_matrix44f_set_scale	function	avname21	REASONED; whole body stores the vector's x, y, z on the first three diagonal elements, leaving the rest; as func_001DA0B0 sets the translation
+func_001DB2E0	ig_matrix44f_invert	function	avname21	REASONED; dst = the adjoint of src (func_001DB3E0) times one over its determinant (func_001DB640); D_0042B278 for a determinant below the smallest normal float
+func_001DB640	ig_matrix44f_get_determinant	function	avname21	REASONED; returns the 4x4 determinant by cofactors of row 0 (igDet3x3); ig_matrix44f_invert divides by it
+func_001DC3C0	ig_quaternionf_multiply	function	avname21	REASONED; out = a * b, the quaternion product in the eight-multiply Graphics Gems form
+func_001DC4A0	ig_vec2f_lerp	function	avname21	REASONED; out = a + t * (b - a) on igVec2f's x and y
+func_001DC4E0	ig_vec3f_cross	function	avname21	REASONED; out = a x b, igVec3f's cross product
+func_001DC5D0	ig_vec3f_lerp	function	avname21	REASONED; out = a + t * (b - a) on igVec3f's x, y and z
+func_001DC620	ig_vec3f_transform_vector	function	avname21	REASONED; out = v times the matrix's upper 3x3, a direction transformed without the translation row
+func_001DD370	ig_vec4f_transform_vector	function	avname21	REASONED; out.xyz = v.xyz times the matrix's upper 3x3, w copied; the igVec4f form of ig_vec3f_transform_vector; the game turns direction vectors by actor and camera matrices through it
+func_001DD3F0	ig_vec4f_transform	function	avname21	REASONED; out = v times the whole 4x4 matrix (row vector, w included)
