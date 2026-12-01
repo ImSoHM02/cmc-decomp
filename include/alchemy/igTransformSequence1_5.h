@@ -44,24 +44,24 @@ public:
     virtual void vfunc88(int index); /* 0x88: removes key frame index from the lists (hand) */
     virtual void vfunc8C(int index); /* 0x8C removes key index from the lists at 0x38, 0x08 and 0x3C */ /* hand */
     virtual void vfunc90(int count); /* 0x90 sets the count of _timeListLong and of each driven channel's list (flag bits 1, 2|4, 8) */ /* hand */
-    virtual int vfunc94(); /* 0x94 */ /* hand */
-    virtual void vfunc98(int index, const igVec3f& value); /* 0x98 */ /* hand */
-    virtual int vfunc9C(); /* 0x9C */ /* hand */
-    virtual igVec3f* vfuncA0(int index); /* 0xA0 */ /* hand */
+    virtual int getKeyframeCount(); /* 0x94 */ /* hand */
+    virtual void setXlate(int index, const igVec3f& value); /* 0x98 */ /* hand */
+    virtual int getXlateCount(); /* 0x9C */ /* hand */
+    virtual igVec3f* getXlate(int index); /* 0xA0 */ /* hand */
     virtual igVec3fList* getXlateList(); /* 0xA4 */ /* hand */
-    virtual void vfuncA8(int index, const igQuaternionf& value); /* 0xA8 */ /* hand */
-    virtual igQuaternionf* vfuncAC(int index); /* 0xAC */ /* hand */
+    virtual void setQuat(int index, const igQuaternionf& value); /* 0xA8 */ /* hand */
+    virtual igQuaternionf* getQuat(int index); /* 0xAC */ /* hand */
     virtual void vfuncB4(int index, const igVec3f& value); /* 0xB4 */ /* hand */
     virtual igQuaternionf* vfuncB8(int index); /* 0xB8 */ /* hand */
-    virtual void vfuncBC(int index, const igVec3f& value); /* 0xBC */ /* hand */
-    virtual igVec3f* vfuncC0(int index); /* 0xC0 */ /* hand */
+    virtual void setScale(int index, const igVec3f& value); /* 0xBC */ /* hand */
+    virtual igVec3f* getScale(int index); /* 0xC0 */ /* hand */
     virtual bool vfuncCC(igQuaternionf* q, long time); /* 0xCC */ /* hand */
     virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand */
-    virtual void vfuncD4(int index, long time); /* 0xD4 */ /* hand */
-    virtual long vfuncD8(int index); /* 0xD8 */ /* hand */
-    virtual void vfuncDC(int channel, int mode); /* 0xDC channel bit 8/4/2/1 tested against the 0x48 mask; mode 2/3 stored and the channel's igVec3fList made or dropped (hand) */ /* hand */
-    virtual void vfuncE0(unsigned char drivenChannels); /* 0xE0 stores _drivenChannels and makes or drops the channel lists (hand) */ /* hand */
-    virtual int vfuncE4(int channel); /* 0xE4 */ /* hand */
+    virtual void setKeyframeTime(int index, long time); /* 0xD4 */ /* hand */
+    virtual long getKeyframeTime(int index); /* 0xD8 */ /* hand */
+    virtual void setInterpolationMethod(int channel, int mode); /* 0xDC channel bit 8/4/2/1 tested against the 0x48 mask; mode 2/3 stored and the channel's igVec3fList made or dropped (hand) */ /* hand */
+    virtual void setDrivenChannels(unsigned char drivenChannels); /* 0xE0 stores _drivenChannels and makes or drops the channel lists (hand) */ /* hand */
+    virtual int getInterpolationMethod(int channel); /* 0xE4 */ /* hand */
     virtual unsigned char getDrivenChannels(); /* 0xE8 */ /* hand */
     virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out); /* 0xEC sets key index's in and out tangents in the list of the driven channel bit (8/4/2/1) */ /* hand */
     virtual void setKeyframeTimeOffset(long offset); /* 0xF0 */ /* hand */

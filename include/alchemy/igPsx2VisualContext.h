@@ -126,7 +126,7 @@ public:
     virtual void setGeometryMask(const unsigned int* mask); /* 0x108 */ /* hand */
     virtual igVisualMask getGeometryMask(); /* 0x10C */ /* hand */
     virtual void drawPrimitives(int prim, unsigned int count, unsigned int offset); /* 0x110 */ /* hand */
-    virtual void vfunc11C(int prim, int stripCount, int offset, int lengthIndex); /* 0x11C */ /* hand */
+    virtual void drawPrimitives(int prim, int stripCount, int offset, int lengthIndex); /* 0x11C */ /* hand */
     virtual void setLightingEnabled(bool enabled); /* 0x120 */ /* hand */
     virtual bool getLightingEnabled(); /* 0x124 */ /* hand */
     virtual int createLight(IG_GFX_LIGHT_TYPE type); /* 0x128 takes a free light record (growing the pool by 4), clears it, stores the type, returns its id */ /* hand */

@@ -167,7 +167,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00164260` 68 B, commented; alch190, aread10; handoff/aread10.md:7
 - `func_0018AE60` 68 B; alch239; handoff/alch239.md:20
 
-### alchemy/alchemy_1911B0 (24, 20868 bytes)
+### alchemy/alchemy_1911B0 (23, 20184 bytes)
 - `func_001C1120` 5256 B, commented; aread11, ruling rename46; docs/rulings.md:621
 - `vfuncEC__20igVertexArray2HelperFiibii` 3944 B, 99.2%; rename40; handoff/rename40.md:20
 - `vfunc90__7igImageFP7igImageb` 1908 B, commented; alch19; handoff/alch19.md:15
@@ -176,7 +176,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_001C8800` 1060 B, 100.0%; alch19, alchnear1, kdlead1, kdlead2, sig26; handoff/sig26.md:21
 - `func_001C3E40` 1012 B, 99.9%; alch19, alchnear1; handoff/alchnear1.md:22
 - `func_001A7940` 696 B, commented; aread7; handoff/aread7.md:8
-- `vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii` 684 B, 97.5%; alch19; handoff/alch19.md:19
 - `func_001BEC20` 580 B, 99.7%; alch206, alch207, alch208, alch212; handoff/alch212.md:25
 - `vfunc74__15igVisualContextFv` 424 B, 99.0%; asweep1, igref3; handoff/igref3.md:21
 - `func_001A7C10` 396 B, commented; aread7; handoff/aread7.md:8
@@ -308,7 +307,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 
 ### game/game_2BB7A0 (3, 2160 bytes)
 - `script_op_4152E0_3` 1236 B, commented; game20; handoff/game20.md:5
-- `script_op_4152E0_2` 812 B, 94.4%; bigname10, bigname14, bigname15, bigname16, bigname20, cdraft40, cdraft41, cdraft42, game20; handoff/game20.md:5
+- `script_op_4152E0_2` 812 B, 94.4%; bigname10, bigname14, bigname15, bigname16, bigname20, cdraft40, cdraft41, cdraft42, cdraft43, game20; handoff/game20.md:5
 - `script_op_4152E0_0` 112 B, 97.0%; game20, nearmiss6; handoff/nearmiss6.md:17
 
 ### game/game_385700 (3, 2012 bytes)
@@ -665,4 +664,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 39 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 7 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4043 mentions, 3279 closed (renamed or matched), 215 commented only, 549 open; 408 distinct functions still open.
+Open targets: 4045 mentions, 3281 closed (renamed or matched), 215 commented only, 549 open; 407 distinct functions still open.

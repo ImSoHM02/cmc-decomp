@@ -16,8 +16,8 @@ public:
     IG_DECLARE_META(igExternalDirEntry)
     virtual void setRef(void* arg); /* 0x54 override; signature from igDirEntry */ /* hand */
     virtual bool resolve(void* userLoadFunction); /* 0x9C: finds the entry's object through its directory (slot 0x5C there), then by loading that directory as an IGB file (0xA0), then through userLoadFunction (the file's _userLoadFunction, called with this); true when found */
-    virtual bool vfuncA0(void* load); /* 0xA0: loads the entry's object from the file it names (the IGB directory file; an image entry its image file) with the user load function; true when found */ /* hand: returns sltu/1 (bool); takes the user load function */
-    virtual void vfunc6C(igIGBFile* file); /* 6C: func_001453C0 (hand; file argument) */
+    virtual bool resolveFromFile(void* load); /* 0xA0: loads the entry's object from the file it names (the IGB directory file; an image entry its image file) with the user load function; true when found */ /* hand: returns sltu/1 (bool); takes the user load function */
+    virtual void makeRef(igIGBFile* file); /* 6C: func_001453C0 (hand; file argument) */
     virtual void destruct(); /* 2C: func_00145A00 (hand) */
     virtual void construct(); /* 28: func_001459D0 (hand) */
     igStringRef _directoryName; /* 0x1C igStringMetaField (hand: counted string) */

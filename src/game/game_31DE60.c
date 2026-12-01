@@ -541,7 +541,7 @@ void scene_draw_command(DrawCommand *state) {
         if (state->prim & 0xFFFF) {
             renderer->drawPrimitives(state->prim, state->primCount, state->firstVertex);
         } else {
-            renderer->vfunc11C(state->prim >> 16, state->primCount, state->firstVertex, state->unk18);
+            renderer->drawPrimitives(state->prim >> 16, state->primCount, state->firstVertex, state->unk18);
         }
     }
 }

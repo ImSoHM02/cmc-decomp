@@ -19,10 +19,10 @@ public:
     IG_DECLARE_META(igMemoryDirEntry)
     virtual void vfunc74(igIGBFile* file); /* 0x74 */ /* hand */
     virtual bool vfunc98(); /* 0x98 */ /* hand: bool */
-    virtual void vfunc80(bool useTypeMeta); /* 0x80 (hand) */
-    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00150F00 (hand; file argument) */
+    virtual void finishRead(bool useTypeMeta); /* 0x80 (hand) */
+    virtual void makeRef(igIGBFile* file); /* 6C: func_00150F00 (hand; file argument) */
     virtual void writeMemory(igIGBFile* file); /* 0x94 override */ /* hand */
-    virtual void vfunc8C(igIGBFile* file); /* 8C: func_001513E0 (hand) */
+    virtual void addWriteSize(igIGBFile* file); /* 8C: func_001513E0 (hand) */
     virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 60: func_00151410 (hand) */ /* hand */
     virtual void readMemory(igIGBFile* file); /* 7C: func_001517D0 (hand) */
     virtual void vfunc78(igIGBFile* file); /* 78: func_00151950 (hand) */ /* hand */

@@ -21,12 +21,12 @@ class igPointSpriteExt : public igContextExt {
 public:
     IG_DECLARE_META(igPointSpriteExt)
     virtual void attachToContext(igContext* context); /* 0x6C hand: the class's vtable fills this slot (func_001A5D70) */
-    virtual void vfunc70(); /* 0x70: starts sprite drawing (_inSpriteMode): takes the context's vertex array and saves and replaces the model view, and the projection for screen-space sizes */
-    virtual void vfunc74(); /* 0x74: ends sprite drawing: restores the matrices 0x70 saved and clears _inSpriteMode */
-    virtual void vfunc78(unsigned int count, unsigned int offset); /* 0x78 draws count sprites from vertex offset between 0x70 and 0x74 */ /* hand: igPsx2PointSpriteExt passes both to igVisualContext::drawPrimitives; the base particle draw (0x1A5770) loads both with lw */
+    virtual void beginSpriteMode(); /* 0x70: starts sprite drawing (_inSpriteMode): takes the context's vertex array and saves and replaces the model view, and the projection for screen-space sizes */
+    virtual void endSpriteMode(); /* 0x74: ends sprite drawing: restores the matrices 0x70 saved and clears _inSpriteMode */
+    virtual void drawSprites(unsigned int count, unsigned int offset); /* 0x78 draws count sprites from vertex offset between 0x70 and 0x74 */ /* hand: igPsx2PointSpriteExt passes both to igVisualContext::drawPrimitives; the base particle draw (0x1A5770) loads both with lw */
     virtual void setSpriteSize(float arg); /* 0x7C */ /* hand */
     virtual void setSpriteSizeSpace(IG_GFX_SPRITE_SIZE_SPACE arg); /* 0x80 */ /* hand */
-    virtual int vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 sets the vertex array up for count sprites */ /* hand: returns the byte size; igPsx2PointSpriteExt passes them to igVertexArray::configure */
+    virtual int configureVertexArray(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 sets the vertex array up for count sprites */ /* hand: returns the byte size; igPsx2PointSpriteExt passes them to igVertexArray::configure */
     virtual void setPosition(int index, const igVec3f* value); /* 0x88 hand: 0x88-0xA8 mirror igVertexArray's position, colour and texture-coordinate accessors per sprite */
     virtual void getPosition(int index, igVec3f* value); /* 0x8C hand */
     virtual void setColor(int index, unsigned int color); /* 0x90 hand */
@@ -36,7 +36,7 @@ public:
     virtual void setTextureCoord(int corner, int index, const igVec2f* value); /* 0xA0 hand */
     virtual void getTextureCoord(int corner, int index, igVec2f* value); /* 0xA4 hand */
     virtual igVec2f* getTextureCoordPointer(int corner, int index); /* 0xA8 hand */
-    virtual bool vfuncAC(unsigned int* format); /* 0xAC */ /* hand: igPsx2PointSpriteExt::vfunc84 passes the format */
+    virtual bool vfuncAC(unsigned int* format); /* 0xAC */ /* hand: igPsx2PointSpriteExt::configureVertexArray passes the format */
     igVisualContext* _context; /* 0x14 igObjectRefMetaField */
     igRef<igVertexArray> _vertexArray; /* 0x18 igObjectRefMetaField (hand: counted reference) */
     float _spriteSize; /* 0x1C igFloatMetaField */

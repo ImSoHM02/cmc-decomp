@@ -25,12 +25,12 @@ public:
     virtual void vfunc64(void* ref); /* 64: func_00161350 (hand) */ /* hand */
     virtual void vfunc68(igObject* object); /* 68: func_00161370 (hand; object argument) */
     virtual void writeObject(igIGBFile* file); /* 90: func_00161590 (hand) (hand) */
-    virtual void vfunc88(igIGBFile* file); /* 88: func_00161600 (hand) */
-    virtual void vfunc8C(igIGBFile* file); /* 8C: func_00161660 (hand) */
-    virtual void vfunc80(bool useTypeMeta); /* 80: func_001616F0 (hand) (hand) */
+    virtual void applyWriteProxy(igIGBFile* file); /* 88: func_00161600 (hand) */
+    virtual void addWriteSize(igIGBFile* file); /* 8C: func_00161660 (hand) */
+    virtual void finishRead(bool useTypeMeta); /* 80: func_001616F0 (hand) (hand) */
     virtual void vfunc74(igIGBFile* file); /* 74: func_00161760 (hand) */ /* hand */
     virtual void vfunc78(igIGBFile* file); /* 78: func_001617E0 (hand) */ /* hand */
-    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00161860 (hand; file argument) */
+    virtual void makeRef(igIGBFile* file); /* 6C: func_00161860 (hand; file argument) */
     virtual void vfunc58(igObject* object); /* 58: func_001619F0 (hand; object argument) */
     virtual void vfunc5C(igObject* object); /* 5C: func_00161A10 (hand; object argument) */
     igRef<igMetaObject> _typeMeta; /* 0x1C igObjectRefMetaField (hand: counted reference) */

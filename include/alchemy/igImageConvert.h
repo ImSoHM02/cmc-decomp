@@ -21,16 +21,16 @@ public:
        the converters' own pointer types differ, so the type is generic. */ /* hand */
     virtual igImageConvertFunc getConverter(unsigned int order, IG_GFX_TEXTURE_FORMAT format, bool reverse) = 0;
     virtual igImageConvertFunc getConverter(unsigned int order, IG_GFX_TEXTURE_FORMAT from, IG_GFX_TEXTURE_FORMAT to, unsigned int width, unsigned int height) = 0; /* 0x58 pure; can convert, from func_001A0890 and igPsx2ImageConvert; returns the converter, NULL when none */
-    virtual void vfunc5C(unsigned char* data, int count, const int* order) = 0; /* 0x5C pure (0 in the vtable): swaps the channel order of RGBA_8888_32 texels in place; igImage::vfunc80 passes the order (hand) */ /* hand */
-    virtual void vfunc60(unsigned char* data, int count, const int* order) = 0; /* 0x60 pure (0 in the vtable): swaps the channel order of one row of RGB_888_24 texels in place (hand) */ /* hand */
-    virtual void vfunc64(unsigned char* data, int count, const int* order) = 0; /* 0x64 pure (0 in the vtable): swaps the channel order of RGBA_5551_16 texels in place, the direction chosen by *order == 100 */ /* hand */
-    virtual void vfunc68(unsigned char* data, int count, const int* order) = 0; /* 0x68 pure (0 in the vtable): as 0x64 for RGBA_4444_16 texels */ /* hand */
-    virtual void vfunc6C(unsigned char* data, int count, const int* order) = 0; /* 0x6C pure (0 in the vtable): swaps the channel order of RGB_565_16 texels in place (hand) */ /* hand */
-    virtual void vfunc70(unsigned char* data, int count, const int* order) = 0; /* 0x70 pure (0 in the vtable): swaps the channel order of RGB_332_8 texels in place (hand) */ /* hand */
-    virtual void vfunc74(unsigned char* data, int count, const int* order) = 0; /* 0x74 pure (0 in the vtable): swaps the channel order of LA_88_16 texels in place (hand) */ /* hand */
-    virtual void vfunc78(unsigned char* data, int count, const int* order) = 0; /* 0x78 pure (0 in the vtable): swaps the channel order of RGBA_2222_8 texels in place (hand) */ /* hand */
-    virtual void vfunc7C(unsigned char* data, int count, const int* order) = 0; /* 0x7C: swaps the channel order of LA_44_8 texels in place */ /* hand */
-    virtual void vfunc80(unsigned char* data, int count, const int* order) = 0; /* 0x80 pure (0 in the vtable): swaps the channel order of RGBA_3328_16 texels in place (hand) */ /* hand */
+    virtual void swapOrderRGBA_8888_32(unsigned char* data, int count, const int* order) = 0; /* 0x5C pure (0 in the vtable): swaps the channel order of RGBA_8888_32 texels in place; igImage::swapOrder passes the order (hand) */ /* hand */
+    virtual void swapOrderRGB_888_24(unsigned char* data, int count, const int* order) = 0; /* 0x60 pure (0 in the vtable): swaps the channel order of one row of RGB_888_24 texels in place (hand) */ /* hand */
+    virtual void swapOrderRGBA_5551_16(unsigned char* data, int count, const int* order) = 0; /* 0x64 pure (0 in the vtable): swaps the channel order of RGBA_5551_16 texels in place, the direction chosen by *order == 100 */ /* hand */
+    virtual void swapOrderRGBA_4444_16(unsigned char* data, int count, const int* order) = 0; /* 0x68 pure (0 in the vtable): as 0x64 for RGBA_4444_16 texels */ /* hand */
+    virtual void swapOrderRGB_565_16(unsigned char* data, int count, const int* order) = 0; /* 0x6C pure (0 in the vtable): swaps the channel order of RGB_565_16 texels in place (hand) */ /* hand */
+    virtual void swapOrderRGB_332_8(unsigned char* data, int count, const int* order) = 0; /* 0x70 pure (0 in the vtable): swaps the channel order of RGB_332_8 texels in place (hand) */ /* hand */
+    virtual void swapOrderLA_88_16(unsigned char* data, int count, const int* order) = 0; /* 0x74 pure (0 in the vtable): swaps the channel order of LA_88_16 texels in place (hand) */ /* hand */
+    virtual void swapOrderRGBA_2222_8(unsigned char* data, int count, const int* order) = 0; /* 0x78 pure (0 in the vtable): swaps the channel order of RGBA_2222_8 texels in place (hand) */ /* hand */
+    virtual void swapOrderLA_44_8(unsigned char* data, int count, const int* order) = 0; /* 0x7C: swaps the channel order of LA_44_8 texels in place */ /* hand */
+    virtual void swapOrderRGBA_3328_16(unsigned char* data, int count, const int* order) = 0; /* 0x80 pure (0 in the vtable): swaps the channel order of RGBA_3328_16 texels in place (hand) */ /* hand */
 };
 
 #endif

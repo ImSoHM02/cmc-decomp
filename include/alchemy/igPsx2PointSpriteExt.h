@@ -20,12 +20,12 @@ class igPsx2PointSpriteExt : public igPointSpriteExt {
 public:
     IG_DECLARE_META(igPsx2PointSpriteExt)
     virtual void setSpriteSize(float arg); /* 0x7C */ /* hand */
-    virtual bool vfuncAC(unsigned int* format); /* 0xAC */ /* hand: igPsx2PointSpriteExt::vfunc84 passes the format */
+    virtual bool vfuncAC(unsigned int* format); /* 0xAC */ /* hand: igPsx2PointSpriteExt::configureVertexArray passes the format */
     virtual void attachToContext(igContext* context); /* 0x6C override; signature from igPointSpriteExt */
-    virtual void vfunc78(unsigned int count, unsigned int offset); /* 0x78 override */ /* hand */
-    virtual void vfunc70(); /* 70: func_001BF180 (hand) */
-    virtual void vfunc74(); /* 74: func_001BF250 (hand) */
-    virtual int vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 override */ /* hand */
+    virtual void drawSprites(unsigned int count, unsigned int offset); /* 0x78 override */ /* hand */
+    virtual void beginSpriteMode(); /* 70: func_001BF180 (hand) */
+    virtual void endSpriteMode(); /* 74: func_001BF250 (hand) */
+    virtual int configureVertexArray(igVertexArray* vertexArray, unsigned int* format, int count, int access); /* 0x84 override */ /* hand */
     virtual void setPosition(int index, const igVec3f* value); /* 0x88 hand */
     virtual void getPosition(int index, igVec3f* value); /* 0x8C hand */
     virtual void setColor(int index, unsigned int color); /* 0x90 hand */

@@ -9720,7 +9720,7 @@ void igTransformSequence1_5::vfunc108() {
 }
 
 /* Returns scale key index, or NULL when the scale channel (bit 8) is not driven. */
-igVec3f* igTransformSequence1_5::vfuncC0(int index) {
+igVec3f* igTransformSequence1_5::getScale(int index) {
     if (_drivenChannels & 8) {
         return &((igVec3f*)_scaleList->_data)[index];
     }
@@ -9739,12 +9739,12 @@ long igTransformSequence1_5::getAnimationDuration() {
 }
 
 /* Returns key index's time in nanoseconds, without a range check. */
-long igTransformSequence1_5::vfuncD8(int index) {
+long igTransformSequence1_5::getKeyframeTime(int index) {
     return ((long*)_timeListLong->_data)[index];
 }
 
 /* Returns translation key index, or NULL when the translation channel (bit 1) is not driven. */
-igVec3f* igTransformSequence1_5::vfuncA0(int index) {
+igVec3f* igTransformSequence1_5::getXlate(int index) {
     if (_drivenChannels & 1) {
         return &((igVec3f*)_xlateList->_data)[index];
     }
@@ -9752,7 +9752,7 @@ igVec3f* igTransformSequence1_5::vfuncA0(int index) {
 }
 
 /* Returns the number of translation keys, 0 when the channel is not driven. */
-int igTransformSequence1_5::vfunc9C() {
+int igTransformSequence1_5::getXlateCount() {
     if (_drivenChannels & 1) {
         return _xlateList->_count;
     }
@@ -11653,7 +11653,7 @@ extern "C" bool func_00203220(igAABox* box, igObject* object) {
         func_001D97D0(start, box);
         igNewRef<igAABox> total(NULL);
         total->makeEmpty();
-        unsigned int count = sequence->vfunc94();
+        unsigned int count = sequence->getKeyframeCount();
         for (unsigned int i = 0; i < count; i++) {
             igMatrix44f m;
             sequence->vfunc84(i, &m);
@@ -15302,7 +15302,7 @@ igVec3fList* igTransformSequence1_5::getXlateList() {
 }
 
 /* Returns the number of key frames (the length of the time list). */
-int igTransformSequence1_5::vfunc94() {
+int igTransformSequence1_5::getKeyframeCount() {
     return _timeListLong->_count;
 }
 
@@ -20746,7 +20746,7 @@ bool igTransformSequence::canApplyMatrix() {
 
 /* Applies m to every key frame and clears the centre of rotation. */
 void igTransformSequence::applyMatrix(const igMatrix44f* m) {
-    int count = vfunc94();
+    int count = getKeyframeCount();
     for (int i = 0; i < count; i++) {
         igMatrix44f key;
         vfunc84(i, &key);
@@ -20785,10 +20785,10 @@ void igTransformSequence1_5::vfunc100() {
     igQuaternionf* b;
 
     if (getDrivenChannels() & 2) {
-        count = vfunc94();
+        count = getKeyframeCount();
         for (i = 0; i < count - 1; i++) {
-            a = vfuncAC(i);
-            b = vfuncAC(i + 1);
+            a = getQuat(i);
+            b = getQuat(i + 1);
             if (a->x * b->x + a->y * b->y + a->z * b->z + a->w * b->w < -0.99999f) {
                 b->x = -b->x;
                 b->y = -b->y;
@@ -20801,7 +20801,7 @@ void igTransformSequence1_5::vfunc100() {
 
 /* Returns quaternion key index, or NULL when the quaternion rotation channel (bit 2) is not
    driven. */
-igQuaternionf* igTransformSequence1_5::vfuncAC(int index) {
+igQuaternionf* igTransformSequence1_5::getQuat(int index) {
     if (_drivenChannels & 2) {
         return &((igQuaternionf*)_quatList->_data)[index];
     }
@@ -20903,7 +20903,7 @@ extern "C" void func_0022C600() {
    happens when it is clear); mode 2 makes the channel's igVec3fList (twice the key count),
    other modes drop it. Channel 2 takes modes 0, 1 and 3 and never keeps a list; channels 2
    and 4 both write _interpolationMethod[1] and the list at 0x40. */
-void igTransformSequence1_5::vfuncDC(int channel, int mode) {
+void igTransformSequence1_5::setInterpolationMethod(int channel, int mode) {
     if (_drivenChannels & channel) {
         switch (channel) {
         case 1:
@@ -20951,7 +20951,7 @@ void igTransformSequence1_5::vfuncDC(int channel, int mode) {
 
 /* Returns the interpolation method of a driven channel (1 translation, 2 or 4 rotation, 8
    scale), or -1. */
-int igTransformSequence1_5::vfuncE4(int channel) {
+int igTransformSequence1_5::getInterpolationMethod(int channel) {
     if (!(_drivenChannels & channel)) {
         return -1;
     }
@@ -20971,7 +20971,7 @@ int igTransformSequence1_5::vfuncE4(int channel) {
 /* hand. Sets the driven-channel mask (bit 2 and bit 4 together are refused): a newly
    driven channel gets its key list sized from _timeListLong, an undriven one drops it, and the
    interpolation data lists are always dropped. */
-void igTransformSequence1_5::vfuncE0(unsigned char drivenChannels) {
+void igTransformSequence1_5::setDrivenChannels(unsigned char drivenChannels) {
     if ((drivenChannels & 2) && (drivenChannels & 4)) {
         return;
     }
@@ -21187,7 +21187,7 @@ bool igTransformSequence1_5::getMatrix(igMatrix44f& m, long time) {
                 frac = pos / span;
             }
         } else {
-            vfunc84(vfunc94() - 1, &m);
+            vfunc84(getKeyframeCount() - 1, &m);
             return true;
         }
     } else if (!_uniformTimeEnabled) {
@@ -21207,10 +21207,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getMatrix__22igTransformS
 
 /* Returns the start time: the key frame offset plus the first key's time (0 without keys). */
 long igTransformSequence1_5::vfunc74() {
-    int count = vfunc94();
+    int count = getKeyframeCount();
     long first = 0;
     if (count) {
-        first = vfuncD8(0);
+        first = getKeyframeTime(0);
     }
     return _keyframeTimeOffset + first;
 }
@@ -21218,7 +21218,7 @@ long igTransformSequence1_5::vfunc74() {
 /* Returns the end time: the key frame offset plus, when there are keys, the duration and the
    start time. */
 long igTransformSequence1_5::vfunc78() {
-    return _keyframeTimeOffset + (vfunc94() ? _animationDuration + vfunc74() : 0);
+    return _keyframeTimeOffset + (getKeyframeCount() ? _animationDuration + vfunc74() : 0);
 }
 
 
@@ -21253,14 +21253,14 @@ bool igTransformSequence1_5::vfunc68(igQuaternionf* q, igVec3f* v, long time, in
         last = _animationDuration;
     }
     if (_animationDuration == 0) {
-        *v = *vfuncA0(0);
+        *v = *getXlate(0);
         return true;
     }
     if (t > last) {
         unsigned long rem;
         switch (_playMode) {
         case 1:
-            *v = *vfuncA0(list->_count - 1);
+            *v = *getXlate(list->_count - 1);
             return true;
         case 3:
         case 0:
@@ -21279,11 +21279,11 @@ bool igTransformSequence1_5::vfunc68(igQuaternionf* q, igVec3f* v, long time, in
             }
             break;
         default:
-            *v = *vfuncA0(0);
+            *v = *getXlate(0);
             return true;
         }
     } else if (t < first) {
-        *v = *vfuncA0(0);
+        *v = *getXlate(0);
         return true;
     }
     float frac;
@@ -21308,7 +21308,7 @@ bool igTransformSequence1_5::vfunc68(igQuaternionf* q, igVec3f* v, long time, in
                 frac = pos / span;
             }
         } else {
-            *v = *vfuncA0(vfunc94() - 1);
+            *v = *getXlate(getKeyframeCount() - 1);
             return true;
         }
     } else if (!_uniformTimeEnabled) {
@@ -21357,14 +21357,14 @@ bool igTransformSequence1_5::getRotation(igQuaternionf* q, long time, int* lastT
         last = _animationDuration;
     }
     if (_animationDuration == 0) {
-        *q = *vfuncAC(0);
+        *q = *getQuat(0);
         return true;
     }
     if (t > last) {
         unsigned long rem;
         switch (_playMode) {
         case 1:
-            *q = *vfuncAC(list->_count - 1);
+            *q = *getQuat(list->_count - 1);
             return true;
         case 3:
         case 0:
@@ -21383,11 +21383,11 @@ bool igTransformSequence1_5::getRotation(igQuaternionf* q, long time, int* lastT
             }
             break;
         default:
-            *q = *vfuncAC(0);
+            *q = *getQuat(0);
             return true;
         }
     } else if (t < first) {
-        *q = *vfuncAC(0);
+        *q = *getQuat(0);
         return true;
     }
     float frac;
@@ -21412,7 +21412,7 @@ bool igTransformSequence1_5::getRotation(igQuaternionf* q, long time, int* lastT
                 frac = pos / span;
             }
         } else {
-            *q = *vfuncAC(vfunc94() - 1);
+            *q = *getQuat(getKeyframeCount() - 1);
             return true;
         }
     } else if (!_uniformTimeEnabled) {
@@ -22048,8 +22048,8 @@ extern "C" int func_00231080(const int* a, const int* b)
     }
     count = (format & 0xF00) >> 8;
     for (i = 0; i < count; i++) {
-        unsigned int xa = va->vfuncBC(i, ia);
-        unsigned int xb = vb->vfuncBC(i, ib);
+        unsigned int xa = va->getBlendMatrixIndex(i, ia);
+        unsigned int xb = vb->getBlendMatrixIndex(i, ib);
         if (xa < xb) return 1;
         if (xa > xb) return -1;
     }
@@ -23163,7 +23163,7 @@ void igTransformSequence1_5::vfunc90(int count) {
 }
 
 /* Sets key index's time when index is in range. */
-void igTransformSequence1_5::vfuncD4(int index, long time) {
+void igTransformSequence1_5::setKeyframeTime(int index, long time) {
     igLongList* list = _timeListLong;
     if (list->_count && index >= 0 && index < list->_count) {
         ((long*)list->_data)[index] = time;
@@ -23171,7 +23171,7 @@ void igTransformSequence1_5::vfuncD4(int index, long time) {
 }
 
 /* Sets translation key index when the channel is driven and index is in range. */
-void igTransformSequence1_5::vfunc98(int index, const igVec3f& value) {
+void igTransformSequence1_5::setXlate(int index, const igVec3f& value) {
     if (_drivenChannels & 1) {
         igVec3fList* list = _xlateList;
         if (list->_count && index >= 0 && index < list->_count) {
@@ -23181,7 +23181,7 @@ void igTransformSequence1_5::vfunc98(int index, const igVec3f& value) {
 }
 
 /* Sets quaternion key index when the quaternion channel (bit 2) is driven and index is in range. */
-void igTransformSequence1_5::vfuncA8(int index, const igQuaternionf& value) {
+void igTransformSequence1_5::setQuat(int index, const igQuaternionf& value) {
     if (_drivenChannels & 2) {
         igQuaternionfList* list = _quatList;
         if (list->_count && index >= 0 && index < list->_count) {
@@ -23206,7 +23206,7 @@ void igTransformSequence1_5::vfuncB4(int index, const igVec3f& value) {
 }
 
 /* Sets scale key index when the scale channel (bit 8) is driven and index is in range. */
-void igTransformSequence1_5::vfuncBC(int index, const igVec3f& value) {
+void igTransformSequence1_5::setScale(int index, const igVec3f& value) {
     if (_drivenChannels & 8) {
         igVec3fList* list = _scaleList;
         if (list->_count && index >= 0 && index < list->_count) {

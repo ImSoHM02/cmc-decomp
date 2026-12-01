@@ -612,6 +612,6 @@ Other sections that name its functions (most functions first):
 - [10.2 2D animations](../game-engine.md#102-2d-animations): 5 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 4 functions
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 3 functions
+- [7.4 The board](../game-engine.md#74-the-board): 3 functions
 - [9.3 Stage lights and light sets](../game-engine.md#93-stage-lights-and-light-sets): 3 functions
 - [3.2 Pads, keyboard and pointer](../game-engine.md#32-pads-keyboard-and-pointer): 2 functions
-- [7.4 The board](../game-engine.md#74-the-board): 2 functions

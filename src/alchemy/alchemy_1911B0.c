@@ -5094,7 +5094,7 @@ extern "C" bool func_0019EAE0(igExternalImageEntry* entry, igImage* image);
 
 /* Loads the entry's image: makes an igImage in the entry's pool, reads the file into it
    (func_0019EAE0) and keeps it as the entry's object; false when the file cannot be read. */
-bool igExternalImageEntry::vfuncA0(void* load) {
+bool igExternalImageEntry::resolveFromFile(void* load) {
     igImage* image = igImage::instantiateFromPool(func_00160E30(this));
     if (!func_0019EAE0(this, image)) {
         igRef<igImage>::release(image);
@@ -5885,44 +5885,44 @@ void igImage::vfunc88(int x, int y, const void* src) {
    the pixel format; the Gamecube tiled formats and RGBA 5553 go through func_001A19A0 instead, and the
    compressed and 8-bit alpha or luminance formats need nothing. False for a format it can't handle,
    else true or the result of slot 0xAC. */
-bool igImage::vfunc80() {
+bool igImage::swapOrder() {
     bool result = true;
     igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(this)), igTakeOver);
     switch (_pfmt) {
     case IG_GFX_TEXTURE_FORMAT_RGBA_8888_32:
-        convert->vfunc5C(_pImage, _px * _py, (const int*)&_order);
+        convert->swapOrderRGBA_8888_32(_pImage, _px * _py, (const int*)&_order);
         break;
     case IG_GFX_TEXTURE_FORMAT_RGB_888_24: {
         unsigned char* row = _pImage;
         for (unsigned int y = _py; y != 0; y--) {
-            convert->vfunc60(row, _px, (const int*)&_order);
+            convert->swapOrderRGB_888_24(row, _px, (const int*)&_order);
             row += _bytesPerRow;
         }
         break;
     }
     case IG_GFX_TEXTURE_FORMAT_RGBA_5551_16:
-        convert->vfunc64(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        convert->swapOrderRGBA_5551_16(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
         break;
     case IG_GFX_TEXTURE_FORMAT_RGBA_4444_16:
-        convert->vfunc68(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        convert->swapOrderRGBA_4444_16(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
         break;
     case IG_GFX_TEXTURE_FORMAT_RGB_332_8:
-        convert->vfunc70(_pImage, _imageSize, (const int*)&_order);
+        convert->swapOrderRGB_332_8(_pImage, _imageSize, (const int*)&_order);
         break;
     case IG_GFX_TEXTURE_FORMAT_RGBA_3328_16:
-        convert->vfunc80(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        convert->swapOrderRGBA_3328_16(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
         break;
     case IG_GFX_TEXTURE_FORMAT_RGB_565_16:
-        convert->vfunc6C(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        convert->swapOrderRGB_565_16(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
         break;
     case IG_GFX_TEXTURE_FORMAT_LA_88_16:
-        convert->vfunc74(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
+        convert->swapOrderLA_88_16(_pImage, (_bytesPerRow >> 1) * _py, (const int*)&_order);
         break;
     case IG_GFX_TEXTURE_FORMAT_RGBA_2222_8:
-        convert->vfunc78(_pImage, _imageSize, (const int*)&_order);
+        convert->swapOrderRGBA_2222_8(_pImage, _imageSize, (const int*)&_order);
         break;
     case IG_GFX_TEXTURE_FORMAT_LA_44_8:
-        convert->vfunc7C(_pImage, _imageSize, (const int*)&_order);
+        convert->swapOrderLA_44_8(_pImage, _imageSize, (const int*)&_order);
         break;
     case IG_GFX_TEXTURE_FORMAT_L_8:
     case IG_GFX_TEXTURE_FORMAT_A_8:
@@ -5948,7 +5948,7 @@ bool igImage::vfunc80() {
         break;
     }
     if (result) {
-        result = vfuncAC();
+        result = toggleOrder();
     }
     return result;
 }
@@ -7164,7 +7164,7 @@ int igParticleArray::vfunc54(igParticleFormat* format, unsigned int maxNum, igVi
                 _pointSpriteInterface = (igPointSpriteExt*)_context->getExtension("igPointSpriteExt");
             }
             _pointSpriteInterface->setSpriteSizeSpace(_particleFormat->_spriteSpace);
-            size += _pointSpriteInterface->vfunc84(_internalVertexArray, &vertexFormat, maxNum, 4);
+            size += _pointSpriteInterface->configureVertexArray(_internalVertexArray, &vertexFormat, maxNum, 4);
         } else {
             size += _internalVertexArray->configure(&vertexFormat, maxNum, 4, NULL);
         }
@@ -7395,9 +7395,9 @@ void igParticleArray::vfunc6C() {
     _context->setVertexArray(_internalVertexArray);
     D_00471CD0 += _particleNum;
     if (_pointSpriteInterface) {
-        _pointSpriteInterface->vfunc70();
-        _pointSpriteInterface->vfunc78(_particleNum, _particleOffset);
-        _pointSpriteInterface->vfunc74();
+        _pointSpriteInterface->beginSpriteMode();
+        _pointSpriteInterface->drawSprites(_particleNum, _particleOffset);
+        _pointSpriteInterface->endSpriteMode();
     } else {
         unsigned int count = 0;
         bool strip = false;
@@ -7441,7 +7441,7 @@ void igParticleArray::vfunc6C() {
         }
         if (strip && _primLengthArrayNum > 1) {
             _context->setStripLengthArray(_primLengthArray);
-            _context->vfunc11C(prim, _primLengthArrayNum, _particleOffset, _primLengthArrayOffset);
+            _context->drawPrimitives(prim, _primLengthArrayNum, _particleOffset, _primLengthArrayOffset);
         } else {
             _context->drawPrimitives(_particleFormat->_primType, count, _particleOffset);
         }
@@ -7542,7 +7542,7 @@ void igPointSpriteExt::attachToContext(igContext* context) {
 /* Sets vertexArray up for count sprites drawn as six vertices (two triangles) each, keeping the
    sprite centres in _vdata[16]; returns the bytes allocated. */
 #ifdef NON_MATCHING
-int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
+int igPointSpriteExt::configureVertexArray(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
     unsigned int i;
     int size;
     unsigned int bytes;
@@ -7592,7 +7592,7 @@ int igPointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, 
     return size;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", configureVertexArray__16igPointSpriteExtFP13igVertexArrayPUiii);
 #endif
 
 extern const igMatrix44f D_00437160; /* the identity matrix */
@@ -7602,7 +7602,7 @@ extern "C" void func_001A6970(igPointSpriteExt* ext);
    loading D_00437160 in its place; with _spriteSizeSpace 1 it also saves the projection and
    loads an orthographic one (func_001A6970), else it keeps a copy of the old model view for
    placing the corners. */
-void igPointSpriteExt::vfunc70() {
+void igPointSpriteExt::beginSpriteMode() {
     _inSpriteMode = true;
     _vertexArray = _context->getVertexArray();
     _context->getMatrix(1, _previousModelview);
@@ -7618,7 +7618,7 @@ void igPointSpriteExt::vfunc70() {
 
 /* Ends sprite drawing: restores the saved model view matrix, and the projection when sizes are
    in screen space. */
-void igPointSpriteExt::vfunc74() {
+void igPointSpriteExt::endSpriteMode() {
     _inSpriteMode = false;
     _context->setMatrix(1, &_previousModelview);
     if (_spriteSizeSpace == 1) {
@@ -7632,7 +7632,7 @@ extern "C" void func_001DD4B0(igVec4f* out, const igVec3f* v, const igMatrix44f*
 /* Draws count point sprites from vertex offset: each point's position (in screen space when
    _spriteSizeSpace is 1, else through the modelview) is expanded to the six corners of two
    triangles, by half the sprite size or by the point's texture-coordinate size. */
-void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
+void igPointSpriteExt::drawSprites(unsigned int count, unsigned int offset) {
     igVertexArrayLock lock;
     func_001A6FF0(&lock);
     lock._component = 0;
@@ -7778,7 +7778,7 @@ void igPointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
     _context->drawPrimitives(3, count * 2, offset * 6);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc78__16igPointSpriteExtFUiUi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", drawSprites__16igPointSpriteExtFUiUi);
 #endif
 
 extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, float* bottom, float* top,
@@ -8120,13 +8120,13 @@ void igVertexArray1_1::normalizeBlendWeights() {
 }
 
 /* Sets blend matrix index index of vertex vertex (strided by the weight count, format bits 4-7). */
-void igVertexArray1_1::vfuncB8(int index, int vertex, unsigned char value) {
+void igVertexArray1_1::setBlendMatrixIndex(int index, int vertex, unsigned char value) {
     unsigned char* indices = _blendIndices;
     indices[index + vertex * (unsigned char)((*getVertexFormat() & 0xF0) >> 4)] = value;
 }
 
 /* Returns blend matrix index index of vertex vertex. */
-unsigned char igVertexArray1_1::vfuncBC(int index, int vertex) {
+unsigned char igVertexArray1_1::getBlendMatrixIndex(int index, int vertex) {
     unsigned char* indices = _blendIndices;
     return indices[index + vertex * (unsigned char)((*getVertexFormat() & 0xF0) >> 4)];
 }
@@ -8458,7 +8458,7 @@ int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* 
     if ((unsigned char)((format & 0xF00) >> 8)) {
         for (i = 0; i < count; i++) {
             for (j = 0; j < (unsigned char)((format & 0xF00) >> 8); j++) {
-                array->vfuncB8(j, i, helper->vfuncB4(j, i));
+                array->setBlendMatrixIndex(j, i, helper->vfuncB4(j, i));
             }
         }
     }
@@ -9945,7 +9945,7 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
             for (int w = 0; w < weights; w++) {
                 float weight = source->getBlendWeight(w, i);
                 if (weight > 0.0f) {
-                    unsigned char index = source->vfuncBC(w, i);
+                    unsigned char index = source->getBlendMatrixIndex(w, i);
                     igVec3f t;
                     func_001DC690(&t, src, (igMatrix44f*)_blendMatrices + index);
                     t[0] -= (*src)[0];
@@ -9977,7 +9977,7 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
                 for (int w = 0; w < weights; w++) {
                     float weight = source->getBlendWeight(w, i);
                     if (weight > 0.0f) {
-                        unsigned char index = source->vfuncBC(w, i);
+                        unsigned char index = source->getBlendMatrixIndex(w, i);
                         igVec3f t;
                         func_001DC620(&t, src, normalMatrices + index);
                         t[0] -= (*src)[0];
@@ -10759,7 +10759,7 @@ extern "C" bool func_001B1240(igFileImagePng* image, void* png, void* info) {
 }
 
 /* Returns true. */
-bool igFileImagePng::vfuncAC() {
+bool igFileImagePng::toggleOrder() {
     return 1;
 }
 
@@ -12720,7 +12720,7 @@ extern "C" void func_001B6E70(igPsx2VertexArray1_1* array, int sequence);
 
 /* Draws count strips from the bound vertex array, their lengths taken from the strip length
    array from entry lengthIndex and their vertices from offset. */
-void igPsx2VisualContext::vfunc11C(int mode, int count, int offset, int lengthIndex) {
+void igPsx2VisualContext::drawPrimitives(int mode, int count, int offset, int lengthIndex) {
     if (_pVertexArray) {
         char* positions = NULL;
         char* normals = NULL;
@@ -12911,7 +12911,7 @@ void igPsx2DecalExt::vfunc70(unsigned int offset) {
 void igPsx2Image::convertToWriteProxy(igMetaObject* meta) {
     func_001A37D0(this);
     if (_order == 0x66) {
-        vfunc80();
+        swapOrder();
     }
 }
 
@@ -12921,7 +12921,7 @@ void igPsx2Image::convertToWriteProxy(igMetaObject* meta) {
 void igPsx2Image::convertFromAbstractProxy(igMetaObject* meta) {
     if (_order == 0x64 || _order == 0) {
         _order = 0x64;
-        vfunc80();
+        swapOrder();
     }
     func_001A3B40(this);
 }
@@ -13176,16 +13176,16 @@ void igPsx2Image::vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, u
 }
 
 /* Channel swap for RGBA_8888_32 pixels; nothing to do on the PS2. */
-void igPsx2ImageConvert::vfunc5C(unsigned char* data, int count, const int* order) {
+void igPsx2ImageConvert::swapOrderRGBA_8888_32(unsigned char* data, int count, const int* order) {
 }
 
 /* Channel swap for a row of RGB_888_24 pixels; nothing to do on the PS2. */
-void igPsx2ImageConvert::vfunc60(unsigned char* data, int count, const int* order) {
+void igPsx2ImageConvert::swapOrderRGB_888_24(unsigned char* data, int count, const int* order) {
 }
 
 /* Swaps red and blue of count RGBA_5551_16 pixels and moves the one-bit alpha between the low
    and high bit, in the direction *format (channel order 100 or not) gives. */
-void igPsx2ImageConvert::vfunc64(unsigned char* data, int count, const int* format) {
+void igPsx2ImageConvert::swapOrderRGBA_5551_16(unsigned char* data, int count, const int* format) {
     if (*format == 100) {
         for (int i = 0; i < count; i++) {
             unsigned int pixel = data[0];
@@ -13211,7 +13211,7 @@ void igPsx2ImageConvert::vfunc64(unsigned char* data, int count, const int* form
 }
 
 /* Reverses the four 4-bit channels of count RGBA_4444_16 pixels (channel order 100 only). */
-void igPsx2ImageConvert::vfunc68(unsigned char* data, int count, const int* format) {
+void igPsx2ImageConvert::swapOrderRGBA_4444_16(unsigned char* data, int count, const int* format) {
     if (*format == 100) {
         for (int i = 0; i < count; i++) {
             unsigned int pixel = data[0];
@@ -13237,7 +13237,7 @@ void igPsx2ImageConvert::vfunc68(unsigned char* data, int count, const int* form
 }
 
 /* Swaps red and blue of count RGB_565_16 pixels. */
-void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count, const int* order) {
+void igPsx2ImageConvert::swapOrderRGB_565_16(unsigned char* data, int count, const int* order) {
     for (int i = 0; i < count; i++) {
         unsigned int pixel = data[0];
         pixel |= data[1] << 8;
@@ -13249,19 +13249,19 @@ void igPsx2ImageConvert::vfunc6C(unsigned char* data, int count, const int* orde
 }
 
 /* Channel swap for RGB_332_8 pixels; nothing to do on the PS2. */
-void igPsx2ImageConvert::vfunc70(unsigned char* data, int count, const int* order) {
+void igPsx2ImageConvert::swapOrderRGB_332_8(unsigned char* data, int count, const int* order) {
 }
 
 /* Channel swap for LA_88_16 pixels; nothing to do on the PS2. */
-void igPsx2ImageConvert::vfunc74(unsigned char* data, int count, const int* order) {
+void igPsx2ImageConvert::swapOrderLA_88_16(unsigned char* data, int count, const int* order) {
 }
 
 /* Channel swap for RGBA_2222_8 pixels; nothing to do on the PS2. */
-void igPsx2ImageConvert::vfunc78(unsigned char* data, int count, const int* order) {
+void igPsx2ImageConvert::swapOrderRGBA_2222_8(unsigned char* data, int count, const int* order) {
 }
 
 /* Swaps the two 4-bit halves of count LA_44_8 pixels. */
-void igPsx2ImageConvert::vfunc7C(unsigned char* data, int count, const int* order) {
+void igPsx2ImageConvert::swapOrderLA_44_8(unsigned char* data, int count, const int* order) {
     for (int i = 0; i < count; i++) {
         *data = ((*data & 0xF0) >> 4) | ((*data & 0xF) << 4);
         data++;
@@ -13269,11 +13269,11 @@ void igPsx2ImageConvert::vfunc7C(unsigned char* data, int count, const int* orde
 }
 
 /* Channel swap for RGBA_3328_16 pixels; nothing to do on the PS2. */
-void igPsx2ImageConvert::vfunc80(unsigned char* data, int count, const int* order) {
+void igPsx2ImageConvert::swapOrderRGBA_3328_16(unsigned char* data, int count, const int* order) {
 }
 
 /* Flips the channel order between 100 and 102; false for any other order. */
-bool igPsx2Image::vfuncAC() {
+bool igPsx2Image::toggleOrder() {
     bool result = true;
     if (_order == 100) {
         _order = 102;
@@ -16235,9 +16235,9 @@ void igPsx2PointSpriteExt::attachToContext(igContext* context) {
 
 /* Draws count sprites from offset: through the base class's six-vertex path unless the array has
    usage flag 0x10 (one vertex per sprite, expanded on the PS2). */
-void igPsx2PointSpriteExt::vfunc78(unsigned int count, unsigned int offset) {
+void igPsx2PointSpriteExt::drawSprites(unsigned int count, unsigned int offset) {
     if (!(_vertexArray->_usageFlags & 0x10)) {
-        igPointSpriteExt::vfunc78(count, offset);
+        igPointSpriteExt::drawSprites(count, offset);
         return;
     }
     unsigned char colorFormat = (*_vertexArray->getVertexFormat() & 0xF0000) >> 16;
@@ -16256,36 +16256,36 @@ void igPsx2PointSpriteExt::setSpriteSize(float arg) {
 }
 
 /* Begins sprite drawing; the base class's path unless the array has usage flag 0x10. */
-void igPsx2PointSpriteExt::vfunc70() {
+void igPsx2PointSpriteExt::beginSpriteMode() {
     _vertexArray = _context->getVertexArray();
     if (!(_vertexArray->_usageFlags & 0x10)) {
-        igPointSpriteExt::vfunc70();
+        igPointSpriteExt::beginSpriteMode();
         return;
     }
     if (_spriteSizeSpace == 1) {
-        igPointSpriteExt::vfunc70();
+        igPointSpriteExt::beginSpriteMode();
     }
     _inSpriteMode = true;
 }
 
 /* Ends sprite drawing; the base class's path unless the array has usage flag 0x10. */
-void igPsx2PointSpriteExt::vfunc74() {
+void igPsx2PointSpriteExt::endSpriteMode() {
     if (!(_vertexArray->_usageFlags & 0x10)) {
-        igPointSpriteExt::vfunc74();
+        igPointSpriteExt::endSpriteMode();
         return;
     }
     if (_spriteSizeSpace == 1) {
-        igPointSpriteExt::vfunc74();
+        igPointSpriteExt::endSpriteMode();
     }
     _inSpriteMode = false;
 }
 
 /* Sets vertexArray up for count sprites: one vertex per sprite with usage flag 0x10 when slot
    0xAC accepts the format, else the base class's six-vertex layout. */
-int igPsx2PointSpriteExt::vfunc84(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
+int igPsx2PointSpriteExt::configureVertexArray(igVertexArray* vertexArray, unsigned int* format, int count, int access) {
     _vertexArray = vertexArray;
     if (!vfuncAC(format)) {
-        return igPointSpriteExt::vfunc84(vertexArray, format, count, (access & ~0x10) | 4);
+        return igPointSpriteExt::configureVertexArray(vertexArray, format, count, (access & ~0x10) | 4);
     }
     unsigned int spriteFormat = *format;
     if ((unsigned char)((*format & 0xF0000) >> 16) == 1) {
@@ -17436,7 +17436,7 @@ bool igPsx2VisualContext::loadTexture(int texture, igImage* image, int level) {
     if (image->_order != 0x66) {
         temp.instantiate(NULL, igTakeReference());
         temp->copy(image, true);
-        temp->vfunc80();
+        temp->swapOrder();
     }
     bool resize;
     if (entry->_00 != image->_pfmt) {

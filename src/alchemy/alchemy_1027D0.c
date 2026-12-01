@@ -5332,7 +5332,7 @@ void igGeometryAttr1_5::apply(igVisualContext* context) {
             break;
         default:
             ctx->igPsx2VisualContext::setStripLengthArray(strips);
-            ctx->igPsx2VisualContext::vfunc11C(mode, numPrims, offset, 0);
+            ctx->igPsx2VisualContext::drawPrimitives(mode, numPrims, offset, 0);
             break;
         }
     } else {

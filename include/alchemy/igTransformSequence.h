@@ -28,27 +28,27 @@ public:
     virtual void vfunc88(int index) = 0; /* 0x88 pure (0 in the vtable); index from igTransformSequence1_5 (hand) */ /* hand */
     virtual void vfunc8C(int index) = 0; /* 0x8C pure (0 in the vtable): removes key index (igTransformSequence1_5) */ /* hand */
     virtual void vfunc90(int count) = 0; /* 0x90 pure (0 in the vtable): sets the key lists' counts (igTransformSequence1_5) */ /* hand */
-    virtual int vfunc94() = 0; /* 0x94: the number of key frames */ /* hand */
-    virtual void vfunc98(int index, const igVec3f& value) = 0; /* 0x98: sets translation key index when that channel is driven */ /* hand */
-    virtual int vfunc9C() = 0; /* 0x9C: the number of translation keys, 0 when not driven */ /* hand */
-    virtual igVec3f* vfuncA0(int index) = 0; /* 0xA0: translation key index, NULL when not driven */ /* hand */
+    virtual int getKeyframeCount() = 0; /* 0x94: the number of key frames */ /* hand */
+    virtual void setXlate(int index, const igVec3f& value) = 0; /* 0x98: sets translation key index when that channel is driven */ /* hand */
+    virtual int getXlateCount() = 0; /* 0x9C: the number of translation keys, 0 when not driven */ /* hand */
+    virtual igVec3f* getXlate(int index) = 0; /* 0xA0: translation key index, NULL when not driven */ /* hand */
     virtual igVec3fList* getXlateList() = 0; /* 0xA4 */ /* hand */
-    virtual void vfuncA8(int index, const igQuaternionf& value) = 0; /* 0xA8: sets quaternion key index when that channel is driven */ /* hand */
-    virtual igQuaternionf* vfuncAC(int index) = 0; /* 0xAC: quaternion key index, NULL when not driven */ /* hand */
+    virtual void setQuat(int index, const igQuaternionf& value) = 0; /* 0xA8: sets quaternion key index when that channel is driven */ /* hand */
+    virtual igQuaternionf* getQuat(int index) = 0; /* 0xAC: quaternion key index, NULL when not driven */ /* hand */
     virtual igQuaternionfList* getQuatList(); /* 0xB0 */ /* hand */
     virtual void vfuncB4(int index, const igVec3f& value) = 0; /* 0xB4, pure (0 in the vtable) */ /* hand: signature from igTransformSequence1_5 */
     virtual igQuaternionf* vfuncB8(int index) = 0; /* 0xB8 */ /* hand */
-    virtual void vfuncBC(int index, const igVec3f& value) = 0; /* 0xBC: sets scale key index when that channel is driven */ /* hand */
-    virtual igVec3f* vfuncC0(int index) = 0; /* 0xC0: scale key index, NULL when not driven */ /* hand */
+    virtual void setScale(int index, const igVec3f& value) = 0; /* 0xBC: sets scale key index when that channel is driven */ /* hand */
+    virtual igVec3f* getScale(int index) = 0; /* 0xC0: scale key index, NULL when not driven */ /* hand */
     virtual igVec3fList* getScaleList(); /* 0xC4 */ /* hand */
     virtual void setUniformTimeEnabled(bool uniformTimeEnabled); /* 0xC8 */ /* hand */
     virtual bool vfuncCC(igQuaternionf* q, long time); /* 0xCC */ /* hand */
     virtual bool vfuncD0(igQuaternionf* q, igVec3f* t, long time); /* 0xD0 */ /* hand */
-    virtual void vfuncD4(int index, long time) = 0; /* 0xD4: sets key frame index's time */ /* hand */
-    virtual long vfuncD8(int index) = 0; /* 0xD8: key frame index's time */ /* hand */
-    virtual void vfuncDC(int channel, int mode) = 0; /* 0xDC pure (0 in the vtable): a driven channel's interpolation mode (igTransformSequence1_5) */ /* hand */
-    virtual void vfuncE0(unsigned char drivenChannels) = 0; /* 0xE0 pure (0 in the vtable): sets the driven-channel mask (igTransformSequence1_5) */ /* hand */
-    virtual int vfuncE4(int channel) = 0; /* 0xE4: a driven channel's interpolation method, -1 when not driven */ /* hand */
+    virtual void setKeyframeTime(int index, long time) = 0; /* 0xD4: sets key frame index's time */ /* hand */
+    virtual long getKeyframeTime(int index) = 0; /* 0xD8: key frame index's time */ /* hand */
+    virtual void setInterpolationMethod(int channel, int mode) = 0; /* 0xDC pure (0 in the vtable): a driven channel's interpolation mode (igTransformSequence1_5) */ /* hand */
+    virtual void setDrivenChannels(unsigned char drivenChannels) = 0; /* 0xE0 pure (0 in the vtable): sets the driven-channel mask (igTransformSequence1_5) */ /* hand */
+    virtual int getInterpolationMethod(int channel) = 0; /* 0xE4: a driven channel's interpolation method, -1 when not driven */ /* hand */
     virtual unsigned char getDrivenChannels() = 0; /* 0xE8 */ /* hand */
     virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) = 0; /* 0xEC pure (0 in the vtable): sets a key's in and out tangents (igTransformSequence1_5) */ /* hand */
     virtual void setKeyframeTimeOffset(long offset) = 0; /* 0xF0 */ /* hand */

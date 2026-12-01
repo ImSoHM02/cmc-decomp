@@ -35,15 +35,15 @@ public:
     virtual igDirEntry* getSharedEntry(igIGBFile* file); /* 0x60 getSharedEntry (hand): the equal entry from the file's _entryPool that stands for this one, the base itself (hand) */ /* hand */
     virtual void vfunc64(void* ref); /* 0x64 takes the entry's _ref (igObjectDirEntry counts it) */ /* hand */
     virtual void vfunc68(igObject* object); /* 0x68 hand: igObjectDirEntry releases the object */
-    virtual void vfunc6C(igIGBFile* file); /* 0x6C (hand): makes what the entry refers to before the field reads (an object entry its instance, a memory entry its block, an external entry resolves) and records it at the entry's _index in the file */
+    virtual void makeRef(igIGBFile* file); /* 0x6C (hand): makes what the entry refers to before the field reads (an object entry its instance, a memory entry its block, an external entry resolves) and records it at the entry's _index in the file */
     virtual void vfunc70(igIGBFile* file); /* 0x70 links the entry to its external directory's object */ /* hand */
     virtual void vfunc74(igIGBFile* file); /* 0x74 reads the entry's object from the file, for IGB _magicVersion below 4 (igObjectDirEntry through func_0015FD50, fields in class order; igMemoryDirEntry forwards to 0x78); not named (hand): the two formats have no word in the binary; every caller (func_00149C60 for the entries, ig_igb_file_read_object_buffer and func_0014B300 for the slots) switches at _magicVersion 4, so the "version 5" in func_00160060's source comment is wrong */ /* hand */
     virtual void vfunc78(igIGBFile* file); /* 0x78 reads the entry from the file, for _magicVersion 4 on (igObjectDirEntry through func_00160060, the fields listed for the stored class) */ /* hand */
     virtual void readMemory(igIGBFile* file); /* 0x7C: reads the entry's memory block from the file's chunks (igMemoryDirEntry); empty for the others */
-    virtual void vfunc80(bool useTypeMeta); /* 0x80 (hand): finishes the entry's read object after the reads (func_0015F110, with the type meta when useTypeMeta); empty for the others */
+    virtual void finishRead(bool useTypeMeta); /* 0x80 (hand): finishes the entry's read object after the reads (func_0015F110, with the type meta when useTypeMeta); empty for the others */
     virtual void readFilePostProcess(igIGBFile* file); /* 0x84: the file's post-process after a read runs it on every entry; an object entry runs its object's readFilePostProcess */
-    virtual void vfunc88(igIGBFile* file); /* 0x88 hand: before a write, an object entry takes its object's write-proxy meta as its type meta */
-    virtual void vfunc8C(igIGBFile* file); /* 0x8C hand: before a write, adds the entry's object or memory block to the file's counts and buffer sizes */
+    virtual void applyWriteProxy(igIGBFile* file); /* 0x88 hand: before a write, an object entry takes its object's write-proxy meta as its type meta */
+    virtual void addWriteSize(igIGBFile* file); /* 0x8C hand: before a write, adds the entry's object or memory block to the file's counts and buffer sizes */
     virtual void writeObject(igIGBFile* file); /* 0x90: writes the entry's object record at the file's current place (func_0015FBB0) and moves the place past it; empty for the entries without an object */
     virtual void writeMemory(igIGBFile* file); /* 0x94: writes the entry's memory block into the file's chunks (igMemoryDirEntry); empty for the others */ /* hand */
     virtual bool vfunc98(); /* 0x98 */ /* hand: bool */

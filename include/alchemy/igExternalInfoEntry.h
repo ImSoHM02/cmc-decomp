@@ -13,7 +13,7 @@
 class igExternalInfoEntry : public igDirEntry {
 public:
     IG_DECLARE_META(igExternalInfoEntry)
-    virtual void vfunc6C(igIGBFile* file); /* 6C: func_00145AB0 (hand; file argument) */
+    virtual void makeRef(igIGBFile* file); /* 6C: func_00145AB0 (hand; file argument) */
     igStringRef _key; /* 0x1C igStringMetaField (hand: counted string) */
     int _directoryIndex; /* 0x20 igIntMetaField */
     igStringRef _infoName; /* 0x24 igStringMetaField (hand: counted string) */

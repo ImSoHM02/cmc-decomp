@@ -31,8 +31,8 @@ public:
     virtual void setBlendWeight(int weight, int vertex, float value); /* 0xAC */ /* hand */ /* in both vtables */
     virtual float getBlendWeight(int weight, int vertex); /* 0xB0 */ /* hand */ /* in both vtables */
     virtual void normalizeBlendWeights(); /* 0xB4 placeholder, signature unknown */ /* in both vtables */
-    virtual void vfuncB8(int index, int vertex, unsigned char value); /* 0xB8 */ /* hand */ /* in both vtables */
-    virtual unsigned char vfuncBC(int index, int vertex); /* 0xBC */ /* hand */ /* in both vtables */
+    virtual void setBlendMatrixIndex(int index, int vertex, unsigned char value); /* 0xB8 */ /* hand */ /* in both vtables */
+    virtual unsigned char getBlendMatrixIndex(int index, int vertex); /* 0xBC */ /* hand */ /* in both vtables */
     virtual void setPointSpriteSize(int index, float value); /* 0xCC */ /* hand */ /* in both vtables */
     virtual float getPointSpriteSize(int index); /* 0xD0 */ /* hand */ /* in both vtables */
     virtual void setPointSpriteSize(int index, igVec2f value); /* 0xD4 */ /* hand */ /* in both vtables */

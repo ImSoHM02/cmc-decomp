@@ -27,7 +27,7 @@ class igVertexArray : public igObject {
 public:
     IG_DECLARE_META(igVertexArray)
     virtual void vfunc54(unsigned int flags, int count, int access, igVisualContext* context) = 0; /* 0x54 pure (0 in the vtable) */ /* hand: from func_001A76A0; 0x58 from an old-style vertex type (func_001A75C0); a configure overload would be hidden by igPsx2VertexArray1_1, which overrides only 0x58, and the flags' meaning is not proven, so not named */
-    virtual int configure(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: returns the byte size (igPointSpriteExt::vfunc84 sums it) */
+    virtual int configure(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x58 */ /* hand: returns the byte size (igPointSpriteExt::configureVertexArray sums it) */
     virtual unsigned int* getVertexFormat() = 0; /* 0x5C */ /* hand: &_vertexFormat */
     virtual void setUsageFlags(unsigned int arg); /* 0x60 */ /* hand */
     virtual void lock(igVertexArrayLock* lock, int arg) = 0; /* 0x64 lock, pure (0 in the vtable) */ /* hand: every caller locks, writes through _data/_stride, then calls 0x68 with the same lock; name: lock */
@@ -51,8 +51,8 @@ public:
     virtual void setBlendWeight(int weight, int vertex, float value) = 0; /* 0xAC */ /* hand */
     virtual float getBlendWeight(int weight, int vertex) = 0; /* 0xB0 */ /* hand */
     virtual void normalizeBlendWeights() = 0; /* 0xB4 normalizeBlendWeights (hand): each vertex's last blend weight becomes 1 minus the others, pure (0 in the vtable) */ /* hand */
-    virtual void vfuncB8(int index, int vertex, unsigned char value) = 0; /* 0xB8: sets which of the visual context's _blendMatrices blend weight index of vertex uses (_blendIndices, IG_VERTEX_COMPONENT_INDEX) */ /* hand */
-    virtual unsigned char vfuncBC(int index, int vertex) = 0; /* 0xBC: the blend matrix index set by 0xB8 */ /* hand */
+    virtual void setBlendMatrixIndex(int index, int vertex, unsigned char value) = 0; /* 0xB8: sets which of the visual context's _blendMatrices blend weight index of vertex uses (_blendIndices, IG_VERTEX_COMPONENT_INDEX) */ /* hand */
+    virtual unsigned char getBlendMatrixIndex(int index, int vertex) = 0; /* 0xBC: the blend matrix index set by 0xB8 */ /* hand */
     virtual void setTextureCoord(int unit, int index, const igVec2f* value) = 0; /* 0xC0 hand: texture coordinates, _vdata[11 + unit] (format bits 16-19, IG_VERTEX_COMPONENT_TEXCOORD) */
     virtual void getTextureCoord(int unit, int index, igVec2f* value) = 0; /* 0xC4 hand */
     virtual igVec2f* getTextureCoordPointer(int unit, int index) = 0; /* 0xC8 */ /* hand */

@@ -10,7 +10,7 @@ alchemy/alchemy_1911B0	update__15igParticleArrayFUiUiPif	stack		22
 alchemy/alchemy_1027D0	vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb	slot		23
 alchemy/alchemy_1911B0	vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext	type		24
 alchemy/alchemy_1911B0	func_001A0950	colour		25
-alchemy/alchemy_1911B0	vfunc78__16igPointSpriteExtFUiUi	colour		26
+alchemy/alchemy_1911B0	drawSprites__16igPointSpriteExtFUiUi	colour		26
 alchemy/alchemy_1911B0	vfunc58__7igImageFP7igImageiiUsUs	type		27
 alchemy/alchemy_1C9820	func_001D55A0	stack		28
 alchemy/alchemy_1C9820	func_001D5100	struct		29
@@ -377,10 +377,10 @@ alchemy/alchemy_1027D0	apply__17igGeometryAttr1_5FP15igVisualContext	sched		389
 alchemy/alchemy_1027D0	vfunc8C__17igGeometryAttr1_5FP11igVec3fList,vfunc90__17igGeometryAttr1_5FP11igVec3fList	colour		390
 alchemy/alchemy_1027D0	vfuncA0__17igGeometryAttr1_5Fv	sched		391
 alchemy/alchemy_1027D0	igTextureAttr::getDescription	sched		392
-alchemy/alchemy_1911B0	igPsx2ImageConvert::vfunc64,vfunc68	colour		393
+alchemy/alchemy_1911B0	igPsx2ImageConvert::swapOrderRGBA_5551_16,vfunc68	colour		393
 alchemy/alchemy_1911B0	igPsx2VertexStream::vfunc58	slot		394
 alchemy/alchemy_1027D0	resetFields__10igAttrPoolFb	struct		395
-alchemy/alchemy_1911B0	vfunc84__16igPointSpriteExtFP13igVertexArrayPUiii	type		396
+alchemy/alchemy_1911B0	configureVertexArray__16igPointSpriteExtFP13igVertexArrayPUiii	type		396
 alchemy/alchemy_1C9820	func_001C9EF0,func_001CA4D0,func_001CAB20,func_001CC640,0x1C9EF0	sched		397
 alchemy/alchemy_1C9820	func_001C9820	struct		398
 alchemy/alchemy_1C9820	0x1D4A20	type		399
@@ -916,7 +916,7 @@ alchemy/alchemy_1169E0	func_0015DCC0	struct		939
 alchemy/alchemy_1169E0	vfunc68__16igCallStackTableFPUi	struct		940
 alchemy/alchemy_1169E0	func_00147840	struct		941
 alchemy/alchemy_1169E0	func_001475F0	struct		942
-alchemy/alchemy_1169E0	vfunc6C__16igMemoryDirEntryFP9igIGBFile	struct		943
+alchemy/alchemy_1169E0	makeRef__16igMemoryDirEntryFP9igIGBFile	struct		943
 alchemy/alchemy_1DDC30	func_001FCE90	struct		944
 alchemy/alchemy_1DDC30	func_00208140	struct		945
 alchemy/alchemy_1DDC30	func_002082C0	struct		946
