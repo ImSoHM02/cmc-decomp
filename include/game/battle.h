@@ -77,7 +77,7 @@ typedef struct BattlePlayer {
     /* 0x0A */ s16 unk0A;
     /* 0x0C */ u16 valueLimit;
     /* 0x0E */ u8 cardLimit;
-    /* 0x0F */ u8 unk0F;
+    /* 0x0F */ u8 unk0F; /* the side's live actors as script_op_count_live_actors last counted them */
     /* 0x10 */ u8 character;
     /* 0x11 */ u8 element;
     /* 0x12 */ u8 leaderFileIndex; /* the leader's file id is 0x400 + 8 * unk13 + unk12 (script_op_player_read_leader,
@@ -91,17 +91,26 @@ typedef struct BattlePlayer {
     /* 0x18 */ f32 turnTimer; /* a timer: battle_player_timer_update adds the frame time g_frame_time */
     /* 0x1C */ BattlePlayerBits bits1C;
     /* 0x1D */ u8 unk1D;
+    /* The leader card 0x115's stats (actor_calc_base_stats): its gain and HP are 0x1E and 0x20
+     * plus a tenth of 400 - 0x1E and of 999 - 0x20 per step of the nibbles 0x24 high and 0x25 low
+     * (0 to 9; the point allocation screen's rows 0 and 1, script_op_points_edit), its defense
+     * 0x22 as stored. script_op_players_points_init starts the points and gain from the gain. */
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
     /* 0x22 */ s16 unk22;
-    /* 0x24 */ u8 unk24_0 : 4; /* raised by script_op_points_apply from the shop state */
+    /* 0x24 */ u8 unk24_0 : 4; /* raised by script_op_points_apply from the shop state; caps the
+                               * allocation screen's row 2 the same way */
     /* 0x24 */ u8 unk24_4 : 4;
     /* 0x25 */ u8 unk25_0 : 4;
     /* 0x25 */ u8 unk25_4 : 2; /* cleared by script_op_battle_init */
     /* 0x25 */ u8 unk25_6 : 2;
     /* 0x26 */ char pad26[2];
     /* 0x28 */ u32 money;
-    /* 0x2C */ u8 unk2C[0x28]; /* a string (game_341B00 measures and copies it) */
+    /* 0x2C */ u8 unk2C[0x28]; /* not a field of this player: 0x8C8 + i * 0x54 + 0x2C is
+                               * 0x8A0 + (i + 1) * 0x54, the name heading the next duelist record
+                               * (Duelist.name): game_341B00 prints the second player's name
+                               * through players[0], and game_2E7D50 writes the default name
+                               * there as it does at 0x8A0 */
 } BattlePlayer;
 
 /* The AI settings from 0x948: 0x80 bytes into the player records, so the second player's
@@ -351,12 +360,17 @@ typedef struct UnkBytes2 {
  * destructor is the game's: battle_obj_create and battle_obj_remove (game_300F70) delete menus
  * through it (without one the deletes compile 16 bytes shorter). */
 typedef struct WindowMenu {
-    /* 0x00 */ u8 unk00;
+    /* 0x00 */ u8 unk00; /* count / 0x04 rounded up, the page count (window_menu_setup); its only
+                          * reader, script_op_side_var_copy's redraw, passes it back to
+                          * window_menu_setup as the per-page argument that becomes 0x04 */
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u16 count;
-    /* 0x04 */ u16 unk04;
+    /* 0x04 */ u16 unk04; /* the entries per page: window_menu_setup's third argument, 5 for the
+                           * stage pages (script_op_stage_page_to_side); script_op_card_list_input
+                           * wraps the chosen entry up and down within it */
     /* 0x06 */ u8 columns;
-    /* 0x07 */ u8 unk07;
+    /* 0x07 */ u8 unk07; /* 0x04 / columns rounded up, the rows of a page (window_menu_setup);
+                          * no reader found */
     /* 0x08 */ u8 unk08;
     /* 0x09 */ u8 unk09;
     /* 0x0A */ union {

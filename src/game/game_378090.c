@@ -157,9 +157,10 @@ void actor_play_next_clip_object(Actor *actor) {
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", actor_play_next_clip_object);
 #endif
 
-/* Sets up the list on side record `side` (optionally cleared first): entry count, rows and
- * columns, with the page count (0x00) and the rows per column (0x07) rounded up, two bytes at
- * 0x08/0x09 and the list position at 0x18/0x1A; marks the side's object shown (0x1464-0x1466). */
+/* Sets up the list on side record `side` (optionally cleared first): the entry count, the
+ * entries per page (`rows`, 0x04) and the columns, with the page count (0x00) and the rows of a
+ * page (0x07) rounded up, the item grid's origin at 0x08/0x09 and its column and row steps at
+ * 0x18/0x1A; marks the side's object shown (0x1464-0x1466). */
 void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 byte08, u8 byte09, u8 clear) {
     BattleObj *obj = g_battle_mgr->objs[side];
     WindowMenu *rec = g_battle_mgr->menus[side];
