@@ -79,14 +79,6 @@ typedef struct DebugFont {
     /* 0x1120 */ int errors; /* counts the texture failures */
 } DebugFont;
 
-typedef struct UnkRectObj {
-    /* 0x00 */ char pad00[8];
-    /* 0x08 */ f32 left;
-    /* 0x0C */ f32 top;
-    /* 0x10 */ f32 right;
-    /* 0x14 */ f32 bottom;
-} UnkRectObj;
-
 extern "C" void ig_free(void *block);
 
 /* The view input (g_view_input, 0x70 bytes, made by app_init): the window size, the
@@ -96,10 +88,10 @@ typedef struct ViewInput {
     /* 0x00 */ s32 width;
     /* 0x04 */ s32 height;
     /* 0x08 */ Trackball *cursor;
-    /* 0x0C */ char pad0C[0x40];
+    /* 0x0C */ igMatrix44f view; /* the trackball rotation moved back by turn, view_input_update */
     /* 0x4C */ s32 dragY;
     /* 0x50 */ s32 unk50;
-    /* 0x54 */ char pad54[4];
+    /* 0x54 */ s32 unk54;
     /* 0x58 */ u8 dragTrackball;
     /* 0x59 */ u8 dragTurn;
     /* 0x5A */ char pad5A[2];
@@ -142,19 +134,22 @@ extern ViewInput *g_view_input;
 extern s32 g_window;
 extern s32 D_004864E0;
 
-void func_001DA430(f32 radians);
-void func_001DA850(f32 radians);
+void func_001DA430(igMatrix44f *matrix, const igVec3f *axis, f32 radians);
+void func_001DA850(igMatrix44f *matrix, const igVec3f *axis, f32 radians);
 void func_001DAA00(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far);
-void func_001DBAC0(s32 q, s32 m);
+void func_001DBAC0(igVec4f *q, igMatrix44f *m);
+void func_001DBE00(const igVec4f *q, igMatrix44f *m);
+void func_001DA0B0(igMatrix44f *m, const igVec3f *v);
+void __ct__11igMatrix44fFv(igMatrix44f *m);
 void *sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
 igObjectRef *ref_assign(igObjectRef *slot, igObject *object);
 void scene_sprite_delete(Scene *big, s32 which);
 void trackball_normalize_quat(void *, igVec4f *v);
 void *func_002A8DD0(void *object);
-void func_002A8D60(s32 m, s32 q);
-void math_sin_deg(f32 degrees);
-void math_cos_deg(f32 degrees);
+void func_002A8D60(igMatrix44f *m, igVec4f *q);
+void math_sin_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees);
+void math_cos_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees);
 igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z);
 igVec4f *vec4_set(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 s32 app_get_window(void);
@@ -166,7 +161,10 @@ void trackball_set_size(Trackball *cursor, s32 x, s32 y);
 void trackball_press(Trackball *cursor, s32 x, s32 y);
 void trackball_move(Trackball *cursor, s32 x, s32 y);
 void trackball_release(Trackball *cursor, s32 x, s32 y);
-void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom);
+void trackball_add_quats(Trackball *cursor, f32 *a, f32 *b, f32 *out);
+f32 *trackball_update(Trackball *cursor, f32 *out);
+igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src);
+void func_002A9540(Trackball *cursor, f32 x, f32 y, f32 z, f32 w);
 void pad_key_down(s32 bit, s32 key);
 void pad_key_up(s32 mask, s32 key);
 u16 func_002AB2D0(Pads *obj, u16 value);
@@ -487,13 +485,52 @@ extern "C" void *func_002A8B20(void *p) {
 
 /* Per-frame step of the trackball view g_view_input, called by game_draw_frame; writes the view
  * matrix to its argument and returns it.
- * - Takes the cursor's rotation (trackball_update) as a rotation matrix at g_view_input + 0x0C.
- * - Stick 0 (0x64, 0x68) turns the view about the y and x axes by up to 200 / 3 times the frame time
- *   in degrees, scaled by the deflection, and composes that turn into the cursor's rotation
- *   (trackball_add_quats, then written back).
- * - Stick 1 (0x60) changes the distance at 0x5C, and the matrix is moved along z by it before it
+ * - Takes the cursor's rotation (trackball_update) as the rotation matrix view.
+ * - Stick 0 (stickX, stickY) turns the view about the y and x axes by up to 200 / 3 times the
+ *   frame time in degrees, scaled by the deflection, and composes that turn into the cursor's
+ *   rotation (trackball_add_quats, then written back).
+ * - Stick 1 (turnSpeed) changes the distance turn, and the matrix is moved along z by it before it
  *   is copied out. */
+#ifdef NON_MATCHING
+extern "C" igMatrix44f *view_input_update(igMatrix44f *out) {
+    igVec4f turnQuat;
+    igVec4f sum;
+    f32 now[4];
+    igVec4f drag;
+    f32 turn[4][4];
+    igVec4f quat;
+    f32 rot[4];
+    igVec3f shift;
+    igVec3f xAxis;
+    igVec3f yAxis;
+    f32 step = 200.0f * g_frame_time / 3.0f;
+    ViewInput *input = g_view_input;
+
+    input->unk54 = 0;
+    trackball_update(input->cursor, rot);
+    vec4_set(&quat, rot[0], rot[1], rot[2], rot[3]);
+    func_001DBE00(&quat, &input->view);
+    __ct__11igMatrix44fFv((igMatrix44f *)turn);
+    func_002A8DD0(&turnQuat);
+    if (input->stickX != 0.0f || input->stickY != 0.0f) {
+        math_cos_deg((igMatrix44f *)turn, vec3_set(&yAxis, 0.0f, 1.0f, 0.0f), input->stickX * step);
+        math_sin_deg((igMatrix44f *)turn, vec3_set(&xAxis, 1.0f, 0.0f, 0.0f), -input->stickY * step);
+        func_002A8D60((igMatrix44f *)turn, &turnQuat);
+        drag = turnQuat;
+        trackball_update(input->cursor, now);
+        trackball_add_quats(input->cursor, &drag.x, now, &sum.x);
+        func_002A9540(input->cursor, sum.x, sum.y, sum.z, sum.w);
+    }
+    if (input->turnSpeed != 0.0f) {
+        input->turn -= input->turnSpeed * step;
+    }
+    func_001DA0B0(&input->view, vec3_set(&shift, 0.0f, 0.0f, input->turn));
+    func_002A8D30(out, &input->view);
+    return out;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", view_input_update);
+#endif
 
 /* Copies a matrix (func_001D9F90) and returns the destination. */
 extern "C" igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src) {
@@ -503,16 +540,16 @@ extern "C" igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src) 
 
 /* Calls func_001DBAC0 with its two arguments swapped (a quaternion to matrix conversion, by its
  * proposed name). */
-void func_002A8D60(s32 m, s32 q) {
+void func_002A8D60(igMatrix44f *m, igVec4f *q) {
     func_001DBAC0(q, m);
 }
 
-void math_sin_deg(f32 degrees) {
-    func_001DA850(0.017453292f * degrees);
+void math_sin_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
+    func_001DA850(matrix, axis, 0.017453292f * degrees);
 }
 
-void math_cos_deg(f32 degrees) {
-    func_001DA430(0.017453292f * degrees);
+void math_cos_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
+    func_001DA430(matrix, axis, 0.017453292f * degrees);
 }
 
 igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z) {
@@ -679,12 +716,12 @@ void trackball_normalize_quat(void *, igVec4f *v) {
     v->w = v->w / d;
 }
 
-/* Stores a rectangle (left, top, right, bottom) at 0x08. */
-void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom) {
-    obj->left = left;
-    obj->top = top;
-    obj->right = right;
-    obj->bottom = bottom;
+/* Sets the trackball's rotation quaternion (view_input_update writes the stick turn back with it). */
+void func_002A9540(Trackball *cursor, f32 x, f32 y, f32 z, f32 w) {
+    cursor->rot[0] = x;
+    cursor->rot[1] = y;
+    cursor->rot[2] = z;
+    cursor->rot[3] = w;
 }
 
 #ifdef NON_MATCHING
