@@ -229,7 +229,7 @@ struct ActorBase {
     /* 0x16A */ char pad16A[2];
     /* 0x16C */ f32 unk16C; /* grows by g_frame_time each frame while the actor is live (board_actors_frame_update) */
     /* 0x170 */ UnkActorSkill skills[1];
-    /* 0x178 */ char unk178[0x40];
+    /* 0x178 */ igMatrix44f unk178;
     /* 0x1B8 */ s32 unk1B8;
     /* 0x1BC */ s32 unk1BC;
     /* 0x1C0 */ s32 unk1C0;

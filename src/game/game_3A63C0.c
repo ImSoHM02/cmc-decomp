@@ -1132,7 +1132,7 @@ extern "C" s32 script_op_actors_attach_to_entry_nodes(void) {
                             actor->unk1B8 = (s32)transform;
                             xform_build_matrix(actor, &world);
                             func_001DB2E0(&inverse, &g_ray_probe->matrix);
-                            func_001D9B90((igMatrix44f *)actor->unk178, &world, &inverse);
+                            func_001D9B90(&actor->unk178, &world, &inverse);
                             actor->flags |= 0x400;
                             actor->unk1C0 = op[g_script_data.regs[0].w];
                             for (follower = g_stage->entries[actor->entry]->next; follower; follower = follower->next) {
