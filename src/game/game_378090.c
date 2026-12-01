@@ -147,6 +147,7 @@ s32 script_op_stage_page_set(void);
 s32 script_op_stage_entry_from_side(void);
 s32 script_op_stage_entry_jump(void);
 s32 script_op_stage_entry_jump_if_flag(void);
+s32 script_op_stage_entry_menu(void);
 s32 script_op_stage_entry_set(void);
 s32 script_op_stage_page_jump(void);
 s32 script_op_turn_order_page_next(void);
@@ -1393,7 +1394,84 @@ s32 script_op_stage_entry_jump_if_flag(void) {
  *   op[7..8] (down).
  * - Else button 0x1000 jumps by op[9..10] and 0x4000 by op[1..2], both clearing bit 1 of
  *   D_0048FF6A; 0x2000 jumps by op[3..4]. */
+#ifdef NON_MATCHING
+s32 script_op_stage_entry_menu(void) {
+    u8 *op;
+    u8 dir;
+    u8 old;
+    u8 first;
+    WindowMenu *side;
+    s8 page;
+
+    op = g_script_data.code + g_script_data.pos;
+    dir = 0;
+    side = g_battle_mgr->menus[op[0]];
+    page = g_battle_state.vars.stage;
+    first = page * 5 - 4;
+    old = side->cursor;
+
+    pad_select(&g_pads, 0x12);
+    if (g_pad->pressed & 0x40) {
+        side->cursor += 4;
+        side->cursor %= 5;
+        while (old != side->cursor) {
+            if (flag_get_number(0x445, 2) == 0) {
+                if (flag_test(side->cursor + 0x340 + first)) {
+                    break;
+                }
+            } else if (flag_test(side->cursor + 0x320 + first) || flag_test(0x500)) {
+                break;
+            }
+            side->cursor += 4;
+            side->cursor %= 5;
+        }
+        dir = 3;
+        side->chosen = side->cursor;
+    }
+    if (g_pad->pressed & 0x10) {
+        side->cursor += 1;
+        side->cursor %= 5;
+        while (old != side->cursor) {
+            if (flag_get_number(0x445, 2) == 0) {
+                if (flag_test(side->cursor + 0x340 + first)) {
+                    break;
+                }
+            } else if (flag_test(side->cursor + 0x320 + first) || flag_test(0x500)) {
+                break;
+            }
+            side->cursor += 1;
+            side->cursor %= 5;
+        }
+        dir = 2;
+        side->chosen = side->cursor;
+    }
+    if (side->cursor != old) {
+        g_script_data.pos += dir * 2 + 1;
+        g_script_data.pos += (s16)(op[dir * 2 + 2] << 8 | op[dir * 2 + 1]);
+        return 1;
+    }
+    if (g_pad->pressed & 0x1000) {
+        g_battle_state.vars.bits18A.bit1 = 0;
+        g_script_data.pos += 9;
+        g_script_data.pos += (s16)(op[10] << 8 | op[9]);
+        return 1;
+    }
+    if (g_pad->pressed & 0x4000) {
+        g_battle_state.vars.bits18A.bit1 = 0;
+        g_script_data.pos += 1;
+        g_script_data.pos += (s16)(op[2] << 8 | op[1]);
+        return 1;
+    }
+    if (g_pad->pressed & 0x2000) {
+        g_script_data.pos += 3;
+        g_script_data.pos += (s16)(op[4] << 8 | op[3]);
+        return 1;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_378090", script_op_stage_entry_menu);
+#endif
 
 /* Sets the current entry vars.unk149 to the operand. */
 s32 script_op_stage_entry_set(void) {

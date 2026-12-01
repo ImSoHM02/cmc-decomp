@@ -122,6 +122,7 @@ s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00344110(MsgBuf *pkt);
 s32 script_op_opponent_name(MsgBuf *pkt, MsgBuf *text);
 s32 func_00345340(MsgBuf *pkt);
+s32 script_op_points_panel(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_round_number(MsgBuf *pkt);
 void func_003453C0(MsgBuf *pkt, s32, u8 flags, s32 id);
 void func_003455E0(MsgBuf *pkt, s32, u8 flags, s32 id, s32 pos);
@@ -1346,7 +1347,83 @@ s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1) {
  * and the game mode for another case), element glyphs and the points records at g_battle_state.players. The
  * points opcodes (script_op_points_add_gain and its two neighbours) redraw object 1 with it
  * while they count. */
+#ifdef NON_MATCHING
+s32 script_op_points_panel(MsgBuf *pkt, MsgBuf *text) {
+    MsgWindow *mem;
+    MsgWindow *font;
+    Actor *actor;
+    s32 width;
+    s32 slot;
+    u8 own;
+    u8 other;
+    u8 side;
+
+    side = g_battle_state.vars.side;
+    own = g_battle_state.players[0].character;
+    other = g_battle_state.players[1].character;
+    mem = (MsgWindow *)operator_new(0x1A64);
+    font = mem;
+
+    if (mem != NULL) {
+        font = msg_window_init(mem, 0x100, 0x20);
+    }
+    if (side != 0) {
+        slot = actor_resolve_code(0x10, 0);
+    } else {
+        slot = actor_resolve_code(0, 0);
+    }
+    actor = &g_board_actors[slot];
+    if (side == 0) {
+        if ((u16)flag_get_number(0x445, 2) == 2) {
+            width = msg_line_width(font, g_battle_state.unk8A0, 0);
+        } else {
+            width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, own, 0), 0);
+        }
+    } else if ((u16)flag_get_number(0x445, 2) == 2) {
+        width = msg_line_width(font, g_battle_state.players[0].unk2C, 0);
+    } else {
+        width = msg_line_width(font, msg_get(g_battle_mgr->msgs, 1, other, 0), 0);
+    }
+    msg_buf_put_u16(pkt, ((width + 0x30) << 8) / 32);
+    msg_buf_put_u16(pkt, ((width + 0x28) << 8) / 32);
+    msg_buf_put_u16(pkt, ((width + 0x28) << 8) / 8);
+    if (side == 0) {
+        msg_buf_put_u16(pkt, width + 0x30);
+        msg_buf_put_u16(pkt, width + 0x28);
+        msg_buf_put_u16(pkt, width + 0x28);
+        msg_buf_put_u16(pkt, 0x18);
+    } else {
+        msg_buf_put_u16(pkt, 0x180 - (width + 0x30));
+        msg_buf_put_u16(pkt, 0x180 - (width + 0x28));
+        msg_buf_put_u16(pkt, 0x180 - (width + 0x28));
+        msg_buf_put_u16(pkt, 0x180 - (width + 0x18));
+    }
+    if (side == 0) {
+        if ((u16)flag_get_number(0x445, 2) == 2) {
+            msg_buf_put_u16(pkt, 0x3F);
+            msg_buf_put_text(text, g_battle_state.unk8A0);
+            text->data[text->writePos++] = 0x1F;
+        } else {
+            msg_buf_put_u16(pkt, own);
+        }
+    } else if ((u16)flag_get_number(0x445, 2) == 2) {
+        msg_buf_put_u16(pkt, 0x3F);
+        msg_buf_put_text(text, g_battle_state.players[0].unk2C);
+        text->data[text->writePos++] = 0x1F;
+    } else {
+        msg_buf_put_u16(pkt, other);
+    }
+    pkt->data[pkt->writePos++] = g_element_glyph[actor->element];
+    pkt->data[pkt->writePos++] = g_element_glyph[actor->element + 8];
+    msg_buf_put_number_capped(pkt, g_battle_state.players[side].points, 3, -1);
+    msg_buf_put_number_capped(pkt, g_battle_state.players[side].gain, 3, -1);
+    msg_buf_put_u16(pkt, g_battle_state.players[side].points * 0x1400 / g_battle_state.players[side].pointsBound);
+    msg_window_delete(font, 1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_points_panel);
+#endif
 
 #ifdef NON_MATCHING
 /* Script opcode: a framed box of the operands' size (rounded up to 8) centred on the screen,
