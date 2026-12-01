@@ -111,9 +111,9 @@ void func_00342ED0(MsgBuf *pkt, u8 *side);
 void func_00343050(MsgBuf *pkt);
 void msg_field_card_slot(MsgBuf *pkt);
 s32 func_00349090(MsgBuf *pkt);
-void battle_screen_put_actor_effect_text(MsgBuf *pkt, s32 arg1, Actor *rec);
-s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1);
-s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops);
+void battle_screen_put_actor_effect_text(MsgBuf *pkt, s32 textBuf, Actor *rec);
+s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 textBuf);
+s32 script_op_framed_box(MsgBuf *pkt, s32 unused, u8 *ops);
 s32 script_op_box(MsgBuf *pkt, s32, u8 *ops);
 s32 script_op_player0_name_box(MsgBuf *pkt, MsgBuf *text);
 s32 script_op_player0_name(MsgBuf *pkt, MsgBuf *text);
@@ -1312,7 +1312,7 @@ s32 func_00349090(MsgBuf *pkt) {
  * group 2 at Actor_cardRecordId, the record that gives card 0x115 one name per side and rank; the
  * first of its widths adds 8 except for records 0x1E and 0x21), then that card's effect text ids
  * and numbers through battle_screen_put_actor_effect_text. Returns 1. */
-s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1) {
+s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 textBuf) {
     s32 width;
     s32 text;
     Actor *rec = &g_board_actors[actor_resolve_code(0xFE, 0)];
@@ -1335,7 +1335,7 @@ s32 battle_screen_actor_effect_text(MsgBuf *pkt, s32 arg1) {
     msg_buf_put_u16(pkt, (width << 8) / 8);
     msg_buf_put_u16(pkt, width + 8);
     msg_buf_put_u16(pkt, width);
-    battle_screen_put_actor_effect_text(pkt, arg1, rec);
+    battle_screen_put_actor_effect_text(pkt, textBuf, rec);
     msg_window_delete(font, 1);
     return 1;
 }
@@ -1425,7 +1425,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_points_panel);
 #ifdef NON_MATCHING
 /* Script opcode: a framed box of the operands' size (rounded up to 8) centred on the screen,
  * with a 16-pixel border, then the operands' kind byte and text number. */
-s32 script_op_framed_box(MsgBuf *pkt, s32 arg1, u8 *ops) {
+s32 script_op_framed_box(MsgBuf *pkt, s32 unused, u8 *ops) {
     u8 kind;
     u16 text;
     s32 width;
