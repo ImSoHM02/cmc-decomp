@@ -14,10 +14,13 @@ typedef struct CardData {
     /* 0x01 */ u8 unk01_4 : 4;
     /* 0x02 */ u8 kind; /* low five bits (game_2D2310's switch) */
     /* 0x03 */ char pad03;
-    /* 0x04 */ u16 unk04; /* printed with 4 digits (func_00351DC0) */
-    /* 0x06 */ u16 unk06; /* added to a board cell's threatDamage for cards 301-308
-                           * (board_add_terrain_bonus) */
-    /* 0x08 */ u16 unk08; /* printed with 4 digits (func_00351DC0) */
+    /* 0x04 */ u16 unk04; /* the card's HP before level scaling: actor_calc_base_stats starts the
+                          * actor's 0x160 (0x13C for the variant record) from it; printed with
+                          * 4 digits (func_00351DC0) */
+    /* 0x06 */ u16 unk06; /* the card's attack, the same way into 0x162 (or 0x146); added to a
+                           * board cell's threatDamage for cards 301-308 (board_add_terrain_bonus) */
+    /* 0x08 */ u16 unk08; /* the card's defense, into 0x164 (or 0x148); printed with 4 digits
+                          * (func_00351DC0) */
     /* 0x0A */ u16 cost; /* compared with the player's points (actor_can_pay_cost) */
     /* 0x0C */ u16 value; /* the card's value: actor_calc_base_stats starts the actor's value (0x158)
                           * from it, script_op_points_add_from_actors adds it to the owner's points,

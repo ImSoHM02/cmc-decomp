@@ -18,7 +18,9 @@ typedef struct AttackSideState {
     /* 0x00 */ u16 targetHp; /* the HP of the actor the damage falls on: battle_attack_calc_at copies the
                            * target's info hp, battle_attack_settle its own actor's before the cap */
     /* 0x02 */ u16 attackerHp; /* the attacker's info hp (battle_attack_calc_at) */
-    /* 0x04 */ u16 unk04;
+    /* 0x04 */ u16 unk04; /* the attacker's attack (Actor 0x142) as this attack uses it:
+                          * battle_attack_calc_at works it in hundredths through the element-pair
+                          * and other multipliers and stores it rounded up; no reader found */
     /* 0x06 */ s16 damage;
     /* 0x08 */ s16 rawDamage; /* the damage as battle_attack_calc_at works it out (stored with damage);
                            * battle_attack_roll_hits scales it by game flags 0x413-0x41C and
@@ -205,7 +207,10 @@ typedef struct BattleVars {
     /* 0x0149 */ u8 stageEntry; /* the current entry of the stage list, stage * 5 - 5 plus the cursor (five
                              * entries a stage): it indexes the limits rows D_00424160 and the
                              * flags 0x321/0x341 + entry, and picks the AI planner */
-    /* 0x014A */ u8 unk14A;
+    /* 0x014A */ u8 unk14A; /* a progress count: 0 at a new game (script_op_battle_init), the debug
+                          * script picker sets it to the picked file - 1, script_op_4410D0_59
+                          * counts it up, and the save writes it to its entry's 0x09 beside
+                          * round and 0x14B; nothing found reads it back in play */
     /* 0x014B */ u8 unk14B;
     /* 0x014C */ u16 unk14C; /* a turn count: battle_script_end_turn raises it up to 9999 on every
                            * turn but the first (round stops at 99); two battle setups in
