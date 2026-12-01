@@ -272,12 +272,6 @@ s32 actor_remap_index(StageEntry *entry, void *value);
 
 }
 
-/* A clip is shown when flag 2 is set and flag 0x20 clear (six copies). */
-static inline bool UnkStageClip_shown(Clip *clip) {
-    u32 flags = clip->flags;
-    return (flags & 2) && !(flags & 0x20);
-}
-
 /* The first slot from 16 with neither an entry nor a link, or 256 (five copies). */
 static inline s32 UnkStage_freeSlot(Stage *stage) {
     s32 i;
@@ -622,7 +616,7 @@ void stage_update(Stage *stage) {
             continue;
         }
         if (scene_is_built(entry) == 0 && !(entry->flags & 8)) {
-            u8 shown = UnkStageClip_shown(&stage->clips[entry->clip]);
+            u8 shown = clip_is_ready(&stage->clips[entry->clip]);
             if (!shown) {
                 continue;
             }
@@ -887,7 +881,7 @@ s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 fla
     stage->entries[slot] = entry;
     entry->clip = stage_start_clip(stage, owner, flags & 0xC8000040);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
@@ -944,7 +938,7 @@ s32 stage_entry_create_short(Stage *stage, s32 slot, s32 owner, u32 flags) {
     stage->entries[slot] = entry;
     entry->clip = stage_start_clip(stage, owner, flags & 0xC8000040);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
@@ -975,7 +969,7 @@ s32 stage_entry_create_data(Stage *stage, s32 slot, s32 owner, u32 flags, void *
     stage->entries[slot] = entry;
     entry->clip = stage_start_clip_data(stage, owner, flags & 0xC8000040, data, size);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
@@ -1006,7 +1000,7 @@ s32 stage_entry_create_clip_list(Stage *stage, s32 slot, s32 owner, u32 flags, s
     entry->clip = stage_start_clip_list(stage, owner, flags & 0xC8000040, list,
                                 func_002AD8E0(&stage->clips[source]));
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
@@ -1047,7 +1041,7 @@ s32 stage_entry_create_list(Stage *stage, s32 slot, s32 owner, u32 flags, igActo
     stage->entries[slot] = entry;
     entry->clip = stage_start_clip_list(stage, owner, flags & 0xC8000040, list, NULL);
     UnkStage_initEntry(stage, entry, flags);
-    shown = UnkStageClip_shown(&g_stage->clips[entry->clip]);
+    shown = clip_is_ready(&g_stage->clips[entry->clip]);
     if (shown) {
         scene_queue_build(entry);
     }
