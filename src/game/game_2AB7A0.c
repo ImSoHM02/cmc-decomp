@@ -811,7 +811,7 @@ s32 stage_start_clip_list(Stage *stage, s32 owner, u32 flags, igActor *list, igO
     clip_set_content_take_pumps(clip, list, src);
     n = list->getParentCount();
     for (k = 0; k < n; k++) {
-        func_00214590((igGroup *)list->getParent(0), list);
+        ((igGroup *)list->getParent(0))->removeChild(list);
     }
     return j;
 }

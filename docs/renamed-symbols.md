@@ -5339,3 +5339,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `Image2DRect.unk8` | `top` | field | - | typename17 | CALLS; image2d_rect_setup copies RectF.top (0x4) here |
 | `Image2DRect.unkC` | `right` | field | - | typename17 | CALLS; image2d_rect_setup copies RectF.right (0x8) here |
 | `Image2DRect.unk10` | `left` | field | - | typename17 | CALLS; image2d_rect_setup copies RectF.left (0xC) here |
+| `func_00214250` | `appendChild__7igGroupFP6igNode` | function | alchemy/alchemy_1DDC30 | alchsrc1 | REASONED; body: insertChild (slot 0x84) at the child count, returns count+1 or -1; called on igGroup by igNode::vfunc78 ... |
+| `func_002143F0` | `removeChild__7igGroupFi` | function | alchemy/alchemy_1DDC30 | alchsrc1 | REASONED; body: child index drops the group as parent, leaves _childList (removeAt) and its flags; returns the child as ... |
+| `func_00214590` | `removeChild__7igGroupFP6igNode` | function | alchemy/alchemy_1DDC30 | alchsrc1 | REASONED; body: finds child in _childList and removes it through removeChild(int); returns the old index or -1 |

@@ -1126,8 +1126,8 @@ EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags) {
             if (set->nodes[i] != NULL) {
                 igGroup *parent = (igGroup *)set->nodes[i]->getParent(0);
                 group_take_children(parent, set->nodes[i]);
-                func_00214590(parent, set->nodes[i]);
-                func_00214590(parent, set->refs[i]);
+                parent->removeChild(set->nodes[i]);
+                parent->removeChild(set->refs[i]);
                 set->nodes[i] = NULL;
                 set->refs[i] = NULL;
             }

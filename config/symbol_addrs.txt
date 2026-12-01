@@ -12477,3 +12477,6 @@ anim2d_key_msg_camera_points_offset_y = 0x003BA5A0; // type:func
 camera_state_copy_node = 0x0036DEF0; // type:func
 image2d_bank_release_slot = 0x00340150; // type:func
 script_op_side_level_sum_text = 0x0034D600; // type:func
+appendChild__7igGroupFP6igNode = 0x00214250; // type:func
+removeChild__7igGroupFi = 0x002143F0; // type:func
+removeChild__7igGroupFP6igNode = 0x00214590; // type:func
