@@ -875,8 +875,6 @@ s32 anim_update_in_range(void *start, void *end, s32 arg2, f32 time);
 s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
 void battle_obj_show(BattleObj *obj, s32 on);
 void battle_obj_move_to(BattleObj *obj, s32 x, s32 y, s32 time, s32 mode);
-void battle_obj_clear_texts(BattleObj *obj);
-void battle_obj_load_msg(BattleObj *obj);
 void script_op_points_panel(MsgBuf *text, MsgBuf *text2, s32 arg2);
 }
 

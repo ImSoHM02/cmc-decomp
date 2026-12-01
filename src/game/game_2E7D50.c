@@ -600,9 +600,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_board_load_number);
 extern "C" {
 extern u16 D_00486652;
 extern u8 g_tile_side_value[][8];
-void battle_obj_clear_texts(BattleObj *obj);
 s32 board_cell_tile_at(void *board, u16 x, u16 y);
-void battle_obj_load_msg(BattleObj *obj);
 void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 void script_op_cell_side_values(MsgBuf *a, MsgBuf *b, s32 arg2);
 }
@@ -1835,7 +1833,6 @@ extern u16 D_004867CE;
 extern u16 D_004867D0;
 extern s32 D_0050A25C;
 s32 snd_channel_play_scaled(u32 sound, u8 a, u8 b, f32 volume);
-void battle_obj_clear_texts(BattleObj *obj);
 void battle_obj_set_msg(BattleObj *obj, u16 n);
 }
 /* Battle opcode: pad input on the card screen. Up/down (0x10/0x40) move the cursor of side
@@ -2301,7 +2298,6 @@ extern "C" s32 script_op_card_var(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2E7D50", script_op_card_find_record);
 
 extern "C" s32 D_0050A260;
-extern "C" void battle_obj_clear_texts(BattleObj *obj);
 extern "C" void battle_obj_set_msg(BattleObj *obj, u16 n);
 
 /* Puts the cursor of the card file list (menu 4's base and cursor) on the picked record's

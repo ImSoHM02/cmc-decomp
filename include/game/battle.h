@@ -440,6 +440,8 @@ void battle_attack_calc(AttackSideState *state, Actor *actor, Actor *target, s32
 /* battle_attack_roll_hits; the callers pass the attack id and 0, which it does not use. */
 void battle_attack_roll(AttackSideState *state, Actor *actor, Actor *other, s32 attack, s32);
 void battle_attack_roll_hits(AttackSideState *state, Actor *actor, Actor *other);
+void battle_obj_load_msg(BattleObj *obj);
+void battle_obj_clear_texts(BattleObj *obj);
 
 #ifdef __cplusplus
 }

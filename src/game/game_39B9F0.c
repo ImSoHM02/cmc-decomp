@@ -219,7 +219,6 @@ extern "C" {
 extern u16 g_pad_held;
 extern u16 D_00486652;
 extern u8 D_00505200;
-void battle_obj_load_msg(BattleObj *obj);
 }
 
 /* Script opcode: edits a player's points (word 0x0, or the word 0x2 above it with 0x800 held)

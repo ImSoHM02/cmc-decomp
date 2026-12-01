@@ -355,8 +355,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_side_level_sum_transf
 extern "C" {
 extern u8 D_00505630; /* script_op_side_exp_commit's actor index, kept across its steps */
 extern u8 g_battle_player;
-void battle_obj_clear_texts(BattleObj *obj);
-void battle_obj_load_msg(BattleObj *obj);
 s32 script_op_player_first_actor_level(MsgBuf *pkt, MsgBuf *text, s32 arg2);
 s32 script_op_player_field_actor_list(MsgBuf *pkt, MsgBuf *text, s32 arg2);
 s32 script_op_side_exp_commit(void);
