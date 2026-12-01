@@ -10368,6 +10368,14 @@ Difference 22 (`mult1`, `div1`) from main `f8da7ae0`, as the study `docs/compile
 - Levers that moved them: locals declared in the game's saved-register order (s0 first); callee prototypes taken from the callee's definition (`s32` times; a `u16` time adds an `andi` per argument); a pointer local tested as `unit != NULL ? 1 : 0` for the `li 1`/`movz` test; a block-local `u16` for a global read once before a store through an address-taken local.
 - Skipped: the game_35A5E0 quad builders and `script_op_board_stage_entry_set` (igRef-heavy, no matched twin in their units), `script_op_stage_entry_load` (a once-only static init), `msg_buf_put_signed_number` (difference 19 possible).
 
+## cdraft45
+
+- Exact: `script_op_ring_text_ids_two_before` (game_353BD0, 345 words), written from its twin `script_op_ring_text_ids`; the lever was `s32 shifted = pos + count;` before the two `(shifted - 2) % count`, `(shifted - 1) % count` indexes (the game spills the sum to the stack and reloads it).
+- Guarded (equiv_check NOTE, behav_check OK): `ai_decide_exchange_move` (game_3BC880, 169 diff, 322 words each: loop invariants the game reloads each pass) and `script_op_element_choice_list_rows` (game_34A070, 249 diff: register colouring and the kept `entries[row] * 6` offset).
+- Prototype changes in `include/game/ai.h`: `ai_decide_exchange_move(BattleAI *, u8 index, s32 prev)` (the game returns `prev` unmasked), `u16 ai_decide_actor_action` (so the caller's `andi` before the call stays), and `s32 ai_choose_exchange_move(BattleAI *, u8 index)` (two arguments; `a2` at its calls is whatever was left there). The caller script_op_ai_pick_actor stays exact.
+- `script_op_turn_order_choose`: three more spellings of page 0's `randomBelow(2) + 2` (a `u8` cast, a statement local, the inline through a local), no change (row).
+- Skipped: `board_attack_range_template_create`, `board_effect_range_show` (igRef templates), `script_op_jump_by_move_stat_change` (two local `Actor` objects with constructors and destructors), `script_op_board_load_number` (igRef), `board_cell_effect_start` (float temporaries, not started).
+
 ## refit3
 
 Rows whose blocker changed with the second-pipeline pass, and two gate warnings (2026-12-02).
