@@ -16,9 +16,9 @@ public:
     IG_DECLARE_META(igCallStackTracer)
     virtual unsigned int* getCallStack(int x, int depth); /* 0x58 getCallStack: the call stack as a zero-terminated list of return addresses in _data (hand); igEventTracker 0x60 passes D_003F0010 and value + 1, both ignored here */ /* hand */
     virtual bool hasSymbols(); /* 5C: func_001380A0 (hand; returns 0/1); hasSymbols (hand): the core context's symbol table holds symbols */
-    virtual igResult vfunc60(unsigned int key, char* name, char* buffer, int size); /* 0x60 looks key up through 0x64 (0xFF-byte symbol and file buffers) and formats it through 0x68; returns 0x64's result */ /* hand */
+    virtual igResult vfunc60(unsigned int key, char* name, char* buffer, int size); /* 0x60 formatAddress: code address key as text in buffer, from the address alone; looks key up through 0x64 (0xFF-byte symbol and file buffers) and formats it through 0x68; returns 0x64's result */ /* hand */
     virtual igResult findSymbol(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x64 findSymbol: the symbol, offset from its start and source file of code address key, through the core's symbol table */ /* hand */
-    virtual igResult vfunc68(unsigned int key, char* symbol, int offset, char* file, int line, char* name, char* buffer, int size); /* 0x68 formats a looked-up code address into buffer; name defaults to D_00470930 or D_004299F8 when empty */ /* hand */
+    virtual igResult vfunc68(unsigned int key, char* symbol, int offset, char* file, int line, char* name, char* buffer, int size); /* 0x68 formatAddress: formats a looked-up code address into buffer by the format string name; name defaults to D_00470930 or D_004299F8 when empty */ /* hand */
     virtual void vfunc6C(); /* 0x6C placeholder, signature unknown */
     virtual void vfunc70(); /* 0x70 placeholder, signature unknown */
 };
