@@ -188,8 +188,8 @@ public:
     virtual unsigned int getStencilRefVal() = 0; /* 0x27C */ /* hand */
     virtual void setStencilFunc(IG_GFX_STENCIL_FUNCTION func) = 0; /* 0x280 placeholder, pure (0 in the vtable) */ /* hand */
     virtual IG_GFX_STENCIL_FUNCTION getStencilFunc() = 0; /* 0x284 */ /* hand */
-    virtual void vfunc288(IG_GFX_STENCIL_OPERATION stenFail, IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail) = 0; /* 0x288 placeholder, pure (0 in the vtable) */ /* hand */
-    virtual void vfunc28C() = 0; /* 0x28C placeholder, pure (0 in the vtable) */ /* hand */
+    virtual void vfunc288(IG_GFX_STENCIL_OPERATION stenFail, IG_GFX_STENCIL_OPERATION passZPass, IG_GFX_STENCIL_OPERATION passZFail) = 0; /* 0x288 setStencilOperation: the operations for stencil fail, depth pass and depth fail (igStencilFunctionAttr's _stenFailOp, _stenPassZPassOp, _stenPassZFailOp), pure (0 in the vtable) */ /* hand */
+    virtual void vfunc28C() = 0; /* 0x28C placeholder, pure (0 in the vtable): empty on the PS2 and never called, so whether it reads the stencil operations back is unknown */ /* hand */
     virtual void vfunc290(unsigned int readMask) = 0; /* 0x290 setStencilReadMask: igStencilFunctionAttr's _readMask, ignored on the PS2; pure (0 in the vtable) */ /* hand */
     virtual int vfunc294() = 0; /* 0x294 getStencilReadMask: -1 on the PS2 */ /* hand */
     virtual void vfunc298(unsigned int writeMask) = 0; /* 0x298 setStencilWriteMask: igStencilFunctionAttr's _writeMask, ignored on the PS2; pure (0 in the vtable) */ /* hand */
