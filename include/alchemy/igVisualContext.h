@@ -156,9 +156,9 @@ public:
     virtual void vfunc1FC(int texId) = 0; /* 0x1FC unloadTexture: frees the texture's VRAM and CLUT blocks (igTextureUnloadAttr), pure (0 in the vtable) */ /* hand */
     virtual void freeTexture(int texture) = 0; /* 0x200 */ /* hand */
     virtual bool loadTexture(int texture, igImage* image) = 0; /* 0x204 */ /* hand */
-    virtual bool vfunc208(int texture, igImage* image, int level) = 0; /* 0x208 */ /* hand */
+    virtual bool vfunc208(int texture, igImage* image, int level) = 0; /* 0x208 loadTexture: the load at a mip level (0 the base image, 1..6 the levels); 0x204 is this with level 0 */ /* hand */
     virtual int vfunc20C() = 0; /* 0x20C */ /* hand */
-    virtual igImage* vfunc210(int texture) = 0; /* 0x210 */ /* hand: igImage* */
+    virtual igImage* vfunc210(int texture) = 0; /* 0x210 getTextureImage: the image the texture was loaded from at level 0 */ /* hand: igImage* */
     virtual void setTextureWrap(int texture, int wrapS, int wrapT) = 0; /* 0x214 setTextureWrap (hand): the texture's S and T wrap (IG_GFX_TEXTURE_WRAP), which igPsx2VisualContext feeds to the GS CLAMP register's WMS/WMT */ /* hand */
     virtual void getTextureWrap(int texture, int* a, int* b) = 0; /* 0x218 getTextureWrap (hand): the S and T wrap set by 0x214 */ /* hand */
     virtual void setTextureMinFilter(int texture, int on) = 0; /* 0x21C setTextureMinFilter (hand): the texture's minification filter (IG_GFX_TEXTURE_FILTER), GS TEX1 MMIN on the PS2 */ /* hand */
@@ -236,9 +236,9 @@ public:
     virtual bool vfunc33C(int unitID) = 0; /* 0x33C getTextureMatrixState */ /* hand */
     virtual void setVertexBlendingEnabled(bool begin) = 0; /* 0x340 1 before a render list is built, 0 after */ /* hand */
     virtual bool getVertexBlendingEnabled() = 0; /* 0x344 */ /* hand */
-    virtual void vfunc348(const igMatrix44f& m); /* 0x348 */ /* hand */
-    virtual void vfunc34C(igMatrix44f& m); /* 0x34C */ /* hand */
-    virtual void vfunc350(igMatrix44f& m); /* 0x350 copies the view matrix inverse, recomputing it when dirty (func_001B0230) */ /* hand */
+    virtual void vfunc348(const igMatrix44f& m); /* 0x348 setViewMatrixHint: stores _viewMatrixHint and marks its inverse stale */ /* hand */
+    virtual void vfunc34C(igMatrix44f& m); /* 0x34C getViewMatrixHint */ /* hand */
+    virtual void vfunc350(igMatrix44f& m); /* 0x350 getViewMatrixInverse: copies the view matrix inverse, recomputing it when dirty (func_001B0230) */ /* hand */
     virtual void vfunc354(int mask); /* 0x354 resets the state groups whose bits are set in mask (func_001AF480) */ /* hand */
     virtual void setAlphaEnable(bool enabled) = 0; /* 0x358 */ /* hand */
     virtual bool getAlphaEnable() = 0; /* 0x35C */ /* hand */
