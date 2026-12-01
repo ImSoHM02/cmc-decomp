@@ -12,7 +12,7 @@ How the compilers, libraries and tools of this project behave, by tool. The evid
 | libpng 1.0.8, zlib 1.1.3 | `0x262280`-`0x278E10` | 3.0b38-030307 | `-O4,p -sdatathreshold 0 -str readonly -lang c` plus libpng's defines |
 | after-zlib Alchemy object | `0x278E10`-`0x2790B8` | Alchemy idioms (`daddu`, `sq`) | stays assembly |
 | Sony SDK 2.7, crt0, newlib | `0x2790B8`-`0x2A7270` | Sony's prebuilt ee-gcc | assembly (owner decision) |
-| Game code | `0x2A7270`-`0x3D8748` | reconstructed `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3` | `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`; exceptions noted in section 2 |
+| Game code | `0x2A7270`-`0x3D8748` | reconstructed `2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1` | `-O4,p -sdatathreshold 0 -lang c++ -Cpp_exceptions off`; exceptions noted in section 2 |
 
 Sources: `configure.py` `REGION_COMPILERS` and `config/cflags.txt` (current); compiler-id's opening table (log: alch27, alch28, hazard2). Confidence: many (the build is byte-identical with these). The game's real compiler is none of the 23 public builds tested (compid1, compid2, deep1, cwinv1; CI "Game code", "Vendor evidence"). log: zlib1, alch1, unify1
 
@@ -117,7 +117,7 @@ Lineage (hyp, medium; compid2): a mainline build between 2.4 EB0017 and 3.0 with
 
 ### 5.2 Patches and ports
 
-Every patch is made by `tools/download_tools.py` from public bases (2.3-991202, and 2.3.3-000906 for the copied passes); `tools/mwcc_patch/patch.py` writes byte patches and `port_passes.py` adds the `.cpat` section (RVA `0x155000`, now 0x600 bytes). Each new executable was run once alone with a timeout and exited without a window before any bulk use. The id grows by one suffix per patch. The README lists every byte (MP "Patches").
+Every patch is made by `tools/download_tools.py` from public bases (2.3-991202, and 2.3.3-000906 for the copied passes); `tools/mwcc_patch/patch.py` writes byte patches and `port_passes.py` adds the `.cpat` section (RVA `0x155000`, now 0x800 bytes). Each new executable was run once alone with a timeout and exited without a window before any bulk use. The id grows by one suffix per patch. The README lists every byte (MP "Patches").
 
 | Suffix | Patch | Lane | From | What it changes | Why (difference) | Gain |
 |---|---|---|---|---|---|---|
@@ -135,6 +135,7 @@ Every patch is made by `tools/download_tools.py` from public bases (2.3-991202, 
 | `al` | `alignlabel` | cpatch12 | 2.3.3's rule, written | a label whose falling block has loop weight >= 8 gets a `nop` at the end of that block when it would sit at 4 mod 8 | 33 | 27 drafts exact |
 | `al2` | `alignlabel_empty` | cpatch13 | written | the `nop` goes into the empty block 2.3 starts after a call, which survives when a branch-likely copied the label's head | 33 | 22 drafts at 100% |
 | `al3` | `alignlabel_fill`, `alignlabel_slot` | cpatch13 | written | no pad after the nop fill's block-end `nop` (it already aligns); the slot filler takes nothing from a marked fall-through head | 33 | `node_cluts_mark_dirty` |
+| `p1` | `pipeline1` | cpatch14 | 2.3.3's rule, written | per block, the second three-operand `mult`/`multu` or divide macro moves to `mult1`/`multu1`/`div1` when no source comes from a multiply or divide (once per block), and any later one whose source comes from a pipe-1 instruction; stops 2.3's `mult`/`maddu` fusion, which the game never shows | 22 | 13 closer, 8 drafts worse, none exact |
 
 Tried and not adopted: `move_qmove` on 3.0-011126 (compid2), the value-1 variant of `ra_reserved` (same bytes), `promote_cmp`, `_ns`, `_nss` (cpatch7), `loop_limit200` (one function worse), `sr_callskip` and `sr_callshl` (14 and 12 exact lost; the game does strength-reduce in some call loops), `alignlabel_bslot` (over-applies), the "true arm first" conditional move (moves 34 matched functions), the first `promote_cmp` site (became) (log: kdsched1, kd1study, cpatch6). Many. log: cpatch9, cpatch10, cpatch13
 
@@ -258,7 +259,7 @@ Numbers as in MN 2 "Known compiler differences"; rows in HF cite them as `kind: 
 | 19 | original instruction kept after a branch-likely fill | open | 8 |
 | 20 | byte zero-extended to 64 bits | open | 19 |
 | 21 | `nop` after `mtc1` | open | 9 |
-| 22 | `mult1`/`div1` | open | |
+| 22 | `mult1`/`div1` | closed by `p1`: every function checked gets the game's pipes. What is left in them is scheduling, among it a candidate new difference: the game and 2.3.3 put the two-operand `mult` of `/ 205` (the magic number) straight after the pipe-0 three-operand `mult` whose result it uses, then the sign `srl`; 2.3 puts the `srl` first (`colornode_get_color`). Smallest probe `a * b / 205`: 2.3.3 issues the three-operand `mult` first and the `srl` after `mfhi`, 2.3 issues `lui` first and the `srl` before the second `mult`; the same with or without the pass, so a scheduling priority, not part of this difference (log: cpatch14) | |
 | 24 | constant reused from a case compare's register | open | 5 |
 | 25 | 0.0f stored from the compare register | open | 3 |
 | 29, 30 | runtime: 16-bit destructor flag, exception-spec landing pad (section 6) | open | |

@@ -1455,9 +1455,9 @@ void hit_grid_flood(HitGrid *area, s32 x, s32 y, s32 depth, BoardCell *cells) {
             }
             hit_grid_cell_highlight(area, x, y);
             {
-                BoardCell *dst = &cells[x + y * w];
                 BoardGrid *grid = g_board->grids[area->cells[x + (y - 3) * 6 - 2]];
                 BoardCell *src = &grid->cells[x + y * grid->w];
+                BoardCell *dst = &cells[x + y * w];
 
                 dst->id = src->id;
                 dst->flags = src->flags;

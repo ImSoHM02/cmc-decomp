@@ -181,20 +181,19 @@ s32 board_edit_overlays_rebuild(Board *board, s32 texId) {
  * ANDs the flags with `bits` (the caller passes the mask to keep). Returns 0. */
 s32 board_cells_rect_set_flags(Board *board, s32 from, s32 to, s32 bits, s32 set) {
     s32 w = board->grids[board->gridIndex]->w;
-    s32 col0 = from % w;
-    s32 col1 = to % w;
-    s32 row0 = from / w;
-    s32 row1 = to / w;
-    s32 x0, x1, y0, y1;
+    s32 x1 = from % w;
+    s32 row0, row1;
+    s32 x0, y0, y1;
     s32 x, y;
 
-    if (col0 >= col1) {
-        x0 = col1;
-        x1 = col0;
+    if (x1 < to % w) {
+        x0 = x1;
+        x1 = to % w;
     } else {
-        x0 = col0;
-        x1 = col1;
+        x0 = to % w;
     }
+    row0 = from / w;
+    row1 = to / w;
     if (row0 < row1) {
         y0 = row0;
         y1 = row1;
@@ -658,9 +657,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_add);
 #ifdef NON_MATCHING
 /* Returns the value of cell (x, y) for `side`, as board_cell_side_value. */
 s32 board_cell_side_value_at(Board *board, s32 x, s32 y, s32 side) {
-    s32 index = x + y * board->grids[board->gridIndex]->w;
+    BoardCell *cell = &board->cells[x + y * board->grids[board->gridIndex]->w];
 
-    return g_cell_bonus[index][side] + g_tile_side_value[tileIndex(board->cells[index].id)][side];
+    return g_cell_bonus[x + board->grids[board->gridIndex]->w * y][side] + g_tile_side_value[tileIndex(cell->id)][side];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_at);
