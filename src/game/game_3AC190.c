@@ -5,6 +5,7 @@
  * probe g_ray_probe and the board cursor and marker stepping (board_cursor_pick_actor, board_marker_step). */
 #include "common.h"
 #include "game/script.h"
+#include "game/flags.h"
 #include "game/actor.h"
 #include "game/stage.h"
 #include "game/battle.h"
@@ -75,9 +76,6 @@ void *__nw__FUi(u32 size);
 CamPose *cam_pose_copy(CamPose *dst, CamPose *src);
 void *__ct__9ActorBaseFv(UnkTempActor *actor);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
-s32 flag_get_number(s32 a, s32 b);
-void flag_set(u16 flag);
-void flag_clear(u16 flag);
 IntList *__ct__7IntListFv(void *list);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 void actor_set_card(UnkTempActor *actor, s32 id, s32 arg);
@@ -1285,7 +1283,7 @@ s32 script_op_exp_award(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     AttackSideState *state = &g_attack.attackerState;
     s32 which;
-    if ((u16)flag_get_number(0x445, 2)) {
+    if (flag_get_number(0x445, 2) != 0) {
         g_script_data.pos += 1;
         return 1;
     }
@@ -1371,7 +1369,7 @@ s32 script_op_exp_award(void) {
 s32 script_op_exp_jump_if_none(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 which;
-    if ((u16)flag_get_number(0x445, 2)) {
+    if (flag_get_number(0x445, 2) != 0) {
         g_script_data.pos += (s16)((op[2] << 8) | op[1]);
         g_script_data.pos += 1;
         return 1;
