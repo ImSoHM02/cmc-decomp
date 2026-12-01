@@ -771,7 +771,8 @@ s32 script_op_card_store_level(void) {
     return 1;
 }
 
-/* Script opcode: calls battle_find_card_combos. */
+/* Script opcode: lists the moving side's card combination groups in g_actor_groups
+ * (battle_find_card_combos); takes no operand and returns 1. */
 s32 script_op_424660_28(void) {
     battle_find_card_combos();
     return 1;

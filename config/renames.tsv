@@ -6728,3 +6728,7 @@ script_op_415540_41	script_op_cam_anim_from_board	function	bigname20	REASONED; c
 script_op_416100_6	script_op_obj_refresh	function	bigname20	REASONED; sets flag 4 of the manager object op[0] (script reference); battle_obj_update runs battle_obj_run_msg on flag 4 without freeing the units (flag 2 frees them); battle_obj_load_msg sets the same flag
 func_00340150	image2d_bank_release_slot	function	bigname20	REASONED; slot `index`'s object: stage 0 (flags bits 13-15) goes to stage 1 (flag 8 cleared when live), past stage 2 image2d_free and 1; image2d_bank_update and script_op_image2d_free_range call it
 script_op_424610_9	script_op_hit_area_show_entry	function	bigname20	REASONED; entry_show(the current g_hit_areas item's stage entry, op[0] != 0); named like the table's script_op_hit_area_* handlers
+script_op_424660_28	script_op_find_card_combos	function	bigname20	REASONED; whole body battle_find_card_combos(); return 1
+script_op_4243C0_13	script_op_nop_4243C0_13	function	bigname20	REASONED; whole body skips one operand byte and returns 1 (ruling read18)
+script_op_4243C0_14	script_op_nop_4243C0_14	function	bigname20	REASONED; whole body skips one operand byte and returns 1 (ruling read18)
+script_op_4243C0_20	script_op_nop_4243C0_20	function	bigname20	REASONED; whole body skips four operand bytes and returns 1 (ruling read18)
