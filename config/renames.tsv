@@ -6782,3 +6782,16 @@ vfunc15C__18igMallocMemoryPoolFPvP12igMemoryPool	reassignBlock__18igMallocMemory
 vfunc164__12igMemoryPoolFPv	getBlockPoolIndex__12igMemoryPoolFPv	function	avname16	REASONED; igMemoryPool 0x164 returns the index of the pool that owns a block, -1 for none (igArenaMemoryPool reads it from the block's chunk header, which reassignBlock 0x15C writes); igAliasMemoryPool compares it with its own _poolIndex
 vfunc164__17igArenaMemoryPoolFPv	getBlockPoolIndex__17igArenaMemoryPoolFPv	function	avname16	override of vfunc164__12igMemoryPoolFPv (same slot, see its row)
 vfunc164__18igMallocMemoryPoolFPv	getBlockPoolIndex__18igMallocMemoryPoolFPv	function	avname16	override of vfunc164__12igMemoryPoolFPv (same slot, see its row)
+# typename17, 2026-12-01
+__ct__11UnkLightSetFv	__ct__8LightSetFv	function	typename17	CALLS; the constructor of the stage light set (game/light.h, 0x3259B0): game_objects_create allocates 0x218 bytes and stores the result in g_light_set; follows the type row UnkLightSet -> LightSet
+__dt__11UnkLightSetFv	__dt__8LightSetFv	function	typename17	CALLS; the deleting destructor of the stage light set (0x325B90), called on g_light_set with flag 1; follows the type row UnkLightSet -> LightSet
+UnkLightSet	LightSet	type	typename17	REASONED; the stage's set of 64 lights (g_light_set): the stage_lights_* functions find, set, remove and update its slots and attach nodes under its root; no other game type is called LightSet (Alchemy's is igLightSet)
+UnkActorPart	igModelViewMatrixBoneSelect	type	typename17	CALLS; actor_effect_remove passes actor_part_detach an actor effect, which actor_bone_select_add makes as an igModelViewMatrixBoneSelect; the 0x1C list it reads is igGroup's _childList
+UnkClock	CamAnim	type	typename17	CALLS; D_00503440 and D_00503450 are g_cam_anims (0x5033B0, 0x118-byte CamAnim) at 0x90 and 0xA0, its pos and end; script_op_camera_anim_wait_end indexes g_cam_anims instead
+UnkClipObj	igSkin	type	typename17	CALLS; clip_set_content stores the animation database's first skin at a clip's 0x1C; the 0x0C node the battle script walks is igSkin::_skinnedGraph
+UnkClipObj337	igSkeleton	type	typename17	CALLS; clip_set_content stores the animation database's first skeleton at a clip's 0x18; virtual 0x64 is igSkeleton::findBone(name)
+UnkRect33D	Image2DRect	type	typename17	CALLS; image2d_rect_transform reads flags 0x00, bounds 0x04-0x10 and corners 0x18 of the Image2DRect image2d_rect_setup fills
+Image2DRect.unk4	bottom	field	typename17	CALLS; image2d_rect_setup copies RectF.bottom (0x0) here
+Image2DRect.unk8	top	field	typename17	CALLS; image2d_rect_setup copies RectF.top (0x4) here
+Image2DRect.unkC	right	field	typename17	CALLS; image2d_rect_setup copies RectF.right (0x8) here
+Image2DRect.unk10	left	field	typename17	CALLS; image2d_rect_setup copies RectF.left (0xC) here

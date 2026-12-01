@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/camera.h"
 #include "game/options.h"
 #include "game/script.h"
 #include "game/actor.h"
@@ -21,20 +22,11 @@ typedef union UnkPlayKey {
     /* 0x0 */ u16 id;
 } UnkPlayKey;
 
-/* A 64-bit time in rows of 0x118 bytes: one row per camera node (script_op_camera_anim_wait_end). */
-typedef struct UnkClock {
-    /* 0x000 */ s64 value;
-    /* 0x008 */ char pad008[0x110];
-} UnkClock;
-
 extern "C" {
 
 extern s32 (*jtbl_004152E0[])(void);
 extern s32 (*jtbl_004152F0[])(void);
 extern s32 (*jtbl_00415300[])(void);
-
-extern UnkClock D_00503440[];
-extern UnkClock D_00503450[];
 
 void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
 void xform_scale_to(Anim2D *item, UnkLayerVec4 *scale, s32 time, s32 mode);
@@ -835,8 +827,8 @@ s32 script_op_cam_wait_anim(void) {
 /* Waits (0x80) until the current camera node's animation is at most op[0..1] frames from its
  * end, then steps over the operand and returns 1.
  * First step: saves the current camera node in register 0; later steps select that node again.
- * Test: D_00503450 and D_00503440 are the end (0xA0) and position (0x90) of the node's
- * g_cam_anims entry, in nanoseconds; times 3 / 12500 / 4000 turns them into 60 Hz frames. */
+ * Test: the end and position of the node's g_cam_anims entry are in nanoseconds; times
+ * 3 / 12500 / 4000 turns them into 60 Hz frames. */
 #ifdef NON_MATCHING
 s32 script_op_camera_anim_wait_end(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
@@ -851,8 +843,8 @@ s32 script_op_camera_anim_wait_end(void) {
         camera_nodes_select(g_camera_nodes, index);
     }
     cur = g_camera_nodes->current;
-    a = (f32)(D_00503450[cur].value * 3 / 12500) / 4000.0f;
-    if (a - (f32)(D_00503440[cur].value * 3 / 12500) / 4000.0f <= limit) {
+    a = (f32)(g_cam_anims[cur].end * 3 / 12500) / 4000.0f;
+    if (a - (f32)(g_cam_anims[cur].pos * 3 / 12500) / 4000.0f <= limit) {
         g_script_data.pos += 2;
         return 1;
     }

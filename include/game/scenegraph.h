@@ -3,9 +3,10 @@
 
 #include "common.h"
 #include "alchemy/igTypes.h"
+#include "alchemy/igGroup.h"
+#include "alchemy/igNodeList.h"
 
 class igNode;
-class igGroup;
 
 /* The game's scene-graph helpers defined in game_312140 and called from other units. */
 extern "C" {
@@ -25,6 +26,17 @@ igNode *node_visit_tree_with_matrix(igNode *node, void *meta, s32 (*visit)(igNod
 int func_00214250(igGroup *group, igNode *child);
 /* Removes child from group; returns its former index, or -1 when the group does not hold it. */
 int func_00214590(igGroup *group, igNode *child);
+}
+
+/* The child count, 0 without a child list, in the if form (the game reads the list again on every pass;
+ * igGroup::getChildCount is the ternary Alchemy's own code uses). */
+static inline s32 group_count(igGroup *group) {
+    s32 count = 0;
+
+    if (group->_childList != NULL) {
+        count = group->_childList->_count;
+    }
+    return count;
 }
 
 #endif

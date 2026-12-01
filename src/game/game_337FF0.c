@@ -37,27 +37,12 @@
 #include "game/scenegraph.h"
 #include "alchemy/igMemoryPool.h"
 #include "alchemy/igActor.h"
+#include "alchemy/igSkeleton.h"
 #include "alchemy/igAnimationSystem.h"
-
-/* The scene an actor draws into (view): the group its parts hang under. */
-/* A part an actor attaches (view): the clip keys it holds. */
-typedef struct UnkActorPart {
-    /* 0x00 */ char pad00[0x1C];
-    /* 0x1C */ igIntList *keys;
-
-    s32 getKeyCount() const {
-        s32 count = 0;
-
-        if (keys != NULL) {
-            count = keys->getCount();
-        }
-        return count;
-    }
-} UnkActorPart;
 
 extern "C" {
 u32 func_002AC750(Stage *stage, s32 value);
-void func_002001E0(void *group, UnkActorPart *part);
+bool func_002001E0(igAppearance *appearance, igModelViewMatrixBoneSelect *graph);
 }
 
 extern void *g_pool_set;
@@ -520,23 +505,13 @@ s32 actor_clip_owner(StageEntry *actor) {
 }
 
 #ifdef NON_MATCHING
-/* The object a clip holds at 0x18 (func_00332D20); virtual 0x64 maps an id to an index. */
-class UnkClipObj337 : public igObject {
-public:
-    virtual void vfunc54();
-    virtual void vfunc58();
-    virtual void vfunc5C();
-    virtual void vfunc60();
-    virtual s32 indexOf(s32 id);
-};
-
 extern "C" {
-igRef<UnkClipObj337> func_00332D20(Clip *clip);
+igRef<igSkeleton> func_00332D20(Clip *clip);
 }
 
-/* Makes the actor's remap table: for each of the `count` ids, the index the actor's clip object
- * gives for it (0xFFFF: none). Returns how many ids were found. */
-extern "C" s32 actor_build_remap(StageEntry *actor, s32 *ids, s32 count) {
+/* Makes the actor's remap table: for each of the `count` bone names, the bone's index in the
+ * skeleton of the actor's clip (0xFFFF: none). Returns how many were found. */
+extern "C" s32 actor_build_remap(StageEntry *actor, const char **names, s32 count) {
     s32 found;
     s32 i;
 
@@ -546,7 +521,7 @@ extern "C" s32 actor_build_remap(StageEntry *actor, s32 *ids, s32 count) {
     actor->remap = (u16 *)operator_new(count * 2);
     found = 0;
     for (i = 0; i < count; i++) {
-        actor->remap[i] = func_00332D20(&g_stage->clips[actor->clip])->indexOf(ids[i]);
+        actor->remap[i] = func_00332D20(&g_stage->clips[actor->clip])->findBone(names[i]);
         if (actor->remap[i] != 0xFFFF) {
             found++;
         }
@@ -672,7 +647,7 @@ extern "C" void actor_show_entry(StageEntry *actor, s32 index) {
 }
 
 extern "C" {
-void func_002001D0(void *list, igObject *object);
+void func_002001D0(igAppearance *appearance, igModelViewMatrixBoneSelect *graph);
 }
 
 /* Makes a bone select for matrix `index` (mapped through the entry's table when it has one)
@@ -694,19 +669,19 @@ extern "C" igRef<igObject> actor_bone_select_add(StageEntry *entry, s32 index, i
 }
 
 extern "C" {
-s32 actor_part_detach(StageEntry *actor, UnkActorPart *part);
+s32 actor_part_detach(StageEntry *actor, igModelViewMatrixBoneSelect *select);
 }
 
 /* Detaches a part: counts down the wait of each clip it keys (flag 0x800 once it reaches 0),
  * then removes it from the scene's group. */
-extern "C" s32 actor_part_detach(StageEntry *actor, UnkActorPart *part) {
+extern "C" s32 actor_part_detach(StageEntry *actor, igModelViewMatrixBoneSelect *select) {
     s32 i;
     s32 offset;
     u32 index;
 
-    if (part != NULL) {
-        for (i = 0, offset = 0; i < part->getKeyCount(); offset += 4, i++) {
-            index = func_002AC750(g_stage, *(s32 *)(part->keys->getData() + offset));
+    if (select != NULL) {
+        for (i = 0, offset = 0; i < group_count(select); offset += 4, i++) {
+            index = func_002AC750(g_stage, *(s32 *)(select->_childList->getData() + offset));
             if (index < 320) {
                 Clip *clip = &g_stage->clips[index];
 
@@ -718,7 +693,7 @@ extern "C" s32 actor_part_detach(StageEntry *actor, UnkActorPart *part) {
                 }
             }
         }
-        func_002001E0(actor->model->_appearance, part);
+        func_002001E0(actor->model->_appearance, select);
     }
     return 0;
 }

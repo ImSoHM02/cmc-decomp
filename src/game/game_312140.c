@@ -156,16 +156,6 @@ void *func_00317880(void **p);
 
 }
 
-/* The child count, in the if form (the game reads it again on every pass). */
-static inline s32 group_count(igGroup *group) {
-    s32 count = 0;
-
-    if (group->_childList != NULL) {
-        count = group->_childList->_count;
-    }
-    return count;
-}
-
 /* An empty function; msg_glyphs_add_glyph calls it (role unknown). */
 void func_00312140(void) {
 }

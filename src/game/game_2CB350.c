@@ -1072,10 +1072,10 @@ s32 script_op_actor_add(void) {
             actor_play_clip_object(&g_board_actors[slot], 0, 0, 0, 0, 0.0f, -1.0f, 0.0f, -1.0f);
             if (kind == 10) {
                 StageEntry *entry = g_stage->entries[g_script_data.regs[7].w];
-                UnkClipObj *obj = g_stage->clips[entry->clip].ref1C;
+                igSkin *skin = g_stage->clips[entry->clip].ref1C;
 
-                if (obj != NULL) {
-                    node_visit_tree(obj->unkC, 0, scene_node_clear_bound, 0);
+                if (skin != NULL) {
+                    node_visit_tree(skin->_skinnedGraph, 0, scene_node_clear_bound, 0);
                 }
                 entry->flags |= 0x2000000;
             }
