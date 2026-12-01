@@ -39,7 +39,7 @@ extern u16 g_ai_weight_walk;
 extern u16 g_ai_weight_effect;
 extern u8 D_005098AC;
 extern u8 D_005098AD;
-extern u8 D_005098EE;
+extern u8 g_ai_exchange_actor;
 extern u8 D_005098EF;
 extern u8 D_005098F0;
 extern u8 g_current_actor;
@@ -743,7 +743,7 @@ s32 script_op_ai_reset(void) {
     D_005098AC = 0;
     D_005098F0 = 0xFF;
     D_005098EF = 0xFF;
-    D_005098EE = 0xFF;
+    g_ai_exchange_actor = 0xFF;
     D_00509840 = 0;
     g_ai_order_count = 0;
     return 1;

@@ -550,7 +550,7 @@ Other sections that name its functions (most functions first):
 - [4.1 The interpreter](../game-engine.md#41-the-interpreter): 14 functions
 - [4.3 Opcode units and dispatchers](../game-engine.md#43-opcode-units-and-dispatchers): 12 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 3 functions
+- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 2 functions
 - [9.2 Screen lights and fades](../game-engine.md#92-screen-lights-and-fades): 1 function
 - [12. Sound and movies](../game-engine.md#12-sound-and-movies): 1 function
 - [15. The original's bugs and quirks](../game-engine.md#15-the-originals-bugs-and-quirks): 1 function
-- [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers): 1 function

@@ -170,20 +170,20 @@ void window_menu_setup(u8 side, u8 count, u8 rows, u8 cols, s16 x, s16 y, u8 byt
     }
     rec->unk24 = 0;
     rec->count = count;
-    rec->unk04 = rows;
-    rec->unk00 = count / rows;
+    rec->pageSize = rows;
+    rec->pageCount = count / rows;
     if (count % rows != 0) {
-        rec->unk00 += 1;
+        rec->pageCount += 1;
     }
     rec->originX = byte08;
     rec->originY = byte09;
     rec->columns = cols;
-    rec->unk07 = rows / cols;
+    rec->pageRows = rows / cols;
     obj->unk1465 = 1;
     obj->unk1466 = 1;
     obj->unk1464 = 1;
     if (rows % cols != 0) {
-        rec->unk07 += 1;
+        rec->pageRows += 1;
     }
     rec->stepX = x;
     rec->stepY = y;
@@ -1184,7 +1184,7 @@ s32 script_op_stage_page_to_side(void) {
     s->cursor = g_battle_state.vars.stage;
     s->chosen = g_battle_state.vars.stage;
     s->count = 5;
-    s->unk04 = 5;
+    s->pageSize = 5;
     g_script_data.pos += 1;
     return 1;
 }
@@ -1303,7 +1303,7 @@ s32 script_op_stage_entry_to_side(void) {
                 side->cursor = g_battle_state.vars.stageEntry % 5;
                 side->chosen = g_battle_state.vars.stageEntry % 5;
                 side->count = 5;
-                side->unk04 = 5;
+                side->pageSize = 5;
                 g_script_data.pos += 1;
                 return 1;
             }
@@ -1313,7 +1313,7 @@ s32 script_op_stage_entry_to_side(void) {
                 side->cursor = g_battle_state.vars.stageEntry % 5;
                 side->chosen = g_battle_state.vars.stageEntry % 5;
                 side->count = 5;
-                side->unk04 = 5;
+                side->pageSize = 5;
                 g_script_data.pos += 1;
                 return 1;
             }
@@ -1324,7 +1324,7 @@ s32 script_op_stage_entry_to_side(void) {
     side->cursor = g_battle_state.vars.stageEntry % 5;
     side->chosen = g_battle_state.vars.stageEntry % 5;
     side->count = 5;
-    side->unk04 = 5;
+    side->pageSize = 5;
     g_script_data.pos += 1;
     return 1;
 }

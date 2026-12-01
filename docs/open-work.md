@@ -429,7 +429,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_2DF9B0 (1, 68 bytes)
 - `script_op_4410D0_10` 68 B, 99.4%; colsweep1, gametwin6, nearmiss2; handoff/nearmiss2.md:17
 
-### data labels (109, 0 bytes)
+### data labels (108, 0 bytes)
 - `D_0042B278` 0 B; alch190, rename34, sinit3, ruling rename23, ruling alch457; docs/rulings.md:604
 - `D_0042B270` 0 B; alch202, sinit3, ruling rename23, ruling alch457; docs/rulings.md:604
 - `D_00473000` 0 B; alch212, alch214; handoff/alch214.md:29
@@ -446,7 +446,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_0041AB90` 0 B; cdraft36, fieldname3, game43, game45, gamebig6, read46, ruling gamefresh5, ruling bigname1; docs/rulings.md:788
 - `D_004171A0` 0 B; cdraft38; handoff/cdraft38.md:14
 - `D_00509840` 0 B; cdraft39; handoff/cdraft39.md:8
-- `D_00421140` 0 B; fieldname7, fieldname8; handoff/fieldname8.md:10
+- `D_00421140` 0 B; fieldname7, fieldname8, fieldname9; handoff/fieldname9.md:12
 - `D_00490680` 0 B; fold17, read47; handoff/read47.md:9
 - `D_004906A8` 0 B; fold17, gamebig7, read46, types6; handoff/types6.md:21
 - `D_0048FF6A` 0 B; fold17; handoff/fold17.md:18
@@ -488,7 +488,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `D_0050409A` 0 B; read37; handoff/read37.md:18
 - `D_005040A0` 0 B; read37; handoff/read37.md:18
 - `D_005051D1` 0 B; read38; handoff/read38.md:8
-- `D_005098EE` 0 B; read43; handoff/read43.md:11
 - `D_003F8C4A` 0 B; relocscan1, relocscan3; handoff/relocscan3.md:13
 - `D_00424BB2` 0 B; relocscan3; handoff/relocscan3.md:13
 - `func_002791DC` 0 B; relocscan3; handoff/relocscan3.md:18
@@ -672,4 +671,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 41 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 9 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4061 mentions, 3284 closed (renamed or matched), 215 commented only, 562 open; 413 distinct functions still open.
+Open targets: 4062 mentions, 3285 closed (renamed or matched), 215 commented only, 562 open; 412 distinct functions still open.

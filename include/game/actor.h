@@ -187,7 +187,7 @@ struct ActorBase {
             u8 : 4;
         } fields155;
     };
-    /* 0x156 */ u16 unk156; /* a list line's mark state: 0 none; 1 when the actor is picked or
+    /* 0x156 */ u16 listMark; /* a list line's mark state: 0 none; 1 when the actor is picked or
                            * unpicked (script_op_menu_actor_toggle_pick, script_op_pick_list_build)
                            * or reaches 100 exp (script_op_side_exp_commit); the line ops draw
                            * the mark's extra text at 1 and set 2 (script_op_player_first_actor_level,

@@ -12,7 +12,7 @@ No game data is included: you need your own copy of the game. Setup and build st
 
 <!-- progress:begin -->
 
-![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 45.28% of all code is linked from C.](progress/chunks.svg)
+![Each part of the executable as rows of 8 KB blocks of code, filled by how much of each block is in C. 45.33% of all code is linked from C.](progress/chunks.svg)
 
 Percentages are of code bytes; function counts in brackets. Written by the build
 (`tools/progress.py`) from objdiff's report.
@@ -34,11 +34,11 @@ public. Their functions are matched with the reconstructed compiler, the public
 
 | Part | Code | Functions | Linked (in C, in the build) | Matched one by one |
 |---|---:|---:|---:|---:|
-| Game | 1,201 KB | 3,310 | 23.49% (2,144) | 23.49% (2,144) |
+| Game | 1,201 KB | 3,310 | 23.60% (2,145) | 23.60% (2,145) |
 | CodeWarrior runtime | 10 KB | 45 | 13.85% (25) | 13.85% (25) |
-| Total | 1,211 KB | 3,355 | 23.41% (2,169) | 23.41% (2,169) |
+| Total | 1,211 KB | 3,355 | 23.52% (2,170) | 23.52% (2,170) |
 
-All code: 2,847 KB in 11,966 functions, 45.28% linked (9,304) and 45.28% matched one by one (9,304).
+All code: 2,847 KB in 11,966 functions, 45.33% linked (9,305) and 45.33% matched one by one (9,305).
 
 Readability: a function counts as named unless it still has a placeholder name
 (`func_`, `vfuncXX`, `script_op_<table>_<n>`), and as commented when a comment ends
@@ -48,7 +48,7 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 
 | Part | Functions | Named | With a comment above | Types named (Unk* left) | Fields named (unkXX left) |
 |---|---:|---:|---:|---:|---:|
-| Game | 3,310 | 92.45% | 87.49% | 206 (98) | 1,393 (322) |
+| Game | 3,310 | 92.45% | 87.46% | 206 (98) | 1,401 (318) |
 | Alchemy | 7,570 | 69.26% | 90.83% | 670 (45) | 1,862 (1) |
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
@@ -57,8 +57,8 @@ Standards debt, counted by `tools/standards_lint.py --count` (rules in
 
 | Debt | Rule | Count |
 |---|---|---:|
-| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,143 |
-| Fields named by offset (`unkXX`) | S9 | 344 |
+| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,144 |
+| Fields named by offset (`unkXX`) | S9 | 340 |
 | Fields reached as an offset through a cast pointer | S10 | 2 |
 | Types defined in more than one file | S11 | 8 |
 | Local prototypes of functions a header declares | S11 | 12 |

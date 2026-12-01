@@ -47,8 +47,9 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_ai_weight_attack` | `0x509846` | (no comment yet) |
 | `g_ai_weight_walk` | `0x509848` | (no comment yet) |
 | `g_ai_weight_effect` | `0x50984A` | (no comment yet) |
+| `g_ai_exchange_actor` | `0x5098EE` | (no comment yet) |
 
-Not named yet (16): `D_004FEAA8`, `D_00502DB0`, `D_00504090`, `D_005097C1`, `D_005097C2`, `D_005097C3`, `D_005097C4`, `D_005097C6`, `D_00509840`, `D_005098AC`, `D_005098AD`, `D_005098EE`, `D_005098EF`, `D_005098F0`, `jtbl_00415E10`, `jtbl_00415E80`.
+Not named yet (15): `D_004FEAA8`, `D_00502DB0`, `D_00504090`, `D_005097C1`, `D_005097C2`, `D_005097C3`, `D_005097C4`, `D_005097C6`, `D_00509840`, `D_005098AC`, `D_005098AD`, `D_005098EF`, `D_005098F0`, `jtbl_00415E10`, `jtbl_00415E80`.
 
 ## Functions
 

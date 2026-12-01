@@ -122,7 +122,7 @@ typedef struct Anim2D {
     /* 0x0C8 */ f32 seekTime; /* anim2d_step_keys plays on in one call while the time is below it; -1 unset */
     /* 0x0CC */ s32 obj; /* an object of g_battle_mgr, -1 when none */
     /* 0x0D0 */ s32 *vars; /* the animation's own variables while flags 0x20000000 is set; freed with ig_free_block */
-    /* 0x0D4 */ void (*unkD4)(struct Anim2D *); /* called by anim2d_update_battle_obj when it refreshes the object */
+    /* 0x0D4 */ void (*onRefresh)(struct Anim2D *); /* called by anim2d_update_battle_obj when it refreshes the object */
     /* 0x0D8 */ u32 skipButtons; /* buttons: anim2d_step_keys plays on while one of the low half is just
                           * pressed or one of the high half is held; func_003B9F20 sets 0x4000 and 0x800 */
     /* 0x0DC */ s32 dataId;

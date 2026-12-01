@@ -186,7 +186,7 @@ extern "C" void anim2d_init(Anim2D *item) {
         item->seekTime = -1.0f;
         item->obj = -1;
         item->vars = NULL;
-        item->unkD4 = 0;
+        item->onRefresh = 0;
         item->skipButtons = 0;
         item->dataId = 0;
         item->rate = 30;

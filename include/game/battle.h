@@ -369,16 +369,16 @@ typedef struct UnkBytes2 {
  * destructor is the game's: battle_obj_create and battle_obj_remove (game_300F70) delete menus
  * through it (without one the deletes compile 16 bytes shorter). */
 typedef struct WindowMenu {
-    /* 0x00 */ u8 unk00; /* count / 0x04 rounded up, the page count (window_menu_setup); its only
+    /* 0x00 */ u8 pageCount; /* count / 0x04 rounded up, the page count (window_menu_setup); its only
                           * reader, script_op_side_var_copy's redraw, passes it back to
                           * window_menu_setup as the per-page argument that becomes 0x04 */
     /* 0x01 */ u8 unk01;
     /* 0x02 */ u16 count;
-    /* 0x04 */ u16 unk04; /* the entries per page: window_menu_setup's third argument, 5 for the
+    /* 0x04 */ u16 pageSize; /* the entries per page: window_menu_setup's third argument, 5 for the
                            * stage pages (script_op_stage_page_to_side); script_op_card_list_input
                            * wraps the chosen entry up and down within it */
     /* 0x06 */ u8 columns;
-    /* 0x07 */ u8 unk07; /* 0x04 / columns rounded up, the rows of a page (window_menu_setup);
+    /* 0x07 */ u8 pageRows; /* 0x04 / columns rounded up, the rows of a page (window_menu_setup);
                           * no reader found */
     /* 0x08 */ u8 originX;
     /* 0x09 */ u8 originY;

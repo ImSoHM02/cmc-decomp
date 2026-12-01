@@ -624,7 +624,7 @@ s32 script_op_side_var_copy(void) {
         field = &rec->count;
         break;
     case 3:
-        field = &rec->unk04;
+        field = &rec->pageSize;
         size = 2;
         break;
     }
@@ -643,7 +643,7 @@ s32 script_op_side_var_copy(void) {
         *var = 0;
     }
     if (store && (which == 3 || which == 2)) {
-        window_menu_setup(side, rec->count, rec->unk00, rec->columns, rec->stepX, rec->stepY, rec->originX,
+        window_menu_setup(side, rec->count, rec->pageCount, rec->columns, rec->stepX, rec->stepY, rec->originX,
                       rec->originY, 0);
     }
     g_script_data.pos += 3;

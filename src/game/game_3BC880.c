@@ -2509,7 +2509,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
 #endif
 
 /* The third decision stage of script_op_ai_turn, only for an actor `index` of AI level 7 or more
- * (the level nibble at ai.params[].level): keeps an actor of its side in D_005098EE (0xFF none) across
+ * (the level nibble at ai.params[].level): keeps an actor of its side in g_ai_exchange_actor (0xFF none) across
  * calls while it is live and may act within the player's cost limit (players[].points), else picks
  * the side's actor with the highest ai_rank_attackers number (not card 0x115, up to three
  * tries), and lets ai_choose_exchange_move choose its move. Returns 0x8000 + that move, or `prev`.
@@ -2520,7 +2520,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rank_attackers);
  *   with no safe cell left; the highest rank number is the lowest attackShare.
  * - Then up to three picks over all such actors by rank number alone, each through the chooser. */
 #ifdef NON_MATCHING
-extern "C" u8 D_005098EE;
+extern "C" u8 g_ai_exchange_actor;
 
 extern "C" s32 ai_decide_exchange_move(BattleAI *ai, u8 index, s32 prev) {
     Actor *actor;
@@ -2536,12 +2536,12 @@ extern "C" s32 ai_decide_exchange_move(BattleAI *ai, u8 index, s32 prev) {
     Actor *self;
 
     if ((g_battle_state.ai.params[index].level & 0xF) < 7) {
-        D_005098EE = 0xFF;
+        g_ai_exchange_actor = 0xFF;
         return prev;
     }
     {
-        if (D_005098EE != 0xFF) {
-            actor = &g_board_actors[D_005098EE];
+        if (g_ai_exchange_actor != 0xFF) {
+            actor = &g_board_actors[g_ai_exchange_actor];
             if (actor->flags & 1) {
                 info = actor->info;
                 if (!info->bits10.bit4 && !info->bits10.bit3) {
@@ -2551,15 +2551,15 @@ extern "C" s32 ai_decide_exchange_move(BattleAI *ai, u8 index, s32 prev) {
                 }
             }
         }
-        if (D_005098EE != 0xFF) {
-            actor = &g_board_actors[D_005098EE];
+        if (g_ai_exchange_actor != 0xFF) {
+            actor = &g_board_actors[g_ai_exchange_actor];
             if ((actor->flags & 1) && !actor->info->bits10.bit4) {
-                choice = ai_choose_exchange_move(ai, D_005098EE);
+                choice = ai_choose_exchange_move(ai, g_ai_exchange_actor);
                 if (choice != 0xFFFF) {
                     return (u16)(choice + 0x8000);
                 }
             }
-            D_005098EE = 0xFF;
+            g_ai_exchange_actor = 0xFF;
         }
         self = &g_board_actors[index];
         i = 0;
@@ -2589,16 +2589,16 @@ extern "C" s32 ai_decide_exchange_move(BattleAI *ai, u8 index, s32 prev) {
                 }
             }
             if (j == ai->moveCount && best < g_ai_orders.ranks[i]) {
-                D_005098EE = i;
+                g_ai_exchange_actor = i;
                 best = g_ai_orders.ranks[i];
             }
         }
-        if (D_005098EE != 0xFF) {
-            choice = ai_choose_exchange_move(ai, D_005098EE);
+        if (g_ai_exchange_actor != 0xFF) {
+            choice = ai_choose_exchange_move(ai, g_ai_exchange_actor);
             if (choice != 0xFFFF) {
                 return (u16)(choice + 0x8000);
             }
-            D_005098EE = 0xFF;
+            g_ai_exchange_actor = 0xFF;
         }
         tries = 0;
         j = 0;
@@ -2618,22 +2618,22 @@ extern "C" s32 ai_decide_exchange_move(BattleAI *ai, u8 index, s32 prev) {
                 if (info->bits10.bit4 || info->bits10.bit3 || info->id == 0x115) {
                     continue;
                 }
-                if ((D_005098EE == 0xFF || best < g_ai_orders.ranks[D_005098EE]) && best < g_ai_orders.ranks[i]) {
-                    D_005098EE = i;
+                if ((g_ai_exchange_actor == 0xFF || best < g_ai_orders.ranks[g_ai_exchange_actor]) && best < g_ai_orders.ranks[i]) {
+                    g_ai_exchange_actor = i;
                     best = g_ai_orders.ranks[i];
                 }
             }
-            if (D_005098EE != 0xFF) {
-                choice = ai_choose_exchange_move(ai, D_005098EE);
+            if (g_ai_exchange_actor != 0xFF) {
+                choice = ai_choose_exchange_move(ai, g_ai_exchange_actor);
                 if (choice != 0xFFFF) {
                     return (u16)(choice + 0x8000);
                 }
-                D_005098EE = 0xFF;
+                g_ai_exchange_actor = 0xFF;
             }
             tries++;
         } while (tries < 3);
     }
-    D_005098EE = 0xFF;
+    g_ai_exchange_actor = 0xFF;
     return prev;
 }
 #else
@@ -2739,7 +2739,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_walk_move);
  *   the move patterns of both sides (g_range_patterns, board_tile_solid, func_0036BEC0,
  *   func_0036BF10); the score is 10000 plus the bits 0x0C of each cell's second halfword minus
  *   those of its first (which side each half holds is not read), +0x10
- *   for `prev` and +3 when move flag 0x02 is clear and D_005098EE holds an actor. */
+ *   for `prev` and +3 when move flag 0x02 is clear and g_ai_exchange_actor holds an actor. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_best_walk_move);
 
 /* Sets up actor `index`'s card effect for a decision of kind 0x3000 or 0x4000: fills the target

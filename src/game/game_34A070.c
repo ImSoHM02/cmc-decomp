@@ -481,7 +481,7 @@ s32 script_op_player_first_actor_level(MsgBuf *pkt) {
     Actor *actor = &g_board_actors[who * 16];
     u8 value;
 
-    if (actor->unk156 > 0) {
+    if (actor->listMark > 0) {
         pkt->data[pkt->writePos++] = 0;
     } else {
         pkt->data[pkt->writePos++] = 1;
@@ -497,15 +497,15 @@ s32 script_op_player_first_actor_level(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0x9B;
         pkt->data[pkt->writePos++] = 0xF0;
     }
-    if (actor->unk156 == 0) {
+    if (actor->listMark == 0) {
         u16 offset = -0x10;
 
         pkt->data[pkt->writePos++] = 0xF0;
         msg_buf_put_u16(pkt, offset);
         pkt->data[pkt->writePos++] = 0xF0;
         msg_buf_put_u16(pkt, 0xFFF0);
-    } else if (actor->unk156 == 1) {
-        actor->unk156 = 2;
+    } else if (actor->listMark == 1) {
+        actor->listMark = 2;
         pkt->data[pkt->writePos++] = 3;
         msg_buf_put_u16(pkt, 0x215);
         pkt->data[pkt->writePos++] = 4;
@@ -549,7 +549,7 @@ s32 script_op_player_field_actor_list(MsgBuf *pkt) {
 
                 card = actor->info->id;
 
-                if (actor->unk156 > 0) {
+                if (actor->listMark > 0) {
                     pkt->data[pkt->writePos++] = 0;
                 } else {
                     pkt->data[pkt->writePos++] = 1;

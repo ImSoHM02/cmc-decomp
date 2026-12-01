@@ -5564,3 +5564,9 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `UnkTime2D9` | `BoneNameList` | type | - | typename24 | CALLS; game_2D9980 passes it to actor_build_remap (const char **names); D_004158B8 holds the address of "sc_off" |
 | `math_sin_deg` | `math_rotate_axis_deg` | function | game/game_2A7270 | typename24 | REASONED; func_002A8D70 calls func_001DA850(matrix, axis, degrees * pi/180), which builds a rotation about the axis ... |
 | `math_cos_deg` | `math_axis_rotation_deg` | function | game/game_2A7270 | typename24 | REASONED; func_002A8D90 calls func_001DA430(matrix, axis, degrees * pi/180), which sets the matrix to the rotation ... |
+| `D_005098EE` | `g_ai_exchange_actor` | data | data_46E620 | cdraft45 | CALLS; ai_decide_exchange_move keeps the actor index it passes to ai_choose_exchange_move here across calls (0xFF none) ... |
+| `Anim2D.unkD4` | `onRefresh` | field | - | fieldname9 | CALLS; a callback taking the Anim2D: anim2d_update_battle_obj calls it (when set) after it has moved, faded and keyed ... |
+| `WindowMenu.unk04` | `pageSize` | field | - | fieldname9 | CALLS; the entries on one page: window_menu_setup stores its third argument here and divides the count by it for 0x00 ... |
+| `WindowMenu.unk00` | `pageCount` | field | - | fieldname9 | CALLS; window_menu_setup stores the count divided by pageSize, rounded up; its only reader, script_op_side_var_copy's ... |
+| `WindowMenu.unk07` | `pageRows` | field | - | fieldname9 | CALLS; window_menu_setup stores pageSize divided by the columns, rounded up: the rows of a page; no reader found |
+| `ActorBase.unk156` | `listMark` | field | - | fieldname9 | CALLS; the mark state of the actor's list line: script_op_menu_actor_toggle_pick sets 1 on a pick or unpick ... |

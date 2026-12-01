@@ -319,7 +319,7 @@ extern "C" s32 script_op_side_level_sum(void) {
         end += 16;
     }
     for (i = 0; i < 32; i++) {
-        g_board_actors[i].unk156 = 0;
+        g_board_actors[i].listMark = 0;
     }
     g_side_level_sum = D_004242E0[g_battle_state.vars.stage];
     for (i = start + 1; i < end; i++) {
@@ -493,7 +493,7 @@ s32 script_op_side_exp_commit(void) {
     case 0:
         for (D_00505630 = start; D_00505630 < end; D_00505630++) {
             Actor *actor = &g_board_actors[D_00505630];
-            actor->unk156 = 0;
+            actor->listMark = 0;
             if (actor->flags & 1) {
                 actor->info->exp += actor->expGain;
                 actor->expGain = 0;
@@ -508,7 +508,7 @@ s32 script_op_side_exp_commit(void) {
             Actor *actor = &g_board_actors[D_00505630];
             if ((actor->flags & 1) && actor->info->exp >= 100 && (D_00505630 == 0 || D_00505630 == 16)) {
                 snd_channel_play_scaled(0x700, 0x40, 0, 120.0f);
-                actor->unk156 = 1;
+                actor->listMark = 1;
                 if (level != NULL) {
                     battle_obj_clear_texts(level);
                     script_op_player_first_actor_level(g_battle_mgr->texts[8], g_battle_mgr->texts2[8], 0);
@@ -708,7 +708,7 @@ s32 script_op_menu_actor_toggle_pick(void) {
     if (actor->bits134.bit1) {
         snd_channel_play_scaled(2, 0x40, 0, 120.0f);
         actor->bits134.bit1 = 0;
-        actor->unk156 = 1;
+        actor->listMark = 1;
         g_menu_pick_count--;
         g_script_data.pos += 6;
         return 1;
@@ -735,7 +735,7 @@ s32 script_op_menu_actor_toggle_pick(void) {
         if (g_menu_pick_count < g_menu_pick_max) {
             snd_channel_play_scaled(1, 0x40, 0, 120.0f);
             actor->bits134.bit1 = 1;
-            actor->unk156 = 1;
+            actor->listMark = 1;
             g_menu_pick_count++;
             if (g_menu_pick_count >= g_menu_pick_max || g_menu_pick_count >= g_actor_set.menu.count) {
                 g_script_data.pos += 2;

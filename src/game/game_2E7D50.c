@@ -1938,7 +1938,7 @@ extern "C" s32 script_op_card_list_input(void) {
     if (pad & 0x10) {
         if (side->chosen < side->columns) {
             if (obj->unk1466) {
-                side->chosen += (u16)(side->unk04 / side->columns - 1);
+                side->chosen += (u16)(side->pageSize / side->columns - 1);
             }
         } else {
             side->chosen -= side->columns;
@@ -1954,9 +1954,9 @@ extern "C" s32 script_op_card_list_input(void) {
         battle_obj_set_msg(obj, obj->msg);
         snd_channel_play_scaled(0, 0x40, 0, 120.0f);
     } else if (pad & 0x40) {
-        if (side->unk04 - side->chosen <= side->columns) {
+        if (side->pageSize - side->chosen <= side->columns) {
             if (obj->unk1466) {
-                side->chosen = side->unk04 % side->columns;
+                side->chosen = side->pageSize % side->columns;
             }
         } else {
             side->chosen += side->columns;
