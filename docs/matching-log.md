@@ -9275,6 +9275,20 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
 - msg_buf_put_number_capped (game_30A050): three tries and a declsweep, 117 diff (colour), equiv WARN on the last loop's guard; not committed; row written; comment notes the over-range sign glyph tests the limit.
 - script_op_entry_copy (game_2C3500): one try (`s32 code`), 26; row note.
 
+## cdraft35
+
+- script_op_stage_entry_menu (game_378090): new guarded draft, 13 diff (equiv OK, behav OK), written after
+  script_op_stage_page_select. Declarations without initialisers, set in statements, give the game's schedule
+  (32 to 22); declsweep's best order leaves `op` and `dir` swapped (s3/s0 against s0/s3).
+- script_op_entry_rotate (game_2C3500): new guarded draft, 218 diff (265 vs 273 words; equiv NOTE, behav OK).
+  The game reads the three current angles first and spells the two `|d|` differently; that spelling scored worse.
+- script_op_points_panel (game_341B00): new guarded draft, 259 diff (equiv NOTE, behav OK). Initialised
+  declarations spilled `side` to the stack (equiv WARN on the compare); declared first and set in statements it
+  stays in a register. Frame still 0x10 larger.
+- script_op_duelists_setup (game_37E970): draft not committed, 152 diff, equiv WARN; the card loop is unrolled by
+  8 in the game (known difference 16). `u16` for BattlePlayer unk1E-unk22 (every reader is lhu) changes the
+  matched script_op_points_store_player, so battle.h keeps `s16`.
+
 ## cdraft34
 
 - script_op_actors_attach_to_entry_nodes (game_3A63C0): 48 to 42. `u32 i` at the top of `case 1`, the loop
