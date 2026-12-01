@@ -40,7 +40,6 @@ void actor_dim_if_cannot_act(Actor *actor, s32 frames);
 void actor_restore_pose(Actor *actor);
 void actors_end_turn(void);
 void actor_remove(u8 slot);
-bool actor_is_idle(Actor *actor);
 void actor_fade_alpha(Actor *actor, s32 a, s32 b, s32 c, s32 d);
 s32 script_op_pads(void); s32 script_op_415DF0_0(void); s32 script_op_415DF0_1(void); s32 script_op_pads_set_flags(void);
 s32 script_op_vibrate(void); s32 script_op_vibrate_start(void); s32 script_op_vibrate_start_wait(void); s32 script_op_jump_if_held(void);

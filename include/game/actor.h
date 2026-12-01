@@ -373,6 +373,11 @@ struct TempActor : Actor {
 
 /* Turns a script actor code into an actor slot (game_32B1C0), -1 for none. */
 s32 actor_resolve_code(s32 code, s32 start);
+s32 actor_set_clip(struct StageEntry *entry, s32 anim);
+s32 actor_find_by_owner(s32 owner, s32 start);
+bool actor_is_idle(Actor *actor);
+void actor_add_cell_bonus(Actor *actor, s32);
+void actor_clamp_stats(Actor *actor);
 
 #ifdef __cplusplus
 }

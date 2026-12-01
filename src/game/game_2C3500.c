@@ -304,7 +304,6 @@ extern "C" s32 script_op_entry_rename(void) {
     return 1;
 }
 
-extern "C" s32 actor_set_clip(StageEntry *entry, s32 anim);
 
 /* Script opcode: actor_set_clip(entry, the third operand) on every stage entry with the id
  * special_id_get maps the first (16-bit) operand to, when the third operand is below 11. */

@@ -63,7 +63,6 @@ s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 fla
 s32 actor_find_free(s32 start);
 u32 scene_is_built(StageEntry *entry);
 u8 actor_spawn(u8 slot, s32 entryIndex, s32 flags);
-s32 actor_set_clip(StageEntry *entry, s32 anim);
 void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 
@@ -105,7 +104,6 @@ extern ActorListCompare g_actor_list_compare;
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
 u8 *actor_id_table(Actor *actor, s32 kind);
-s32 actor_find_by_owner(s32 owner, s32 start);
 s32 actor_in_attack(Actor *actor);
 s32 actor_is_visible(Actor *actor);
 s32 script_vars_alloc(u8 slot, s32 size);

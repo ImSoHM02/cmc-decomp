@@ -68,7 +68,6 @@ extern u8 D_005051AB;
 extern u8 D_005051A3[];
 extern s32 (*jtbl_00424B70[])(void);
 
-s32 actor_find_by_owner(s32 owner, s32 start);
 s32 battle_card_set_level(u8 actor, u16 id, u8 level, u8 exp);
 void battle_find_card_combos(void);
 void *__nw__FUi(u32 size);
@@ -661,7 +660,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_add_marked_actor_part
 extern "C" {
 extern u16 D_005051AC;
 s32 actor_cell_rule_result(Actor *actor);
-void actor_clamp_stats(Actor *actor);
 s32 script_op_actor_cell_rule_apply(void);
 }
 
@@ -671,7 +669,6 @@ extern u8 g_battle_player;
 extern u16 D_005051A8;
 void actor_set_card(Actor *actor, u32 id, s32 mode);
 void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
-void actor_add_cell_bonus(Actor *actor, s32 arg1);
 void battle_card_remove(u16 actor);
 s32 battle_card_add(u8 actor, u16 id, u8 level, u8 exp);
 s32 script_op_group_combo_apply(void);

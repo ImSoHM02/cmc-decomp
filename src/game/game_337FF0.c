@@ -4,6 +4,7 @@
  * (_isTransparent); the bank singleton g_image2d_bank and the textures (Texture) of its
  * objects: images cut into rectangles, CLUT sets and their context handles. */
 #include "common.h"
+#include "game/actor.h"
 #include "game/anim.h"
 #include "game/scene.h"
 #include "game/stage.h"
@@ -87,7 +88,6 @@ void track_apply_colors(void *track);
 void node_visit_tree_exact_children(void *arg0, void *arg1, igObject *(*callback)(igObject *, u16), u16 arg3);
 EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
 s32 lightset_remove_light(EntryLightSet *set, s32 index);
-s32 actor_set_clip(StageEntry *actor, s32 value);
 void actor_set_clip_by_index(StageEntry *actor, s32 index);
 s32 actor_clip_owner(StageEntry *actor);
 s32 actor_remap_index(StageEntry *actor, s32 value);

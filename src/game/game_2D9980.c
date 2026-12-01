@@ -95,7 +95,6 @@ u8 actor_spawn(s32 a, s32 b, s32 c);
 void actor_clip_slot_clear(Actor *actor, s32 i);
 void actor_remove(s32 i);
 u16 file_entry_check_small(u16 id);
-s32 actor_find_by_owner(s32 code, s32 start);
 s32 track_check_end(Track *track);
 s32 func_0033AFB0(StageEntry *entry);
 void actor_refresh_dim(Actor *actor);
@@ -164,7 +163,6 @@ StageEntry *entry_link_next(void *link);
 s32 entry_link_flags(void *link);
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 u32 actor_clip_owner(StageEntry *entry);
-s32 actor_set_clip(StageEntry *entry, s32 anim);
 }
 /* Puts the eight actors of row op[0] (actors 0, 10 or 20 on) on a circle of radius 80 around the
  * origin, 45 degrees apart, the first at the cursor's direction. script_op_actor_ring_turn turns it. */
