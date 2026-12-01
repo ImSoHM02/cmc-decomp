@@ -73,21 +73,6 @@ extern "C" igThreadManager *D_00470B30;
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
-typedef struct UnkEntryRef {
-    /* 0x00 */ StageEntry *entry;
-    /* 0x04 */ s32 index;
-    /* 0x08 */ s32 record;
-    /* 0x0C */ char pad0C[8];
-    /* 0x14 */ s32 unk14;
-} UnkEntryRef;
-
-typedef struct UnkRequest {
-    /* 0x00 */ char pad00[0xC];
-    /* 0x0C */ u8 active;
-    /* 0x0D */ char pad0D[3];
-    /* 0x10 */ struct UnkRequest *self;
-} UnkRequest;
-
 extern "C" void *operator_new(u32 size);
 extern "C" void func_0014F780(void *p);
 
@@ -109,8 +94,8 @@ s32 func_0033AFB0(StageEntry *actor);
 igObject *actor_scene_add_light_enables(igObject *node, u16 arg);
 igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg);
 void func_0033BB80(StageEntry *actor);
-UnkEntryRef *entryref_init(UnkEntryRef *ref, s32 index);
-void func_0033BD10(UnkRequest *request);
+StageLink *entryref_init(StageLink *ref, s32 index);
+void func_0033BD10(StageLink *request);
 void shaderbuf_free(ShaderBuffers *buffers);
 void image2d_bank_create(void);
 Image2DBank *image2d_bank_init(Image2DBank *singleton);
@@ -1013,13 +998,13 @@ extern "C" void actor_remove_lights(StageEntry *actor) {
 
 /* Fills a reference to stage entry `index`: the entry, its index and its clip. Returns the
  * reference. */
-UnkEntryRef *entryref_init(UnkEntryRef *ref, s32 index) {
+StageLink *entryref_init(StageLink *ref, s32 index) {
     StageEntry *entry = g_stage->entries[index];
 
     ref->entry = entry;
-    ref->index = index;
-    ref->record = entry->clip;
-    ref->unk14 = 0;
+    ref->slot = index;
+    ref->clip = entry->clip;
+    ref->flags = 0;
     return ref;
 }
 
@@ -1034,30 +1019,23 @@ extern "C" void *func_0033BCC0(void *obj, s32 flags) {
 }
 
 /* Marks a request active and hands it to the stage renderer (slot 0x60). */
-void func_0033BD10(UnkRequest *request) {
+void func_0033BD10(StageLink *request) {
     request->active = 1;
     request->self = request;
     g_stage->renderer->vfunc60(&request->active, 1);
 }
 
-/* A request that owns a stage entry (flag 0x800). */
-typedef struct UnkOwnerReq {
-    /* 0x00 */ StageEntry *obj;
-    /* 0x04 */ char pad04[0x10];
-    /* 0x14 */ u32 flags;
-} UnkOwnerReq;
-
 extern "C" {
 Fader *fader_delete(void *p, s32 flags);
 IntList *__dt__7IntListFv(void *p, s32 flags);
 StageEntry *stage_entry_delete(void *p, s32 flags);
-s32 request_destroy_owned(UnkOwnerReq *req);
+s32 request_destroy_owned(StageLink *req);
 }
 
 /* Destroys the owned object when flag 0x800 is set: its two parts, its references and its base
  * (stage_entry_delete), then frees it and clears flags 0x400 and 0x800. */
-s32 request_destroy_owned(UnkOwnerReq *req) {
-    StageEntry *obj = req->obj;
+s32 request_destroy_owned(StageLink *req) {
+    StageEntry *obj = req->entry;
 
     if (req->flags & 0x800) {
         if (obj->fader != NULL) {

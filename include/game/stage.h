@@ -195,11 +195,17 @@ struct StageEntry {
     StageEntry();
 };
 
-/* A link: flags at 0x14, clip number at 0x08. */
+/* A stage slot's link (0x18 bytes; stage_entry_remove makes one with operator_new and
+ * entryref_init): the entry, its slot and clip, a render request (the active byte, then the link
+ * itself; func_0033BD10 posts it to the renderer's slot 0x60) and flags (0x400 removed; 0x800
+ * owns the entry, which request_destroy_owned deletes). */
 typedef struct StageLink {
-    /* 0x00 */ char pad00[8];
+    /* 0x00 */ StageEntry *entry;
+    /* 0x04 */ s32 slot;
     /* 0x08 */ s32 clip;
-    /* 0x0C */ char pad0C[8];
+    /* 0x0C */ u8 active;
+    /* 0x0D */ char pad0D[3];
+    /* 0x10 */ struct StageLink *self;
     /* 0x14 */ u32 flags;
 } StageLink;
 
