@@ -7,6 +7,10 @@
 #include "game/ranks.h"
 #include "game/board.h"
 #include "game/flags.h"
+#include "game/stage.h"
+#include "game/scene.h"
+#include "game/color.h"
+#include "game/clock.h"
 
 /* Event-script opcode handlers for battles: entries 114-127 of the battle opcode's table
  * jtbl_004410D0 (dispatcher script_op_battle; the battle sound and a live-actor count), the whole
@@ -16,7 +20,30 @@
  * gotos of the main table g_script_ops (docs/game-engine.md, "Event scripts"). Compiled as C++,
  * so the func_XXXXXXXX names are declared extern "C" below. */
 
+/* The part of a screen sprite this unit reads: its four corner colours. */
+struct Sprite {
+    /* 0x00 */ char pad00[0x90];
+    /* 0x90 */ ColorRGBA colors[4];
+};
+
 extern "C" {
+
+extern s32 D_0049B920;
+extern f32 D_0049B928;
+s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
+void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
+void entry_show(StageEntry *entry, s32 on);
+StageEntry *entry_link_next(EntryLink *link);
+s32 entry_link_flags(EntryLink *link);
+void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
+void entry_chain_set_alpha(StageEntry *entry, s32 alpha, s32 frames, s32 mode);
+s32 snd_channel_play_scaled(s32 sound, f32 volume, u8 pan, u16 delay);
+igVec4f *xform_get_angles(Pose *pose);
+void xform_turn_to_angles(CamNode *cam, igVec4f *angles, s32 time, s32 mode);
+void cam_move_target_vec4(CamNode *cam, igVec4f *target, s32 time, s32 mode);
+f32 cam_set_distance(CamNode *cam, s32 time, s32 mode, f32 target);
+void sprite_animate_corner_color(Sprite *sprite, s32 corner, ColorRGBA *color, s32 frames, s32 mode);
+void xform_scale_to(Sprite *sprite, igVec4f *scale, s32 time, s32 mode);
 
 extern s32 (*jtbl_00415E10[])(void);
 extern s32 (*jtbl_00415E80[])(void);
@@ -361,8 +388,128 @@ extern "C" {
  * - 10-12 (op[1] only): scene_light_fade(3, 0x12), then turns g_camera back to its saved pose at
  *   0x234 over 14 frames (xform_turn_to_angles, cam_move_target_vec4, cam_set_distance) and recolours
  *   the four g_scene sprites at 0x185DC (sprite_animate_corner_color, alpha 0x58);
- * - 4: once the entry has gone, actor_remove(actor, 0x12). */
+ * - 4: once the entry has gone, actor_remove(actor). */
+#ifdef NON_MATCHING
+s32 script_op_actor_remove_effect(void) {
+    s32 slot;
+    u8 *op = &g_script_data.code[g_script_data.pos];
+    Actor *actor;
+    s32 i;
+
+    slot = actor_resolve_code(op[0], 0);
+    actor = &g_board_actors[slot];
+
+    if (actor->info->owner == 3) {
+        actor_remove((u8)slot);
+        g_script_data.pos += 2;
+        return 1;
+    }
+    switch (g_script_data.step) {
+    case 0:
+        if (actor == NULL) {
+            g_script_data.pos += 2;
+            return 1;
+        }
+        g_script_data.step++;
+        break;
+    case 1:
+        D_0049B928 = 0.0f;
+        D_0049B920 = stage_entry_create(g_stage, -1, 0x300C2, -2, 0, 0, 0);
+        g_script_data.step++;
+        break;
+    case 2:
+        D_0049B928 += g_frame_time;
+        if (!(D_0049B928 < 30.0f)) {
+            g_script_data.step++;
+        }
+        break;
+    case 3: {
+        StageEntry *entry;
+        u16 leader;
+
+        if (scene_is_built(g_stage->entries[D_0049B920])) {
+            leader = actor->entry;
+            entry = g_stage->entries[D_0049B920];
+            entry->follow = (s32 (*)(Pose *, StageEntry *))entry_place_in_frame;
+            entry->actor = leader;
+            entry->pose.t.flags |= 3;
+            entry_set_flags(entry, 0x10000, 1);
+            entry_show(entry, 1);
+            if (entry_link_next((EntryLink *)entry->unk120) != NULL &&
+                (entry_link_flags((EntryLink *)entry_link_next((EntryLink *)entry->unk120)->unk120) & 2)) {
+                entry_chain_track_setup(entry_link_next((EntryLink *)entry->unk120), 0, 1, 0.0f, 0.0f, -1.0f,
+                                        0.0f);
+            }
+            if (entry->track != NULL) {
+                entry->track->setup(0, 1, 0.0f, 0.0f, -1.0f, 0.0f);
+            }
+            entry_set_flags(entry, 0x40000, 1);
+            for (i = 0; i < 0x100; i++) {
+                StageEntry *other = g_stage->entryAt(i);
+                if (other != NULL && (other->flags & 0x800000) && actor == &g_board_actors[other->actor17E]) {
+                    entry_chain_set_alpha(other, 0, 20, 0);
+                }
+            }
+            actor_show((u8)slot, 0);
+            actor->flags &= ~0x400;
+            if (actor->unk204 >= 0) {
+                entry_show(g_stage->entries[actor->unk204], 0);
+            }
+            if (op[1]) {
+                snd_channel_play_scaled(0xE01, 120.0f, 0x40, 0);
+                g_script_data.step = 10;
+            } else {
+                snd_channel_play_scaled(0x1A, 120.0f, 0x40, 0);
+                g_script_data.step++;
+            }
+        }
+        break;
+    }
+    case 4:
+        if (g_stage->entries[D_0049B920] == NULL) {
+            actor_remove((u8)slot);
+            g_script_data.pos += 2;
+            return 1;
+        }
+        break;
+    case 12:
+        if (op[1]) {
+            CamPose *saved;
+
+            xform_turn_to_angles(g_camera, xform_get_angles(&g_camera->saved.pose), 14, 0);
+            saved = &g_camera->saved;
+            cam_move_target_vec4(g_camera, &saved->target, 14, 0);
+            cam_set_distance(g_camera, 14, 0, g_camera->saved.distance);
+            if (g_scene->overlay != NULL) {
+                for (i = 0; i < 4; i++) {
+                    ColorRGBA color = g_scene->overlay->colors[i];
+                    igVec4f scale;
+
+                    color.a = 0x58;
+                    sprite_animate_corner_color(g_scene->overlay, i, &color, 4, 0);
+                    scale.x = 1.09f;
+                    scale.y = 1.09f;
+                    scale.z = 1.0f;
+                    scale.w = 1.0f;
+                    xform_scale_to(g_scene->overlay, &scale, 4, 0);
+                }
+            }
+        }
+        g_script_data.step = 4;
+        break;
+    case 10:
+        scene_light_fade(3, 0x12);
+        g_script_data.step++;
+        break;
+    default:
+        g_script_data.step++;
+        break;
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_actor_remove_effect);
+#endif
 
 /* Waits on the attack timer: with op[0] set, returns 0x80 (wait) until g_attack.timer reaches
  * op[1..2]; with op[0] clear, resets the timer. */
