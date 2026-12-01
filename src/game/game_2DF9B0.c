@@ -27,9 +27,7 @@ extern Pad *g_pad;
 extern s32 g_script_file_copy;
 extern u32 D_004FEAA8[][0x90];
 
-u16 func_002AB2D0(Pads *obj, u16 value);
 s32 func_002AB2E0(Pads *obj, u8 a, u8 b);
-u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
 void pad_select(Pads *obj, u8 value);
 void pad_vibrate(Pads *obj, u8 slot, s64 time, u8 b);
 void app_request_quit(void);
