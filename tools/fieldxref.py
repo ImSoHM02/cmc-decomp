@@ -13,7 +13,7 @@ the draft's own line number for a draft), where `source` is
   resolves to TYPE (or a class derived from it) through the draft's declarations, casts and the
   context's field types;
 - `draft?`: the same, where the object's type could not be resolved but no other record in the
-  context has a field of that name.
+  context has a field of that name (never for m2c's own `unkXX` names, which every record has).
 
 Read or write is read from the text: an assignment, a compound assignment or ++/-- on the access
 (or on a part of it, `x->pos.y = ...`) is a write, `&x->f` an address, anything else a read.
@@ -113,11 +113,10 @@ def scan_back(s, i):
 
 
 def resolve(ctx, env, expr):
-    """(record, pointer depth) of a draft expression, or None."""
+    """(record, pointer depth, array?) of a draft expression, or None."""
     expr = expr.strip()
-    while expr.endswith("]"):
-        k = scan_back(expr, len(expr))
-        depth, m = 0, len(expr) - 1
+    if expr.endswith("]"):
+        depth = 0
         for m in range(len(expr) - 1, -1, -1):
             if expr[m] == "]":
                 depth += 1
@@ -201,7 +200,7 @@ def draft_uses(ctx, rec, names, out):
                 t = resolve(ctx, env, ln[b:m.start()])
                 if t and t[0] in fam:
                     src = "draft"
-                elif t is None and not others:
+                elif t is None and not others and not re.fullmatch(r"unk[0-9A-F]+", m.group(2)):
                     src = "draft?"
                 else:
                     continue
