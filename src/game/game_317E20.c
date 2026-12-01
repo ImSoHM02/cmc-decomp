@@ -125,7 +125,7 @@ s32 layer2d_unit_free(Layer2D *set, s32 index);
 s32 layer2d_unit_create(Layer2D *set, s32 index, s32 *key, u8 *data, u32 flags);
 /* An animation of the value at `value` from `base` to `*target` (header view: game_32E630
  * declares count and mode u16; the callers here pass them unmasked). */
-void anim_start(u32 value, s32 field08, u32 base, u32 target, s32 type, s32 count, u32 mode,
+void anim_start(u32 value, s32 offset, u32 base, u32 target, s32 type, s32 count, u32 mode,
                    f32 time);
 Layer2DModel *layer2d_model_init(Layer2DModel *model, u8 *data, s32 *key, u32 flags);
 Layer2DUnit *layer2d_unit_init(Layer2DUnit *unit, s32 model, u32 flags);
