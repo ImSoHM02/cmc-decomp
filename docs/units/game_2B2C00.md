@@ -54,7 +54,7 @@ Game headers it includes:
 - [`game/stage.h`](../../include/game/stage.h): `Pose`, `CamPose`, `CamNode`, `CamNodes`, `FadeSlot`, `Fader`, `IntListPair`, `StageEntry`, `StageLink`, `StageRenderer`, `Stage`, `MemFile`, `EntryLink`.
 - [`game/script.h`](../../include/game/script.h): `ScriptReg`, `ScriptStackCopy`, `ScriptInstrCopy`, `ScriptRegsCopy`, `ScriptState`, `AngleTable`, `UnkSceneAudio`.
 - [`game/options.h`](../../include/game/options.h): `ScriptOptions`, `Settings`.
-- [`game/blockheap.h`](../../include/game/blockheap.h): `HeapBlock`, `BlockHeap`.
+- [`game/blockheap.h`](../../include/game/blockheap.h): `HeapBlock`, `BlockHeap`, `HeapStats`.
 - [`game/clock.h`](../../include/game/clock.h): no types.
 - [`game/pad.h`](../../include/game/pad.h): `PadMotor`, `Pad`, `Pads`.
 

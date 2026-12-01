@@ -294,7 +294,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 
 ### game/game_2BB7A0 (3, 2160 bytes)
 - `script_op_4152E0_3` 1236 B, commented; game20; handoff/game20.md:5
-- `script_op_4152E0_2` 812 B, commented; bigname10, bigname14, bigname15, bigname16, bigname20, game20; handoff/game20.md:5
+- `script_op_4152E0_2` 812 B, commented; bigname10, bigname14, bigname15, bigname16, bigname20, cdraft40, game20; handoff/game20.md:5
 - `script_op_4152E0_0` 112 B, 97.0%; game20, nearmiss6; handoff/nearmiss6.md:17
 
 ### game/game_385700 (3, 2012 bytes)
@@ -344,7 +344,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `script_op_4162C0_0` 172 B, 98.8%; read14; handoff/read14.md:8
 
 ### game/game_2B7750 (1, 716 bytes)
-- `heap_alloc` 716 B; read27; handoff/read27.md:10
+- `heap_alloc` 716 B, 88.3%; read27; handoff/read27.md:10
 
 ### cw/runtime (5, 656 bytes)
 - `__construct_array` 292 B, 99.6%; cdraft1, cdraft20, ctor1, ctor7; handoff/ctor7.md:20
@@ -642,4 +642,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 37 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 5 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4022 mentions, 3284 closed (renamed or matched), 221 commented only, 517 open; 394 distinct functions still open.
+Open targets: 4023 mentions, 3284 closed (renamed or matched), 222 commented only, 517 open; 394 distinct functions still open.
