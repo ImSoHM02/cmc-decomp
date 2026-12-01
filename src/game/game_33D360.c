@@ -321,7 +321,7 @@ extern "C" void image2d_rect_set_cluts(Image2DRect *slot, igRef<igObjectList> va
     }
 }
 extern "C" {
-void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
+void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 firstSize, u16 secondSize);
 }
 
 #ifdef NON_MATCHING
@@ -381,7 +381,7 @@ typedef struct UnkClutQuad33D {
 } UnkClutQuad33D;
 
 extern "C" {
-void vtx_write_textured_points_2d(void *vertices, u16 start, f32 *uv, f32 *pos, void *arg4, s32 count, s32 arg6, f32 z);
+void vtx_write_textured_points_2d(void *vertices, u16 start, f32 *uv, f32 *pos, void *colors, s32 count, s32 step, f32 z);
 void scene_list_append(Scene *scene, s32 list, DrawCommand *cmd);
 DrawCommand *image2d_rect_draw(UnkClutQuad33D *quad, s32 list, s32 index, s32 clut, u32 flags);
 }
@@ -745,7 +745,7 @@ extern "C" void image2d_run_script(Image2D *light);
 extern "C" void image2d_update_pose(Image2D *light);
 extern "C" u32 colornode_changed_bits(ColorChannel *obj);
 extern "C" u32 colornode_list_changed(ColorChannel *c);
-extern "C" void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 arg2, u16 arg3);
+extern "C" void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 firstSize, u16 secondSize);
 
 /* Per-frame update of an object in use: script (image2d_run_script), pose (image2d_update_pose), then the
  * colours scaled by their parents passed to each rectangle (image2d_rect_blend_colors). */
@@ -892,11 +892,11 @@ void image2d_bank_base_init(Image2DBankBase *set, void **items, u16 count) {
 }
 
 extern "C" void image2d_copy(Image2D *light, Image2D *from);
-extern "C" void image2d_load(Image2D *light, s32 arg1, u32 *id, u32 flags);
+extern "C" void image2d_load(Image2D *light, s32 data, u32 *id, u32 flags);
 
 /* Finds a live light whose id is *id: copies it into the light at handle (image2d_copy),
  * else sets that light up from id (image2d_load). */
-extern "C" void image2d_load_or_copy(Image2DBankBase *rec, s32 handle, u32 *id, s32 arg3, u32 flags) {
+extern "C" void image2d_load_or_copy(Image2DBankBase *rec, s32 handle, u32 *id, s32 data, u32 flags) {
     s32 i;
     Image2D *light;
 
@@ -909,7 +909,7 @@ extern "C" void image2d_load_or_copy(Image2DBankBase *rec, s32 handle, u32 *id, 
     if (i < rec->count) {
         image2d_copy((Image2D *)rec->items[handle], (Image2D *)rec->items[i]);
     } else {
-        image2d_load((Image2D *)rec->items[handle], arg3, id, flags);
+        image2d_load((Image2D *)rec->items[handle], data, id, flags);
     }
 }
 
@@ -1107,7 +1107,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_33D360", readFromContext__21ssExBlendFun
 
 extern "C" {
 void func_001B8B80(void *attr, s32 arg);
-void func_001B8B90(void *attr, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void func_001B8B90(void *attr, s32 a, s32 b, s32 c, s32 d, s32 fix, s32 unitID);
 void apply__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *self, igVisualContext *context);
 }
 /* ssExBlendFunctionAttr's 0x58 slot: sets the blend on the context, using the shared attr
