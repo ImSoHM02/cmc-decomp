@@ -51,8 +51,8 @@ public:
     virtual void setBlendWeight(int weight, int vertex, float value) = 0; /* 0xAC */ /* hand */
     virtual float getBlendWeight(int weight, int vertex) = 0; /* 0xB0 */ /* hand */
     virtual void normalizeBlendWeights() = 0; /* 0xB4 normalizeBlendWeights (hand): each vertex's last blend weight becomes 1 minus the others, pure (0 in the vtable) */ /* hand */
-    virtual void vfuncB8(int index, int vertex, unsigned char value) = 0; /* 0xB8 */ /* hand: blend matrix indices (_blendIndices, IG_VERTEX_COMPONENT_INDEX); not named, since getBlendIndex would read as the accessor of the unrelated _blendIndex field */
-    virtual unsigned char vfuncBC(int index, int vertex) = 0; /* 0xBC */ /* hand */
+    virtual void vfuncB8(int index, int vertex, unsigned char value) = 0; /* 0xB8: sets which of the visual context's _blendMatrices blend weight index of vertex uses (_blendIndices, IG_VERTEX_COMPONENT_INDEX) */ /* hand */
+    virtual unsigned char vfuncBC(int index, int vertex) = 0; /* 0xBC: the blend matrix index set by 0xB8 */ /* hand */
     virtual void setTextureCoord(int unit, int index, const igVec2f* value) = 0; /* 0xC0 hand: texture coordinates, _vdata[11 + unit] (format bits 16-19, IG_VERTEX_COMPONENT_TEXCOORD) */
     virtual void getTextureCoord(int unit, int index, igVec2f* value) = 0; /* 0xC4 hand */
     virtual igVec2f* getTextureCoordPointer(int unit, int index) = 0; /* 0xC8 */ /* hand */

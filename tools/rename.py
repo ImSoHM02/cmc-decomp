@@ -1154,6 +1154,7 @@ def member_edits(todo, texts, skip=()):
     funcs = free_funcs(texts)
     fam = {}                      # (top, old member) -> {"new": set, "classes": set, "rows": []}
     refused = {}
+    sym_files = [(p, t) for p, t in texts.items() if p.name == "symbol_addrs.txt"]
     for r in todo:
         if r["kind"] != "function":
             continue
@@ -1163,7 +1164,13 @@ def member_edits(todo, texts, skip=()):
         old_m, c, _sig = a[0], class_base(a[1]), a[2]
         top = c
         for k in cl.chain(c):
-            if cl.declares(k, b[0] if r.get("applied") else old_m):  # (an applied row: its new name)
+            if not r.get("applied"):
+                if cl.declares(k, old_m):
+                    top = k
+            # an applied row: its new name, except in a base where that name is an overload
+            # with other parameters, another virtual (igObject's readFilePostProcess() above
+            # igDirEntry's readFilePostProcess(igIGBFile*))
+            elif cl.declares(k, b[0]) and (k == c or overload_clash(cl, k, b[0], {a[2]}, sym_files, {a[1]})):
                 top = k
         f = fam.setdefault((top, old_m), {"new": set(), "rows": []})
         f["new"].add(b[0])
@@ -1171,7 +1178,6 @@ def member_edits(todo, texts, skip=()):
     edits = defaultdict(list)
     all_classes = list(cl.bodies)
     inner_spans = {}
-    sym_files = [(p, t) for p, t in texts.items() if p.name == "symbol_addrs.txt"]
     for (top, old_m), f in fam.items():
         members = {c for c in all_classes if top in cl.chain(c) and (c == top or cl.declares(c, old_m))}
         new_m = next(iter(f["new"]))

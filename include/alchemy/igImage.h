@@ -35,7 +35,7 @@ public:
     virtual void allocImage(); /* 0x74 allocImage (hand): frees local pixels, completes the description (func_001A19B0) and allocates _imageSize bytes at 128 as the image's own pixels */
     virtual void setOrder(unsigned int arg); /* 0x78 */ /* hand */
     virtual bool load(const char* name); /* 0x7C load (hand): clears the image, sets the name, then 0x94 loadFile(name) and completes the format; igFileImagePng reads a PNG */ /* hand */
-    virtual bool vfunc80(); /* 0x80 puts the texels in the platform's channel order through igImageConvert; false for a format it can't convert */ /* hand */
+    virtual bool vfunc80(); /* 0x80 swaps the texels between the two channel orders through igImageConvert's slot for the format, then flips _order (0xAC); true without converting for luminance, alpha, CLUT and DXT formats, false for a format it can't convert */ /* hand */
     virtual void setPz(unsigned short z); /* 0x84 setPz (hand): stores the depth in _pz; unsigned short kept, the body masks it with andi 0xFFFF (hand) */ /* hand */
     virtual void vfunc88(int x, int y, const void* src); /* 0x88 */ /* hand */
     virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 0x8C sets size, format and order and takes the pixels (hand) */
@@ -46,7 +46,7 @@ public:
     virtual bool vfuncA0(IG_GFX_TEXTURE_FORMAT format, igImage* source); /* 0xA0 converts source to format where the platform can, tried before igImageConvert (func_001A0950); igPsx2Image only relabels the 8-bit and 4-bit luminance, alpha and index formats without touching the pixels; false here. Not named: one override does not show the role for other platforms */ /* hand */
     virtual void vfuncA4(int* bytesPerRow); /* 0xA4 hand: called by func_001A27B0 to adjust the row size; empty in igImage */
     virtual bool vfuncA8(igFile* file); /* 0xA8 (bool: vfunc7C masks it andi 0xFF) reads the image header words (px/py/format/order through the file's slot 0x64, the pixels into a func_00160BE0 buffer), closes it through 0x60, fills the derived sizes; returns 1 (igPsx2Image also releases the file) */ /* hand */
-    virtual bool vfuncAC() = 0; /* 0xAC */ /* hand: bool: daddiu for the 1 */
+    virtual bool vfuncAC() = 0; /* 0xAC flips _order between 100 and 102 after the texels are swapped (slot 0x80); false for any other order */ /* hand: bool: daddiu for the 1 */
     virtual void readFilePostProcess(); /* 40: func_001A34B0 (hand) */
     unsigned int _px; /* 0x08 igUnsignedIntMetaField */
     unsigned int _py; /* 0x0C igUnsignedIntMetaField */
