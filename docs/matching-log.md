@@ -9282,6 +9282,10 @@ Compiler study of the scheduling and flag-colouring walls. Nothing adopted; deta
   game's s4 (with a plain `32` the test is `slti`). Left: offset and pointer in s2, s3 against s3, s2, and the nop.
 - script_op_actors_move_onto_board (game_2D2310): 13, unchanged. The copy constructor from `ground` goes through
   an address register (184); member stores in x, z, y order (27); block-local floats passed to `set` (13).
+- script_op_ai_pick_actor (game_2E2C60): new guarded draft, 82 diff (equiv OK, behav SOFT triaged: mask's place).
+  Prototypes for the AI stage callees added to include/game/ai.h. Left: step 8's scheduling (4 words longer).
+- script_op_part_list_page (game_353BD0): new guarded draft, 48 diff (equiv OK, behav OK); the prototype takes
+  `MsgBuf *pkt`; cursor, count and colour are `g_actor_set.menu` fields. Left: colouring. declsweep: no gain.
 
 ## cdraft33
 
