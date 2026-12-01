@@ -25,6 +25,8 @@ grouped by unit (the units of config/main.yaml). Columns:
 The totals also split the guarded functions by the equivalence level their
 docs/hard-functions.md row names (tools/hardkind.py's level(): runtime, static, or none),
 and a warning names each row that gives a level while none of its functions is guarded.
+A second warning names each Open row all of whose known functions are C (exact): such a row
+belongs in docs/hard-functions-done.md.
 
 Standard library only, deterministic (no dates, sorted output), a few seconds.
 """
@@ -407,6 +409,9 @@ def main(argv):
     for line, level, names in level_mismatches(states):
         print(f"warning: docs/hard-functions.md line {line} gives `equivalence: {level}` but "
               f"none of its functions is guarded ({names})")
+    for line, names in solved_rows(states):
+        print(f"warning: docs/hard-functions.md line {line} is an Open row whose functions are "
+              f"all exact ({names}): move it to docs/hard-functions-done.md")
 
 
 def level_mismatches(states):
@@ -424,6 +429,20 @@ def level_mismatches(states):
         known = [(f, states[f]) for f in names if f in states]
         if known and not any(s == "guarded" for _, s in known):
             out.append((n, lv[0], ", ".join(f"{f} {s}" for f, s in known)))
+    return out
+
+
+def solved_rows(states):
+    """(line, "name, ...") for each row of the Open section of docs/hard-functions.md whose
+    known functions are all C (compiled, so exact); a row none of whose names is known is
+    left out."""
+    out = []
+    for n, section, c, _ in hardkind.rows():
+        if section != "Open" or len(c) < 2:
+            continue
+        known = [f for f in hardkind.functions(c[1]) if f in states]
+        if known and all(states[f] == "C" for f in known):
+            out.append((n, ", ".join(known)))
     return out
 
 
