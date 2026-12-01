@@ -18,7 +18,9 @@ typedef struct AttackSideState {
     /* 0x00 */ u16 targetHp; /* the HP of the actor the damage falls on: battle_attack_calc_at copies the
                            * target's info hp, battle_attack_settle its own actor's before the cap */
     /* 0x02 */ u16 attackerHp; /* the attacker's info hp (battle_attack_calc_at) */
-    /* 0x04 */ u16 unk04;
+    /* 0x04 */ u16 unk04; /* the attacker's attack (Actor 0x142) as this attack uses it:
+                          * battle_attack_calc_at works it in hundredths through the element-pair
+                          * and other multipliers and stores it rounded up; no reader found */
     /* 0x06 */ s16 damage;
     /* 0x08 */ s16 rawDamage; /* the damage as battle_attack_calc_at works it out (stored with damage);
                            * battle_attack_roll_hits scales it by game flags 0x413-0x41C and
