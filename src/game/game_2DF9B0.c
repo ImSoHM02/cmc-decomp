@@ -552,8 +552,8 @@ s32 script_op_actors_remove_all(void) {
     return 0x81;
 }
 
-/* Jumps (script_jump_switch(0)) on bit 0 of the first word of the D_004FEAA8 record the operand names,
- * set or clear by operand bit 7. */
+/* Jumps (script_jump_switch(0)) when actor op[0] & 0x7F is present (op[0] bit 7 set) or absent (clear):
+ * D_004FEAA8 is the actor's flags word (g_board_actors + 0x78), whose bit 0 marks a present actor. */
 s32 script_op_4410D0_20(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     s32 code;

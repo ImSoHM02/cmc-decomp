@@ -96,7 +96,8 @@ s32 script_op_nop_4410D0_56(void) {
     return 1;
 }
 
-/* Sets the u16 at 0x12 of an actor's card record when op[1] is 0x1E; skips 4 or 2 operand bytes. */
+/* Sets actor op[0]'s info scale (the model size in percent) to op[2..3] when op[1] is 0x1E, the only
+ * code handled; skips 4 or 2 operand bytes. */
 s32 script_op_4410D0_57(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     Actor *actor = &g_board_actors[op[0]];

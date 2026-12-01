@@ -1246,8 +1246,8 @@ s32 script_op_song_restart(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2F5850", script_op_song_restart);
 #endif
 
-/* Calls the handler for the current sub-opcode from jtbl_004160F0 (entry 0 is script_op_attack_song_start,
- * a battle song start). */
+/* Calls the handler for the current sub-opcode from jtbl_004160F0, whose only handler is entry 0,
+ * script_op_attack_song_start (the battle song start); entries 1-3 are zero. */
 s32 func_002F8440(void) {
     return jtbl_004160F0[g_script_data.args[0]]();
 }
