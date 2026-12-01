@@ -1463,13 +1463,12 @@ s32 ai_crit40_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
                                   (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
-    if (cell->threatCount == 0) {
-        return 0;
+    u8 danger = cell->threatCount;
+
+    if (danger != 0 && actor->info->id == 0x115) {
+        return danger * 5;
     }
-    if (actor->info->id != 0x115) {
-        return 0;
-    }
-    return cell->threatCount * 5;
+    return 0;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_crit40_score);
