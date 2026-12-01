@@ -1273,9 +1273,9 @@ void hit_area_load_actor(HitArea *area) {
     actor->info->hp = area->value;
     value = area->maxValue;
     if (value > 0) {
-        actor->unk13E = value;
+        actor->cardMaxHp = value;
     } else {
-        actor->unk13E = 0;
+        actor->cardMaxHp = 0;
     }
 }
 #else

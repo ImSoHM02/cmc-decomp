@@ -771,20 +771,20 @@ s32 script_op_level_up_stats(MsgBuf *pkt) {
         func_0034DFD0_line(pkt, now, later, 3);
     }
     {
-        s32 now = copy->unk160;
-        s32 later = next->unk160;
+        s32 now = copy->cardBaseHp;
+        s32 later = next->cardBaseHp;
 
         func_0034DFD0_line(pkt, now, later, 4);
     }
     {
-        s32 now = copy->unk162;
-        s32 later = next->unk162;
+        s32 now = copy->cardBaseAttack;
+        s32 later = next->cardBaseAttack;
 
         func_0034DFD0_line(pkt, now, later, 4);
     }
     {
-        s32 now = copy->unk164;
-        s32 later = next->unk164;
+        s32 now = copy->cardBaseDefense;
+        s32 later = next->cardBaseDefense;
 
         func_0034DFD0_line(pkt, now, later, 4);
     }
@@ -954,8 +954,8 @@ s32 script_op_selected_actor_status(MsgBuf *pkt) {
     }
     msg_buf_put_digits(pkt, (u16)actor->cost, 3);
     msg_buf_put_digits(pkt, actor->info->hp, 4);
-    msg_buf_put_digits(pkt, (u16)actor->unk142, 4);
-    msg_buf_put_digits(pkt, actor->unk144, 4);
+    msg_buf_put_digits(pkt, (u16)actor->attack, 4);
+    msg_buf_put_digits(pkt, actor->defense, 4);
     pkt->data[pkt->writePos++] = D_00424220[actor->unk135];
     pkt->data[pkt->writePos++] = D_00424240[actor->unk135];
     pkt->data[pkt->writePos++] = g_element_glyph[actor->element];
@@ -1006,9 +1006,9 @@ s32 script_op_status_preview_cell(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0xF0;
     }
     msg_buf_put_digits(pkt, (u16)copy->cost, 3);
-    msg_buf_put_digits(pkt, copy->unk13E, 4);
-    msg_buf_put_digits(pkt, (u16)copy->unk142, 4);
-    msg_buf_put_digits(pkt, copy->unk144, 4);
+    msg_buf_put_digits(pkt, copy->cardMaxHp, 4);
+    msg_buf_put_digits(pkt, (u16)copy->attack, 4);
+    msg_buf_put_digits(pkt, copy->defense, 4);
     pkt->data[pkt->writePos++] = D_00424220[copy->unk135];
     pkt->data[pkt->writePos++] = D_00424240[copy->unk135];
     pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
@@ -1058,9 +1058,9 @@ s32 script_op_status_preview_card(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0xF0;
     }
     msg_buf_put_digits(pkt, (u16)copy->cost, 3);
-    msg_buf_put_digits(pkt, copy->unk13E, 4);
-    msg_buf_put_digits(pkt, (u16)copy->unk142, 4);
-    msg_buf_put_digits(pkt, copy->unk144, 4);
+    msg_buf_put_digits(pkt, copy->cardMaxHp, 4);
+    msg_buf_put_digits(pkt, (u16)copy->attack, 4);
+    msg_buf_put_digits(pkt, copy->defense, 4);
     pkt->data[pkt->writePos++] = D_00424220[copy->unk135];
     pkt->data[pkt->writePos++] = D_00424240[copy->unk135];
     pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
@@ -1227,8 +1227,8 @@ s32 func_00351DC0(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = code - 0xFE;
     }
     msg_buf_put_digits(pkt, card->value, 3);
-    msg_buf_put_digits(pkt, card->unk04, 4);
-    msg_buf_put_digits(pkt, card->unk08, 4);
+    msg_buf_put_digits(pkt, card->hp, 4);
+    msg_buf_put_digits(pkt, card->defense, 4);
     return 1;
 }
 #else
@@ -1335,9 +1335,9 @@ s32 script_op_status_preview_list_card(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0xF0;
     }
     msg_buf_put_digits(pkt, (u16)actor->cost, 3);
-    msg_buf_put_digits(pkt, actor->unk13E, 4);
-    msg_buf_put_digits(pkt, actor->unk14A, 4);
-    msg_buf_put_digits(pkt, actor->unk14C, 4);
+    msg_buf_put_digits(pkt, actor->cardMaxHp, 4);
+    msg_buf_put_digits(pkt, actor->cardAttack, 4);
+    msg_buf_put_digits(pkt, actor->cardDefense, 4);
     pkt->data[pkt->writePos++] = g_element_glyph[actor->element];
     pkt->data[pkt->writePos++] = D_00424270[actor->element];
     pkt->data[pkt->writePos++] = D_00424280[actor->movePattern];
@@ -1443,9 +1443,9 @@ s32 script_op_status_preview_part(MsgBuf *pkt) {
         pkt->data[pkt->writePos++] = 0xF0;
     }
     msg_buf_put_digits(pkt, (u16)actor->cost, 3);
-    msg_buf_put_digits(pkt, actor->unk13E, 4);
-    msg_buf_put_digits(pkt, actor->unk14A, 4);
-    msg_buf_put_digits(pkt, actor->unk14C, 4);
+    msg_buf_put_digits(pkt, actor->cardMaxHp, 4);
+    msg_buf_put_digits(pkt, actor->cardAttack, 4);
+    msg_buf_put_digits(pkt, actor->cardDefense, 4);
     pkt->data[pkt->writePos++] = g_element_glyph[actor->element];
     pkt->data[pkt->writePos++] = D_00424270[actor->element];
     pkt->data[pkt->writePos++] = D_00424280[actor->movePattern];

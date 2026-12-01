@@ -696,8 +696,8 @@ s32 script_op_actor_cell_rule_apply(void) {
     actor_set_card(actor, id, 1);
     actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 0);
     actor_add_cell_bonus(actor, 1);
-    actor->info->unk0C = actor->unk13C;
-    actor->info->unk0E = actor->unk13E;
+    actor->info->variantHp = actor->variantMaxHp;
+    actor->info->cardHp = actor->cardMaxHp;
     actor->info->hp = actor->maxHp;
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
@@ -922,7 +922,7 @@ s32 script_op_group_combo_apply(void) {
     actor_add_tile_bonus(actor, g_battle_state.vars.bonusTile, 0);
     actor_add_cell_bonus(actor, 1);
     actor->info->hp = actor->maxHp;
-    actor->info->unk0E = actor->unk13E;
+    actor->info->cardHp = actor->cardMaxHp;
     actor->info->bits10.bit6 = 0;
     actor->info->unk16 = 0;
     actor->info->effectFlags = 0;

@@ -485,7 +485,7 @@ game/game_2BFB00	script_op_camera_move_to_state	sched		497
 game/game_2BFB00	script_op_camera_store_var,script_op_camera_target_actor,script_op_camera_set_points	compiler	21	498
 game/game_2E2C60	script_op_count_live_actors	compiler	3	499
 game/game_2E2C60	script_op_attack_call_by_actor	compiler	8	500
-game/game_2E2C60	script_op_jump_unless_attack_hit	struct		501
+game/game_2E2C60	script_op_jump_unless_counter_damage	struct		501
 game/game_2E2C60	script_op_ai_set_kind	compiler	7	502
 game/game_2E2C60	script_op_ai_reset	compiler	3	503
 game/game_2E2C60	script_op_415E80_7	compiler	16	504

@@ -1466,7 +1466,7 @@ s32 script_op_card_list_sort(void) {
             sort_add(slot, actor->element, actor->value, actor->info->id);
             break;
         case 3:
-            sort_add(slot, actor->unk13E, actor->value, actor->info->id);
+            sort_add(slot, actor->cardMaxHp, actor->value, actor->info->id);
             break;
         default:
             sort_add(slot, actor->cost, actor->value, actor->info->id);

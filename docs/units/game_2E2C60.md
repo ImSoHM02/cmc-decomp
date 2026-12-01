@@ -352,7 +352,7 @@ Jumps through the 16-bit offset table after the opcode by attribute 0x11 of the 
 
 Listed in `jtbl_00415E10`. Calls in other units [`func_0032C5C0`](game_32B1C0.md#func_0032c5c0).
 
-### `script_op_jump_unless_attack_hit`
+### `script_op_jump_unless_counter_damage`
 
 `0x2E4C00`, 128 bytes, guarded (83.7%).
 

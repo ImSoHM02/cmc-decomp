@@ -326,14 +326,14 @@ extern "C" s32 script_op_shop_card_list_sort(void) {
                 sort_add(i, temp.cost, temp.value, id);
                 break;
             case 10:
-                sort_add(i, temp.unk14A, temp.value, id);
+                sort_add(i, temp.cardAttack, temp.value, id);
                 break;
             case 11:
-                sort_add(i, temp.unk14C, temp.value, id);
+                sort_add(i, temp.cardDefense, temp.value, id);
                 break;
             case 12:
             default:
-                sort_add(i, temp.unk13E, temp.value, id);
+                sort_add(i, temp.cardMaxHp, temp.value, id);
                 break;
             }
         }
@@ -404,14 +404,14 @@ extern "C" s32 script_op_part_list_sort(void) {
                 sort_add(part, (u16)actor->cost, actor_card_price(actor), card);
                 break;
             case 10:
-                sort_add(part, actor->unk14A, actor_card_price(actor), card);
+                sort_add(part, actor->cardAttack, actor_card_price(actor), card);
                 break;
             case 11:
-                sort_add(part, actor->unk14C, actor_card_price(actor), card);
+                sort_add(part, actor->cardDefense, actor_card_price(actor), card);
                 break;
             default:
             case 12:
-                sort_add(part, actor->unk13E, actor_card_price(actor), card);
+                sort_add(part, actor->cardMaxHp, actor_card_price(actor), card);
                 break;
             }
         }

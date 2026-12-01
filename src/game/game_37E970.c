@@ -1807,10 +1807,10 @@ s32 script_op_actors_clear_stats(void) {
         actor->maxHp = 0;
         i++;
         actor->info->hp = 0;
-        actor->unk13E = 0;
-        actor->info->unk0E = 0;
-        actor->unk13C = 0;
-        actor->info->unk0C = 0;
+        actor->cardMaxHp = 0;
+        actor->info->cardHp = 0;
+        actor->variantMaxHp = 0;
+        actor->info->variantHp = 0;
         actor->bits134.bit1 = 0;
         actor->info->bits10.bit4 = 0;
         actor->info->bits10.bit6 = 0;

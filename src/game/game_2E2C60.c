@@ -60,7 +60,7 @@ s32 script_op_nop_415E10_5(void); s32 script_op_attack_select(void); s32 script_
 s32 script_op_attack_show_damage(void); s32 script_op_actor_remove_effect(void); s32 script_op_attack_timer_wait(void); s32 script_op_jump_if_attack_flag0(void);
 s32 script_op_stall_415E10_13(void); s32 script_op_415E10_14(void); s32 script_op_stall_415E10_15(void); s32 script_op_stall_415E10_16(void);
 s32 script_op_stall_415E10_17(void); s32 script_op_stall_415E10_18(void); s32 script_op_attack_remove_actor(void); s32 script_op_stall_415E10_20(void);
-s32 script_op_attack_each(void); s32 script_op_attack_switch_attr(void); s32 script_op_jump_unless_attack_hit(void); s32 script_op_nop_415E10_24(void);
+s32 script_op_attack_each(void); s32 script_op_attack_switch_attr(void); s32 script_op_jump_unless_counter_damage(void); s32 script_op_nop_415E10_24(void);
 s32 func_002E4CA0(void); s32 script_op_ai(void); s32 script_op_ai_turn(void); s32 script_op_ai_set_kind(void);
 s32 script_op_ai_set_kind_anchor(void); s32 script_op_ai_set_kind_arg(void); s32 script_op_415E80_4(void); s32 script_op_jump_if_ai_kind(void);
 s32 script_op_ai_reset(void); s32 script_op_415E80_7(void); s32 script_op_ai_pick_actor(void); s32 script_op_ai_tuning_menu(void);
@@ -551,9 +551,9 @@ s32 script_op_attack_switch_attr(void) {
 }
 
 #ifdef NON_MATCHING
-/* Jumps by op[0..1] when the attacker's attack missed (state word 0x0A zero or the hit bit clear),
+/* Jumps by op[0..1] when the attacker's counter damage (state word 0x0A) is zero or the hit bit is clear,
  * else skips the two bytes. */
-s32 script_op_jump_unless_attack_hit(void) {
+s32 script_op_jump_unless_counter_damage(void) {
     AttackSideState *state = &g_attack.attackerState;
     u8 *op = g_script_data.code + g_script_data.pos;
 
@@ -565,7 +565,7 @@ s32 script_op_jump_unless_attack_hit(void) {
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_jump_unless_attack_hit);
+INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_jump_unless_counter_damage);
 #endif
 
 /* Attack opcode that only skips its two operand bytes. */

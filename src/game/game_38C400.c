@@ -208,8 +208,8 @@ void actor_set_card(Actor *actor, s32 id, s32 mode) {
     }
     actor_recalc_stats(actor);
     if (mode == 3) {
-        actor->info->unk0C = actor->info->hp;
-        actor->info->hp = actor->info->unk0E = actor->maxHp;
+        actor->info->variantHp = actor->info->hp;
+        actor->info->hp = actor->info->cardHp = actor->maxHp;
         actor->info->unk0A = actor->unk13A;
         actor->info->unk14 = 0;
     } else if (mode == 1) {
@@ -217,8 +217,8 @@ void actor_set_card(Actor *actor, s32 id, s32 mode) {
 
         actor->info->hp = actor->maxHp;
         actor->info->unk0A = actor->unk13A;
-        actor->info->unk0C = actor->unk13C;
-        actor->info->unk0E = actor->unk13E;
+        actor->info->variantHp = actor->variantMaxHp;
+        actor->info->cardHp = actor->cardMaxHp;
         form = &D_0041AB90[Actor_cardId(actor)];
         actor->info->unk15 = form->unk0A;
         actor->info->unk14 = 0;
@@ -238,38 +238,38 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_set_card);
 /* Clamps the actor's stats to their minimums (10, 1 or 20) and its current HP (info unk08) and
  * the info values unk0C and unk0E to their maximums unk138, unk13C and unk13E. */
 void actor_clamp_stats(Actor *actor) {
-    if ((u16)actor->unk142 < 10) {
-        actor->unk142 = 10;
+    if ((u16)actor->attack < 10) {
+        actor->attack = 10;
     }
-    if (actor->unk14A < 10) {
-        actor->unk14A = 10;
+    if (actor->cardAttack < 10) {
+        actor->cardAttack = 10;
     }
-    if (actor->unk144 <= 0) {
-        actor->unk144 = 1;
+    if (actor->defense <= 0) {
+        actor->defense = 1;
     }
-    if (actor->unk14C <= 0) {
-        actor->unk14C = 1;
+    if (actor->cardDefense <= 0) {
+        actor->cardDefense = 1;
     }
-    if (actor->unk148 <= 0) {
-        actor->unk148 = 1;
+    if (actor->variantDefense <= 0) {
+        actor->variantDefense = 1;
     }
     if (actor->maxHp < 20) {
         actor->maxHp = 20;
     }
-    if (actor->unk13E < 20) {
-        actor->unk13E = 20;
+    if (actor->cardMaxHp < 20) {
+        actor->cardMaxHp = 20;
     }
-    if (actor->unk13C < 20) {
-        actor->unk13C = 20;
+    if (actor->variantMaxHp < 20) {
+        actor->variantMaxHp = 20;
     }
     if (actor->info->hp > actor->maxHp) {
         actor->info->hp = actor->maxHp;
     }
-    if (actor->info->unk0C > actor->unk13C) {
-        actor->info->unk0C = actor->unk13C;
+    if (actor->info->variantHp > actor->variantMaxHp) {
+        actor->info->variantHp = actor->variantMaxHp;
     }
-    if (actor->info->unk0E > actor->unk13E) {
-        actor->info->unk0E = actor->unk13E;
+    if (actor->info->cardHp > actor->cardMaxHp) {
+        actor->info->cardHp = actor->cardMaxHp;
     }
 }
 
@@ -346,8 +346,8 @@ void actor_effect_apply(Actor *actor) {
         switch (kind) {
         case 1: {
             u16 n = v;
-            actor->unk142 += n;
-            actor->unk14A += n;
+            actor->attack += n;
+            actor->cardAttack += n;
             if (D_0041AB90[Actor_cardRecordId(actor)].type == 1) {
                 if (D_0041AB90[Actor_cardRecordId(actor)].sub == 4 ||
                     D_0041AB90[Actor_cardRecordId(actor)].sub == 1) {
@@ -358,15 +358,15 @@ void actor_effect_apply(Actor *actor) {
         }
         case 2: {
             u16 n = v;
-            if ((u16)actor->unk142 - v > 0) {
-                actor->unk142 -= n;
+            if ((u16)actor->attack - v > 0) {
+                actor->attack -= n;
             } else {
-                actor->unk142 = 0;
+                actor->attack = 0;
             }
-            if (actor->unk14A - v > 0) {
-                actor->unk14A -= n;
+            if (actor->cardAttack - v > 0) {
+                actor->cardAttack -= n;
             } else {
-                actor->unk14A = 0;
+                actor->cardAttack = 0;
             }
             if (D_0041AB90[Actor_cardRecordId(actor)].type == 1) {
                 if (D_0041AB90[Actor_cardRecordId(actor)].sub == 4 ||
@@ -382,27 +382,27 @@ void actor_effect_apply(Actor *actor) {
         }
         case 3: {
             u16 n = v;
-            actor->unk144 += n;
-            actor->unk14C += n;
-            actor->unk148 += n;
+            actor->defense += n;
+            actor->cardDefense += n;
+            actor->variantDefense += n;
             break;
         }
         case 4: {
             u16 n = v;
-            if (actor->unk144 - v > 0) {
-                actor->unk144 -= n;
+            if (actor->defense - v > 0) {
+                actor->defense -= n;
             } else {
-                actor->unk144 = 0;
+                actor->defense = 0;
             }
-            if (actor->unk14C - v > 0) {
-                actor->unk14C -= n;
+            if (actor->cardDefense - v > 0) {
+                actor->cardDefense -= n;
             } else {
-                actor->unk14C = 0;
+                actor->cardDefense = 0;
             }
-            if (actor->unk148 - v > 0) {
-                actor->unk148 -= n;
+            if (actor->variantDefense - v > 0) {
+                actor->variantDefense -= n;
             } else {
-                actor->unk148 = 0;
+                actor->variantDefense = 0;
             }
             break;
         }
@@ -422,31 +422,31 @@ void actor_effect_apply(Actor *actor) {
         }
         case 5: {
             v = D_00423AC0[pair].value;
-            if (v + (u16)actor->unk142 > 0) {
-                actor->unk142 += v;
+            if (v + (u16)actor->attack > 0) {
+                actor->attack += v;
             } else {
-                actor->unk142 = 0;
+                actor->attack = 0;
             }
-            if (v + actor->unk14A > 0) {
-                actor->unk14A += v;
+            if (v + actor->cardAttack > 0) {
+                actor->cardAttack += v;
             } else {
-                actor->unk14A = 0;
+                actor->cardAttack = 0;
             }
             v = D_00423AC2[pair].value;
-            if (v + actor->unk144 > 0) {
-                actor->unk144 += v;
+            if (v + actor->defense > 0) {
+                actor->defense += v;
             } else {
-                actor->unk144 = 0;
+                actor->defense = 0;
             }
-            if (v + actor->unk14C > 0) {
-                actor->unk14C += v;
+            if (v + actor->cardDefense > 0) {
+                actor->cardDefense += v;
             } else {
-                actor->unk14C = 0;
+                actor->cardDefense = 0;
             }
-            if (v + actor->unk148 > 0) {
-                actor->unk148 += v;
+            if (v + actor->variantDefense > 0) {
+                actor->variantDefense += v;
             } else {
-                actor->unk148 = 0;
+                actor->variantDefense = 0;
             }
             break;
         }

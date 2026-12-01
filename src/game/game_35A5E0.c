@@ -983,21 +983,21 @@ void board_add_terrain_bonus(Board *board) {
                 cell = &board->cells[x + y * board->grids[board->gridIndex]->w];
                 switch (cell->id) {
                 case 0xA12:
-                    cell->threatDamage += g_card_data[305].unk06;
+                    cell->threatDamage += g_card_data[305].attack;
                     break;
                 case 0xB02:
-                    cell->threatDamage += g_card_data[306].unk06;
+                    cell->threatDamage += g_card_data[306].attack;
                     break;
                 case 0x325:
-                    cell->threatDamage += g_card_data[308].unk06;
+                    cell->threatDamage += g_card_data[308].attack;
                     break;
                 case 0x600:
                 case 0x601:
                 case 0x602:
                     if (flag_test(0x43E)) {
-                        cell->threatDamage += g_card_data[302].unk06;
+                        cell->threatDamage += g_card_data[302].attack;
                     } else {
-                        cell->threatDamage += g_card_data[301].unk06;
+                        cell->threatDamage += g_card_data[301].attack;
                     }
                     break;
                 }

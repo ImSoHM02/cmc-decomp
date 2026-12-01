@@ -2137,7 +2137,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `script_op_415E10_19` | `script_op_attack_remove_actor` | function | game/game_2E2C60 | read31 | actor_remove of op[0] (0xFF the target), at once for owner 3, else at step 0 with sound 0x201 |
 | `script_op_415E10_21` | `script_op_attack_each` | function | game/game_2E2C60 | read31 | walks g_attack.order: target each listed actor in turn, compute and roll the attack, save or restore the side states |
 | `script_op_415E10_22` | `script_op_attack_switch_attr` | function | game/game_2E2C60 | read31 | jumps through the offset table after the opcode by func_0032C5C0(current actor's attack id, 0x11) |
-| `script_op_415E10_23` | `script_op_jump_unless_attack_hit` | function | game/game_2E2C60 | read31 | relative jump by op[0..1] when attackerState word 0x0A is 0 or its hit bit is clear |
 | `script_op_415E80_1` | `script_op_ai_set_kind` | function | game/game_2E2C60 | read31 | writes AISettings.kind (or byte1 for kinds 0x15+) of actor op[0]; kind 3 takes the actor's cell as anchor |
 | `script_op_415E80_2` | `script_op_ai_set_kind_anchor` | function | game/game_2E2C60 | read31 | writes AISettings.kind, x and z of actor op[0] from op[1..3] |
 | `script_op_415E80_3` | `script_op_ai_set_kind_arg` | function | game/game_2E2C60 | read31 | writes AISettings.kind and arg of actor op[0] from op[1..2] |
@@ -5422,3 +5421,19 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `BattlePart.flag12` | `slotted` | field | - | fieldname2 | CALLS; script_op_jump_if_no_slotted_part counts the present parts with it set, the part counts of game_385700 add them ... |
 | `__ct__10UnkFloat12FRC10UnkFloat12` | `__ct__9TransformFRC9Transform` | function | game/game_2E7D50 | typename21 | CXX; the copy constructor of actor.h's Transform (0x34 bytes: pos, rot, scale, flags), into which the placeholder class ... |
 | `__ct__10UnkFloat12Fv` | `__ct__9TransformFv` | function | game/game_2D2310 | typename21 | CXX; the out-of-line default constructor of Transform (empty, returns the object), called by __ct__9ActorBaseFv for ... |
+| `ActorInfo.unk0C` | `variantHp` | field | - | fieldname3 | CALLS; actor_set_card mode 1 fills it from Actor 0x13C (the HP of the element-variant stats, card record 0x116 + byte ... |
+| `ActorInfo.unk0E` | `cardHp` | field | - | fieldname3 | CALLS; actor_set_card modes 1 and 3, script_op_actor_cell_rule_apply and script_op_group_combo_apply fill it from Actor ... |
+| `ActorBase.unk13C` | `variantMaxHp` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores word 0x04 of card record 0x116 + the card's byte 0x11 here and copies it into maxHp ... |
+| `ActorBase.unk13E` | `cardMaxHp` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x160 (the card's word 0x04 scaled by level) here and into maxHp when info bit 3 of ... |
+| `ActorBase.unk142` | `attack` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x14A (the card's) or 0x146 (the variant's) here by info bit 3 of 0x10, both from ... |
+| `ActorBase.unk144` | `defense` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x14C (the card's) or 0x148 (the variant's) here by info bit 3 of 0x10, both from ... |
+| `ActorBase.unk148` | `variantDefense` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores word 0x08 of card record 0x116 + the card's byte 0x11 here ... |
+| `ActorBase.unk14A` | `cardAttack` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x162 here and into 0x142 when info bit 3 of 0x10 is clear ... |
+| `ActorBase.unk14C` | `cardDefense` | field | - | fieldname3 | CALLS; actor_calc_base_stats copies 0x164 here and into 0x144 when info bit 3 of 0x10 is clear ... |
+| `ActorBase.unk160` | `cardBaseHp` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores the card's word 0x04 here (scaled by level; the leader card 0x115 from its player's ... |
+| `ActorBase.unk162` | `cardBaseAttack` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores the card's word 0x06 here (scaled by level; the leader card from its player's ... |
+| `ActorBase.unk164` | `cardBaseDefense` | field | - | fieldname3 | CALLS; actor_calc_base_stats stores the card's word 0x08 here (scaled by level; the leader card from its player's ... |
+| `CardData.unk04` | `hp` | field | - | fieldname3 | CALLS; actor_calc_base_stats starts the actor's 0x160 (into 0x13E and maxHp) from it, and 0x13C from the variant ... |
+| `CardData.unk06` | `attack` | field | - | fieldname3 | CALLS; actor_calc_base_stats starts the actor's 0x162 (into 0x14A and 0x142, the attack battle_attack_calc_at uses) ... |
+| `CardData.unk08` | `defense` | field | - | fieldname3 | CALLS; actor_calc_base_stats starts the actor's 0x164 (into 0x14C and 0x144) from it, and 0x148 from the variant ... |
+| `script_op_jump_unless_attack_hit` | `script_op_jump_unless_counter_damage` | function | game/game_2E2C60 | fieldname3 | CALLS; reads g_attack.attackerState (D_004FE10C): jumps by the operand when counterDamage (0x0A) is zero or the hit bit ... |

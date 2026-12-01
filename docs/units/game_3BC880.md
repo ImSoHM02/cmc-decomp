@@ -1525,10 +1525,11 @@ Sections of `docs/game-engine.md` that name the unit:
 
 - [5.2 The battle AI](../game-engine.md#52-the-battle-ai)
 - [18. Earlier section numbers](../game-engine.md#18-earlier-section-numbers)
+- [20. Open conflicts](../game-engine.md#20-open-conflicts)
 
 Other sections that name its functions (most functions first):
 
-- [7.1 Actors](../game-engine.md#71-actors): 2 functions
+- [7.1 Actors](../game-engine.md#71-actors): 3 functions
 - [7.4 The board](../game-engine.md#74-the-board): 2 functions
 - [5.1 Turns, attacks and experience](../game-engine.md#51-turns-attacks-and-experience): 1 function
 - [5.3 The battle manager and the battle screen](../game-engine.md#53-the-battle-manager-and-the-battle-screen): 1 function
