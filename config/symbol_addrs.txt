@@ -12502,3 +12502,6 @@ file_load_slot_size = 0x002B1770; // type:func
 board_cell_is_solid = 0x003663B0; // type:func
 script_op_restart_game = 0x002F6D40; // type:func
 append__12igObjectListFP8igObject = 0x00161B00; // type:func
+g_snd_load_dma_id = 0x004FD820;
+g_snd_load_dma_ready = 0x004FD828;
+g_snd_load_dma = 0x004FD830;

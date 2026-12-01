@@ -369,7 +369,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit10_score`
 
-`0x3C1750`, 144 bytes, guarded (92.1%).
+`0x3C1750`, 144 bytes, guarded (99.4%).
 
 Criterion 10's score handler (g_ai_score_funcs[10]): 15 unless the actor's cell halfword 6 is below the card info's 0x0E plus the cell byte 4 times the actor's 0x144, then 0.
 
@@ -625,7 +625,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit26_score`
 
-`0x3C2790`, 256 bytes, guarded (93.0%).
+`0x3C2790`, 256 bytes, guarded (99.7%).
 
 Criterion 26's score handler (g_ai_score_funcs[26]): from AI level 3, -10 under the cell test of criterion 10, else 0.
 
@@ -817,7 +817,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit38_score`
 
-`0x3C2F20`, 256 bytes, guarded (93.0%).
+`0x3C2F20`, 256 bytes, guarded (99.7%).
 
 Criterion 38's score handler (g_ai_score_funcs[38]): from AI level 4, 5 under the cell test of criterion 10, else 0.
 
@@ -849,7 +849,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit40_score`
 
-`0x3C3130`, 160 bytes, guarded (82.4%).
+`0x3C3130`, 160 bytes, guarded (99.5%).
 
 Criterion 40's score handler (g_ai_score_funcs[40]): 5 times the actor's cell byte 4 for card 0x115 only.
 
@@ -993,7 +993,7 @@ Listed in `g_ai_value_funcs`.
 
 ### `ai_crit49_score`
 
-`0x3C3730`, 144 bytes, guarded (91.3%).
+`0x3C3730`, 144 bytes, guarded (99.1%).
 
 Criterion 49's score handler (g_ai_score_funcs[49]): 30 unless the actor's cell halfword 6 is below the card info's 0x0E plus the actor's 0x144, then 0.
 

@@ -5437,3 +5437,6 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `CardData.unk06` | `attack` | field | - | fieldname3 | CALLS; actor_calc_base_stats starts the actor's 0x162 (into 0x14A and 0x142, the attack battle_attack_calc_at uses) ... |
 | `CardData.unk08` | `defense` | field | - | fieldname3 | CALLS; actor_calc_base_stats starts the actor's 0x164 (into 0x14C and 0x144) from it, and 0x148 from the variant ... |
 | `script_op_jump_unless_attack_hit` | `script_op_jump_unless_counter_damage` | function | game/game_2E2C60 | fieldname3 | CALLS; reads g_attack.attackerState (D_004FE10C): jumps by the operand when counterDamage (0x0A) is zero or the hit bit ... |
+| `D_004FD820` | `g_snd_load_dma_id` | data | data_46E620 | cdraft41 | CALLS; snd_load_queue_update stores sceSifSetDma's id for the load chunk here and waits on it with sceSifDmaStat ... |
+| `D_004FD828` | `g_snd_load_dma_ready` | data | data_46E620 | cdraft41 | REASONED; byte set to 1 by snd_load_queue_update the first time it runs, after it clears g_snd_load_dma_id |
+| `D_004FD830` | `g_snd_load_dma` | data | data_46E620 | cdraft41 | CALLS; the sceSifDmaData descriptor snd_load_queue_update fills (source, IOP destination, size at most 0x10000, mode 0) ... |

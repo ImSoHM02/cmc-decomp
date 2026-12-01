@@ -356,7 +356,7 @@ Listed in `jtbl_00415E10`. Calls in other units [`func_0032C5C0`](game_32B1C0.md
 
 `0x2E4C00`, 128 bytes, guarded (83.7%).
 
-Jumps by op[0..1] when the attacker's attack missed (state word 0x0A zero or the hit bit clear), else skips the two bytes.
+Jumps by op[0..1] when the attacker's counter damage (state word 0x0A) is zero or the hit bit is clear, else skips the two bytes.
 
 Listed in `jtbl_00415E10`.
 
