@@ -249,8 +249,10 @@ def end_of(entries, i):
 
 
 class Member:
-    def __init__(self, off, text, size, names):
+    def __init__(self, off, text, size, names, fields=None):
         self.off, self.text, self.size, self.names = off, text, size, names
+        # (name, offset, C declaration) of every field reachable by name through this member
+        self.fields = fields if fields is not None else [(names[0], off, text)]
 
 
 def members(types, entries, depth, lo, hi, deps, skipped):
@@ -277,11 +279,11 @@ def members(types, entries, depth, lo, hi, deps, skipped):
                 if inner and not m.group(2):
                     body = body_lines(union, inner, off, None)
                     out.append(Member(off, f"{'union' if union else 'struct'} {{\n" + body + "}", size,
-                                      [n for x in inner for n in x.names]))
+                                      [n for x in inner for n in x.names], [f for x in inner for f in x.fields]))
                 elif inner:
                     body = body_lines(union, inner, off, None)
                     out.append(Member(off, f"{'union' if union else 'struct'} {{\n" + body + "} " + m.group(2),
-                                      size, [m.group(2)]))
+                                      size, [m.group(2)], [(m.group(2), off, None)]))
             else:
                 m = re.match(r"(.*\S)\s+(\w+)$", text)
                 d = types.decl(m.group(1), m.group(2)) if m and m.group(2) not in C_KEYWORDS else None
@@ -359,12 +361,13 @@ def build(info):
                 del pending[n]
                 changed = True
 
-    defs, check = {}, {}
+    defs, check, fields = {}, {}, {}
     for c, (kind, size, entries, head) in by_name.items():
         deps, skipped = set(), []
         mems = members(types, entries, 1, 0, len(entries), deps, skipped)
         body = body_lines(kind == "union", mems, 0, size)
         defs[c] = (f"{kind} {c} {{\n{body}}};\n", deps)
+        fields[c] = [f for x in mems for f in x.fields]
         check[c] = (size, [(x.off, x.names[0]) for x in mems if len(x.names) == 1 and not x.text.startswith(("struct {", "union {"))])
 
     # one order for typedefs and record definitions: a typedef after the typedefs it names, a
@@ -416,7 +419,7 @@ def build(info):
         if p:
             out.append(p + ";\n")
             nf += 1
-    return "".join(out), check, {"records": len(defs), "typedefs": len(tdefs), "globals": nv, "functions": nf}
+    return "".join(out), check, fields, {"records": len(defs), "typedefs": len(tdefs), "globals": nv, "functions": nf}
 
 
 def split_args(s):
@@ -482,8 +485,9 @@ def main():
     ap.add_argument("--check", action="store_true", help="check m2c's layouts of the context against clang's")
     args = ap.parse_args()
     info = gather()
-    text, check, counts = build(info)
+    text, check, fields, counts = build(info)
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    (args.out.parent / "fields.json").write_text(json.dumps(fields), encoding="utf-8")
     args.out.write_text(text, encoding="utf-8", newline="\n")
     print(f"{args.out}: {counts['records']} records, {counts['typedefs']} typedefs, "
           f"{counts['globals']} globals, {counts['functions']} prototypes; clang errors {len(info['errors'])}")
