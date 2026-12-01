@@ -442,6 +442,15 @@ void battle_attack_roll(AttackSideState *state, Actor *actor, Actor *other, s32 
 void battle_attack_roll_hits(AttackSideState *state, Actor *actor, Actor *other);
 void battle_obj_load_msg(BattleObj *obj);
 void battle_obj_clear_texts(BattleObj *obj);
+void battle_mgr_destroy(void);
+MsgWindow *battle_mgr_get_panel(BattleMgr *mgr, BattleObj *obj);
+void battle_obj_apply_position(BattleObj *obj);
+void battle_mgr_create(void);
+void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
+void battle_attack_face_actors(void);
+void battle_attack_states_reset(void);
+s32 battle_items_any_within_value_limit(void);
+void battle_side_clear(u8 side);
 
 #ifdef __cplusplus
 }

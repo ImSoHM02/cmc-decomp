@@ -61,7 +61,6 @@ u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 void msg_buf_put_u16(MsgBuf *buf, u16 value);
 
 /* The text window of an object of the manager. */
-MsgWindow *battle_mgr_get_panel(BattleMgr *mgr, BattleObj *obj);
 
 extern const u8 g_element_glyph[];
 extern const u8 D_00424260[];

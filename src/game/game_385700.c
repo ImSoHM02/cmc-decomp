@@ -57,7 +57,6 @@ u16 actor_card_price(Actor *actor);
 void pad_select(Pads *obj, u8 value);
 s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 s32 file_load_start(s32 a, s32 b, s32 c);
-s32 battle_items_any_within_value_limit(void);
 void actor_mask_cells(s64 *set, u8 *range, s32 on);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);
 s32 script_op_script_file_request(void); s32 script_op_script_file_run(void); s32 script_op_attack_set_damage(void); s32 script_op_attack_apply_damage(void);

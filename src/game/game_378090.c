@@ -111,7 +111,6 @@ s32 script_op_attack_set_result_flags(void);
 s32 script_op_battle_screen(void);
 s32 script_op_roll_chances(void);
 s32 script_op_turn_order_init(void);
-void battle_side_clear(u8 side);
 void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *color);
 void battle_side_set_sound(u8 side, s32 i, s16 v);
 void battle_side_play_sound(u8 side, s32 i);
@@ -1118,7 +1117,6 @@ extern "C" {
 void actor_set_level(Actor *actor, s32 level);
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 extern u8 g_battle_player;
-s32 battle_items_any_within_value_limit(void);
 }
 /* A 6-byte row of the table at D_00424160, one per vars.unk149; battle_items_any_within_value_limit reads the u16 at
  * +6 of the row (the first field of the next). The rows really start at D_00424166: the value

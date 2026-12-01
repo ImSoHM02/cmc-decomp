@@ -126,10 +126,8 @@ extern u16 g_script_file_id;
 u8 *msg_get(MsgTable *table, s32 group, u16 n, s32 *size);
 BattleObj *battle_obj_create(BattleMgr *mgr, u8 side, u16 a, u16 b, u16 c);
 void battle_obj_remove(BattleMgr *mgr, u8 side);
-MsgWindow *battle_mgr_get_panel(BattleMgr *mgr, BattleObj *obj);
 void battle_obj_show(BattleObj *obj, u8 a);
 void battle_obj_move_to(BattleObj *obj, s16 x, s16 y, u16 c, s32 d);
-void battle_obj_set_text(BattleObj *obj, const void *src, u32 size);
 void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 bool func_002A9B80(void);
 s32 file_load_start(s32 dest, s32 table, s32 index);
@@ -1260,12 +1258,10 @@ extern "C" s32 script_op_random_jump(void) {
 
 extern "C" void board_destroy(void);
 extern "C" void anim2d_mgr_destroy(void);
-extern "C" void battle_mgr_destroy(void);
 extern "C" void image2d_bank_delete(void);
 extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 extern "C" void func_002AA810(void *slot);
 extern "C" void image2d_bank_create(void);
-extern "C" void battle_mgr_create(void);
 extern "C" void anim2d_mgr_create(void);
 extern "C" void board_recreate(void);
 extern "C" u8 g_pads;

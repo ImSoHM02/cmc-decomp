@@ -161,7 +161,6 @@ void stage_lights_enable_layer(LightSet *set, s32 layer);
 igNode *stage_lights_attach_node(LightSet *set, igNode *child);
 s32 stage_lights_detach_node(LightSet *set, igNode *child);
 void scene_set_clear_color(LightSet *set, ColorRGBA color);
-void battle_attack_face_actors(void);
 void cell_pos_from_world(CellPos *pos, f32 x, f32 z);
 s32 board_cell_index(s32 x, s32 z);
 void board_marker_move_to_cell(BoardMarker *marker, u16 x, u16 z);
@@ -173,7 +172,6 @@ void effect_list_remove_slot(EffectList *list, s32 index);
 void effect_list_remove_id(EffectList *list, s32 id);
 void effect_list_update(EffectList *list);
 s32 stage_lights_find_free(LightSet *set);
-void battle_attack_states_reset(void);
 void board_marker_move_entries(s32 index, igVec3f *pos, s32 time, s32 mode);
 void actor_place(Actor *actor, igVec3f *pos, f32 angle);
 }

@@ -44,8 +44,6 @@ extern u8 D_005098EF;
 extern u8 D_005098F0;
 extern u8 g_current_actor;
 
-void battle_attack_states_reset(void);
-void battle_attack_face_actors(void);
 s32 func_0032C5C0(u16 id, s32);
 s32 battle_attack_side(Actor *actor, Actor *target);
 s32 func_0032DE20(s32 unused);
