@@ -1059,14 +1059,6 @@ typedef struct UnkStageJob {
     /* 0x04 */ void *data;
 } UnkStageJob;
 
-/* Job 1's data: an entry slot to drop (view). */
-typedef struct UnkSlotJob {
-    /* 0x00 */ s32 unk00;
-    /* 0x04 */ s32 slot;
-    /* 0x08 */ char pad08[0xC];
-    /* 0x14 */ u32 flags;
-} UnkSlotJob;
-
 /* Jobs 2 and 4's data: a file opened by name, and two references (view). */
 typedef struct UnkFileJob {
     /* 0x00 */ char pad00[4];
@@ -1086,7 +1078,7 @@ extern void *g_effect_list;
 void *func_001689F0(void *core, const char *name);
 void effect_list_remove_id(void *p, s32 slot);
 void clip_read_infos(s32 *out, void *data);
-void scene_teardown(s32 value);
+void scene_teardown(StageEntry *entry);
 void scene_build(StageEntry *entry);
 void func_0033C050(void);
 void stage_loader_job_run(igResult *status, UnkStageJob *job);
@@ -1111,15 +1103,15 @@ void stage_loader_job_run(igResult *status, UnkStageJob *job) {
         break;
     }
     case 1: {
-        UnkSlotJob *slot = (UnkSlotJob *)job->data;
-        s32 id = slot->unk00;
+        StageLink *link = (StageLink *)job->data;
+        StageEntry *entry = link->entry;
 
-        g_stage->entries[slot->slot] = NULL;
-        scene_teardown(id);
+        g_stage->entries[link->slot] = NULL;
+        scene_teardown(entry);
         if (g_effect_list != NULL) {
-            effect_list_remove_id(g_effect_list, slot->slot);
+            effect_list_remove_id(g_effect_list, link->slot);
         }
-        slot->flags |= 0x800;
+        link->flags |= 0x800;
         break;
     }
     case 2: {
