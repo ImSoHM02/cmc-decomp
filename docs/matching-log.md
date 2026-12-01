@@ -10361,3 +10361,13 @@ Difference 22 (`mult1`, `div1`) from main `f8da7ae0`, as the study `docs/compile
 - Exact: `script_op_entry_fade_in_out` (game_2C3500, 0x4A8 bytes): the six-step switch falling through, `bool busy`, the index declared first, `break` (not `return 0x80`) when busy, the hold timer read and written through `*(f32 *)&g_script_data.regs[1]` (the game copies it through the stack). `entry_chain_set_alpha`'s prototype moved to the unit's top declarations (several units declare it privately with `u8` or `s32` alpha, so a shared one in `stage.h` does not compile yet).
 - `script_op_4152E0_2`, `snd_load_queue_update`: one try each, no gain (rows updated).
 - Skipped: `node_clone_actor` (igRef-heavy, no matched twin), `script_op_edit_pick_number` (a once-only init of `D_0049B938` guarded by `D_0049B940`, a function-local static in the original; exact needs the local static placed at those `.bss` labels, as `tools/cc.py` does for Alchemy units), `board_grid_init_text` (no time); `anim2d_texture_bytes` read only (it inlines `anim2d_res_texture_bytes` from another unit, row written). `board_cell_nearest_free` cites compiler difference 22.
+
+## refit3
+
+Rows whose blocker changed with the second-pipeline pass, and two gate warnings (2026-12-02).
+
+- `script_op_attack_each`: defuse_check's new WARN reads the case-4 `memcpy` sources as other values; both are `base + (index - 1) * 0x1C` with the `addu` operands in swapped registers: gate_known entry. `script_op_actor_move_pad_choice`: refingerprinted, same finding.
+- `script_op_image2d_fade_color`: operands as locals before the colour stores, 59 to 57 (difference 20 is the rest); gate entry refingerprinted.
+- `board_grid_resize`: `src` before `dst`, 66 to 65. `image_rect_is_empty` (15), `entry_chain_set_own_color` (115) and `anim2d_key_msg_color` (44) re-fitted without a better spelling: the first is the game's back-to-back products, the last difference 15.
+- AI criteria: `w * z` in six more score handlers, one word closer each; the shared cell-index inline gives nothing beyond that, so it was not adopted. `ai_crit21_score`: the merged `||` test is worse.
+- `board_mark_sides_around`: guarded C (582 diff, 669 vs 673 words, equiv NOTE, behav OK).
