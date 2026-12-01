@@ -8,6 +8,7 @@
  * frame by file_loads_update, the unpacker file_decompress), IOP module loading, the Alchemy
  * configuration path and the camera node's set-up, destructor and flags. */
 #include "common.h"
+#include "game/fileload.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/orient.h"
 #include <stdio.h>
@@ -130,12 +131,10 @@ igVec4f *func_002B12D0(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 void anim_set_elapsed_at(u8 *value, s32 elapsed);
 s32 xform_rot_is_animating(XformRotView *obj);
 s32 file_entry_size(u16 table, u16 index);
-s32 file_unpacked_size(u16 table, u16 index);
 s32 func_002B1770(s32 slot);
 u16 func_002B1790(s32 slot);
 u16 func_002B17B0(s32 slot);
 void *file_load_take(s32 slot);
-s32 file_load_size(s32 slot);
 void alchemy_set_ini_path(void);
 void cam_move_target_vec4(CamNode *obj, igVec4f *target, s32 time, s32 mode);
 f32 cam_set_distance(CamNode *obj, s32 time, s32 mode, f32 target);

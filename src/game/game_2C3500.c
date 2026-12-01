@@ -1082,7 +1082,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2C3500", script_op_entry_move_to_node);
 extern "C" {
 s32 file_load_start(s32 dest, u16 table, u16 index);
 void *file_load_take(s32 handle);
-s32 file_load_size(s32 handle);
 void actor_make_lists(StageEntry *entry);
 }
 #ifdef NON_MATCHING

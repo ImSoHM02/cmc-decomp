@@ -59,7 +59,6 @@ extern void *g_pool_set;
 extern char D_00459BC0[];
 extern char D_00459BD0[];
 
-s32 file_unpacked_size(u16 table, u16 index);
 s32 file_decompress(void *p, s32 src);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 void *ig_realloc(void *block, u32 size);

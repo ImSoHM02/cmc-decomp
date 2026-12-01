@@ -15,6 +15,8 @@ extern "C" {
 /* Whether the load file_load_start returned `handle` for is over: its slot's state is 7 (loaded)
  * or 0 (free). */
 s32 file_load_done(s32 handle);
+s32 file_load_size(s32 handle);
+s32 file_unpacked_size(u16 table, u16 index);
 
 #ifdef __cplusplus
 }

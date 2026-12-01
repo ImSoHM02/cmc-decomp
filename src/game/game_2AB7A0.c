@@ -177,7 +177,6 @@ void stage_entries_apply_colors(Stage *stage);
 void stage_entries_request_anim(Stage *stage, s32 index);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *file_load_take(s32 handle);
-s32 file_load_size(s32 handle);
 void anim_stop_in_range(u32 start, u32 end);
 void effect_list_remove_id(void *p, s32 slot);
 void lightset_clear_anims(void *p);
