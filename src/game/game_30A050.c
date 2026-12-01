@@ -17,6 +17,11 @@
 #include "alchemy/igMemoryPool.h"
 #include "game/clock.h"
 
+/* A message line's text, from its start offset. */
+static inline u8 *MsgLine_text(MsgLine *line) {
+    return &line->data[line->start];
+}
+
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
@@ -1235,28 +1240,20 @@ INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_line_length);
 #endif
 
 /* Returns the x that centres the window's text: ((width - extent) >> 1 << 8) / scaleX. */
-#ifdef NON_MATCHING
 s32 msg_window_center_x(MsgWindow *win) {
     s32 x = win->width;
 
-    x -= msg_line_width(win, &win->line2.data[win->line2.start], NULL);
+    x -= msg_line_width(win, MsgLine_text(&win->line2), NULL);
     return ((x >> 1) << 8) / win->scaleX;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_window_center_x);
-#endif
 
 /* Returns the y that centres the window's text (the same on the height). */
-#ifdef NON_MATCHING
 s32 msg_window_center_y(MsgWindow *win) {
     s32 y = win->height;
 
-    y -= msg_text_height(win, &win->line2.data[win->line2.start]);
+    y -= msg_text_height(win, MsgLine_text(&win->line2));
     return ((y >> 1) << 8) / win->scaleY;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_30A050", msg_window_center_y);
-#endif
 
 /* Resizes a window: a new glyph set twice as wide, then the text laid out again.
  * Stores the new width and height first. */

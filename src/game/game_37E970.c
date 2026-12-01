@@ -423,21 +423,17 @@ INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_two_player_setup_menu
 
 /* Script opcode: allocates two 0x2868-byte copies of g_battle_state per side in g_battle_state_copies, fills
  * the first with the current state and clears the side's pick (0xFFFF). */
-#ifdef NON_MATCHING
 s32 script_op_state_copies_alloc(void) {
     s32 i;
+
     for (i = 0; i < 2; i++) {
-        BattleState **slot = &g_battle_state_copies.cur[i];
-        slot[0] = (BattleState *)operator_new(0x2868);
-        slot[2] = (BattleState *)operator_new(0x2868);
-        memcpy(slot[0], &g_battle_state, 0x2868);
+        g_battle_state_copies.cur[i] = (BattleState *)operator_new(0x2868);
+        g_battle_state_copies.saved[i] = (BattleState *)operator_new(0x2868);
+        memcpy(g_battle_state_copies.cur[i], &g_battle_state, 0x2868);
         g_battle_state_copies.picks[i] = 0xFFFF;
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/game/game_37E970", script_op_state_copies_alloc);
-#endif
 
 /* Script opcode: frees both copies of each side in g_battle_state_copies; only the first pointer is cleared. */
 s32 script_op_state_copies_free(void) {

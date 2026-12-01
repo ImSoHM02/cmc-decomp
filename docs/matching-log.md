@@ -10319,3 +10319,13 @@ Rechecked the 45 hard-function rows that named a closed compiler difference (2, 
 - Tried without a match: the cell index of `ai_crit11_score` (term order, operand order, a grid local, `g_board` read directly, declsweep with split initialisers: 3 lines each time); `msg_window_center_x`/`_y` (`data + start`, `start + data`); `board_entry_link` (declaration order, slot local); `script_op_camera_add_distance` (`op[2] + (op[3] << 8)`, `op[3] * 256 + op[2]`); `board_set_grid` (re-reading `grids[index]` in place); the three table getters of game_38C400 (one condition; the global directly).
 - `script_op_camera_anim_time` is exact in the objdiff base object but differs in 4 lines in the full build; it stays guarded.
 - Rows re-fitted with their kind now (colour, sched, stack, type, compiler 4, 6, 16 and one unnamed `compiler` for the table getters' address register); only `hit_area_list_find_flagged` (still assembly) keeps `compiler 32`.
+
+## refit2
+
+Rechecked the 23 rows that cited known difference 3, after the study that found its pointer-walk part closed by the `lc` patch.
+
+- Exact and linked: `script_op_state_copies_alloc` (game_37E970, 164 bytes: each pointer stored straight into `g_battle_state_copies.cur[i]`/`.saved[i]`, no slot pointer), `hit_area_list_find_key` (game_39B9F0, 64 bytes: `s32 slot` compared as `(u8)slot`), `msg_window_center_x` and `msg_window_center_y` (game_30A050, 92 and 88 bytes: a unit-local inline `MsgLine_text`, whose address adds the offset first as the game does).
+- Rows moved to hard-functions-done.md because the bare bodies were already exact: `anim2d_mgr_find_free`/`anim2d_mgr_update`, `image2d_free`.
+- Closer guarded drafts: `board_marked_cells_set_id` 15 to 11 lines, `board_sort_cells_by_height` 35 to 20, `script_op_board_slots_set_flags` 18 to 10; equiv_check and behav_check OK for all three.
+- Re-fitted with the kind they have now: colour (`script_thread_find_owner`, `script_op_board_slots_set_flags`), sched (`board_marked_cells_set_id`, `board_sort_cells_by_height`, `script_op_ai_reset`), struct (`script_op_count_live_actors`, `script_op_count_actors`, `actor_cell_rule_result`), type (`script_op_sound_stop`), compiler 22 (`board_cells_rect_set_flags`). The rows that show the `sll sN, zero, k` start keep compiler 3.
+- Tried without a match: `script_op_camera_add_distance` (byte-pair spellings and `u16` locals), `script_op_sound_stop` (`op[3]` read first, slot re-reads), `script_op_count_live_actors` (the second loop continuing `i`).

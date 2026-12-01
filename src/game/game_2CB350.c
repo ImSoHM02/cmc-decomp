@@ -449,7 +449,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slots_link);
 /* Calls entry_set_flags on the stage entries of board slots op[0]..op[1]. */
 s32 script_op_board_slots_set_flags(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
-    u32 value = op[3] | (op[4] << 8) | (op[5] << 16) | (op[6] << 24);
+    u32 value = (op[6] << 24) | (op[5] << 16) | (op[4] << 8) | op[3];
     s32 last = op[1];
     s32 i = op[0];
     u8 arg = op[2];
