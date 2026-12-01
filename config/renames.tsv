@@ -2629,7 +2629,7 @@ UnkBattleHead.unk185@game_2E7D50	playSeconds	field	fieldren1	read1: copy of UnkB
 SaveEntry.unk06	status	field	fieldren1	read1: the save entry status byte (func_002F3180; card_* entry checks)
 CardManager.unk010	recordIndex	field	fieldren1	read11: the card record index, file = unk010 / 3, record unk010 % 3 (game_2E7D50 card opcodes)
 UnkActorInfo.unk08	hp	field	fieldren1	read9 and read12: current HP (the attack settle lowers it; AI rates it)
-UnkActorBase.unk1C4	attackIndex	field	fieldren1	read12: the index in skills of the attack being used (battle_script_attack; header comment)
+UnkActorBase.unk1C4	attackIndex	field	fieldren1	read12: the index in skills of the attack being used (battle_script_attack; header comment)	retired: applied; the field moved into Actor when ActorBase was cut at 0x1C4
 AttackSideState.unk0E	hitChance	field	fieldren1	read9: the hit chance battle_attack_roll_hits rolls against
 AttackSideState.unk15	knockedOut	field	fieldren1	read9: set when the side is knocked out by the attack (battle_attack_settle)
 BoardView.sizes	grids	field	fieldren1	read4: the eight BoardGrid pointers, one per grid (all board views use the same pair)
