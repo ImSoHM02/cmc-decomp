@@ -10229,3 +10229,18 @@ Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_n
   xform_turn_to_angles_wrapped); `for (;;)` with a top `break` was further off. equiv NOTE, behav SOFT.
 - `acos` added to include/math.h.
 - Not reached: stage_lights_build_scene, ai_decide_queued_order (both about 300 lines, many callee prototypes).
+
+## typename20
+
+- `g_light_set` is `LightSet *`, declared once in game/light.h (`extern "C"`); the users that indexed it as
+  `Light **` read `g_light_set->lights[i]`, game_objects_create keeps a `LightSet *` local. Byte-identical,
+  no score moved.
+- Row `func_00332D20` -> `clip_get_skeleton` (applied at the merge).
+- image_cut_rects stores a piece at (x, y), w by h, as RectF 0x0 = y + h, 0x4 = y, 0x8 = x + w, 0xC = x,
+  so RectF's names stand; image2d_get_corners pairs left with bottom (handbook 15). Image2D 0x40/0x42 are
+  `width`/`height`; `UnkRectRef33D` folded into `Image2DRect`. Deleting its typedef ended
+  image2d_rect_setup's hold one function later (copy emitted first); moving the braced block of the
+  `image2d_rect_draw` prototypes to just after setup restored the order (toolchain 5.6).
+- Not done: the UnkPlacement family (UnkFloat12 is the layout of actor.h's `Transform`; see the hand-off) and
+  the frame clock globals (`g_frame_time` is g_script_options + 0x2C, `D_00493380` + 0x10; about 15 units
+  reference them by their own symbols).

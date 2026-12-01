@@ -8,6 +8,7 @@
 #include "game/camera.h"
 #include "game/board.h"
 #include "game/stage.h"
+#include "game/light.h"
 #include "alchemy/igMemoryPool.h"
 
 /* Event-script opcode handlers for the camera: the second half of the jtbl_00415300 table
@@ -32,7 +33,6 @@ typedef struct CamPreset {
 
 extern "C" {
 
-extern void **g_light_set;
 
 extern s32 (*jtbl_004153F0[])(void);
 extern s32 (*jtbl_00415410[])(void);
@@ -56,8 +56,8 @@ void camera_node_set_border_width(CamNode *cam, s32 value, s32 frames, s32 mode)
 void cam_anim_set_flags(u32 value, s32 mode);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
-s32 stage_lights_remove(void **set, s32 index);
-void scene_set_clear_color(void **set, u32 color);
+s32 stage_lights_remove(LightSet *set, s32 index);
+void scene_set_clear_color(LightSet *set, u32 color);
 void stage_light_set_color_rgb(void *obj, u8 *color, s32 time, s32 packed);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
 igVec4f *xform_get_angles(void *pose);
@@ -1063,7 +1063,7 @@ s32 script_op_set_clear_color(void) {
 /* Script opcode: fades light g_board 0x40 of g_light_set to RGB op[0..2] (stage_light_set_color_rgb), when
  * that light exists; returns 1. */
 s32 script_op_light_set_color(void) {
-    void *obj = g_light_set[g_board->lightIndex];
+    void *obj = g_light_set->lights[g_board->lightIndex];
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 color[4];
     color[0] = op[0];

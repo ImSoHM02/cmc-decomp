@@ -855,7 +855,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_make_lists);
 
 
 extern "C" {
-extern LightSet *g_light_set;
 extern s64 D_00493380;
 igGroup *ig_transform_instantiate_from_pool(igMemoryPool *pool);
 s32 stage_lights_find_free(LightSet *set);

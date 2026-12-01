@@ -37,8 +37,8 @@ struct Image2D {
     /* 0x3C */ u8 level;
     /* 0x3D */ u8 unk3D;
     /* 0x3E */ u16 rectCount;
-    /* 0x40 */ u16 unk40; /* the largest RectF 0x08 bound of its rectangles (image2d_load) */
-    /* 0x42 */ u16 unk42; /* the largest RectF 0x00 bound of its rectangles (image2d_load) */
+    /* 0x40 */ u16 width;  /* the image's size: the largest right bound of its rectangles (image2d_load) */
+    /* 0x42 */ u16 height; /* and the largest bottom bound */
     /* 0x44 */ ColorChannel channels[4];
     /* 0x74 */ struct Image2DRect *entries; /* rectCount of them, 0x6C bytes each */
     /* 0x78 */ s32 key; /* sort key (script_op_image2d_set_key) */
