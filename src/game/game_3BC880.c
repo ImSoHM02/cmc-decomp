@@ -747,7 +747,7 @@ s32 ai_crit10_value(BattleAI *ai, Actor *actor) {
 s32 ai_crit10_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
+                                  board->grids[board->gridIndex]->w * (s32)(actor->cur.pos.z / 10.0f)];
     if (cell->threatDamage >= actor->info->cardHp + cell->threatCount * actor->defense) {
         return 15;
     }
@@ -769,7 +769,7 @@ s32 ai_crit11_value(BattleAI *ai, Actor *actor) {
 s32 ai_crit11_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
+                                  board->grids[board->gridIndex]->w * (s32)(actor->cur.pos.z / 10.0f)];
     if (Actor_level(actor) < 5) {
         return 0;
     }
@@ -1202,7 +1202,7 @@ s32 ai_crit26_value(BattleAI *ai, Actor *actor) {
 s32 ai_crit26_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
+                                  board->grids[board->gridIndex]->w * (s32)(actor->cur.pos.z / 10.0f)];
     if (Actor_level(actor) < 3) {
         return 0;
     }
@@ -1409,7 +1409,7 @@ s32 ai_crit38_value(BattleAI *ai, Actor *actor) {
 s32 ai_crit38_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
+                                  board->grids[board->gridIndex]->w * (s32)(actor->cur.pos.z / 10.0f)];
     if (Actor_level(actor) < 4) {
         return 0;
     }
@@ -1462,7 +1462,7 @@ s32 ai_crit40_value(BattleAI *ai, Actor *actor) {
 s32 ai_crit40_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
+                                  board->grids[board->gridIndex]->w * (s32)(actor->cur.pos.z / 10.0f)];
     u8 danger = cell->threatCount;
 
     if (danger != 0 && actor->info->id == 0x115) {
@@ -1642,7 +1642,7 @@ s32 ai_crit49_value(BattleAI *ai, Actor *actor) {
 s32 ai_crit49_score(BattleAI *ai, Actor *actor, s32 rank, s32 value) {
     Board *board = g_board;
     BoardCell *cell = &board->cells[(s32)(actor->cur.pos.x / 10.0f) +
-                                  (s32)(actor->cur.pos.z / 10.0f) * board->grids[board->gridIndex]->w];
+                                  board->grids[board->gridIndex]->w * (s32)(actor->cur.pos.z / 10.0f)];
     if (cell->threatDamage >= actor->info->cardHp + actor->defense) {
         return 30;
     }
