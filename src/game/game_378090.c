@@ -34,16 +34,6 @@ s32 script_op_side_script_voice_wait(void);
  * jtbl_00417480 (script_op_menu: choice and settings menus) and jtbl_004174A0 (func_0037C950:
  * the stage page and entry select, two chance rolls and a shuffled menu). */
 
-/* A flag byte with a three-bit field (view of D_00505222). */
-typedef struct UnkMenuFlags {
-    u8 bit0 : 1;
-    u8 count : 3;
-    u8 bit4 : 1;
-    u8 bit5 : 1;
-    u8 bit6 : 1;
-    u8 bit7 : 1;
-} UnkMenuFlags;
-
 /* Two records of 0x54 bytes (one object with the battle state; g_battle_state + 0x8E0, players[0].unk18 on). */
 typedef struct UnkScriptTimer {
     /* 0x00 */ s32 value;

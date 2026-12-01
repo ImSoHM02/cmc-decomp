@@ -39,16 +39,6 @@ typedef struct UnkBits05221 {
     u8 bits : 4;
 } UnkBits05221;
 
-/* A flag byte with a three-bit step (view of D_00505222, as game_378090's). */
-typedef struct UnkMenuFlags {
-    u8 bit0 : 1;
-    u8 count : 3;
-    u8 bit4 : 1;
-    u8 bit5 : 1;
-    u8 bit6 : 1;
-    u8 bit7 : 1;
-} UnkMenuFlags;
-
 /* A byte whose top three bits pick a sound (D_00493372). */
 typedef struct UnkBits5Top {
     u8 low : 5;

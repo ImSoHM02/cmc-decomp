@@ -369,6 +369,16 @@ typedef struct BattleMgr {
     /* 0x3988 */ MsgBuf *texts2[64];
 } BattleMgr;
 
+/* A flag byte with a three-bit step (view of D_00505222; game_378090, game_39B9F0). */
+typedef struct UnkMenuFlags {
+    u8 bit0 : 1;
+    u8 count : 3;
+    u8 bit4 : 1;
+    u8 bit5 : 1;
+    u8 bit6 : 1;
+    u8 bit7 : 1;
+} UnkMenuFlags;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
