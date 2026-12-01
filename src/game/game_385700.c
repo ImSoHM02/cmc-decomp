@@ -58,7 +58,6 @@ s32 snd_channel_play_scaled(s32 a, s32 b, s32 c, f32 d);
 void *memset(void *p, s32 value, u32 size);
 void *memcpy(void *dst, const void *src, u32 size);
 s32 file_load_start(s32 a, s32 b, s32 c);
-s32 actor_resolve_code(s32 code, s32 start);
 s32 battle_items_any_within_value_limit(void);
 void actor_mask_cells(s64 *set, u8 *range, s32 on);
 void actor_mask_rect(s64 *set, s32 x0, s32 y0, s32 x1, s32 y1, s32 on);

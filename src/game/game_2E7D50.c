@@ -1344,7 +1344,6 @@ extern "C" s32 script_op_scene_rebuild(void) {
 
 extern "C" {
 s32 rand_n(s32 range);
-s32 script_jump_table(s32 arg0, s32 base);
 }
 
 #ifdef NON_MATCHING

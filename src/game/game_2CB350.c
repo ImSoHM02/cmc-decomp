@@ -70,7 +70,6 @@ void fogset_set_range(FogSet *view, s32 frames, s32 mode, f32 fogNear, f32 fogFa
 extern Pads g_pads;
 extern Pad D_004866A8; /* g_pads.pads[1] */
 extern void **g_light_set;
-void *operator_new(u32 size);
 void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);
 s32 battle_fit_target_model(void);

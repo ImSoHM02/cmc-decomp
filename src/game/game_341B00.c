@@ -71,7 +71,6 @@ extern const s8 D_00424270[];
 
 void *operator_new(u32 size);
 void func_0014F780(void *p);
-s32 actor_resolve_code(s32 code, s32 start);
 UnkCardData *player_char_data_get(u8 card);
 s32 board_cell_tile_at(void *board, s32 x, s32 y);
 
@@ -970,7 +969,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_341B00", script_op_cell_bonus_stat_diffs
  * bonus in 3 digits, then 0xF0 padding up to five entries (script_op_cell_side_values' layout). */
 #ifdef NON_MATCHING
 extern "C" {
-s32 board_tile_side_bonus(Board *board, s32 tile, s32 side);
 extern s16 D_00416C60[15];
 }
 extern "C" s32 script_op_tile_side_bonuses(MsgBuf *pkt) {

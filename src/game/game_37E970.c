@@ -60,7 +60,6 @@ void *operator_new(u32 size);
 s32 file_load_start(s32 dest, s32 table, s32 index);
 void *xform_move_to(void *pose, f32 *pos, s32 time, s32 mode);
 s32 bitset_test(u8 *bits, u16 bit);
-s32 actor_resolve_code(s32 code, s32 start);
 void board_move_range_show(u8 slot);
 s32 cam_anim_play(u8 index, s16 speed, u8 flags);
 void actors_clear_marks(void);

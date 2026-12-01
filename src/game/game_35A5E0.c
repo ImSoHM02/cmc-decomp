@@ -177,7 +177,6 @@ void board_add_terrain_bonus(Board *board);
 void scene_set_clear_color(void *set, ColorRGBA color);
 void fogset_set_color(DebugFont *view, UnkVec4 *range, s32 frames, s32 mode);
 void fogset_set_range(DebugFont *view, s32 frames, s32 mode, f32 fogNear, f32 fogFar);
-s32 board_cell_index_at(Board *board, Vec4 pos);
 extern DebugFont *g_fog_set;
 extern UnkTerrain D_004198EC;
 extern UnkTerrain D_00419908;

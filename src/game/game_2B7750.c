@@ -76,7 +76,6 @@ s32 script_op_nop_415250_31(void);
 s32 script_op_anim2d_exists_jump(void);
 s32 script_op_anim2d_test_time_jump(void);
 s32 script_op_anim2d_wait_time(void);
-void layer2d_unit_setup(Layer2DUnit *unit, s32 layer, s32 record, s32 x, s32 y, s32 sx, s32 sy, u32 flags);
 s32 stage_find_id(void *stage, s32 id, s32 start);
 extern void *g_stage;
 

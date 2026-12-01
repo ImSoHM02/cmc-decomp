@@ -114,7 +114,6 @@ s32 script_op_attack_set_result_flags(void);
 s32 script_op_battle_screen(void);
 s32 script_op_roll_chances(void);
 s32 script_op_turn_order_init(void);
-void *operator_new(u32 size);
 void battle_side_clear(u8 side);
 void battle_side_set_color(u8 side, s16 a, s16 b, const UnkBytes4 *color);
 void battle_side_set_sound(u8 side, s32 i, s16 v);

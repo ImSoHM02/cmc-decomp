@@ -133,7 +133,6 @@ extern "C" {
 
 void *memcpy(void *dst, const void *src, u32 n);
 s32 anim_stop_value(void *value);
-s32 anim_find_in_range(u32 start, u32 end);
 void light_set_color(s32 index, ColorRGBA *color, s32 frames, s32 packed);
 
 

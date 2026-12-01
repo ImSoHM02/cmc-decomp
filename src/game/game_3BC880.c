@@ -128,7 +128,6 @@ s16 ai_dist_own_master(BattleAI *ai, Actor *actor);
 u16 ai_terrain_element(BattleAI *ai);
 void ai_select_actors(BattleAI *ai, u16 mask);
 void ai_build_moves(BattleAI *ai, s32 second);
-void ai_eval_criterion(BattleAI *ai, u16 criterion, u16 flags);
 s32 ai_crit33_score(BattleAI *ai, Actor *actor, s32 rank, s32 value);
 s32 ai_crit34_value(BattleAI *ai, Actor *actor);
 s32 ai_crit34_score(BattleAI *ai, Actor *actor, s32 rank, s32 value);
@@ -190,10 +189,6 @@ s32 ai_crit62_value(BattleAI *ai, Actor *actor);
 s32 ai_crit62_score(BattleAI *ai, Actor *actor, s32 rank, s32 value);
 s32 ai_crit63_value(BattleAI *ai, Actor *actor);
 s32 ai_crit63_score(BattleAI *ai, Actor *actor, s32 rank, s32 value);
-void ai_reset(BattleAI *ai);
-void ai_build_side1_moves(BattleAI *ai);
-s32 ai_weigh_criteria(BattleAI *ai);
-s32 ai_weigh_attack_criteria(BattleAI *ai);
 s32 board_square_colour(BattleAI *ai, s32 x, s32 y);
 /* unit prototypes end */
 }
