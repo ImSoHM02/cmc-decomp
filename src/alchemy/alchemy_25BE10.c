@@ -236,7 +236,7 @@ extern "C" void func_0025C230(Ps2VramBlock* block)
 
 /* Binds a GS memory block as the current texture: sets TEX0_1 or TEX0_2 from the block (base
    from a frame buffer for kinds 1-3); a block with a CLUT list node goes to 0x240A10 instead
-   (handbook ps2l11). */
+   (handbook). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_block_bind);
 
 /* Called by 0x25F770 after binding a block; it makes no calls (register setup for the bound
@@ -548,7 +548,7 @@ extern char D_0043B6C0[];
 extern "C" int printf(const char* fmt, ...);
 
 /* p2LoadTexture (its own error string): makes a GS memory block record for a w x h image of
-   format `z`, with its TEX0 fields and page count (handbook alch268); -1 for an unknown format. */
+   format `z`, with its TEX0 fields and page count (handbook); -1 for an unknown format. */
 extern "C" Ps2VramBlock* p2LoadTexture(int arg0, int w, int h, int z, int kind)
 {
     Ps2VramBlock* t;
@@ -720,7 +720,7 @@ extern "C" void func_00260580(int value)
 }
 
 /* Frees a block: unlinks it, merges its area with free neighbours and returns the record; it
-   also schedules 0x246460 at the block's release time (handbook ps2l6). */
+   also schedules 0x246460 at the block's release time (handbook). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_25BE10", ig_ps2_vram_block_free);
 
 /* Starts the layer's timers on the first of nested calls (count D_0047D890): 0x260900. */
@@ -1028,7 +1028,7 @@ extern int D_0047D8F8;
 
 /* Sets the viewport: stores the rectangle and depth range, computes the scale and offset vectors
    from the screen origin, the depth buffer's range and the depth offset, and sends them with
-   0x261580 (handbook 2.10, ps2l16). */
+   0x261580 (handbook 2.10). */
 #ifdef NON_MATCHING
 extern "C" void ig_ps2_viewport_set(int x, int y, int w, int h, float zmin, float zmax)
 {
