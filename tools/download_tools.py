@@ -57,8 +57,11 @@ Installs:
   mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3/  the game's compiler in cpatch13:
                  -al2 plus alignlabel_fill (no pad after the nop fill's block-end nop) and
                  alignlabel_slot (no slot fill from the head of a marked fall-through block).
-  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1/  the game's compiler since
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1/  the game's compiler in
                  cpatch14: -al3 plus pipeline1 (2.3.3's second-pipeline pass: mult1, multu1, div1).
+  mwcps2/2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1-cp/  the game's compiler since
+                 cpatch15: -p1 plus cprop_imm16 (copy propagation gives a use with flag 0x4000
+                 a constant that fits a signed 16-bit immediate; 2.3 gives it nothing).
   mwcps2/3.0.3-020716-bn/  3.0.3-020716 plus blockend_nop (patch.py): a block that ends
                  in a load gets no nop when the processor interlocks, as inside a block;
                  the compiler of Alchemy's PS2 layer since hazard2.
@@ -193,6 +196,11 @@ PORTED = {
                                                                 "alignlabel", "alignlabel_empty", "alignlabel_fill",
                                                                 "alignlabel_slot", "pipeline1"],
                                                                "2f79cc02e6cadb3cc72faaef3f8e8791baad5eefabeb140ea662e89300a417b0"),
+    "2.3-991202-ra_sd-k25-ge-hl-df-pl-ff-fa-pcrel-lc-bh-al3-p1-cp": ("2.3-991202-ra_sd-k25-ge-hl-pcrel-lc-bh", "2.3.3-000906",
+                                                                  ["dividefix", "padloop", "usefloatacc", "fast_fptosi",
+                                                                   "alignlabel", "alignlabel_empty", "alignlabel_fill",
+                                                                   "alignlabel_slot", "pipeline1", "cprop_imm16"],
+                                                                  "aa20a68b1dfe19a264f56c4e9fcdbd05740d4cbc64d4ca1af56880b12d6aecd3"),
 }
 MWCPS2_233_SHA256 = "6375fd27814a1cb7eddbc229ecbd15b57d83562f95be23804f0a06ad4814e2df"
 STUB_ZIP = ("compilers_20250812.zip", "https://files.decomp.dev/compilers_20250812.zip",

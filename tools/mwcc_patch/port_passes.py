@@ -548,6 +548,69 @@ if "pipeline1" in WANT:
     assert d[c] == 0xE8 and struct.unpack_from("<i", d, c + 1)[0] == 0x49ED50 - 0x433D41
     d[c + 1:c + 5] = struct.pack("<i", P1 + labels["hook"] - 0x433D41)
 
+CPROP = [w for w in ("cprop_int", "cprop_operand", "cprop_zero", "cprop_imm16") if w in WANT]
+if CPROP:
+    # Copy and constant propagation into a use whose node has flag 0x4000 (docs/compiler-study-kd3.md). 2.3's
+    # IRO_CopyAndConstantPropagation (0x4c4cc0) and the pass after it (0x4c53b0) skip such a use outright
+    # (`and eax,0x4000; jne` at 0x4c50e9 and 0x4c5568); 2.3.3 dropped the test. Here the use goes on to the
+    # copy lookup, and when the reaching copy is found, a flagged use takes it only if the copy's source is an
+    # operand node (type 1): with cprop_int only an integer constant (ENode type 0x32), with cprop_operand any
+    # operand. Any other copy ends the use as the skip did. No 2.3.3 bytes.
+    assert len(CPROP) == 1
+    while len(sec) < 0xA00:
+        sec.append(0)
+    CP = S + 0x800
+    code = bytearray()
+
+    def jto(op, tgt):  # rel32 jump to a compiler address
+        code.extend(bytes.fromhex(op))
+        code.extend(struct.pack("<i", tgt - (CP + len(code) + 4)))
+
+    def cave(node, skip, other, take):
+        # node: bytes that load the use node into ecx; skip: the pass's end of this use; other: the pass's
+        # path for a copy whose source is not an operand; take: its path for an operand source.
+        at = CP + len(code)
+        code.extend(bytes.fromhex("8b4508"))          # mov eax,[ebp+8]  (the copy's source node)
+        code.extend(bytes.fromhex(node))
+        code.extend(bytes.fromhex("f6410340"))        # test byte [ecx+3],0x40  (flag 0x4000)
+        code.extend(bytes.fromhex("7400"))            # jz plain
+        jz = len(code) - 1
+        code.extend(bytes.fromhex("803801"))          # cmp byte [eax],1
+        jto("0f85", skip)
+        if CPROP[0] != "cprop_operand":
+            code.extend(bytes.fromhex("8b481a 803932"))   # mov ecx,[eax+0x1a]; cmp byte [ecx],0x32
+            jto("0f85", skip)
+        if CPROP[0] == "cprop_zero":
+            code.extend(bytes.fromhex("8b5114 0b5118"))   # mov edx,[ecx+0x14]; or edx,[ecx+0x18]  (value 0)
+            jto("0f85", skip)
+        if CPROP[0] == "cprop_imm16":
+            code.extend(bytes.fromhex("8b5118 81c200800000 81faffff0000"))  # lo + 0x8000 <= 0xffff
+            jto("0f87", skip)
+            code.extend(bytes.fromhex("8b5118 c1fa1f 3b5114"))  # hi == lo's sign
+            jto("0f85", skip)
+        jto("e9", take)
+        code[jz] = len(code) - (jz + 1)
+        code.extend(bytes.fromhex("803801"))          # plain: the replaced test
+        jto("0f85", other)
+        jto("e9", take)
+        return at
+
+    for test, hook, node, skip, other, take in (
+            (0x4C50EE, 0x4C5180, "8b4c2404", 0x4C5280, 0x4C5220, 0x4C518C),   # the use node at [esp+4]
+            (0x4C556D, 0x4C55DD, "89d9", 0x4C57AD, 0x4C5690, 0x4C55E9)):      # the use node in ebx
+        c = off(d, test)  # jne skip -> nops
+        assert d[c:c + 2] == b"\x0f\x85" and struct.unpack_from("<i", d, c + 2)[0] == skip - (test + 6)
+        d[c:c + 6] = b"\x90" * 6
+        c = off(d, hook)  # mov eax,[ebp+8]; cmp byte [eax],1; jne other -> jmp cave
+        assert d[c:c + 8] == bytes.fromhex("8b4508 803801 0f85")
+        assert struct.unpack_from("<i", d, c + 8)[0] == other - (hook + 12)
+        at = cave(node, skip, other, take)
+        d[c:c + 12] = b"\xe9" + struct.pack("<i", at - (hook + 5)) + b"\x90" * 7
+    assert len(code) <= 0x200
+    sec[CP - S:CP - S + len(code)] = code
+    for ad, sz, m, ops in cs.disasm_lite(bytes(code), CP):
+        print("   %08x %-6s %s" % (ad, m, ops))
+
 pe, opt, ss = secs(d)  # new section after .reloc
 n = len(ss)
 last = ss[-1]
