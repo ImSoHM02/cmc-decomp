@@ -657,9 +657,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_add);
 #ifdef NON_MATCHING
 /* Returns the value of cell (x, y) for `side`, as board_cell_side_value. */
 s32 board_cell_side_value_at(Board *board, s32 x, s32 y, s32 side) {
-    s32 index = x + y * board->grids[board->gridIndex]->w;
+    BoardCell *cell = &board->cells[x + y * board->grids[board->gridIndex]->w];
 
-    return g_cell_bonus[index][side] + g_tile_side_value[tileIndex(board->cells[index].id)][side];
+    return g_cell_bonus[x + board->grids[board->gridIndex]->w * y][side] + g_tile_side_value[tileIndex(cell->id)][side];
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", board_cell_side_value_at);
