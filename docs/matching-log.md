@@ -10244,3 +10244,17 @@ Types only. flags.h: game_3AC190 includes it and drops its local `s32 flag_get_n
 - Not done: the UnkPlacement family (UnkFloat12 is the layout of actor.h's `Transform`; see the hand-off) and
   the frame clock globals (`g_frame_time` is g_script_options + 0x2C, `D_00493380` + 0x10; about 15 units
   reference them by their own symbols).
+
+## cdraft39
+- stage_lights_build_scene (game_3239B0): guarded draft, 253 diff (284 vs 286), equiv NOTE, behav OK. Header
+  prototype `void stage_lights_build_scene(LightSet *set)` in light.h (the unit's two `s32 (void)` copies
+  removed); LightSet::root is `igRef<igAttrSet>` (its only maker is `instantiateFromPool__9igAttrSet`).
+  `stage_light_get_transform(light) == NULL` gives the game's 0/1 test kept across the temporary's release
+  (`!` gives a pointer test). Left: two alignment pads the game has (a dead copy of `li v1,1` and a `nop`),
+  the `set`/bool register swap, `sll s0,zero,2` for the second loop's offset, argument-first order at the
+  `appendChild` calls with an `igRef` argument. `func_00161B00` and `ig_transform_instantiate_from_pool`
+  are declared in the unit (no header prototype yet).
+- ai_decide_queued_order (game_3BC880): stays assembly; best draft 225 diff (284 vs 286) but equiv_check WARN
+  (the 0xFF compare of the signed cell byte is re-extended). Header prototype now
+  `s32 (BattleAI *ai, u8 side, s32 prev)`; AIMove 0x06 is a `score`/`kind` union.
+- Not reached: game_frame's inlining question, cam_anim_base_matrix, script_op_attack_pair_place.
