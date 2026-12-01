@@ -2,6 +2,7 @@
  * come actor masks by board area or side and a three-key sort; the full list is in the comment
  * after the includes. */
 #include "common.h"
+#include "sdk/sdk.h"
 #include "game/sort.h"
 #include "game/fileload.h"
 #include <stdio.h>
@@ -75,22 +76,6 @@ typedef union Qword {
     GsRegWrite reg;
 } Qword;
 
-/* The disc read mode (sceCdRMode). */
-typedef struct CdReadMode {
-    /* 0x00 */ u8 trycount;
-    /* 0x01 */ u8 spindlctrl;
-    /* 0x02 */ u8 datapattern;
-    /* 0x03 */ u8 pad;
-} CdReadMode;
-
-/* The SIF DMA transfer descriptor (sceSifDmaData). */
-typedef struct SifDmaData {
-    /* 0x00 */ u32 data;
-    /* 0x04 */ u32 addr;
-    /* 0x08 */ s32 size;
-    /* 0x0C */ s32 mode;
-} SifDmaData;
-
 extern "C" {
 
 /* The sort table (sort_alloc stores its count after its capacity, in statement order). */
@@ -124,26 +109,8 @@ void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
 extern StreamFile g_stream_file;
 
 void func_00289DA8(void *p);
-s32 sceSdRemote(s32 arg, s32 command, ...);
-s32 sceSifSetDma(SifDmaData *data, s32 count);
-s32 sceSifDmaStat(s32 id);
-void FlushCache(s32 mode);
-s32 sceCdStRead(u32 sectors, void *buffer, u32 mode, u32 *error);
-s32 sceCdStStop(void);
-s32 fioRead(s32 fd, void *buffer, s32 size);
-s32 fioIoctl(s32 fd, s32 request, void *arg);
-s32 fioClose(s32 fd);
-s32 fioOpen(const char *name, s32 mode);
-s32 fioLseek(s32 fd, s32 offset, s32 whence);
 char *index(const char *s, int c);
 int toupper(int c);
-s32 sceCdInit(s32 mode);
-s32 sceCdMmode(s32 media);
-s32 sceCdDiskReady(s32 mode);
-void *SifAllocIopHeap(s32 size);
-s32 sceCdStInit(u32 bufmax, u32 bankmax, u32 buffer);
-s32 sceCdSearchFile(CdFile *file, const char *name);
-s32 sceCdStStart(u32 lsn, CdReadMode *mode);
 
 void sort_add(u16 id, s32 key0, s32 key1, s32 key2);
 s32 snd_stream_init(SoundStream *stream, u8 *ring, s32 ringSize, s32 iopBuf, s32 iopSize,

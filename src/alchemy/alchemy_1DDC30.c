@@ -15324,8 +15324,6 @@ struct UnkClearGroup : public igGroup {
 };
 extern igProjectionMatrixAttr* D_00473D10;
 extern igProjectionMatrixAttr* D_00473D18;
-extern "C" void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ,
-                              float farZ);
 extern "C" void func_0020FE20(igObject* object);
 #ifdef NON_MATCHING
 /* hand. Fills the missing one of the two field-of-view angles from the other and the
@@ -16791,11 +16789,6 @@ struct UnkDriverDatabaseEntry {
     igDataList* _settingsValues;
     igStringObj* _name;
     igDataList* _sectionValues;
-};
-
-struct UnkDriverDatabaseValue {
-    igStringObj* _name;
-    igStringObj* _value;
 };
 
 extern "C" char D_0043A940[];

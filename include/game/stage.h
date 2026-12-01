@@ -310,6 +310,12 @@ s32 clip_update(Clip *clip);
 s32 clip_tick(Clip *clip, s32);
 void entry_chain_resume(StageEntry *entry);
 void entry_chain_pause(StageEntry *entry);
+StageLink *entryref_init(StageLink *link, s32 slot);
+s32 func_0033AFB0(StageEntry *entry);
+void func_0033BB80(StageEntry *entry);
+void func_0033BD10(StageLink *link);
+s32 request_destroy_owned(StageLink *link);
+s32 camera_state_anim(CamNode *cam);
 
 }
 

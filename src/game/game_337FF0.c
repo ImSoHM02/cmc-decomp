@@ -63,19 +63,12 @@ extern void *_Meta__10igLightSet;
 
 void track_apply_colors(void *track);
 void node_visit_tree_exact_children(void *node, void *meta, igObject *(*callback)(igObject *, u16), u16 arg);
-EntryLightSet *lightset_delete(EntryLightSet *set, s32 flags);
-s32 lightset_remove_light(EntryLightSet *set, s32 index);
 void actor_set_clip_by_index(StageEntry *actor, s32 index);
 s32 actor_clip_owner(StageEntry *actor);
 s32 actor_remap_index(StageEntry *actor, s32 value);
-s32 func_0033AFB0(StageEntry *actor);
 igObject *actor_scene_add_light_enables(igObject *node, u16 arg);
 igObject *actor_scene_hang_light_transforms(igObject *node, u16 arg);
-void func_0033BB80(StageEntry *actor);
-StageLink *entryref_init(StageLink *ref, s32 index);
-void func_0033BD10(StageLink *request);
 void shaderbuf_free(ShaderBuffers *buffers);
-void image2d_bank_create(void);
 Image2DBank *image2d_bank_init(Image2DBank *singleton);
 void *image2d_slot_init(void *obj);
 
@@ -850,9 +843,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", actor_make_lists);
 
 extern "C" {
 igGroup *ig_transform_instantiate_from_pool(igMemoryPool *pool);
-s32 stage_lights_find_free(LightSet *set);
-s32 stage_lights_set_shared(LightSet *set, s32 index, igLightAttr *light, igLightStateAttr *state);
-s32 stage_lights_remove(LightSet *set, s32 index);
 }
 
 /* Misses on the loop entry (docs/hard-functions.md). */
@@ -976,7 +966,6 @@ extern "C" {
 Fader *fader_delete(void *p, s32 flags);
 IntList *__dt__7IntListFv(void *p, s32 flags);
 StageEntry *stage_entry_delete(void *p, s32 flags);
-s32 request_destroy_owned(StageLink *req);
 }
 
 /* Destroys the owned object when flag 0x800 is set: its two parts, its references and its base

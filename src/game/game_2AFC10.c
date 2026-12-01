@@ -8,6 +8,7 @@
  * frame by file_loads_update, the unpacker file_decompress), IOP module loading, the Alchemy
  * configuration path and the camera node's set-up, destructor and flags. */
 #include "common.h"
+#include "sdk/sdk.h"
 #include "game/fileload.h"
 #include "alchemy/igMemoryPool.h"
 #include "game/orient.h"
@@ -609,16 +610,6 @@ extern s32 D_00486FD4;
 extern u32 D_004877D8;
 extern u32 D_004877DC;
 extern char *g_archive_names[32];
-s32 sceSifInitRpc(s32 mode);
-s32 sceCdInit(s32 mode);
-s32 SifIopReboot(const char *image);
-s32 SifIopSync(void);
-s32 sceCdMmode(s32 media);
-void SifLoadFileExit(void);
-s32 SifInitIopHeap(void);
-void fioExit(void);
-s32 sceCdDiskReady(s32 mode);
-s32 sceCdSearchFile(CdFile *file, const char *name);
 }
 extern "C" s32 file_init(void) {
     CdFile file;
@@ -741,11 +732,7 @@ extern u8 D_00486FD2;
 extern u32 D_004877DC;
 extern s32 g_cd_read_retry_delay;
 extern s32 g_cd_read_result;
-s32 sceCdDiskReady(s32 mode);
 extern char D_00440C80[]; /* "error sceCdRead:%d\n" */
-s32 sceCdRead(u32 lsn, u32 sectors, void *buf, void *mode);
-s32 sceCdSync(s32 mode);
-s32 sceCdGetError(void);
 void ig_free_block(void *block);
 u8 *file_decompress(u8 *dest, u8 *src);
 }
@@ -883,7 +870,6 @@ s32 file_load_size(s32 slot) {
 /* Whether a load is over: its slot's state is 7 (loaded) or 0 (free). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_load_done);
 
-extern "C" int SifLoadModule(const char *path, int arglen, const char *args);
 extern "C" unsigned int strlen(const char *s);
 
 /* Loads the IOP module path with args (none: D_00440C98), retrying until SifLoadModule

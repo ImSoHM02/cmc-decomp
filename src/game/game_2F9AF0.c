@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/random.h"
 #include "game/keymgr.h"
+#include "game/image2d.h"
 #include "game/fileload.h"
 #include "game/sound.h"
 #include "game/scene.h"
@@ -77,8 +78,6 @@ void battle_side_set_color(u8 side, u16 x, u16 y, ColorRGBA *color);
 void battle_side_set_sound(u8 side, s32 channel, u16 value);
 s32 scene_lights_anim_done(void);
 void script_op_nop_415F70_0(void);
-void image2d_bank_create(void);
-void image2d_bank_delete(void);
 
 }
 

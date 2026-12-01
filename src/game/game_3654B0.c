@@ -1,4 +1,6 @@
 #include "common.h"
+#include "alchemy/igMath.h"
+#include "game/scenegraph.h"
 #include <string.h>
 #include "game/battle.h"
 #include "game/board.h"
@@ -78,10 +80,9 @@ void func_0036D0E0(void);
 
 
 s32 board_actors_update_shadows(void);
-s32 board_highlight_build(void); s32 board_move_highlight_build(void); s32 board_attack_highlight_build(void); s32 board_cell_geometry_update(void);
+s32 board_highlight_build(void); s32 board_cell_geometry_update(void);
 s32 board_timer_step(void); s32 board_cell_effect_start(void);
 s32 cam_anim_load_clips(s32 index, s32 owner, u8 *list, s32 entry); s32 cam_anim_base_matrix(CamNode *node, igMatrix44f *m);
-s32 camera_state_anim(CamNode *node);
 
 extern s64 D_004933A8;
 extern u8 D_00416570[];
@@ -97,7 +98,6 @@ s32 cam_anim_start(s32 index);
 void camera_set_state(s32 a, s32 b);
 s32 func_00213E80(s32 anim);
 igNode *node_descend_first_of_type(s32 object, igObject *meta);
-long node_tree_anim_duration(igNode *node, long depth);
 
 }
 
@@ -1065,7 +1065,6 @@ void func_0036D0E0(void) {
  *   second one. */
 #ifdef NON_MATCHING
 extern "C" {
-void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
 void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void math_angles_to_direction(igVec4f *out, igVec4f *angles);
 }

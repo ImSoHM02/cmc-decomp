@@ -252,6 +252,9 @@ s32 board_cursor_hit_test(void);
 void board_update(Board *board);
 /* Called each frame by game_frame while the board's flag 1 is set (game_3239B0). */
 s32 board_markers_update(void);
+/* Build the move-range and attack-range highlights from the board's templates (game_3654B0). */
+igRef<igObject> board_move_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
+igRef<igObject> board_attack_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
 }
 
 inline f32 Board::worldHeight(const Vec4 &pos) { return 1.25f * board_cell_height_at(this, pos); }

@@ -35,8 +35,6 @@ extern Ps2Alarm* D_0047D510;
 extern Ps2Alarm* D_0047D518;
 extern Ps2Alarm* D_0047D520;
 extern int D_0047D570;
-extern "C" int DIntr(void);
-extern "C" int EIntr(void);
 extern "C" s64 func_00246390();
 
 extern unsigned int D_004742F0[];
@@ -793,8 +791,6 @@ extern Ps2RegQ D_003F9590;
 extern unsigned int D_0047CA68;
 extern __int128 D_0047CD30;
 extern __int128 D_0047CD40;
-extern "C" void func_00244560();
-extern "C" void ig_ps2_packet_flush(int a);
 
 /* Writes the 0x30-byte packet that sets the primitive for the vertex microcode: picks the GS
    primitive and a shading selector from the layer primitive D_003F94E0 and the mode D_003F8E68,

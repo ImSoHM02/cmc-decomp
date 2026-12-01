@@ -3,6 +3,7 @@
  * render-state attributes to an igAttrSet (attrlist_*), igGeometryAttr creation and the vertex
  * writers that fill a vertex array's positions, colours and uvs. */
 #include "common.h"
+#include "alchemy/igMath.h"
 #include "game/color.h"
 #include "game/scene.h"
 #include "game/scenegraph.h"
@@ -127,11 +128,9 @@ void attrlist_add_texture_state(igAttrSet *owner, bool enabled);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
 s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
 igResult func_00161CD0(void *list, igObject *item, s32 arg);
-s32 attrlist_remove_type(igAttrSet *owner, void *meta);
 igAttr *attrlist_find_type(igAttrSet *owner, void *meta);
 igAttr *attrlist_find_type_inherited(igNode *node, void *meta);
 void node_link_blend_materials(igNode *node);
-long node_tree_anim_duration(igNode *node, long depth);
 /* Writes count vertices from start: positions from the x/y points at depth z and colours packed RGBA (stepping colors by step). */
 void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, VtxColor *colors, u32 count,
                    s32 step, f32 z);
@@ -158,7 +157,6 @@ void *func_00317880(void **p);
 void func_00312140(void) {
 }
 
-extern "C" void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
 extern "C" void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 extern "C" f32 sqrtf(f32 x);
 /* out = D_004FE090 transformed by the rotation matrix of the three angles (0x1DA4B0,

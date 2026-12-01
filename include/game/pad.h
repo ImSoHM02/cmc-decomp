@@ -47,5 +47,9 @@ extern "C" void pads_hold_controllers(Pads *pads, igObject *controllers);
 extern "C" void pads_update(Pads *pads);
 /* Called by game_frame with &g_pads when the game clock wraps, and by script_op_scene_rebuild. */
 extern "C" void func_002AA810(void *slot);
+/* Stores the halfword at 0x2B0 and returns the old value (game_2A7270). */
+extern "C" u16 func_002AB2D0(Pads *obj, u16 value);
+/* Sets, adds or clears the flags by mode's sign and returns the old flags (game_2A7270). */
+extern "C" u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
 
 #endif

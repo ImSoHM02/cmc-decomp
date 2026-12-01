@@ -4,6 +4,7 @@
  * layout and page waits, and the glyph sets that show the text as 2D-layer units. The object
  * slot helpers at the start resolve the script's object references. */
 #include "common.h"
+#include <stdlib.h>
 #include "game/pad.h"
 #include "game/random.h"
 #include "game/sound.h"
@@ -69,8 +70,6 @@ extern char g_pads[];
 
 void pad_select(void *obj, s32 value);
 
-int rand(void);
-void srand(unsigned int seed);
 void *__nw__FUi(u32 size);
 void __dl__FPv(void *p);
 GlyphUnitList *__ct__7IntListFv(GlyphUnitList *list);

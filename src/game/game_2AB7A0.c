@@ -1,4 +1,5 @@
 #include "common.h"
+#include "alchemy/igMath.h"
 #include "game/actor.h"
 #include "game/fileload.h"
 #include "game/scene.h"
@@ -147,7 +148,6 @@ void func_00332AD0(void);
 void clip_start(Clip *clip, s32 owner, u32 flags);
 s32 stage_entry_update(StageEntry *entry);
 void *func_0033BCC0(StageLink *link, s32 flags);
-s32 request_destroy_owned(StageLink *link);
 void stage_loader_job_run(void);
 
 Stage *__ct__5StageFv(Stage *stage); /* the constructor called for its return value */
@@ -187,8 +187,6 @@ void entry_apply_colors(StageEntry *entry);
 void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 void entry_show(StageEntry *entry, s32 on);
 void actor_remove_lights(StageEntry *entry);
-StageLink *entryref_init(StageLink *link, s32 slot);
-void func_0033BD10(StageLink *link);
 extern void *g_effect_list;
 extern void *_Meta__9igAttrSet;
 s32 stage_entry_stop_chain(Stage *stage, s32 slot);
@@ -203,7 +201,6 @@ igRef<igActor> func_002AE880(RefArray *array);
 s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
 void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
-void func_001DA4B0(igMatrix44f *m, f32 x, f32 y, f32 z);
 void func_001DA850(igMatrix44f *m, igVec3f *axis, f32 angle);
 void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_reset(Pose *pose);

@@ -39,4 +39,11 @@ public:
     const char* _dbIndex; /* 0x34 igRawRefMetaField (hand: the parse cursor in _rawDatabase) */
 };
 
+/* One name = value pair of a driver database settings block, as alchemy_1169E0 and alchemy_1DDC30
+   read the settings lists (an invented view). */ /* hand */
+struct UnkDriverDatabaseValue {
+    igStringObj* _name;
+    igStringObj* _value;
+};
+
 #endif

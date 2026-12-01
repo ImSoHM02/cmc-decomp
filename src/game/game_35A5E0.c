@@ -56,7 +56,6 @@ void entry_chain_track_setup(UnkEntryLink *link, s32 arg, s32 mode, f32 r, f32 g
 s32 entry_link_flags(void *link);
 UnkEntryLink *entry_link_next(void *link);
 void scene_attrset_remove_node(void *scene, s32 kind, igObject *object);
-s32 stage_lights_remove(void *set, s32 index);
 s32 intlist_append(IntList *list, s32 value);
 s32 intlist_get(IntList *list, s32 index);
 void hit_area_delete(HitArea *item, s32 flags);
@@ -79,7 +78,6 @@ void board_cells_set_flags(Board *board, u16 mask);
 void board_cells_keep_flags(Board *board, u16 mask);
 igObjectRef board_highlight_rebuild(Board *board, u32 flags, s32 texId, s32 blendFlags);
 igObjectRef board_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, s32 blendFlags, f32 heightOffset);
-igObjectRef board_move_highlight_build(Board *board, s32 mask, s32 unused, s32 texId, u32 blendFlags, f32 heightOffset);
 void scene_attrset_add_node(void *scene, s32 kind, igObject *object);
 igObjectRef board_cell_geometry_update(Board *board, s32 unused1, s32 unused2, f32 heightOffset);
 void board_save_colors(Board *board);

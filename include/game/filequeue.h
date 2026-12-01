@@ -46,5 +46,7 @@ typedef struct FileQueue {
 
 /* Steps g_file_queue each frame once it exists (game_3B1960). */
 extern "C" void file_queue_frame(void);
+/* Creates g_file_queue when there is none; called once from game_init (game_3B1960). */
+extern "C" void file_queue_create(void);
 
 #endif

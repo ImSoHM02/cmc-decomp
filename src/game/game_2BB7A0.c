@@ -45,7 +45,6 @@ void anim2d_update_battle_obj(Anim2D *item, s32 arg);
 s32 anim2d_file_queue_alloc(Anim2DMgr *mgr);
 s32 anim2d_file_queue_free(Anim2DMgr *mgr);
 void anim2d_start(Anim2D *item, s32 flag);
-void cam_set_focus_actors(u8 arg);
 s32 cam_anim_clear_clips(s8 arg);
 s32 cam_anim_play(u8 index, s16 speed, u8 flags);
 s32 cam_anim_start(u8 arg);

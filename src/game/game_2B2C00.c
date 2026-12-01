@@ -5,6 +5,8 @@
  * start-up (class registration, game_init), the per-frame loop game_frame and small math
  * and random helpers. */
 #include "common.h"
+#include "alchemy/igMath.h"
+#include <stdlib.h>
 #include "game/cardman.h"
 #include "game/sound.h"
 #include "game/board.h"
@@ -24,6 +26,7 @@
 #include "alchemy/igMemoryPool.h"
 #include "game/clock.h"
 #include "game/pad.h"
+#include "game/filequeue.h"
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
@@ -73,7 +76,6 @@ typedef struct AnimBitMap {
 extern AnimBitMap D_0048F840;
 extern s32 D_0048F844;
 
-void func_001DAB70(igMatrix44f *m, f32 a, f32 b, f32 c, f32 d, f32 e);
 void xform_reset(CamNode *node);
 CamNode *camera_node_init(CamNode *node);
 CamNode *camera_nodes_create(CamNode **slots, s32 index);
@@ -1347,7 +1349,6 @@ extern "C" void app_register_classes(void) {
 
 extern "C" void anim_init(void);
 extern "C" s32 game_systems_create(void);
-extern "C" void file_queue_create(void);
 extern "C" void *operator_new(u32 size);
 extern "C" void *ray_probe_create(void *self);
 extern Pads g_pads;
@@ -1415,7 +1416,6 @@ extern "C" void objlist_set(igObjectList *list, int index, igObject *object) {
 }
 
 extern "C" {
-int rand(void);
 extern u16 g_rand_table[];
 extern s16 g_rand_index;
 }

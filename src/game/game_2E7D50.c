@@ -9,6 +9,7 @@
 #include "game/message.h"
 #include "game/keymgr.h"
 #include "game/layer2d.h"
+#include "game/image2d.h"
 #include "game/fileload.h"
 #include "game/actor.h"
 #include "game/script.h"
@@ -1230,10 +1231,8 @@ extern "C" s32 script_op_random_jump(void) {
     return 1;
 }
 
-extern "C" void image2d_bank_delete(void);
 extern "C" s32 stage_entry_stop_chain(Stage *stage, s32 slot);
 extern "C" void func_002AA810(void *slot);
-extern "C" void image2d_bank_create(void);
 extern "C" u8 g_pads;
 
 /* Multi-step opcode (g_script_data.step): step 0 calls five subsystem routines and stage_entry_stop_chain

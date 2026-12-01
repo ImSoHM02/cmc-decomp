@@ -47,7 +47,6 @@ void camera_node_set_color(CamNode *cam, u8 *color, s32 time, s32 flags);
 void camera_node_set_border_color(CamNode *cam, u8 *color, s32 frames, s32 mode);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
-s32 stage_lights_remove(LightSet *set, s32 index);
 void scene_set_clear_color(LightSet *set, u32 color);
 void stage_light_set_color_rgb(void *obj, u8 *color, s32 time, s32 packed);
 void camera_node_set_points(CamNode *cam, f32 *points, s32 count, u16 time, u16 mode);
@@ -59,7 +58,6 @@ CamPreset *cam_anim_find_camera(s32 slot);
 void cam_state_copy(CamPose *dst, CamPose *src);
 igVec4f *vec4_copy(igVec4f *dst, igVec4f *src);
 CamPose *pose_copy(CamPose *dst, CamPose *src);
-void cam_set_focus_actors(u8 code);
 s32 script_op_camera_restore(void); s32 script_op_camera_anim_flags(void); s32 script_op_camera_anim_wait(void); s32 script_op_camera_turn_corner(void);
 s32 script_op_nop_415300_24(void); s32 script_op_nop_415300_25(void); s32 script_op_nop_415300_26(void); s32 script_op_nop_415300_27(void);
 s32 script_op_camera_move_to_state(void); s32 script_op_camera_set_on_node(void); s32 script_op_camera_select_node(void); s32 script_op_415300_31(void);
@@ -238,7 +236,6 @@ igVec4f *xform_get_quat(CamNode *cam);
 void xform_turn_to_quat(CamNode *cam, igVec4f *scale, u16 time, u16 mode);
 void xform_turn_to_angles_wrapped(CamNode *cam, igVec4f *rot, u16 time, u16 mode);
 s32 cam_anim_start(u8 index);
-s32 camera_state_anim(CamNode *cam);
 void cam_anim_get_view(u8 index, igVec4f *target, igVec4f *pos, igVec4f *rot);
 }
 

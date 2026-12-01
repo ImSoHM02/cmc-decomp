@@ -32,7 +32,6 @@ extern u8 D_0050323C;
 extern u8 g_battle_player;
 
 s32 board_cursor_mark_actor(void);
-void battle_find_card_combos(void);
 s32 actor_can_use_card_effect(Actor *actor);
 s32 actor_cell_rule_met(Actor *actor);
 }

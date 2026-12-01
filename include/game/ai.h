@@ -102,6 +102,7 @@ s32 ai_decide_exchange_move(BattleAI *ai, s32 index, u16 prev);
 s32 ai_decide_queued_order(BattleAI *ai, u8 side, s32 prev);
 s32 ai_decide_target_attack(BattleAI *ai, s32 side, u16 prev);
 s32 ai_decide_tied_actors(BattleAI *ai, s32 index, u16 prev);
+void ai_rank_attackers(void);
 
 #ifdef __cplusplus
 }

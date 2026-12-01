@@ -169,8 +169,6 @@ void trackball_release(Trackball *cursor, s32 x, s32 y);
 void func_002A9540(UnkRectObj *obj, f32 left, f32 top, f32 right, f32 bottom);
 void pad_key_down(s32 bit, s32 key);
 void pad_key_up(s32 mask, s32 key);
-u16 func_002AB2D0(Pads *obj, u16 value);
-u32 pads_set_flags(Pads *obj, u32 mask, s32 mode);
 
 /* Window reshape callback (app_init installs it): keeps the new width and height in g_view_input
  * and gives them to the trackball (trackball_set_size). */

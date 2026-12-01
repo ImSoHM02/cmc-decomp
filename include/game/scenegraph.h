@@ -7,6 +7,7 @@
 #include "alchemy/igNodeList.h"
 
 class igNode;
+class igAttrSet;
 
 /* The game's scene-graph helpers defined in game_312140 and called from other units. */
 extern "C" {
@@ -20,6 +21,8 @@ igMatrix44f node_get_world_matrix(igNode *node, s64 frame);
 /* Walks the scene graph under node depth first, calling visit on each child of type meta (any when NULL) with its world matrix. */
 igNode *node_visit_tree_with_matrix(igNode *node, void *meta, s32 (*visit)(igNode *, igMatrix44f *, s32), igMatrix44f *matrix,
                                     s32 arg);
+s32 attrlist_remove_type(igAttrSet *owner, void *meta);
+long node_tree_anim_duration(igNode *node, long depth);
 
 }
 

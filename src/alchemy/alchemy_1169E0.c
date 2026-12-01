@@ -13942,12 +13942,6 @@ extern "C" char D_00427ED0[];
 extern "C" bool func_001661C0(igRegistry* registry, int section, const char* name,
                               igRef<igStringObj>* value, const char* defaultValue, int a);
 extern "C" int func_00167100(igRegistry* registry, int section, const char* name, const char* value);
-/* One name = value line of a driver database settings block (invented). */
-struct UnkDriverDatabaseValue {
-    igStringObj* _name;
-    igStringObj* _value;
-};
-
 /* Writes each name = value pair of a settings block into the registry section, reading the
    current value first. */
 extern "C" void func_0013E490(igDriverDatabase* database, igDataList* values, igRegistry* registry,
@@ -33465,8 +33459,6 @@ void igPsx2Media::setUp(int arg) {
 extern "C" igResult func_00188C40(const char* name, int kind, int argLength, const char* args);
 extern "C" igResult func_001891E0(igPsx2IopRpcConnection* connection, int rpcId);
 extern "C" igResult func_001893F0(igPsx2IopRpcConnection* connection, int command, int value, int* receive, int wait);
-extern "C" int DIntr(void);
-extern "C" int EIntr(void);
 extern "C" void* sceSifAddCmdHandler(int cid, void (*handler)(void*, void*), void* data);
 extern "C" void func_001895B0(void* packet, void* data);
 extern "C" char D_0042F098[]; /* "libsd.irx" */

@@ -88,7 +88,6 @@ void actor_clip_slot_clear(Actor *actor, s32 i);
 void actor_remove(s32 i);
 u16 file_entry_check_small(u16 id);
 s32 track_check_end(Track *track);
-s32 func_0033AFB0(StageEntry *entry);
 void actor_refresh_dim(Actor *actor);
 void actor_set_card(Actor *actor, s32 id, s32 c);
 s32 actor_element_variant_id(Actor *actor, s32 id);
@@ -123,7 +122,6 @@ s32 script_op_4157B0_53(void); s32 script_op_actor_flag_set(void); s32 script_op
 s32 script_op_actor_create_linked_pair(void); s32 script_op_actor_color(void); s32 script_op_actor_fade_color(void); s32 script_op_actor_fade_diffuse(void);
 s32 script_op_4158D8_2(void); s32 script_run(void); 
 void script_thread_run(ScriptThread *thread, ScriptState *parent);
-void script_threads_run(ScriptThreads *threads);
 
 s32 script_op_halt(void); s32 script_op_goto(void); s32 script_op_goto_far(void); s32 script_op_call(void);
 s32 script_op_call_return(void); s32 script_op_call_drop(void); s32 script_op_run_file_script(void); s32 script_op_run_script(void);
