@@ -3,6 +3,7 @@
  * after the includes. */
 #include "common.h"
 #include "game/sort.h"
+#include "game/fileload.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/actor.h"
@@ -74,14 +75,6 @@ typedef union Qword {
     GsRegWrite reg;
 } Qword;
 
-/* The disc file record sceCdSearchFile fills (sceCdlFILE). */
-typedef struct CdFile {
-    /* 0x00 */ u32 lsn;
-    /* 0x04 */ u32 size;
-    /* 0x08 */ char name[16];
-    /* 0x18 */ u8 date[8];
-} CdFile;
-
 /* The disc read mode (sceCdRMode). */
 typedef struct CdReadMode {
     /* 0x00 */ u8 trycount;
@@ -119,7 +112,6 @@ typedef struct StreamFile {
     /* 0x10 */ s32 isCd;
     /* 0x14 */ s32 size;
     /* 0x18 */ CdFile file;
-    /* 0x38 */ char pad38[4];
     /* 0x3C */ void *iopBuffer;
     /* 0x40 */ s32 fd;
 } StreamFile;

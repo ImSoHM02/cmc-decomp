@@ -602,14 +602,6 @@ s32 xform_rot_is_animating(XformRotView *obj) {
  * "iop reset error"), starts the CD, looks up each archive name of g_archive_names as \NAME;1 and
  * keeps its disc position, then clears the 64 load slots. */
 #ifdef NON_MATCHING
-typedef struct CdFile {
-    /* 0x00 */ u32 lsn;
-    /* 0x04 */ u32 size;
-    /* 0x08 */ char name[16];
-    /* 0x18 */ u8 date[8];
-    /* 0x20 */ u32 flag;
-} CdFile;
-
 extern "C" {
 extern u8 D_00486FD1;
 extern u8 D_00486FD2;
