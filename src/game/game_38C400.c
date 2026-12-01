@@ -12,11 +12,6 @@
  * C++, so the func_XXXXXXXX names are declared extern "C" below. */
 
 /* The object node_cluts_mark_dirty finds under a node: an RGBA word at 0x3C (actor_node_pulse_color). */
-typedef struct UnkNodeColor {
-    /* 0x00 */ char pad00[0x3C];
-    /* 0x3C */ u32 rgba;
-} UnkNodeColor;
-
 #include "alchemy/igAttrList.h"
 #include "alchemy/igTextureBindAttr.h"
 #include "alchemy/igTextureAttr.h"
@@ -84,7 +79,7 @@ void xform_scale_to(void *entry, void *scale, s32 a2, s32 a3);
  void actor_effect_apply(Actor *actor); s32 actor_set_acted(Actor *actor, s32 on);
 s32 actor_can_use_card_effect(void); s32 actor_can_evolve(Actor *actor); s32 actor_cell_rule_result(Actor *actor); s32 actor_cell_rule_met(Actor *actor);
 s32 battle_side_items_value(u8 side); s32 battle_card_parts_missing(u16 id, u8 side); s32 battle_strength_share(void);
-s32 actor_effect_mark_update(Actor *actor); s32 actor_cell_marker_update(Actor *actor); void *actor_node_pulse_color(void *node, Actor *actor); UnkNodeColor *node_cluts_mark_dirty(void *node);
+s32 actor_effect_mark_update(Actor *actor); s32 actor_cell_marker_update(Actor *actor); void *actor_node_pulse_color(void *node, Actor *actor); u32 *node_cluts_mark_dirty(void *node);
 void actor_refresh_dim(Actor *actor); void board_actors_frame_update(void); void actors_clear_marks(void); s32 actor_card_effect_can_target(void);
 s32 actor_card_effect_target_mask(void); s32 actor_card_effect_list_targets(void); s32 actor_card_effect_list_targets_at(void); s32 battle_effect_damage_list(void);
 s32 battle_effect_heal_list(void); void actor_list_foes_on_cells(Actor *actor, u8 *list, u16 *count); s32 battle_effect_defeats_any(Actor *actor, u8 *list, u16 count); s32 actor_attached_node_update(Actor *actor);
@@ -990,9 +985,10 @@ INCLUDE_ASM("asm/nonmatchings/game/game_38C400", actor_cell_marker_update);
 
 /* Pulses the colour of the object under `node` with the frame counter D_00493374 (dark for 32
  * frames, up over 32 and down over 16): from (0x23, 0x1E, 2) towards a colour set by the
- * actor's info state 1 and its side (bit 3 of 0x10 or owner 1); alpha 0x80. */
+ * actor's info state 1 and its side (bit 3 of 0x10 or owner 1); alpha 0x80. The colour is
+ * entry 15, the last of a 16-colour palette of 32-bit entries. */
 void *actor_node_pulse_color(void *node, Actor *actor) {
-    UnkNodeColor *color = node_cluts_mark_dirty(node);
+    u32 *colors = node_cluts_mark_dirty(node);
     u32 time = D_00493374;
     u8 t;
     u8 r;
@@ -1030,15 +1026,15 @@ void *actor_node_pulse_color(void *node, Actor *actor) {
         }
         a = 0x80;
     }
-    color->rgba = a << 24 | b << 16 | g << 8 | r;
+    colors[15] = a << 24 | b << 16 | g << 8 | r;
     return node;
 }
 
 /* Marks the palette of every texture bound in `node`'s first attribute list dirty and returns
- * the last one's colour data (actor_node_pulse_color writes its first entry). */
-UnkNodeColor *node_cluts_mark_dirty(void *node) {
+ * the last one's colour entries (actor_node_pulse_color writes entry 15). */
+u32 *node_cluts_mark_dirty(void *node) {
     s32 i;
-    UnkNodeColor *color;
+    u32 *colors;
     igAttrList *attrs = ((igAttrList **)((UnkAttrNode *)node)->holder->lists->_data)[0];
 
     for (i = 0; i < attrs->_count; i++) {
@@ -1049,10 +1045,10 @@ UnkNodeColor *node_cluts_mark_dirty(void *node) {
             igClut *clut = ((igTextureBindAttr *)attr)->_texture->getImage(0)->_pClut;
 
             clut->_clutDirty = true;
-            color = (UnkNodeColor *)clut->_pData;
+            colors = (u32 *)clut->_pData;
         }
     }
-    return color;
+    return colors;
 }
 extern "C" {
 void func_00396840(Actor *actor);

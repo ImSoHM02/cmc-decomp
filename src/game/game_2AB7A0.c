@@ -25,10 +25,6 @@
  * files at g_memory_files. Its types are in game/stage.h. Compiled as C++ (configure.py), so
  * functions that keep their func_XXXXXXXX names are declared extern "C". */
 
-typedef struct UnkTime {
-    f32 value;
-} UnkTime;
-
 /* What D_00470B30's slot 0x54 returns; only slots 0x58 and 0xD8 are used, the others are
  * placeholders. It is not an igVisualContext: its 0xD8 returns an igResult through a hidden
  * pointer (func_002ABC60), while igPsx2VisualContext's 0xD8 (func_001B3460) takes an index
@@ -117,7 +113,7 @@ public:
 extern "C" {
 
 extern const igVec4f D_00437420;
-extern const UnkTime D_00415170;
+extern const BoneNameList D_00415170;
 extern igMetaObject *_Meta__12igMemoryFile;
 extern igMetaObject *_Meta__6igFile;
 extern UnkGfxManager *D_00470B30;
@@ -212,7 +208,6 @@ void xform_turn_to_angles(Pose *pose, igVec4f *angles, s32 time, s32 mode);
 void xform_face_direction(Pose *pose, igVec4f *dir, s32 time, s32 mode);
 void actor_set_blend(StageEntry *entry, u32 flags);
 s32 actor_clip_owner(StageEntry *entry);
-s32 actor_build_remap(StageEntry *entry, UnkTime *time, s32 count);
 s32 entry_copy_node_matrix(StageEntry *entry, u32 pair);
 Fader *fader_construct(Fader *fader);
 Fader *fader_delete(Fader *fader, s32 flags);
@@ -1684,7 +1679,7 @@ s32 fader_spawn(Fader *fader) {
     s32 slot;
     StageEntry *target = g_stage->entries[fader->target];
     StageEntry *entry;
-    UnkTime time;
+    BoneNameList bones;
     s32 owner = actor_clip_owner(target);
     igActor *list = target->model;
 
@@ -1692,9 +1687,9 @@ s32 fader_spawn(Fader *fader) {
     entry = g_stage->entries[slot];
     actor_set_blend(entry, 0x40000000);
     if (target->node) {
-        time = D_00415170;
+        bones = D_00415170;
         if (entry->model) {
-            if (actor_build_remap(entry, &time, 1) > 0) {
+            if (actor_build_remap(entry, bones.names, 1) > 0) {
                 igMatrix44f matrix(target->object->_m);
                 entry_set_object_matrix(entry, NULL, &matrix);
             }

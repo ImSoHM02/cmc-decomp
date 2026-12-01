@@ -17,6 +17,7 @@
 #include "game/light.h"
 #include "game/battle.h"
 #include "game/keymgr.h"
+#include "game/fogset.h"
 #include <math.h>
 
 /* The start of the game code, built on Alchemy's application framework: the window, the
@@ -102,7 +103,10 @@ typedef struct ViewInput {
     /* 0x6C */ f32 turnScale;
 } ViewInput;
 
-typedef struct UnkEvent {
+/* The pointer event the mouse callbacks (app_on_mouse_press, app_on_mouse_release,
+ * app_on_mouse_move) receive: the position in pixels, its window and the position across the window
+ * once scaled. */
+typedef struct MouseEvent {
     /* 0x00 */ char pad00[0xC];
     /* 0x0C */ s16 x;
     /* 0x0E */ s16 y;
@@ -110,7 +114,7 @@ typedef struct UnkEvent {
     /* 0x14 */ u8 scaled; /* nx and ny are set */
     /* 0x18 */ f32 nx;    /* x across the window, -1 to 1 */
     /* 0x1C */ f32 ny;
-} UnkEvent;
+} MouseEvent;
 
 extern "C" {
 
@@ -196,7 +200,7 @@ void app_on_key_up(s32 mask, s32 key) {
 
 /* Pointer-press callback: button 0 starts a trackball drag, button 1 a vertical drag that turns
  * the value at 0x5C (handbook 3.4). */
-void app_on_mouse_press(s32, UnkEvent *event, s32 mode) {
+void app_on_mouse_press(s32, MouseEvent *event, s32 mode) {
     s32 x = event->x;
     s32 y = event->y;
     ViewInput *mgr = g_view_input;
@@ -217,7 +221,7 @@ void app_on_mouse_press(s32, UnkEvent *event, s32 mode) {
 }
 
 /* Pointer-release callback: ends the drag that app_on_mouse_press started. */
-void app_on_mouse_release(s32, UnkEvent *event, s32 mode) {
+void app_on_mouse_release(s32, MouseEvent *event, s32 mode) {
     s32 x = event->x;
     s32 y = event->y;
     ViewInput *mgr = g_view_input;
@@ -240,7 +244,7 @@ void app_on_mouse_release(s32, UnkEvent *event, s32 mode) {
 
 #ifdef NON_MATCHING
 /* Sets the event's position across its window (-1 to 1) once. */
-static inline void scaleEvent(UnkEvent *event) {
+static inline void scaleEvent(MouseEvent *event) {
     if (!event->scaled) {
         s32 width;
         s32 height;
@@ -254,7 +258,7 @@ static inline void scaleEvent(UnkEvent *event) {
 
 /* Pointer moved: drags the cursor (mode 0 press) or turns g_view_input's value at 0x5C by the
  * vertical movement (mode 1). */
-extern "C" void app_on_mouse_move(s32 unused, UnkEvent *event) {
+extern "C" void app_on_mouse_move(s32 unused, MouseEvent *event) {
     s32 x = event->x;
     s32 y = event->y;
     ViewInput *mgr;
@@ -542,10 +546,12 @@ void func_002A8D60(igMatrix44f *m, igVec4f *q) {
     func_001DBAC0(q, m);
 }
 
+/* Multiplies the matrix by a rotation of `degrees` about `axis` (func_001DA850). */
 void math_sin_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
     func_001DA850(matrix, axis, 0.017453292f * degrees);
 }
 
+/* Sets the matrix to a rotation of `degrees` about `axis` (func_001DA430). */
 void math_cos_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
     func_001DA430(matrix, axis, 0.017453292f * degrees);
 }
@@ -759,11 +765,11 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", trackball_update);
 
 extern "C" {
 void __ct__5SceneFv(Scene *scene);
-void *__ct__6FogSetFv(void *fog);
+FogSet *__ct__6FogSetFv(FogSet *fog);
 void image2d_bank_create(void);
 void effect_list_clear(void *list);
 extern s32 D_004933A0;
-extern void *g_fog_set;
+extern FogSet *g_fog_set;
 extern void *g_effect_list;
 }
 
@@ -776,7 +782,7 @@ extern "C" s32 game_systems_create(void) {
     SceneLight *light;
     ColorRGBA *end;
     ColorRGBA *color;
-    void *fog;
+    FogSet *fog;
     void *list;
 
     scene = (Scene *)operator_new(sizeof(Scene));
@@ -803,7 +809,7 @@ extern "C" s32 game_systems_create(void) {
     battle_mgr_create();
     game_objects_create();
     anim2d_mgr_create();
-    fog = operator_new(0x28);
+    fog = (FogSet *)operator_new(sizeof(FogSet));
     if (fog != NULL) {
         fog = __ct__6FogSetFv(fog);
     }
@@ -817,7 +823,7 @@ extern "C" s32 game_systems_create(void) {
 }
 
 extern "C" {
-void __dt__6FogSetFv(void *fog, s32 flags);
+void __dt__6FogSetFv(FogSet *fog, s32 flags);
 void __dt__5SceneFv(void *scene, s32 flags);
 s32 layer2d_model_release_pending(void *layer);
 }
@@ -868,7 +874,7 @@ extern "C" void scene_objects_create(void) {
     SceneLight *light;
     ColorRGBA *end;
     ColorRGBA *color;
-    void *fog;
+    FogSet *fog;
     void *list;
 
     scene = (Scene *)operator_new(sizeof(Scene));
@@ -890,7 +896,7 @@ extern "C" void scene_objects_create(void) {
     g_scene = scene;
     scene_lights_reset();
     game_objects_create();
-    fog = operator_new(0x28);
+    fog = (FogSet *)operator_new(sizeof(FogSet));
     if (fog != NULL) {
         fog = __ct__6FogSetFv(fog);
     }
@@ -960,12 +966,11 @@ extern "C" bool scene_lights_anim_done(void) {
 #ifdef NON_MATCHING
 extern "C" {
 extern void *g_camera_nodes;
-extern void *g_fog_set;
 extern void *g_stage;
 extern void *g_image2d_bank;
 void anim2d_mgr_update(Anim2DMgr *mgr);
 void camera_nodes_update(void *p);
-void fogset_apply(void *p);
+void fogset_apply(FogSet *fog);
 void stage_update(void *p);
 void image2d_bank_update(void *p);
 void battle_mgr_update(BattleMgr *mgr);
@@ -1031,8 +1036,8 @@ extern "C" {
 void func_00207860(igCommonTraversal *traversal, const igMatrix44f *viewMat);
 igNode *stage_lights_attach_node(void *set, void *child);
 s32 stage_lights_detach_node(void *set, void *child);
-igNode *fogset_attach_node(void *ref, igNode *node);
-s32 fogset_detach_node(void *ref, igNode *node);
+igNode *fogset_attach_node(FogSet *fog, igNode *node);
+s32 fogset_detach_node(FogSet *fog, igNode *node);
 }
 
 /* Turns one of the scene's attribute sets into display lists: when the set has children, runs its

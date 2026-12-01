@@ -99,15 +99,11 @@ s32 script_thread_value_reached(ScriptThreads *threads, s32 i, s32 value);
 void script_thread_set_owner(ScriptThreads *threads, s32 i, u8 owner);
 s32 script_op_actor_ring_place(void); s32 script_op_actor_ring_turn(void); s32 script_op_cursor_save(void); s32 script_op_cursor_restore(void);
 s32 script_op_player_read_leader(void); s32 script_op_actor_add_linked_entry(void); s32 script_op_4157B0_32(void); s32 script_op_actor_read_card_group(void);
-typedef struct UnkTime2D9 {
-    f32 value;
-} UnkTime2D9;
 
 extern "C" {
-extern const UnkTime2D9 D_004158B8;
+extern const BoneNameList D_004158B8;
 extern igMatrix44f D_004FE8C0;
 void func_001DA270(igMatrix44f *m, igVec3f *scale);
-s32 actor_build_remap(StageEntry *entry, UnkTime2D9 *time, s32 count);
 }
 extern "C" {
 void board_cell_nearest_free(u8 *x, u8 *z);
@@ -568,7 +564,7 @@ s32 battle_fit_target_model(void) {
         f32 z = fit->offsetZ / 10.0f - 95.0f;
 
         if (scale != 1.0f || x != 0.0f || y != 0.0f || z != 0.0f) {
-            UnkTime2D9 time = D_004158B8;
+            BoneNameList bones = D_004158B8;
             Actor *actor = &g_board_actors[actor_resolve_code(0x1E, 0)];
             igVec3f size;
             StageEntry *entry;
@@ -580,7 +576,7 @@ s32 battle_fit_target_model(void) {
             func_001DA270(&D_004FE8C0, &size);
             entry = g_stage->entries[actor->entry];
             if (entry->model) {
-                if (actor_build_remap(entry, &time, 1) > 0) {
+                if (actor_build_remap(entry, bones.names, 1) > 0) {
                     igMatrix44f matrix(D_004FE8C0);
                     entry_set_object_matrix(entry, NULL, &matrix);
                 } else {
