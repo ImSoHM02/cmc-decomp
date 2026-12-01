@@ -546,10 +546,12 @@ void func_002A8D60(igMatrix44f *m, igVec4f *q) {
     func_001DBAC0(q, m);
 }
 
+/* Multiplies the matrix by a rotation of `degrees` about `axis` (func_001DA850). */
 void math_sin_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
     func_001DA850(matrix, axis, 0.017453292f * degrees);
 }
 
+/* Sets the matrix to a rotation of `degrees` about `axis` (func_001DA430). */
 void math_cos_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
     func_001DA430(matrix, axis, 0.017453292f * degrees);
 }
