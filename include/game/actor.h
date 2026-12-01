@@ -26,7 +26,12 @@ typedef struct Flags8 {
     u8 bit7 : 1;
 } Flags8;
 
-inline Vec4::Vec4(const UnkActorVec4 &v) : x(v.x), y(v.y), z(v.z), w(v.w) {}
+inline Vec4::Vec4(const UnkActorVec4 &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
+}
 
 /* The card data an actor points to at 0x130: entry `index` of the 0x28-byte records at
  * g_battle_state + 0x3A0 (actor_reset). */
@@ -148,8 +153,8 @@ struct ActorBase {
     /* 0x07C */ char pad07C[4];
     /* 0x080 */ Transform prev;
     /* 0x0B4 */ Transform saved; /* script_op_actor_save_pose copies cur here */
-    /* 0x0E8 */ igVec4f unkE8; /* D_00437420 turned by the actor's matrix (func_00377B90) */
-    /* 0x0F8 */ igVec4f unkF8; /* turned by the matrix of xform_build_matrix (actor_sync_entry) */
+    /* 0x0E8 */ Vec4 unkE8; /* D_00437420 turned by the actor's matrix (func_00377B90) */
+    /* 0x0F8 */ Vec4 unkF8; /* turned by the matrix of xform_build_matrix (actor_sync_entry) */
     /* 0x108 */ Clip *unk108[4]; /* the clip slots (ActorClip.slot) */
     /* 0x118 */ f32 unk118; /* copied through an FPR (__ct__14UnkPlacementExFRC14UnkPlacementEx) */
     /* 0x11C */ ActorClip clip; /* the clip object playing (actor_play_clip_object sets it) */
