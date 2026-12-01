@@ -74,8 +74,6 @@ s32 board_cell_kind_at(void *self, s32 x, s32 y);
 s32 func_0036C130(void *self, s32 id);
 s32 func_0036C180(void *self, s32 id);
 void cam_anims_reset(void);
-s32 cam_anim_is_done(void);
-void cam_anim_set_flags(u32 value, s32 mode);
 void func_0036D0E0(void);
 
 
@@ -92,9 +90,7 @@ extern u8 D_0041658A[];
 extern igObject *_Meta__11igTransform;
 void board_digit_uv(f32 *uv, s32 value, s32 tens);
 void board_hex_digit_uv(f32 *uv, s32 value, s32 which);
-s32 cam_anim_set_clip(s32 index, s32 clipIndex, s32 set, s32 unused);
 s32 cam_anim_clear_clips(s32 index);
-void cam_anim_set_end(f32 seconds);
 void cam_anim_step(CamNode *node);
 s32 cam_anim_play(s32 index, s64 speed, u32 flags);
 s32 cam_anim_start(s32 index);

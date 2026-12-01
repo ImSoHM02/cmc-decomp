@@ -3,6 +3,7 @@
  * and entries 0-25 of jtbl_004157B0 (actor clones and effects, the card and item lists), plus the
  * battle actor's constructor pieces and its deleting destructor. */
 #include "common.h"
+#include "game/camera.h"
 #include <string.h>
 #include "game/shop.h"
 #include "game/script.h"
@@ -108,7 +109,6 @@ void xform_turn_to_angles(void *pose, f32 *angles, s32 time, s32 mode);
 void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
 s32 actor_card_variant_id(Actor *actor, s32 id);
 s32 actor_element_variant_id(Actor *actor, u16 id);
-s32 cam_anim_set_clip(s32 a, s32 b, s32 c, s32 d);
 s32 cam_anim_clear_clips(s32 a);
 void camera_set_state(s32 a, s32 b);
 

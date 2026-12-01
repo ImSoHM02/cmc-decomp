@@ -45,7 +45,6 @@ void camera_node_set_fov(CamNode *cam, u16 time, u16 mode, f32 angle);
 void camera_node_move_offset(CamNode *cam, f32 *xy, u16 time, u16 mode);
 void camera_node_set_color(CamNode *cam, u8 *color, s32 time, s32 flags);
 void camera_node_set_border_color(CamNode *cam, u8 *color, s32 frames, s32 mode);
-void cam_anim_set_flags(u32 value, s32 mode);
 void func_0036D0E0(s32 value);
 void camera_set_state(u8 mode, s32 index);
 s32 stage_lights_remove(void **set, s32 index);
@@ -56,7 +55,6 @@ igVec4f *xform_get_angles(void *pose);
 /* u16 `time` and `mode` here: the original's declarations disagreed (game_2AFC10 defines them with s32). */
 void xform_turn_to_angles(void *pose, igVec4f *rot, u16 time, u16 mode);
 void cam_move_target_vec4(CamNode *cam, igVec4f *pos, u16 time, u16 mode);
-void cam_anim_set_end(f32 value);
 CamPreset *cam_anim_find_camera(s32 slot);
 void cam_state_copy(CamPose *dst, CamPose *src);
 igVec4f *vec4_copy(igVec4f *dst, igVec4f *src);

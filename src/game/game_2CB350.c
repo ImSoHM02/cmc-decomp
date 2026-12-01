@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/camera.h"
 #include "game/fileload.h"
 #include "game/color.h"
 #include "game/script.h"
@@ -43,7 +44,6 @@ void entry_set_flags(StageEntry *entry, u32 value, s32 arg);
 void entry_show(StageEntry *entry, s32 on);
 void func_003654B0(s32);
 void func_003654C0(s32);
-s32 cam_anim_set_clip(s32 index, s32 clipIndex, s32 set, s32);
 void fogset_set_color(FogSet *view, igVec4f *range, s32 frames, s32 mode);
 void fogset_set_range(FogSet *view, s32 frames, s32 mode, f32 fogNear, f32 fogFar);
 
