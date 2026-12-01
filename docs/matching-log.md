@@ -10367,3 +10367,13 @@ Difference 22 (`mult1`, `div1`) from main `f8da7ae0`, as the study `docs/compile
 - Guarded (equiv_check and behav_check clean): `script_op_side_level_sum_transfer` (game_3B1960, 109 diff: register colouring in case 0 and the last loop), `anim2d_key_msg_battle_objs_move` (game_3B8680, 22 diff: argument setup order of two calls, one float pair, the `movz` flag numbering), `script_op_turn_order_choose` (game_378090, one shift: the `+ 2` after `randomBelow(2)`; behav SOFT triaged). Rows at the end of Open.
 - Levers that moved them: locals declared in the game's saved-register order (s0 first); callee prototypes taken from the callee's definition (`s32` times; a `u16` time adds an `andi` per argument); a pointer local tested as `unit != NULL ? 1 : 0` for the `li 1`/`movz` test; a block-local `u16` for a global read once before a store through an address-taken local.
 - Skipped: the game_35A5E0 quad builders and `script_op_board_stage_entry_set` (igRef-heavy, no matched twin in their units), `script_op_stage_entry_load` (a once-only static init), `msg_buf_put_signed_number` (difference 19 possible).
+
+## refit3
+
+Rows whose blocker changed with the second-pipeline pass, and two gate warnings (2026-12-02).
+
+- `script_op_attack_each`: defuse_check's new WARN reads the case-4 `memcpy` sources as other values; both are `base + (index - 1) * 0x1C` with the `addu` operands in swapped registers: gate_known entry. `script_op_actor_move_pad_choice`: refingerprinted, same finding.
+- `script_op_image2d_fade_color`: operands as locals before the colour stores, 59 to 57 (difference 20 is the rest); gate entry refingerprinted.
+- `board_grid_resize`: `src` before `dst`, 66 to 65. `image_rect_is_empty` (15), `entry_chain_set_own_color` (115) and `anim2d_key_msg_color` (44) re-fitted without a better spelling: the first is the game's back-to-back products, the last difference 15.
+- AI criteria: `w * z` in six more score handlers, one word closer each; the shared cell-index inline gives nothing beyond that, so it was not adopted. `ai_crit21_score`: the merged `||` test is worse.
+- `board_mark_sides_around`: guarded C (582 diff, 669 vs 673 words, equiv NOTE, behav OK).

@@ -59,8 +59,8 @@ s32 xform_is_animating(Actor *actor);
 s32 actor_effect_add(Actor *actor, s32 kind, s32 index, s32 matrixIndex);
 s32 actor_effect_remove(Actor *actor, s32 kind, s32 index);
 s32 func_0032C5C0(void);
-void board_mark_sides_around(s32 actor);
-s32 battle_attack_side(Actor *actor, s32 target);
+void board_mark_sides_around(Actor *actor);
+s32 battle_attack_side(Actor *actor, Actor *target);
 u8 actor_spawn(u8 slot, s32 entryIndex, s8 flags);
 void func_0032D640(u8 slot);
 void *xform_move_to(Actor *actor, igVec4f *target, s32 time, s32 mode);
@@ -370,12 +370,131 @@ void actors_end_turn(void) {
  * (widths 3, 5, 7, ... from the next row) and 2 in the wedge on the other side (widths 1, 3, 5, ...
  * from the row before the actor's). With yaw 0 facing +z, 0 is the wedge in front of the actor and
  * 2 the one behind it (the direction of yaw 0 is not checked here). */
+#ifdef NON_MATCHING
+void board_mark_sides_around(Actor *actor) {
+    s16 x = (s32)(actor->cur.pos.x / 10.0f);
+    s16 z = (s32)(actor->cur.pos.z / 10.0f);
+    s16 i;
+    s16 line;
+    s16 width;
+    s16 pos;
+    s16 k;
+    f32 yaw;
+
+    for (i = 0; i < g_board->grids[g_board->gridIndex]->w * g_board->grids[g_board->gridIndex]->h; i++) {
+        g_board->cells[i].bits.kind = 1;
+    }
+    yaw = xform_get_angles(actor)->y;
+    if (yaw >= -0.785398f && yaw <= 0.785398f) {
+        for (line = z + 1, width = 3; line < g_board->grids[g_board->gridIndex]->h; line++, width += 2) {
+            pos = x - width / 2;
+            for (k = 0; k < width; k++, pos++) {
+                if (pos < 0) {
+                    continue;
+                }
+                if (pos >= g_board->grids[g_board->gridIndex]->w) {
+                    break;
+                }
+                g_board->cells[pos + line * g_board->grids[g_board->gridIndex]->w].bits.kind = 0;
+            }
+        }
+        for (line = z - 1, width = 1; line >= 0; line--, width += 2) {
+            pos = x - width / 2;
+            for (k = 0; k < width; k++, pos++) {
+                if (pos < 0) {
+                    continue;
+                }
+                if (pos >= g_board->grids[g_board->gridIndex]->w) {
+                    break;
+                }
+                g_board->cells[pos + line * g_board->grids[g_board->gridIndex]->w].bits.kind = 2;
+            }
+        }
+    } else if (yaw > 0.785398f && yaw < 2.356194f) {
+        for (line = x + 1, width = 3; line < g_board->grids[g_board->gridIndex]->w; line++, width += 2) {
+            pos = z - width / 2;
+            for (k = 0; k < width; k++, pos++) {
+                if (pos < 0) {
+                    continue;
+                }
+                if (pos >= g_board->grids[g_board->gridIndex]->h) {
+                    break;
+                }
+                g_board->cells[line + pos * g_board->grids[g_board->gridIndex]->w].bits.kind = 0;
+            }
+        }
+        for (line = x - 1, width = 1; line >= 0; line--, width += 2) {
+            pos = z - width / 2;
+            for (k = 0; k < width; k++, pos++) {
+                if (pos < 0) {
+                    continue;
+                }
+                if (pos >= g_board->grids[g_board->gridIndex]->h) {
+                    break;
+                }
+                g_board->cells[line + pos * g_board->grids[g_board->gridIndex]->w].bits.kind = 2;
+            }
+        }
+    } else if (yaw < -0.785398f && yaw > -2.356194f) {
+        for (line = x - 1, width = 3; line >= 0; line--, width += 2) {
+            pos = z - width / 2;
+            for (k = 0; k < width; k++, pos++) {
+                if (pos < 0) {
+                    continue;
+                }
+                if (pos >= g_board->grids[g_board->gridIndex]->h) {
+                    break;
+                }
+                g_board->cells[line + pos * g_board->grids[g_board->gridIndex]->w].bits.kind = 0;
+            }
+        }
+        for (line = x + 1, width = 1; line < g_board->grids[g_board->gridIndex]->w; line++, width += 2) {
+            pos = z - width / 2;
+            for (k = 0; k < width; k++, pos++) {
+                if (pos < 0) {
+                    continue;
+                }
+                if (pos >= g_board->grids[g_board->gridIndex]->h) {
+                    break;
+                }
+                g_board->cells[line + pos * g_board->grids[g_board->gridIndex]->w].bits.kind = 2;
+            }
+        }
+    } else {
+        for (line = z - 1, width = 3; line >= 0; line--, width += 2) {
+            pos = x - width / 2;
+            for (k = 0; k < width; k++, pos++) {
+                if (pos < 0) {
+                    continue;
+                }
+                if (pos >= g_board->grids[g_board->gridIndex]->w) {
+                    break;
+                }
+                g_board->cells[pos + line * g_board->grids[g_board->gridIndex]->w].bits.kind = 0;
+            }
+        }
+        for (line = z + 1, width = 1; line < g_board->grids[g_board->gridIndex]->h; line++, width += 2) {
+            pos = x - width / 2;
+            for (k = 0; k < width; k++, pos++) {
+                if (pos < 0) {
+                    continue;
+                }
+                if (pos >= g_board->grids[g_board->gridIndex]->w) {
+                    break;
+                }
+                g_board->cells[pos + line * g_board->grids[g_board->gridIndex]->w].bits.kind = 2;
+            }
+        }
+    }
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_32B1C0", board_mark_sides_around);
+#endif
 
 /* Marks the cell kinds round the target (board_mark_sides_around) and returns the kind of the attacker's cell,
  * which the attack setup stores as g_attack.flags.side (0, 1 or 2, the scripts jump on it). */
 #ifdef NON_MATCHING
-s32 battle_attack_side(Actor *actor, s32 target) {
+s32 battle_attack_side(Actor *actor, Actor *target) {
     s32 cell;
 
     board_mark_sides_around(target);

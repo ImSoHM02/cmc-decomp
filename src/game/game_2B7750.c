@@ -1058,13 +1058,19 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B7750", script_op_image2d_scale);
 s32 script_op_image2d_fade_color(void) {
     u8 *op = g_script_data.code + g_script_data.pos;
     u8 index = op[0];
+    u8 r = op[2] * 205U / 255;
+    u8 g = op[3] * 205U / 255;
+    u8 b = op[4] * 205U / 255;
+    u8 a = op[5];
+    u16 frames = (op[7] << 8) | op[6];
+    u16 packed = (op[9] << 8) | op[8];
     ColorRGBA color;
 
-    color.r = op[2] * 205U / 255;
-    color.g = op[3] * 205U / 255;
-    color.b = op[4] * 205U / 255;
-    color.a = op[5];
-    image2d_set_color(&g_image2d_bank->entries[index], (s8)op[1], &color, (op[7] << 8) | op[6], (op[9] << 8) | op[8]);
+    color.r = r;
+    color.g = g;
+    color.b = b;
+    color.a = a;
+    image2d_set_color(&g_image2d_bank->entries[index], (s8)op[1], &color, frames, packed);
     g_script_data.pos += 10;
     return 1;
 }
