@@ -35,10 +35,10 @@ void msg_buf_put_signed_number(MsgBuf *buf, s32 tag, s32 value);
 extern u8 *g_shop_card_list;
 extern Flags8 g_settings;
 extern u8 D_0042416A[];
-extern u16 D_00509844;
-extern u16 D_00509846;
-extern u16 D_00509848;
-extern u16 D_0050984A;
+extern u16 g_ai_weight_none;
+extern u16 g_ai_weight_attack;
+extern u16 g_ai_weight_walk;
+extern u16 g_ai_weight_effect;
 void actor_set_card(Actor *actor, s32 id, s32 mode);
 void actor_add_tile_bonus(Actor *actor, u8 arg1, s32 arg2);
 void actor_add_cell_bonus(Actor *actor, s32 arg1);
@@ -1136,22 +1136,22 @@ s32 func_00357CE0(MsgBuf *pkt, MsgBuf *text) {
 }
 
 /* Text of script_op_ai_tuning_menu's screen: register 0 (the actor), then each of the four scaled
- * AI scores (registers 1-4) with its percentage D_00509844-D_0050984A split into hundreds and the
+ * AI scores (registers 1-4) with its percentage g_ai_weight_none-g_ai_weight_effect split into hundreds and the
  * rest (100 shows as 1 and 00); the packet gets the cursor height from the row in register 7. */
 s32 script_op_ai_tuning_text(MsgBuf *pkt, MsgBuf *text) {
     msg_buf_put_signed_number(text, 0x4282, g_script_data.regs[0].w);
     msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[1].w);
-    msg_buf_put_signed_number(text, 0x4281, D_00509844 / 100);
-    msg_buf_put_signed_number(text, 0x4182, D_00509844 % 100);
+    msg_buf_put_signed_number(text, 0x4281, g_ai_weight_none / 100);
+    msg_buf_put_signed_number(text, 0x4182, g_ai_weight_none % 100);
     msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[2].w);
-    msg_buf_put_signed_number(text, 0x4281, D_00509846 / 100);
-    msg_buf_put_signed_number(text, 0x4182, D_00509846 % 100);
+    msg_buf_put_signed_number(text, 0x4281, g_ai_weight_attack / 100);
+    msg_buf_put_signed_number(text, 0x4182, g_ai_weight_attack % 100);
     msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[3].w);
-    msg_buf_put_signed_number(text, 0x4281, D_00509848 / 100);
-    msg_buf_put_signed_number(text, 0x4182, D_00509848 % 100);
+    msg_buf_put_signed_number(text, 0x4281, g_ai_weight_walk / 100);
+    msg_buf_put_signed_number(text, 0x4182, g_ai_weight_walk % 100);
     msg_buf_put_signed_number(text, 0x4283, g_script_data.regs[4].w);
-    msg_buf_put_signed_number(text, 0x4281, D_0050984A / 100);
-    msg_buf_put_signed_number(text, 0x4182, D_0050984A % 100);
+    msg_buf_put_signed_number(text, 0x4281, g_ai_weight_effect / 100);
+    msg_buf_put_signed_number(text, 0x4182, g_ai_weight_effect % 100);
     msg_buf_put_u16(pkt, g_script_data.regs[7].w * 0x18 + 0x20);
     return 1;
 }

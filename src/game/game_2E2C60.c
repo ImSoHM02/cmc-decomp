@@ -32,10 +32,10 @@ extern u16 D_005097C4[];
 extern u16 D_005097C6[];
 extern u16 D_00509840;
 extern u16 g_ai_order_count;
-extern u16 D_00509844;
-extern u16 D_00509846;
-extern u16 D_00509848;
-extern u16 D_0050984A;
+extern u16 g_ai_weight_none;
+extern u16 g_ai_weight_attack;
+extern u16 g_ai_weight_walk;
+extern u16 g_ai_weight_effect;
 extern u8 D_005098AC;
 extern u8 D_005098AD;
 extern u8 D_005098EE;
@@ -740,10 +740,10 @@ s32 script_op_ai_reset(void) {
         g_ai_orders.unkAC[i] = 0;
         g_ai_orders.unkCC[i] = 0xFF;
     }
-    D_00509844 = 100;
-    D_00509846 = 100;
-    D_00509848 = 100;
-    D_0050984A = 100;
+    g_ai_weight_none = 100;
+    g_ai_weight_attack = 100;
+    g_ai_weight_walk = 100;
+    g_ai_weight_effect = 100;
     D_005098AD = 99;
     D_005098AC = 0;
     D_005098F0 = 0xFF;
@@ -781,7 +781,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_415E80_7);
  * the choice is a bare actor (below 0x8000). With no choice it destroys the AI and goes to op[0..1]
  * (0x81); else the actor, or the actor of move choice & 0xFFF, becomes the current actor. Step 8
  * (actor 16 for an index of 32 or more) selects it on the board, puts it in register 0 and its four
- * second action scores, scaled by the percentages D_00509844-D_0050984A, in registers 1-4, clears
+ * second action scores, scaled by the percentages g_ai_weight_none-g_ai_weight_effect, in registers 1-4, clears
  * register 7 and moves on (0x81).
  * NonMatching: scheduling of step 8's four scaled scores; see docs/hard-functions.md */
 #ifdef NON_MATCHING
@@ -852,10 +852,10 @@ s32 script_op_ai_pick_actor(void) {
         }
         g_board_marker.selectedActor = g_current_actor;
         g_script_data.regs[0].w = g_current_actor;
-        g_script_data.regs[1].w = g_battle_ai->actionScores[g_current_actor].none[1] * D_00509844 / 100;
-        g_script_data.regs[2].w = g_battle_ai->actionScores[g_current_actor].attack[1] * D_00509846 / 100;
-        g_script_data.regs[3].w = g_battle_ai->actionScores[g_current_actor].walk[1] * D_00509848 / 100;
-        g_script_data.regs[4].w = g_battle_ai->actionScores[g_current_actor].effect[1] * D_0050984A / 100;
+        g_script_data.regs[1].w = g_battle_ai->actionScores[g_current_actor].none[1] * g_ai_weight_none / 100;
+        g_script_data.regs[2].w = g_battle_ai->actionScores[g_current_actor].attack[1] * g_ai_weight_attack / 100;
+        g_script_data.regs[3].w = g_battle_ai->actionScores[g_current_actor].walk[1] * g_ai_weight_walk / 100;
+        g_script_data.regs[4].w = g_battle_ai->actionScores[g_current_actor].effect[1] * g_ai_weight_effect / 100;
         g_script_data.regs[7].w = 0;
         g_script_data.pos += 2;
         return 0x81;
@@ -868,7 +868,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_pick_actor);
 
 /* A pad-driven AI tuning screen over five rows (row in D_0048FDD0), on the buttons just pressed
  * D_00486652: 0x10/0x40 change the row; 0x80/0x20 cycle the live actor in D_0048FDB4 on row 0 and
- * move the percentages D_00509844-D_0050984A (0-200) on rows 1-4. On a change it reloads the scaled
+ * move the percentages g_ai_weight_none-g_ai_weight_effect (0-200) on rows 1-4. On a change it reloads the scaled
  * scores as script_op_ai_pick_actor does and goes to op[4..5] or op[6..7] by whether the actor changed;
  * 0x2000 or 0x4000 destroys the AI and goes to op[0..1] or op[2..3]. Otherwise it waits (0x80). */
 INCLUDE_ASM("asm/nonmatchings/game/game_2E2C60", script_op_ai_tuning_menu);

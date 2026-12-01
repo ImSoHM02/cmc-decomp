@@ -22,7 +22,7 @@ The functions that other units call, most callers first (the first 15 of 21). Fu
 |---|---|---|
 | [`ai_test_area_condition`](#ai_test_area_condition) | 4 (game_2E2C60) | Tests board condition `cond` (low 6 bits pick the test through jtbl_00459BE0; bit 7 negates the answer) over the cell rectangle (x0, z0) to (x1, z1), the end excluded, with an actor `arg` and a ... |
 | [`ai_destroy`](#ai_destroy) | 3 (game_2E2C60) | Deletes the AI state at g_battle_ai (battle_ai_delete with flags 1) and clears the pointer. |
-| [`ai_create`](#ai_create) | 2 (game_2E2C60) | Creates the AI (`new BattleAI` written out: operator new, then the constructor battle_ai_init) if there is none, and sets the four weights D_00509844-D_0050984A to 100 when all are 0. |
+| [`ai_create`](#ai_create) | 2 (game_2E2C60) | Creates the AI (`new BattleAI` written out: operator new, then the constructor battle_ai_init) if there is none, and sets the four weights g_ai_weight_none-g_ai_weight_effect to 100 when all are 0. |
 | [`ai_build_threat_map`](#ai_build_threat_map) | 2 (game_2E2C60) | Builds the threat map for actor `index`: clears every cell's threatCount, threatActor and threatDamage, adds board_add_terrain_bonus's terrain value, then for each live actor of the other side that ... |
 | [`ai_reset`](#ai_reset) | 2 (game_2E2C60) | Clears every actor's values and criterion scores, then fills the summary fields: the element of side 1's master, the board's and the field's elements, and each side's count of live actors with card ... |
 | [`ai_build_side1_moves`](#ai_build_side1_moves) | 2 (game_2E2C60) | Lists side 1's actors except those with card info bit 3 (ai_select_actors mask 0x15) and builds their candidate moves into the first list (ai_build_moves(ai, 0)). |
@@ -70,8 +70,12 @@ Declared in the C file (most live in the shared data sections, so other units us
 | `g_battle_player` | `0x48FF30` | Fills ai->actorIds with the live actors that pass `mask` (8 side 0, 0x10 side 1; 1 card 0x115, 2 card info bit 3, 4 the others), skipping card info bit 4, bit 0 of info byte 0x11 and actors whose cost (0x140) is above the value at 0x8C8 of g_battle_player's 0x54-byte record in g_battle_state; pads the list with 0xFFFF and zeroes the values. |
 | `g_battle_ai` | `0x5097B0` | (no comment yet) |
 | `g_ai_order_count` | `0x509842` | (no comment yet) |
+| `g_ai_weight_none` | `0x509844` | (no comment yet) |
+| `g_ai_weight_attack` | `0x509846` | (no comment yet) |
+| `g_ai_weight_walk` | `0x509848` | (no comment yet) |
+| `g_ai_weight_effect` | `0x50984A` | (no comment yet) |
 
-Not named yet (10): `D_00423AF0`, `D_004934D6`, `D_00500E30`, `D_00500F66`, `D_00502FF0`, `D_00509840`, `D_00509844`, `D_00509846`, `D_00509848`, `D_0050984A`.
+Not named yet (6): `D_00423AF0`, `D_004934D6`, `D_00500E30`, `D_00500F66`, `D_00502FF0`, `D_00509840`.
 
 ## Functions
 
@@ -81,7 +85,7 @@ In address order. State: C (compiled; the build's byte check covers it), guarded
 
 `0x3BC880`, 160 bytes, C.
 
-Creates the AI (`new BattleAI` written out: operator new, then the constructor battle_ai_init) if there is none, and sets the four weights D_00509844-D_0050984A to 100 when all are 0.
+Creates the AI (`new BattleAI` written out: operator new, then the constructor battle_ai_init) if there is none, and sets the four weights g_ai_weight_none-g_ai_weight_effect to 100 when all are 0.
 
 Called from 2 functions in other units (game_2E2C60). Calls [`battle_ai_init`](#battle_ai_init); in other units [`__nw__FUi`](runtime.md#__nw__fui).
 
@@ -1371,7 +1375,7 @@ Called from 2 functions in other units (game_2E2C60). Calls in other units [`bat
 
 `0x3C8560`, 8416 bytes, asm.
 
-The last decision stage of script_op_ai_turn, for the actors of `side` whose AISettings tie them to other actors: kind 20 (with a partner actor in `arg`), kind 8 (a group leader, its target in `arg`) and kind 9 (group members). Returns `prev` when the side has none of them. The record at 0xDC0 + 16 * actor is filled by ai_decide_actor_action: four pairs of halfwords (weighted score, raw sum) for no kind, attack, walk and card effect (criteria 32-45 feed the walk pair, 48-52 the effect pair), the weights D_00509844-D_0050984A. Lists the side's live actors (info bit 4 clear) by kind: kind 20 with its live partner, kind 9, the kind-8 leader. While a listed actor has info bit 3 set and bit 0 of byte 0x11 clear, returns the actor of that list with the highest weighted score of the first pair. A partner whose cost (0x140) the side's points (g_battle_state 0x8C8 + side * 0x54) cover gets the kind of its best weighted score: actor, actor + 0x1000, 0x2000 or 0x3000. Else rebuilds the moves (ai_select_actors with mask 0xD, ai_build_moves) and rates each attack of a kind-20 actor: damage in percent of the target's HP (150 for a kill, battle_attack_calc_at) taken with the target's own attacks from the second list (+200 on the partner, +100 on the actor, +50 on others; the list at 0x1FC0 is saved and restored), the distance to the nearest foe and the threat on the cell (how these combine is not read); returns 0x8000 + the best move. For the group, the target is the leader's `arg`, else the foe most members can attack; reach maps (ai_path_map mode 0xC, 4 bytes per cell) from the leader and each member give how far each is from it. A member near the front attacks the target (its best damage less a quarter of the cell's threat margin) when it has an attack score, else walks to the reachable cell with the least threat or stays; one further back walks to the reachable cell nearest the target. Returns 0x8000 + the move, or `prev`. The exact band test (0x2000 steps of the reach values) is not read.
+The last decision stage of script_op_ai_turn, for the actors of `side` whose AISettings tie them to other actors: kind 20 (with a partner actor in `arg`), kind 8 (a group leader, its target in `arg`) and kind 9 (group members). Returns `prev` when the side has none of them. The record at 0xDC0 + 16 * actor is filled by ai_decide_actor_action: four pairs of halfwords (weighted score, raw sum) for no kind, attack, walk and card effect (criteria 32-45 feed the walk pair, 48-52 the effect pair), the weights g_ai_weight_none-g_ai_weight_effect. Lists the side's live actors (info bit 4 clear) by kind: kind 20 with its live partner, kind 9, the kind-8 leader. While a listed actor has info bit 3 set and bit 0 of byte 0x11 clear, returns the actor of that list with the highest weighted score of the first pair. A partner whose cost (0x140) the side's points (g_battle_state 0x8C8 + side * 0x54) cover gets the kind of its best weighted score: actor, actor + 0x1000, 0x2000 or 0x3000. Else rebuilds the moves (ai_select_actors with mask 0xD, ai_build_moves) and rates each attack of a kind-20 actor: damage in percent of the target's HP (150 for a kill, battle_attack_calc_at) taken with the target's own attacks from the second list (+200 on the partner, +100 on the actor, +50 on others; the list at 0x1FC0 is saved and restored), the distance to the nearest foe and the threat on the cell (how these combine is not read); returns 0x8000 + the best move. For the group, the target is the leader's `arg`, else the foe most members can attack; reach maps (ai_path_map mode 0xC, 4 bytes per cell) from the leader and each member give how far each is from it. A member near the front attacks the target (its best damage less a quarter of the cell's threat margin) when it has an attack score, else walks to the reachable cell with the least threat or stays; one further back walks to the reachable cell nearest the target. Returns 0x8000 + the move, or `prev`. The exact band test (0x2000 steps of the reach values) is not read.
 
 Called from 2 functions in other units (game_2E2C60). Calls [`ai_select_actors`](#ai_select_actors), [`ai_build_moves`](#ai_build_moves), [`ai_path_map`](#ai_path_map); in other units `func_0014F460` (Alchemy), `func_0014F610` (Alchemy), [`battle_attack_calc_at`](game_32B1C0.md#battle_attack_calc_at).
 
@@ -1459,7 +1463,7 @@ Called by [`ai_decide_actor_action`](#ai_decide_actor_action). Calls [`ai_reach_
 
 `0x3CC6A0`, 4416 bytes, asm.
 
-The first decision stage of script_op_ai_turn: fills each actor's four action scores at 0xDC0 (16 bytes per actor; from ai_rank_attackers, ai_enemy_attack_moves, ai_rate_actor_danger, battle_strength_share and the table D_00424E00, scaled by the weights D_00509844-D_0050984A) and returns the chosen actor plus 0x1000 (attack), 0x2000 (walk) or 0x3000 (card effect) by the highest of its scores, the actor alone when the first one wins, or 0xFFFF for none.
+The first decision stage of script_op_ai_turn: fills each actor's four action scores at 0xDC0 (16 bytes per actor; from ai_rank_attackers, ai_enemy_attack_moves, ai_rate_actor_danger, battle_strength_share and the table D_00424E00, scaled by the weights g_ai_weight_none-g_ai_weight_effect) and returns the chosen actor plus 0x1000 (attack), 0x2000 (walk) or 0x3000 (card effect) by the highest of its scores, the actor alone when the first one wins, or 0xFFFF for none.
 
 Called from 2 functions in other units (game_2E2C60). Calls [`ai_build_threat_map`](#ai_build_threat_map), [`ai_rank_attackers`](#ai_rank_attackers), [`ai_rate_actor_danger`](#ai_rate_actor_danger), [`ai_enemy_attack_moves`](#ai_enemy_attack_moves); in other units [`battle_strength_share`](game_38C400.md#battle_strength_share).
 

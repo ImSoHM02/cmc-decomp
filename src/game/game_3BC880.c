@@ -242,12 +242,12 @@ static inline s32 Actor_level(Actor *actor) {
 }
 
 /* Creates the AI (`new BattleAI` written out: operator new, then the constructor battle_ai_init)
- * if there is none, and sets the four weights D_00509844-D_0050984A to 100 when all are 0. */
+ * if there is none, and sets the four weights g_ai_weight_none-g_ai_weight_effect to 100 when all are 0. */
 extern "C" void ai_create(void) {
-    extern u16 D_00509844;
-    extern u16 D_00509846;
-    extern u16 D_00509848;
-    extern u16 D_0050984A;
+    extern u16 g_ai_weight_none;
+    extern u16 g_ai_weight_attack;
+    extern u16 g_ai_weight_walk;
+    extern u16 g_ai_weight_effect;
 
     if (g_battle_ai == NULL) {
         BattleAI *ai = (BattleAI *)operator new(sizeof(BattleAI));
@@ -256,11 +256,11 @@ extern "C" void ai_create(void) {
         }
         g_battle_ai = ai;
     }
-    if (D_00509844 + D_00509846 + D_00509848 + D_0050984A == 0) {
-        D_00509844 = 100;
-        D_00509846 = 100;
-        D_00509848 = 100;
-        D_0050984A = 100;
+    if (g_ai_weight_none + g_ai_weight_attack + g_ai_weight_walk + g_ai_weight_effect == 0) {
+        g_ai_weight_none = 100;
+        g_ai_weight_attack = 100;
+        g_ai_weight_walk = 100;
+        g_ai_weight_effect = 100;
     }
 }
 
@@ -2398,7 +2398,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_target_attack);
  * target in `arg`) and kind 9 (group members). Returns `prev` when the side has none of them.
  * The record at 0xDC0 + 16 * actor is filled by ai_decide_actor_action: four pairs of halfwords
  *   (weighted score, raw sum) for no kind, attack, walk and card effect (criteria 32-45 feed the
- *   walk pair, 48-52 the effect pair), the weights D_00509844-D_0050984A.
+ *   walk pair, 48-52 the effect pair), the weights g_ai_weight_none-g_ai_weight_effect.
  * Lists the side's live actors (info bit 4 clear) by kind: kind 20 with its live partner, kind
  *   9, the kind-8 leader. While a listed actor has info bit 3 set and bit 0 of byte 0x11 clear,
  *   returns the actor of that list with the highest weighted score of the first pair.
@@ -2602,7 +2602,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_enemy_attack_moves);
 
 /* The first decision stage of script_op_ai_turn: fills each actor's four action scores at 0xDC0
  * (16 bytes per actor; from ai_rank_attackers, ai_enemy_attack_moves, ai_rate_actor_danger,
- * battle_strength_share and the table D_00424E00, scaled by the weights D_00509844-D_0050984A) and
+ * battle_strength_share and the table D_00424E00, scaled by the weights g_ai_weight_none-g_ai_weight_effect) and
  * returns the chosen actor plus 0x1000 (attack), 0x2000 (walk) or 0x3000 (card effect) by the
  * highest of its scores, the actor alone when the first one wins, or 0xFFFF for none. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_decide_actor_action);

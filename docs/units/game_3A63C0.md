@@ -450,7 +450,7 @@ Listed in `jtbl_004243C0`.
 
 ### `script_op_actors_attach_to_entry_nodes`
 
-`0x3AA860`, 1024 bytes, guarded (98.5%).
+`0x3AA860`, 1024 bytes, guarded (98.7%).
 
 Script opcode: attaches every live actor standing on one of the listed stage entries to that entry's node, over several frames (returns 0x80 until done). The operands are slots of g_board's entrySlots, ending with 0xFF.
 

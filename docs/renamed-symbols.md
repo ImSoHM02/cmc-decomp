@@ -5197,3 +5197,7 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002ADD50` | `stage_entries_apply_tint` | function | game/game_2AB7A0 | bigname19 | CALLS; entry_apply_tint on each of the stage's 256 entries that is shown (flag 2), not flagged 0x10000000 and has a ... |
 | `func_002ADDE0` | `stage_entries_apply_colors` | function | game/game_2AB7A0 | bigname19 | CALLS; entry_apply_colors (func_00338600) on each of the stage's 256 entries that scene_is_built accepts, not flagged ... |
 | `func_002ADE70` | `stage_entries_request_anim` | function | game/game_2AB7A0 | bigname19 | CALLS; actor_request_anim(entry, arg1) on each of the stage's 256 entries that scene_is_built accepts and that has a ... |
+| `D_00509844` | `g_ai_weight_none` | data | data_46E620 | cdraft34 | REASONED; percentage (100 after script_op_ai_reset, 0-200 in script_op_ai_tuning_menu) that script_op_ai_pick_actor ... |
+| `D_00509846` | `g_ai_weight_attack` | data | data_46E620 | cdraft34 | REASONED; as g_ai_weight_none for the attack pair (decision 0x1000) |
+| `D_00509848` | `g_ai_weight_walk` | data | data_46E620 | cdraft34 | REASONED; as g_ai_weight_none for the walk pair (decision 0x2000) |
+| `D_0050984A` | `g_ai_weight_effect` | data | data_46E620 | cdraft34 | REASONED; as g_ai_weight_none for the card-effect pair (decision 0x3000) |

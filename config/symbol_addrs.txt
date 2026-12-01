@@ -12461,3 +12461,7 @@ entry_apply_colors = 0x00338600; // type:func
 stage_entries_apply_tint = 0x002ADD50; // type:func
 stage_entries_apply_colors = 0x002ADDE0; // type:func
 stage_entries_request_anim = 0x002ADE70; // type:func
+g_ai_weight_none = 0x00509844;
+g_ai_weight_attack = 0x00509846;
+g_ai_weight_walk = 0x00509848;
+g_ai_weight_effect = 0x0050984A;

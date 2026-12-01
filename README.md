@@ -53,15 +53,15 @@ part's `src/` and `include/` folders; fields are the declarations with an offset
 | CodeWarrior runtime | 45 | 28.89% | 13.33% | 12 (0) | 0 (0) |
 
 Standards debt, counted by `tools/standards_lint.py --count` (rules in
-`docs/contributing.md`). Constructs the standards refuse that are still in the tree: S6 1, S9 235, S14 980.
+`docs/contributing.md`). Constructs the standards refuse that are still in the tree: S9 235, S14 980.
 
 | Debt | Rule | Count |
 |---|---|---:|
-| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,282 |
+| Placeholder names (`func_`, `D_`, `script_op_<table>_<n>`, `vfuncXX`), distinct | S9 | 4,278 |
 | Fields named by offset (`unkXX`) | S9 | 433 |
 | Fields reached as an offset through a cast pointer | S10 | 2 |
 | Types defined in more than one file | S11 | 21 |
-| Local prototypes of functions a header declares | S11 | 111 |
+| Local prototypes of functions a header declares | S11 | 112 |
 | Functions whose prototype is repeated in several units | S11 | 518 |
 | Names in `config/symbol_addrs.txt` without a source | S13 | 55 |
 | Imported libraries without an `UPSTREAM` file | S16 | 0 |
