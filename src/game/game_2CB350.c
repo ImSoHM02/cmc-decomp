@@ -343,13 +343,6 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_parts_load);
  *   range end) on the chained entry (entry_chain_track_setup) and on the entry's own track, then
  *   sets the speed (entry_chain_set_speed, Track::setSpeed). */
 #ifdef NON_MATCHING
-/* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
-typedef struct EntryLink {
-    /* 0x0 */ s32 flags;
-    /* 0x4 */ char pad4[4];
-    /* 0x8 */ StageEntry *target; /* the next entry (the member at 0x128) */
-} EntryLink;
-
 extern "C" {
 void entry_chain_track_setup(StageEntry *entry, s32 arg, s32 mode, f32 r, f32 g, f32 b, f32 a);
 s32 entry_link_flags(EntryLink *link);

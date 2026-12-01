@@ -23,13 +23,6 @@ void actor_hide_part(StageEntry *entry, u8 part);
 s32 track_check_end(Track *track);
 }
 
-/* The member at 0x120 of a stage entry (game_35A5E0): flags and a linked object. */
-typedef struct EntryLink {
-    /* 0x0 */ s32 flags;
-    /* 0x4 */ char pad4[4];
-    /* 0x8 */ StageEntry *target; /* the next entry (the member at 0x128) */
-} EntryLink;
-
 /* Compiled as C++ (configure.py), so functions that keep their func_XXXXXXXX names are
  * declared extern "C" here; their definitions below inherit the C linkage. */
 
