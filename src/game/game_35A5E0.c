@@ -1057,8 +1057,8 @@ void board_grid_resize(BoardGrid *size, s32 w, s32 h) {
     for (y = 0; y < size->h; y++) {
         for (x = 0; x < size->w; x++) {
             if (x < w && y < h) {
-                BoardCell *dst = &cells[x + y * w];
                 BoardCell *src = &size->cells[x + y * size->w];
+                BoardCell *dst = &cells[x + y * w];
 
                 dst->id = src->id;
                 dst->flags = src->flags;
