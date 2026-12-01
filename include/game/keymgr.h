@@ -103,7 +103,8 @@ typedef struct Anim2D {
     /* 0x044 */ u32 instCount;
     /* 0x048 */ u32 keyCount;
     /* 0x04C */ f32 time; /* play position, advanced by speed each update (anim2d_step_keys) */
-    /* 0x050 */ s32 unk50;
+    /* 0x050 */ f32 unk50; /* time left before the next key: a key adds its wait, each step takes 2 off
+                          * (anim2d_step_keys), keys run while it is at most 0; anim2d_rewind clears it */
     /* 0x054 */ f32 unk54; /* play time per frame: 1/30 or 2/30 from the data's header (anim2d_load) */
     /* 0x058 */ s32 unk58;
     /* 0x05C */ s32 unk5C;
