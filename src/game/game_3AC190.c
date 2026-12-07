@@ -1171,7 +1171,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", ray_probe_create);
  * - The segment runs from the probe origin (0x24) to origin + direction (0x30). Each geometry
  *   attribute of the node's list at 0x20 gives a vertex array (0x0C) and a primitive type (0x14):
  *   3 steps three vertices per triangle, 4 (a strip) one.
- * - Each triangle is moved by the matrix (func_001DB8C0) and skipped when two corners are equal or
+ * - Each triangle is moved by the matrix (ig_vec4f_transform_array) and skipped when two corners are equal or
  *   two edges are parallel (|dot of the unit edges| at least 0.999); the rest go to
  *   geom_tri_push_sphere (pos the segment's end, prev its origin, swept 1, the radius), and a
  *   result above 0 is a hit. The pushed end point stays in a local, so later triangles test the

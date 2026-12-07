@@ -8,7 +8,7 @@ alchemy/alchemy_251940 (ps2l19)	ig_ps2_pool_grow	slot		20
 alchemy/alchemy_251940 (ps2l19)	ig_ps2_gs_read_rect	sched		21
 alchemy/alchemy_1911B0	update__15igParticleArrayFUiUiPif	stack		22
 alchemy/alchemy_1027D0	vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb	slot		23
-alchemy/alchemy_1911B0	vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext	type		24
+alchemy/alchemy_1911B0	configure__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext	type		24
 alchemy/alchemy_1911B0	func_001A0950	colour		25
 alchemy/alchemy_1911B0	drawSprites__16igPointSpriteExtFUiUi	colour		26
 alchemy/alchemy_1911B0	vfunc58__7igImageFP7igImageiiUsUs	type		27
@@ -21,7 +21,7 @@ alchemy/alchemy_1911B0	igPsx2VisualContext::setLightAttenuation	colour		33
 alchemy/alchemy_1C9820	ig_matrix44f_make_look_at	stack		34
 alchemy/alchemy_1169E0	func_00166020	colour		35
 alchemy/alchemy_1169E0	func_0016C7D0	slot		36
-alchemy/alchemy_1DDC30	vfunc80__22igTransformSequence1_5FiP11igMatrix44f,vfunc84__22igTransformSequence1_5FiP11igMatrix44f	stack		37
+alchemy/alchemy_1DDC30	setKeyframeMatrix__22igTransformSequence1_5FiP11igMatrix44f,getKeyframeMatrix__22igTransformSequence1_5FiP11igMatrix44f	stack		37
 alchemy/alchemy_1DDC30	configure__28igInterpretedShaderProcessorFP14igSimpleShaderPv	struct		38
 alchemy/alchemy_1911B0	igCapabilityManager::vfunc58	stack		39
 alchemy/alchemy_1169E0	igStackMemoryPool::allocElement	struct		40
@@ -361,16 +361,16 @@ alchemy/alchemy_1C9820	func_001D7F90	sched		373
 alchemy/alchemy_1C9820	func_001D41C0	colour		374
 alchemy/alchemy_1911B0	igPsx2VisualContext::vfunc438	struct		375
 alchemy/alchemy_1C9820	func_001D43A0	stack		376
-alchemy/alchemy_1C9820	func_001DBE00	sched		377
+alchemy/alchemy_1C9820	ig_quaternionf_get_matrix	sched		377
 alchemy/alchemy_1C9820	func_001D71F0	colour		378
 alchemy/alchemy_1C9820	func_001D6AF0	stack		379
 alchemy/alchemy_1C9820	func_001D4290	type		380
 alchemy/alchemy_1C9820	func_001DBED0	sched		381
 alchemy/alchemy_1C9820	func_001DA0F0	sched		382
-alchemy/alchemy_1C9820	func_001DA530	sched		383
+alchemy/alchemy_1C9820	ig_matrix44f_set_rotation	sched		383
 alchemy/alchemy_1C9820	func_001D4B70	sched		384
 alchemy/alchemy_1C9820	func_001D73B0,func_001D4C60	colour		385
-alchemy/alchemy_1C9820	func_001DB710	struct		386
+alchemy/alchemy_1C9820	ig_vec3f_transform_vector_array	struct		386
 alchemy/alchemy_1DDC30	getTimeLong__17igCommonTraversalFv	slot		387
 alchemy/alchemy_1DDC30	vfunc94__10igGeometryFv	struct		388
 alchemy/alchemy_1DDC30	canApplyMatrix__22igTransformSequence1_5Fv	slot		389
@@ -663,7 +663,7 @@ alchemy/alchemy_1DDC30	func_00232410	struct		675
 alchemy/alchemy_1DDC30	func_00209BA0	colour		676
 alchemy/alchemy_1169E0	func_0013B4D0	struct		677
 alchemy/alchemy_1169E0	func_0014B870	colour		678
-alchemy/alchemy_1169E0	func_001689F0	slot		679
+alchemy/alchemy_1169E0	ig_resource_load_async	slot		679
 alchemy/alchemy_1169E0	func_00163C10	unknown		680
 alchemy/alchemy_1169E0	func_00164420	stack		681
 alchemy/alchemy_1911B0	vfuncAC__20igVertexArray2HelperFii	sched		682
@@ -836,7 +836,7 @@ alchemy/alchemy_1169E0	allocBlocks__17igStackMemoryPoolFUsPUiPPvPUs	colour		859
 alchemy/alchemy_1169E0	func_00168E40	sched		860
 alchemy/alchemy_1169E0	func_00185BA0	struct		861
 alchemy/alchemy_1169E0	func_001679D0	struct		862
-alchemy/alchemy_1169E0	vfunc58__12igPsx2FolderFv,vfunc5C__12igPsx2FolderFv	struct		863
+alchemy/alchemy_1169E0	getFileNames__12igPsx2FolderFv,getFolderNames__12igPsx2FolderFv	struct		863
 alchemy/alchemy_1DDC30	readFilePostProcess__7igGroupFv	struct		864
 alchemy/alchemy_1DDC30	func_0020B8F0	struct		865
 alchemy/alchemy_1DDC30	func_00222F90	struct		866
@@ -935,12 +935,12 @@ alchemy/alchemy_1169E0	func_00188C40	struct		958
 alchemy/alchemy_1DDC30	endApply__17igCommonTraversalFP6igNode	struct		959
 alchemy/alchemy_1DDC30	vfuncAC	struct		960
 alchemy/alchemy_1DDC30	func_00201FF0	struct		961
-alchemy/alchemy_1DDC30	vfuncEC__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f	struct		962
+alchemy/alchemy_1DDC30	setInterpolationData__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f	struct		962
 alchemy/alchemy_1DDC30	vfunc58__19igAnimationCombinerFP17igCommonTraversalP7igActor	struct		963
 alchemy/alchemy_1DDC30	func_002253A0	struct		964
 alchemy/alchemy_1DDC30	func_00203400	stack		965
 alchemy/alchemy_1169E0	func_00168570	struct		966
-alchemy/alchemy_1169E0	func_00161CD0	struct		967
+alchemy/alchemy_1169E0	ig_object_list_remove	struct		967
 alchemy/alchemy_1169E0	func_0018AD20	struct		968
 game/game_2D9980	script_op_run_file_script	struct		969
 game/game_34A070	script_op_status_preview_part	colour		970

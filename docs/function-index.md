@@ -554,7 +554,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x110D90` | `apply__17igGeometryAttr1_5FP15igVisualContext` | guarded 93.6% |  | Draws the geometry: one strip directly, several through the strip lengths (65 diffs, scheduling: hard-functions row). |  |
 | `0x110EF0` | `setPrimitives__17igGeometryAttr1_5F11IG_GFX_DRAWUiUi` | C |  | Geometry helpers (alch126): igVertexArrayHelper slot 0xA4 takes an igGeometryAttr; for indexed triangles at offset 0 it runs slot 0xB0 on the index array and th... | 2.9 |
 | `0x111030` | `vfunc88__17igGeometryAttr1_5FPvP7igVec3fP7igVec3fPiPiPvb` | guarded 90.5% |  | Ray test over the triangles (primType 3) or triangle strips (4), through the index array when there is one: the first triangle past (*first, *count) that func_0... |  |
-| `0x111640` | `func_00111640` | guarded 96.4% |  | igGeometryAttr1_5 slot 0x7C transforms its positions by the matrix (`func_001DB7E0`, one call when the stride is 12) and its normals and components 7 and 8 by t... | 2.9, 2.13, 17.2 |
+| `0x111640` | `func_00111640` | guarded 96.4% |  | igGeometryAttr1_5 slot 0x7C transforms its positions by the matrix (`ig_vec3f_transform_point_array`, one call when the stride is 12) and its normals and compon... | 2.9, 2.13, 17.2 |
 | `0x111760` | `applyMatrix__17igGeometryAttr1_5FPC11igMatrix44f` | C |  | Geometry transform (alch199): igGeometryAttr slot 0x7C (const igMatrix44f* matrix) transforms the attribute's vertex data by the matrix (igGeometryAttr1_5's ... | 2.13 |
 | `0x111910` | `setPrimLength__17igGeometryAttr1_5FiUi` | C |  | Slot 0x98: sets the length of strip `index`, growing `_stripLengths` as needed. |  |
 | `0x111A40` | `vfuncA0__17igGeometryAttr1_5Fv` | guarded 93.7% |  |  |  |
@@ -562,7 +562,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x111CC0` | `readFilePostProcess__17igGeometryAttr1_5Fv` | C |  |  |  |
 | `0x111ED0` | `vfunc8C__17igGeometryAttr1_5FP11igVec3fList` | guarded 94.5% |  | Slot 0x8C: copies a list of vectors into the vertex array's 0x800000 component (slot 0x90), adding that component to the format; fails when the list is longer t... |  |
 | `0x111FE0` | `vfunc90__17igGeometryAttr1_5FP11igVec3fList` | guarded 94.5% |  | Slot 0x90: copies a list of vectors into the vertex array's 0x400000 component (slot 0x84), adding that component to the format; fails when the list is longer t... |  |
-| `0x1120F0` | `vfunc58__14igVertexArray2Fv` | C |  | Slot 0x58 (apply): igAttr's default, which sets nothing. |  |
+| `0x1120F0` | `unconfigure__14igVertexArray2Fv` | C |  | Slot 0x58 (apply): igAttr's default, which sets nothing. |  |
 | `0x112100` | `apply__18igGeometryMaskAttrFP15igVisualContext` | C |  |  |  |
 | `0x112130` | `readFromContext__18igGeometryMaskAttrFP15igVisualContext` | C |  | Slot 0x60 (readFromContext): reads the context's current state back into `_mask`. |  |
 | `0x112170` | `func_00112170` | C |  | `igGeometrySetAttr` builds its render list in `func_00112170` (0x112170): igPsx2VisualContext 0x2F4 opens a list and returns a handle (< 0 fails and the attribu... | 2.5, 9.1 |
@@ -1885,22 +1885,22 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1374E0` | `valueToString__15igBoolMetaFieldFPvi` | asm |  | Returns the bool value as a counted string (asm). |  |
 | `0x137590` | `__ct__15igBoolMetaFieldFP12igMetaObjecti` | C |  |  |  |
 | `0x1375D0` | `getTypeSize__15igBoolMetaFieldFv` | C |  | A bool value takes 1 byte. |  |
-| `0x1375E0` | `func_001375E0` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets a bool field's default value (slot 0x84). | 2.1, 2.8 |
+| `0x1375E0` | `ig_bool_meta_field_set_default_value` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets a bool field's default value (slot 0x84). | 2.8, 2.1 |
 | `0x137610` | `getTypeAlignment__15igBoolMetaFieldFv` | C |  | Bool values are 1-byte aligned. |  |
 | `0x137620` | `ig_call_stack_table_set_capacity` | C |  | Sets the number of call-stack words the table reserves when it is set up. |  |
 | `0x137630` | `ig_call_stack_table_set_hash_capacity` | C |  | Sets the hash index size the table builds when it is set up. |  |
-| `0x137640` | `func_00137640` | C |  | Sets igCallStackTable up: reserves _capacity words for the call-stack list when that is at least its count, then builds the hash index at _hashCapacity (slot 0x... | 2.8 |
-| `0x1376A0` | `func_001376A0` | C |  | Callers inline two helpers: set-count (negative counts ignored; grows only past the capacity) and set-capacity (reallocates when the new capacity is at least th... | 2.8 |
-| `0x137770` | `func_00137770` | C |  | Drops every stored call stack (slot 0x58 with a count of 0). |  |
+| `0x137640` | `ig_call_stack_table_allocate` | C |  | Sets igCallStackTable up: reserves _capacity words for the call-stack list when that is at least its count, then builds the hash index at _hashCapacity (slot 0x... | 2.8 |
+| `0x1376A0` | `ig_call_stack_table_deallocate` | C |  | Callers inline two helpers: set-count (negative counts ignored; grows only past the capacity) and set-capacity (reallocates when the new capacity is at least th... | 2.8 |
+| `0x137770` | `ig_call_stack_table_clear` | C |  | Drops every stored call stack (slot 0x58 with a count of 0). |  |
 | `0x1377A0` | `getCallStackCount__16igCallStackTableFv` | C |  |  |  |
 | `0x1377F0` | `setCallStackCount__16igCallStackTableFi` | C |  | Keeps only the first count call stacks by cutting the word list after the count-th terminating zero (0 empties it). |  |
 | `0x1378D0` | `getCallStack__16igCallStackTableFi` | C |  |  |  |
 | `0x137930` | `appendCallStack__16igCallStackTableFPUi` | guarded 86.1% |  |  |  |
 | `0x137A20` | `findOrAppendCallStack__16igCallStackTableFPUi` | C |  |  |  |
 | `0x137A80` | `findCallStackIndex__16igCallStackTableFPUi` | guarded 98.3% |  | Finds a stored call stack equal to stack and returns its word index, or -1. |  |
-| `0x137CB0` | `vfunc6C__16igCallStackTableFPUi` | C |  |  |  |
-| `0x137D30` | `vfunc70__16igCallStackTableFPUii` | C |  |  |  |
-| `0x137E40` | `vfunc74__16igCallStackTableFi` | C |  |  |  |
+| `0x137CB0` | `getHashBucket__16igCallStackTableFPUi` | C |  |  |  |
+| `0x137D30` | `addToHashIndex__16igCallStackTableFPUii` | C |  |  |  |
+| `0x137E40` | `rebuildHashIndex__16igCallStackTableFi` | C |  |  |  |
 | `0x138030` | `getCallStack__17igCallStackTracerFii` | C |  |  |  |
 | `0x1380A0` | `hasSymbols__17igCallStackTracerFv` | C |  | True when the core context has a symbol table and that table holds symbols (its slot 0x54). |  |
 | `0x1380F0` | `formatAddress__17igCallStackTracerFUiPcPci` | guarded 100.0% |  | Describes one return address as text: looks its symbol, offset and source file up (slot 0x64), then formats them into buffer with the format string name (slot 0... |  |
@@ -1958,7 +1958,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x13A360` | `getElementSize__10igDataListFv` | C |  |  |  |
 | `0x13A370` | `func_0013A370` | C | `igDataList` | Reallocates the list's _data for capacity elements of elementSize bytes through the _data meta-field (frees it for 0), copying the elements that still fit and f... | 2.1, 2.8 |
 | `0x13A480` | `func_0013A480` | C | `igDataList` | Doubles the capacity (from 4, by 0x400 past 0x400) until it holds `count`, then `0x13A370` | 2.8, 2.11 |
-| `0x13A500` | `func_0013A500` | asm |  | Inserts elements of elementSize bytes into the list at an index, growing it (func_0013A480) and moving the tail up (still assembly). | 2.8 |
+| `0x13A500` | `func_0013A500` | asm |  | Inserts elements of elementSize bytes into the list at an index, growing it (func_0013A480) and moving the tail up (still assembly). | 2.8, 2.9 |
 | `0x13A5F0` | `func_0013A5F0` | C |  | Appends count elements of elementSize bytes from items to the list, growing it when needed. | 2.8 |
 | `0x13A690` | `func_0013A690` | asm |  | Removes the element at index from a list of elementSize-byte elements, moving the tail down (still assembly). |  |
 | `0x13A710` | `func_0013A710` | C |  | Appends one 4-byte value to the list. | 2.8, 2.13 |
@@ -2080,7 +2080,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x13F900` | `endianSwap__20igEnumArrayMetaFieldFPvi` | C |  |  |  |
 | `0x13F970` | `getTypeSize__20igEnumArrayMetaFieldFv` | C |  | The array takes _num elements of 4 bytes each. |  |
 | `0x13F980` | `func_0013F980` | C |  |  |  |
-| `0x13F9F0` | `func_0013F9F0` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets an enum field's default value (slot 0x84). | 2.1 |
+| `0x13F9F0` | `ig_enum_meta_field_set_default_value` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets an enum field's default value (slot 0x84). | 2.1 |
 | `0x13FA00` | `valueFromString__15igEnumMetaFieldFPvPCci` | C |  |  |  |
 | `0x13FAC0` | `valueToString__15igEnumMetaFieldFPvi` | C |  | Turns an enum value into the name the field's meta enum gives it. |  |
 | `0x13FB10` | `__ct__15igEnumMetaFieldFP12igMetaObjecti` | C |  |  |  |
@@ -2095,9 +2095,9 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x13FE00` | `ig_event_tracker_get_count` | C |  | `func_001585E0` names them: pool 0 takes the core's event-tracker file name (0x20C), pool 3 the system-pool one (0x28C), the rest D_0042A9F8 formatted with the... | 2.8 |
 | `0x13FE10` | `func_0013FE10` | C |  | `func_001588D0`/`func_00158C30` set every tracker's event tag (`func_0013FE10`) or event class name (`func_0013FF20`); `func_001589D0`/`func_00158D30` do the sa... | 2.8 |
 | `0x13FF20` | `func_0013FF20` | C |  | As func_0013FE10 for the event class name and the class-name table. | 2.8 |
-| `0x140030` | `vfunc54__14igEventTrackerFv` | C |  |  |  |
-| `0x1401B0` | `vfunc58__14igEventTrackerFv` | C |  |  |  |
-| `0x1402A0` | `vfunc5C__14igEventTrackerFv` | C |  | igEventTracker slot 0x5C: empties the tracker under its lock: the record count, the string tables (groups, class names, source file names, annotations), the cal... |  |
+| `0x140030` | `allocate__14igEventTrackerFv` | C |  |  |  |
+| `0x1401B0` | `deallocate__14igEventTrackerFv` | C |  |  |  |
+| `0x1402A0` | `clear__14igEventTrackerFv` | C |  | igEventTracker slot 0x5C: empties the tracker under its lock: the record count, the string tables (groups, class names, source file names, annotations), the cal... |  |
 | `0x140370` | `addEventRecord__14igEventTrackerFP13igEventRecordi` | guarded 99.4% |  | Adds an event record to the tracker's record buffer when its type is switched on (a marker, type 13, also needs its marker type on); a switched-off type returns... |  |
 | `0x141490` | `getEventRecord__14igEventTrackerFiP13igEventRecord` | asm |  |  |  |
 | `0x141FF0` | `vfunc68__14igEventTrackerFiPi` | C |  |  |  |
@@ -2106,14 +2106,14 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1422A0` | `vfunc78__14igEventTrackerFiiPiPiPiPUiPUiPUiPUiPUiPUiiiPUiii` | C |  |  |  |
 | `0x142670` | `vfunc7C__14igEventTrackerFiiPCcPiPiPiPi` | C |  |  |  |
 | `0x142840` | `vfunc74__14igEventTrackerFi` | C |  | Finds the record whose hash key is value in the hash index (linear probing from its bucket) and returns its byte offset; -1 when absent. |  |
-| `0x142930` | `vfunc80__14igEventTrackerFi` | C |  |  |  |
+| `0x142930` | `getNextEventRecord__14igEventTrackerFi` | C |  |  |  |
 | `0x1429B0` | `vfunc84__14igEventTrackerFv` | C |  |  |  |
 | `0x142AF0` | `vfunc88__14igEventTrackerFPi` | C |  | Iterator over the live records of slot 0x84's count: from hash bucket *index on, returns the byte offset of the next one and moves *index past it; -1 at the end... |  |
 | `0x142C70` | `vfunc8C__14igEventTrackerFPCc` | C |  |  |  |
-| `0x142E90` | `vfuncB8__14igEventTrackerFUi` | C |  | Returns the hash bucket of a key: the key modulo the hash index size (0 for an empty index). |  |
-| `0x142ED0` | `vfuncBC__14igEventTrackerFii` | asm |  | Enters a record's byte offset into the hash index under its key. |  |
-| `0x143050` | `vfuncC0__14igEventTrackerFi` | C |  | Resizes the tracker: the record capacity and a hash index of size buckets, all emptied (D_003F0280), then every keyed record already in the buffer is entered ag... |  |
-| `0x1431A0` | `vfunc90__14igEventTrackerFP13igEventRecordPci` | asm |  | Formats an event record as text into a buffer of the given size. |  |
+| `0x142E90` | `getHashBucket__14igEventTrackerFUi` | C |  | Returns the hash bucket of a key: the key modulo the hash index size (0 for an empty index). |  |
+| `0x142ED0` | `addToHashIndex__14igEventTrackerFii` | asm |  | Enters a record's byte offset into the hash index under its key. |  |
+| `0x143050` | `rebuildHashIndex__14igEventTrackerFi` | C |  | Resizes the tracker: the record capacity and a hash index of size buckets, all emptied (D_003F0280), then every keyed record already in the buffer is entered ag... |  |
+| `0x1431A0` | `formatEventRecord__14igEventTrackerFP13igEventRecordPci` | asm |  | Formats an event record as text into a buffer of the given size. |  |
 | `0x144400` | `func_00144400` | C |  |  |  |
 | `0x144450` | `func_00144450` | C |  | Returns the name of event type (0-31) from the tracker's name table, or NULL. |  |
 | `0x1444A0` | `func_001444A0` | C |  | Returns the name of marker type (0-31) from the tracker's name table, or NULL. |  |
@@ -2121,8 +2121,8 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x144540` | `func_00144540` | C |  | Returns the name of notification code (0-63) from the tracker's name table, or NULL. |  |
 | `0x144590` | `formatAddress__14igEventTrackerFUiPcPci` | C |  |  |  |
 | `0x144660` | `findSymbol__14igEventTrackerFUiPciPiPciPi` | C |  | Looks key up in _locations; on a miss asks _callStackTracer (when its slot 0x5C allows) and adds the answer to _locations. Counts lookups (D_00470940), tracer l... |  |
-| `0x144840` | `vfunc9C__14igEventTrackerFi` | C |  |  |  |
-| `0x144990` | `vfuncA0__14igEventTrackerFv` | C |  | Prints every record in the buffer, in order. |  |
+| `0x144840` | `printEventRecord__14igEventTrackerFi` | C |  |  |  |
+| `0x144990` | `printEventRecords__14igEventTrackerFv` | C |  | Prints every record in the buffer, in order. |  |
 | `0x144A00` | `vfuncA4__14igEventTrackerFv` | C |  | Prints every live record of the hash index (not frees, not types 2, 7 or 8). |  |
 | `0x144B00` | `writeFile__14igEventTrackerFPCc` | C |  |  |  |
 | `0x144C20` | `vfuncAC__14igEventTrackerFv` | C |  |  |  |
@@ -2243,7 +2243,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x14CA40` | `valueToString__14igIntMetaFieldFPvi` | guarded 74.1% |  | The original keeps the inlined constructor's null test on the buffer address (row in hard-functions.md). |  |
 | `0x14CAD0` | `getTypeSize__14igIntMetaFieldFv` | C |  | An int value takes 4 bytes. |  |
 | `0x14CAE0` | `__ct__14igIntMetaFieldFP12igMetaObjecti` | C |  |  |  |
-| `0x14CB20` | `func_0014CB20` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets an int field's default value (slot 0x84). | 2.1 |
+| `0x14CB20` | `ig_int_meta_field_set_default_value` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets an int field's default value (slot 0x84). | 2.1 |
 | `0x14CB50` | `getTypeAlignment__14igIntMetaFieldFv` | C |  | Int values are 4-byte aligned. |  |
 | `0x14CB60` | `__ct__20__internalObjectListFP12igMetaObjecti` | C |  |  |  |
 | `0x14CBC0` | `tearDown__20__internalObjectListFv` | C |  | __internalObjectList slot 0x24: frees the pointer block back to the list's pool (slot 0xF4) and clears _data; does nothing while the class's meta object is regi... |  |
@@ -2262,8 +2262,8 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x14D250` | `func_0014D250` | C |  | Frees a block to the pool that owns it. |  |
 | `0x14D260` | `ig_location_table_set_capacity` | C |  | Sets the number of locations the table reserves when it is set up. |  |
 | `0x14D270` | `ig_location_table_set_hash_capacity` | C |  | Sets the hash index size the table builds when it is set up. |  |
-| `0x14D280` | `func_0014D280` | C |  | Sets igLocationTable up: reserves five words per location for _capacity locations, builds the hash index at _hashCapacity (slot 0x78), and sizes the symbol-name... |  |
-| `0x14D320` | `func_0014D320` | C |  | Callers inline two helpers: set-count (negative counts ignored; grows only past the capacity) and set-capacity (reallocates when the new capacity is at least th... | 2.8 |
+| `0x14D280` | `ig_location_table_allocate` | C |  | Sets igLocationTable up: reserves five words per location for _capacity locations, builds the hash index at _hashCapacity (slot 0x78), and sizes the symbol-name... |  |
+| `0x14D320` | `ig_location_table_deallocate` | C |  | Callers inline two helpers: set-count (negative counts ignored; grows only past the capacity) and set-capacity (reallocates when the new capacity is at least th... | 2.8 |
 | `0x14D3E0` | `func_0014D3E0` | C |  | True when the location table has a nonzero capacity. | 2.11 |
 | `0x14D3F0` | `getLocationCount__15igLocationTableFv` | C |  |  |  |
 | `0x14D420` | `setLocationCount__15igLocationTableFi` | C |  | Sets the number of locations to count, growing the word list when needed. |  |
@@ -2272,9 +2272,9 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x14D660` | `findLocation__15igLocationTableFUiPciPiPciPi` | C |  |  |  |
 | `0x14D800` | `findOrAppendLocation__15igLocationTableFUiPCciPCci` | C |  |  |  |
 | `0x14D8A0` | `appendLocation__15igLocationTableFUiPCciPCci` | C |  |  |  |
-| `0x14DA10` | `vfunc70__15igLocationTableFUi` | C |  | Hashes an address: key modulo _hashCapacity, or 0 when that is 0. |  |
-| `0x14DA40` | `vfunc74__15igLocationTableFUii` | C |  |  |  |
-| `0x14DB50` | `vfunc78__15igLocationTableFi` | C |  | Rebuilds the hash index at capacity slots: fills it with -1 and enters every location again. |  |
+| `0x14DA10` | `getHashBucket__15igLocationTableFUi` | C |  | Hashes an address: key modulo _hashCapacity, or 0 when that is 0. |  |
+| `0x14DA40` | `addToHashIndex__15igLocationTableFUii` | C |  |  |  |
+| `0x14DB50` | `rebuildHashIndex__15igLocationTableFi` | C |  | Rebuilds the hash index at capacity slots: fills it with -1 and enters every location again. |  |
 | `0x14DC80` | `endianSwap__20igLongArrayMetaFieldFPvi` | C |  |  |  |
 | `0x14DCF0` | `getTypeSize__20igLongArrayMetaFieldFv` | C |  | The array takes _num elements of 8 bytes each. |  |
 | `0x14DD00` | `valueFromString__15igLongMetaFieldFPvPCci` | C |  |  |  |
@@ -2329,16 +2329,16 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x150630` | `func_00150630` | C |  | `D_00470B60` points to an 8-byte static object `D_00470CC8` (set lazily by `func_0018ACA0`) whose vtable is an OS-services interface: 0x10 allocate (malloc fall... | 2.8 |
 | `0x1506A0` | `getCapacity__18igMemoryDictionaryFv` | C |  | Returns the dictionary's capacity in key-value pairs. |  |
 | `0x1506B0` | `setCapacity__18igMemoryDictionaryFi` | C |  | Sets the capacity in pairs (used by slot 0x5C). |  |
-| `0x1506C0` | `vfunc5C__18igMemoryDictionaryFv` | C |  |  |  |
-| `0x150750` | `vfunc60__18igMemoryDictionaryFv` | C |  | Frees the pair table and clears the count and the cached index. |  |
+| `0x1506C0` | `allocate__18igMemoryDictionaryFv` | C |  |  |  |
+| `0x150750` | `deallocate__18igMemoryDictionaryFv` | C |  | Frees the pair table and clears the count and the cached index. |  |
 | `0x1507C0` | `vfunc68__18igMemoryDictionaryFv` | C |  | True when the dictionary has a capacity. |  |
-| `0x1507D0` | `vfunc64__18igMemoryDictionaryFv` | C |  | Empties the pair table: every word set to the empty mark D_003F02A8. |  |
+| `0x1507D0` | `clear__18igMemoryDictionaryFv` | C |  | Empties the pair table: every word set to the empty mark D_003F02A8. |  |
 | `0x150850` | `getCount__18igMemoryDictionaryFv` | C |  | Returns the number of pairs stored. |  |
-| `0x150860` | `vfunc70__18igMemoryDictionaryFUiPUi` | C |  |  |  |
-| `0x150990` | `vfunc74__18igMemoryDictionaryFUiUi` | C |  |  |  |
-| `0x150B00` | `vfunc78__18igMemoryDictionaryFUi` | C |  | Removes a key: clears its entry and marks the value -1 (end of the probe run) when the next entry ends a run too, else -2 (deleted, keep probing). |  |
-| `0x150C40` | `vfunc7C__18igMemoryDictionaryFUi` | C |  | Returns a key's bucket: the key modulo the capacity (0 without one). |  |
-| `0x150C70` | `vfunc80__18igMemoryDictionaryFi` | C |  | Rebuilds the pair table at a new capacity (every word set to D_003F02B0) and enters the old pairs again through slot 0x74; fails when the new table cannot be al... |  |
+| `0x150860` | `find__18igMemoryDictionaryFUiPUi` | C |  |  |  |
+| `0x150990` | `insert__18igMemoryDictionaryFUiUi` | C |  |  |  |
+| `0x150B00` | `remove__18igMemoryDictionaryFUi` | C |  | Removes a key: clears its entry and marks the value -1 (end of the probe run) when the next entry ends a run too, else -2 (deleted, keep probing). |  |
+| `0x150C40` | `getHashBucket__18igMemoryDictionaryFUi` | C |  | Returns a key's bucket: the key modulo the capacity (0 without one). |  |
+| `0x150C70` | `rehash__18igMemoryDictionaryFi` | C |  | Rebuilds the pair table at a new capacity (every word set to D_003F02B0) and enters the old pairs again through slot 0x74; fails when the new table cannot be al... |  |
 | `0x150E90` | `ig_memory_dir_entry_set_mem_type` | C |  | Sets the memory entry's element type and its index in the type list D_00470AE8. |  |
 | `0x150EF0` | `vfunc98__16igMemoryDirEntryFv` | C |  | True when the memory block's element type is a reference field (igRefMetaField or a subclass). |  |
 | `0x150F00` | `makeRef__16igMemoryDirEntryFP9igIGBFile` | asm |  | Sets up the entry's memory for the read and stores it in the file's directory at the entry's index (func_0013B360), building and comparing a name on the way (sp... |  |
@@ -2491,7 +2491,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1596D0` | `func_001596D0` | C |  | Returns the pool info at index. |  |
 | `0x1596F0` | `func_001596F0` | C |  | Appends a new pool info to the list and drops the caller's reference (the list keeps its own). | 2.12 |
 | `0x159750` | `func_00159750` | C |  | Appends a pool info to the list. |  |
-| `0x159760` | `func_00159760` | C |  | Removes a pool info from the list, releasing the list's reference (func_00161CD0). |  |
+| `0x159760` | `func_00159760` | C |  | Removes a pool info from the list, releasing the list's reference (ig_object_list_remove). |  |
 | `0x159790` | `func_00159790` | asm |  | func_001568F0(table, registry, section) rebuilds igNamedPoolTable's context info (0x10, an igMemoryPoolContextInfo from pool 3, the old one emptied by func_0... | 2.8 |
 | `0x159850` | `func_00159850` | C |  | The pool info with the given name, or NULL (an unnamed info compares as D_0042F108). | 2.12 |
 | `0x159910` | `func_00159910` | C |  | The record takes info's name (127 chars, `D_0042F108` when null); its info at 0x84 is looked up in the context list by name (`func_00159850`), then by handle na... | 2.12 |
@@ -2536,7 +2536,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x15BEE0` | `func_0015BEE0` | C |  | igMetaEnum's entry count (func_001712D0 walks the names with func_0015BEF0/BF40). |  |
 | `0x15BEF0` | `func_0015BEF0` | C |  |  |  |
 | `0x15BF40` | `func_0015BF40` | C |  | Returns the enum's value at index, or 0 when index is out of range. |  |
-| `0x15BF90` | `func_0015BF90` | C | `igMetaEnum builder` | Makes an enum meta in the ark core's meta pool: its name, the count names and values, then registers it with the core (func_00136FC0). | 2.1, 2.7, 2.8 |
+| `0x15BF90` | `ig_meta_enum_create` | C | `igMetaEnum builder` | Makes an enum meta in the ark core's meta pool: its name, the count names and values, then registers it with the core (func_00136FC0). | 2.7, 2.8, 2.1 |
 | `0x15C280` | `__ct__11igMetaFieldFP12igMetaObjecti` | C |  |  |  |
 | `0x15C380` | `getTypeAlignment__11igMetaFieldFv` | C |  | Base alignment of the field's type (the value func_0015C740 rounds offsets up to): -1. |  |
 | `0x15C390` | `getTypeSize__11igMetaFieldFv` | C |  | Base size of the field's type in bytes: 0. |  |
@@ -2603,12 +2603,12 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x15D850` | `func_0015D850` | C |  | `func_0015D850(meta, parent)` links a meta object under its parent (children list made on first use from the ark core's meta pool) and copies the parent's vtabl... | 2.12 |
 | `0x15D920` | `func_0015D920` | C |  | The class's instance count, plus its subclasses' when recursive. | 2.5 |
 | `0x15D9B0` | `ig_meta_object_set_name` | C |  | Sets the meta object's class name. | 2.5 |
-| `0x15DA50` | `func_0015DA50` | C |  | Appends a field to the meta object's field list. | 2.8 |
+| `0x15DA50` | `ig_meta_object_append_meta_field` | C |  | Appends a field to the meta object's field list. | 2.8 |
 | `0x15DA60` | `func_0015DA60` | C |  | Sets field up (func_0015C6B0) and appends it to meta's fields. |  |
 | `0x15DAA0` | `func_0015DAA0` | C | meta-field by name, meta-field copy, replace a field, meta by name (role names) | Puts a field at index of the meta object's field list (growing its block when needed), after typing the field (func_0015C6B0). | 2.8 |
 | `0x15DB30` | `ig_meta_object_get_meta_field` | C | `igMetaObject` | Returns the meta object's field at index. | 14 |
 | `0x15DB50` | `ig_meta_object_find_meta_field` | C | meta-field by name, meta-field copy, replace a field, meta by name (role names) | Returns the meta object's field named name, or NULL. | 2.9, 2.11, 7.2 |
-| `0x15DB70` | `func_0015DB70` | C | `igMetaObject` | Appends one field per factory, each made in the ark's meta-object pool. | 2.8, 14 |
+| `0x15DB70` | `ig_meta_object_append_meta_fields` | C | `igMetaObject` | Appends one field per factory, each made in the ark's meta-object pool. | 2.8, 14 |
 | `0x15DBF0` | `func_0015DBF0` | C | `igMetaObject` | Names the fields from first on and sets their index slots and offsets, then finishes each. | 14 |
 | `0x15DCC0` | `func_0015DCC0` | guarded 98.1% |  | Lays out a class's fields: run-time fields take offsets growing down from 0, aligned; fields the class does not share with its parent take their index (less the... | 2.11 |
 | `0x15DE80` | `func_0015DE80` | C | `igMetaObject` | True when base is meta or one of its parents. | 2.4, 2.8 |
@@ -2719,7 +2719,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x161B00` | `append__12igObjectListFP8igObject` | C | `(igObjectList append)` | Appends object to the object list, adding a reference. | 2.13, 7.1 |
 | `0x161B60` | `func_00161B60` | C |  | Appends every object of other to list, adding a reference to each. |  |
 | `0x161BB0` | `func_00161BB0` | C |  | Sets the object list's count: shrinking releases the objects cut off, growing adds NULL slots. | 2.8 |
-| `0x161CD0` | `func_00161CD0` | asm |  | Removes object from the list: finds its index, drops the list's reference (releasing it at zero), removes the slot (func_0013AA20) and clears the freed last slo... | 9.3, 9.4 |
+| `0x161CD0` | `ig_object_list_remove` | asm |  | Removes object from the list: finds its index, drops the list's reference (releasing it at zero), removes the slot (func_0013AA20) and clears the freed last slo... | 9.3, 9.4 |
 | `0x161DD0` | `removeAll__12igObjectListFP8igObjecti` | C |  | Removes every occurrence of item at or after start, releasing each; returns the count. | 7.1, 19 |
 | `0x161F10` | `func_00161F10` | C |  | Index of object in list, appended at the end when absent. |  |
 | `0x161F90` | `func_00161F90` | C |  | The element whose string field equals value, or NULL (also without a field or a value). | 2.8, 2.9 |
@@ -2775,7 +2775,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x163A40` | `func_00163A40` | C |  | igObjectStringMap's value at index. | 2.8 |
 | `0x163A60` | `func_00163A60` | C |  | igObjectStringMap's name at index. | 2.8 |
 | `0x163AB0` | `func_00163AB0` | C |  |  |  |
-| `0x163C10` | `func_00163C10` | guarded 99.6% |  | `func_00163C10(map, index)` removes an igObjectStringMap entry by moving the last value and name into the slot. `func_00168720(resource, name)` loads an IGB fil... | 2.11 |
+| `0x163C10` | `func_00163C10` | guarded 99.6% |  | `func_00163C10(map, index)` removes an igObjectStringMap entry by moving the last value and name into the slot. `ig_resource_load(resource, name)` loads an IGB... | 2.11 |
 | `0x163F30` | `func_00163F30` | C |  | Sets the igFile D_00470B10, counted (the old one released first). |  |
 | `0x163FA0` | `func_00163FA0` | C |  | Sets the igFile D_00470B18 (flushed by func_001642B0), counted. |  |
 | `0x164010` | `func_00164010` | C |  | printf-style output through func_00164080. | 2.1, 2.8 |
@@ -2786,7 +2786,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1642B0` | `func_001642B0` | C |  | Flushes the log: the log file D_00470B18 when there is one (slot 0x78), then stderr. |  |
 | `0x164300` | `func_00164300` | C |  | Adds a plugin repository to the helper's list: named name, at location, of location type type. | 2.11 |
 | `0x164420` | `func_00164420` | guarded 90.3% |  | Adds a plugin repository named name to the helper's list. A location starting with the prefix D_003F03E8 is relative to the Alchemy base, one starting with D_00... | 2.11 |
-| `0x1646C0` | `vfunc58__8igFolderFv` | C |  |  |  |
+| `0x1646C0` | `getFileNames__8igFolderFv` | C |  |  |  |
 | `0x1646F0` | `func_001646F0` | C |  | Adds a plugin repository for each location listed under each key of the registry section D_0042AE38 (the key names the repository). | 2.11 |
 | `0x164970` | `tearDown__14igPluginHelperFv` | C |  | Hands every loaded plugin library to the library loader's slot 0x58. | 2.8 |
 | `0x164A40` | `func_00164A40` | C |  | The queue service thread's body: frees its argument block, then takes items from the queue (waiting for each) and hands them to the handler until the handler fa... | 2.8 |
@@ -2851,14 +2851,14 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x167ED0` | `func_00167ED0` | C |  | Alchemy reports (alch226): func_00167CB0, func_00167D20, func_00167BD0 and func_00167C40 format a message and pass it with level 1, 2, 4 or 6 to func_0... | 2.8 |
 | `0x167F50` | `func_00167F50` | C |  | Report defaults (alch244): func_001680E0 installs func_00167D90 as the handler in D_003F0400, sets the report level D_003F03F8 to 5 and clears D_0046E8... | 2.8 |
 | `0x1680E0` | `func_001680E0` | C |  | Resets the report system: the default handler func_00167D90 and report level 5. | 2.8 |
-| `0x168110` | `func_00168110` | C |  | The directory a resource knows by name: func_00168400's for D_0042B1F0, else the one in its directory list. | 2.11 |
-| `0x1681C0` | `func_001681C0` | C |  | Adds a directory to the resource's directory list. |  |
+| `0x168110` | `ig_resource_find_directory` | C |  | The directory a resource knows by name: func_00168400's for D_0042B1F0, else the one in its directory list. | 2.11 |
+| `0x1681C0` | `ig_resource_append_directory` | C |  | Adds a directory to the resource's directory list. |  |
 | `0x1681D0` | `func_001681D0` | C |  | Its `_alignmentStrings`/`_alignmentValues` lists map a data name to an alignment (`func_001681D0(resource, name, alignment)`); `func_0015B730(field, name)` give... | 2.11 |
 | `0x168400` | `func_00168400` | C |  | The resource's image directory, made, named and added to its directory list on first use. |  |
 | `0x168570` | `func_00168570` | asm |  | igResource's teardown (slot 0x2C) first cancels a pending asynchronous load (`_asyncLoadState == 1` calls `func_00168570`, which clears the state and releases t... | 2.11 |
 | `0x168670` | `destruct__10igResourceFv` | C |  |  |  |
-| `0x168720` | `func_00168720` | C |  | Loads the IGB file named name into the resource: a directory already loaded under that name only gains a loaded count; otherwise a new IGB file takes the resour... | 2.11 |
-| `0x1689F0` | `func_001689F0` | guarded 99.1% |  | `func_001689F0(resource, name)` is the asynchronous form of `func_00168720`: when the resource's `_asyncLoadState` is set, the new igIGBFile gets a second loade... | 2.11, 13.1 |
+| `0x168720` | `ig_resource_load` | C |  | Loads the IGB file named name into the resource: a directory already loaded under that name only gains a loaded count; otherwise a new IGB file takes the resour... | 2.11 |
+| `0x1689F0` | `ig_resource_load_async` | guarded 99.1% |  | `ig_resource_load_async(resource, name)` is the asynchronous form of `ig_resource_load`: when the resource's `_asyncLoadState` is set, the new igIGBFile gets a... | 2.11, 13.1 |
 | `0x168D40` | `func_00168D40` | C |  | Reads an IGB file: first under the resource's relative path, then under its absolute path, then by its own name; returns the file (NULL for none). | 2.11 |
 | `0x168E40` | `func_00168E40` | guarded 99.9% |  | Unloads a resource's directory by name: when its loaded count drops to 0 it leaves the directory list (and stops being the image directory). |  |
 | `0x169000` | `func_00169000` | C |  | Releases and clears every directory in the resource's list, then its image directory. |  |
@@ -2890,7 +2890,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x16A360` | `func_0016A360` | C |  | Stores a counted string into the object's string field (a counted assignment). | 2.5, 2.8 |
 | `0x16A3E0` | `valueToString__17igStringMetaFieldFPvi` | C |  | Returns the string value itself, as a new counted reference. |  |
 | `0x16A410` | `getTypeSize__17igStringMetaFieldFv` | C |  | A string field holds one pointer: 4 bytes. |  |
-| `0x16A420` | `func_0016A420` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets a string field's default value (a counted string in the default block). | 2.1, 2.5 |
+| `0x16A420` | `ig_string_meta_field_set_default_value` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets a string field's default value (a counted string in the default block). | 2.1, 2.5 |
 | `0x16A4C0` | `getMemorySize__17igStringMetaFieldFP8igObject` | C |  | Returns the bytes the object's string takes in a file: a length word plus the characters with their terminator, rounded up to 4; 0 for a field that is not persi... |  |
 | `0x16A530` | `valueFromMemory__17igStringMetaFieldFPvPvP11igDirectoryb` | asm |  |  |  |
 | `0x16A780` | `valueToMemory__17igStringMetaFieldFPvPvP11igDirectoryb` | C |  | Writes a string value to memory: its padded length word (byte-swapped when swap is set) and the characters padded to 4, or a 0 word for NULL; returns the bytes... |  |
@@ -2951,15 +2951,15 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x16C390` | `func_0016C390` | C |  | Sets the string list's count: shrinking drops the strings cut off, growing adds NULL strings. | 2.5 |
 | `0x16C4C0` | `ig_string_table_set_capacity` | C |  | Sets the number of characters the string table reserves when it is set up. | 2.11 |
 | `0x16C4D0` | `ig_string_table_set_hash_capacity` | C |  | Sets the hash index size the string table builds when it is set up. |  |
-| `0x16C4E0` | `func_0016C4E0` | C |  | Applies the string table's capacities: grows the character list, then rebuilds the hash. | 2.5 |
-| `0x16C540` | `func_0016C540` | C |  | Empties the string table: frees its character list and, when there is one, its hash index. | 2.8, 2.13 |
-| `0x16C5F0` | `func_0016C5F0` | C |  | Drops every string of the table (func_0016C670 with a count of 0). | 2.11 |
-| `0x16C620` | `func_0016C620` | C |  | Number of strings in the table (NUL bytes in _strings). |  |
-| `0x16C670` | `func_0016C670` | C |  | Keeps only the first count strings by cutting the character list after the count-th terminating zero (0 empties it). | 2.8, 2.11 |
+| `0x16C4E0` | `ig_string_table_allocate` | C |  | Applies the string table's capacities: grows the character list, then rebuilds the hash. | 2.5 |
+| `0x16C540` | `ig_string_table_deallocate` | C |  | Empties the string table: frees its character list and, when there is one, its hash index. | 2.8, 2.13 |
+| `0x16C5F0` | `ig_string_table_clear` | C |  | Drops every string of the table (ig_string_table_set_string_count with a count of 0). | 2.11 |
+| `0x16C620` | `ig_string_table_get_string_count` | C |  | Number of strings in the table (NUL bytes in _strings). |  |
+| `0x16C670` | `ig_string_table_set_string_count` | C |  | Keeps only the first count strings by cutting the character list after the count-th terminating zero (0 empties it). | 2.8, 2.11 |
 | `0x16C770` | `func_0016C770` | C |  | `func_0016C770(table, offset)` returns the string at a byte offset in a string table's `_strings`, or NULL when the offset is negative, past the count, the data... | 2.8 |
 | `0x16C7D0` | `func_0016C7D0` | asm |  | Adds string to the string table and returns its offset: appends the text with its NUL to the character list (0x10), which doubles when it must grow, and enters... | 2.8, 2.11 |
 | `0x16C8A0` | `func_0016C8A0` | C |  | Returns the offset of string in the table, adding it when missing. | 2.8, 2.11 |
-| `0x16C8F0` | `func_0016C8F0` | C |  | func_0016C8A0 interns a string in an igStringTable (find with func_0016C8F0, add with func_0016C7D0 when the find gives -1); func_0016C5F0 calls func_0... | 2.11 |
+| `0x16C8F0` | `func_0016C8F0` | C |  | `func_0016C8A0` interns a string in an igStringTable (find with `func_0016C8F0`, add with `func_0016C7D0` when the find gives -1); `ig_string_table_clear` calls... | 2.11 |
 | `0x16CA40` | `func_0016CA40` | C |  | The offset of the string after the one at offset (past its NUL), -1 when out of range. | 2.5 |
 | `0x16CAA0` | `getHashBucket__13igStringTableFPCc` | guarded 83.9% |  | The hash bucket of a string: 0 for no string or no buckets. |  |
 | `0x16CB20` | `addToHashIndex__13igStringTableFPci` | C |  |  |  |
@@ -2970,8 +2970,8 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x16CE80` | `getTypeAlignment__17igStructMetaFieldFv` | C |  | A struct value is aligned to the field's own _alignment. |  |
 | `0x16CE90` | `ig_symbol_table_set_capacity` | C |  | Sets the number of symbols the table reserves when it is set up. | 2.11 |
 | `0x16CEA0` | `ig_symbol_table_set_hash_capacity` | C |  | Sets the hash index size the table builds when it is set up. |  |
-| `0x16CEB0` | `func_0016CEB0` | C |  | igSymbolTable hashes an address by its distance from `_lowAddress` over a step of the range divided by `_hashCapacity` (`func_0016CEB0`), so its slots follow ad... | 2.11 |
-| `0x16CF30` | `func_0016CF30` | C |  | Sets igSymbolTable up: reserves four words per symbol for _capacity symbols, builds the hash index at _hashCapacity (slot 0x78), and sizes the symbol-name strin... |  |
+| `0x16CEB0` | `ig_symbol_table_set_address_range` | C |  | igSymbolTable hashes an address by its distance from `_lowAddress` over a step of the range divided by `_hashCapacity` (`ig_symbol_table_set_address_range`), so... | 2.11 |
+| `0x16CF30` | `ig_symbol_table_allocate` | C |  | Sets igSymbolTable up: reserves four words per symbol for _capacity symbols, builds the hash index at _hashCapacity (slot 0x78), and sizes the symbol-name strin... |  |
 | `0x16CFD0` | `getSymbolCount__13igSymbolTableFv` | C |  |  |  |
 | `0x16CFF0` | `setSymbolCount__13igSymbolTableFi` | C |  | Sets the number of symbols to count, growing the word list when needed. |  |
 | `0x16D050` | `getSymbol__13igSymbolTableFiPciPUiPUiPci` | C |  |  |  |
@@ -2979,9 +2979,9 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x16D320` | `findSymbol__13igSymbolTableFUiPciPUiPUiPciPi` | C |  | Looks up the symbol holding address and copies its name, start address, size and source file out (slot 0x5C); the last output is always 0. |  |
 | `0x16D3F0` | `findOrAppendSymbol__13igSymbolTableFPCcUiiPCc` | C |  |  |  |
 | `0x16D490` | `appendSymbol__13igSymbolTableFPCcUiiPCc` | C |  | Adds a symbol: stores its name and source file in the string tables, appends the four words (doubling the capacity when full), hashes it by address, and returns... |  |
-| `0x16D5D0` | `vfunc70__13igSymbolTableFUi` | C |  | Hashes an address: its distance from the table's low address divided by the hash step, modulo _hashCapacity (0 without a capacity or step). |  |
-| `0x16D620` | `vfunc74__13igSymbolTableFUiUii` | C |  |  |  |
-| `0x16D730` | `vfunc78__13igSymbolTableFi` | C |  |  |  |
+| `0x16D5D0` | `getHashBucket__13igSymbolTableFUi` | C |  | Hashes an address: its distance from the table's low address divided by the hash step, modulo _hashCapacity (0 without a capacity or step). |  |
+| `0x16D620` | `addToHashIndex__13igSymbolTableFUiUii` | C |  |  |  |
+| `0x16D730` | `rebuildHashIndex__13igSymbolTableFi` | C |  |  |  |
 | `0x16D8C0` | `vfuncC0__8igThreadFQ28igThread8Priority` | C |  | Stores the thread priority and succeeds. |  |
 | `0x16D8E0` | `vfuncC4__8igThreadFQ28igThread8Priority` | C |  | Stores the thread priority and succeeds (same body as slot 0xC0). |  |
 | `0x16D900` | `addThread__15igThreadManagerFP8igThread` | C |  |  |  |
@@ -3017,7 +3017,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x16E1F0` | `valueFromString__24igUnsignedShortMetaFieldFPvPCci` | C |  |  |  |
 | `0x16E230` | `valueToString__24igUnsignedShortMetaFieldFPvi` | asm |  | Returns the unsigned short value as a counted string (asm). |  |
 | `0x16E2C0` | `getTypeSize__24igUnsignedShortMetaFieldFv` | C |  | An unsigned short value takes 2 bytes. |  |
-| `0x16E2D0` | `func_0016E2D0` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets a meta-field's short value through slot 0x84. | 2.1 |
+| `0x16E2D0` | `ig_unsigned_short_meta_field_set_default_value` | C | default setters of int, bool, string, unsigned short and enum meta-fields | Sets a meta-field's short value through slot 0x84. | 2.1 |
 | `0x16E300` | `__ct__24igUnsignedShortMetaFieldFP12igMetaObjecti` | C |  | 0x116D70 (and its 6 twins) is the instance function given to func_0015E830, and can build an object before registration, through func_0015F4A0 and func_0... | 2.8 |
 | `0x16E340` | `getTypeAlignment__24igUnsignedShortMetaFieldFv` | C |  | Unsigned short values are 2-byte aligned. |  |
 | `0x16E350` | `valueFromString__23igVirtualCFuncMetaFieldFPvPCci` | C |  |  |  |
@@ -3313,9 +3313,9 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x187F00` | `func_00187F00` | C |  | Returns a copy (func_0014F730) of name joined to the global device prefix. |  |
 | `0x187F70` | `vfunc9C__10igPsx2FileFPCc` | C |  |  |  |
 | `0x188020` | `func_00188020` | guarded 99.8% |  | igFile slot 0x9C sets `_completeFilename` and returns the name (igPsx2File builds it through `func_00188020` from its field 0x48 and the name). | 2.11 |
-| `0x1882B0` | `vfunc58__12igPsx2FolderFv` | guarded 97.4% |  | igPsx2Folder slot 0x58: lists the names of the folder's entries that are not directories (fioDopen/fioDread, fioGetstat on folder plus name); NULL when the fold... |  |
-| `0x1884E0` | `vfunc5C__12igPsx2FolderFv` | guarded 97.4% |  | igPsx2Folder slot 0x5C: lists the names of the folder's subdirectories (mode 0x1000 in fioGetstat); NULL when the folder does not open. |  |
-| `0x188710` | `vfunc60__12igPsx2FolderFv` | C |  | igPsx2Folder slot 0x60: lists the names of all the folder's entries, files and directories alike; NULL when the folder does not open. |  |
+| `0x1882B0` | `getFileNames__12igPsx2FolderFv` | guarded 97.4% |  | igPsx2Folder slot 0x58: lists the names of the folder's entries that are not directories (fioDopen/fioDread, fioGetstat on folder plus name); NULL when the fold... |  |
+| `0x1884E0` | `getFolderNames__12igPsx2FolderFv` | guarded 97.4% |  | igPsx2Folder slot 0x5C: lists the names of the folder's subdirectories (mode 0x1000 in fioGetstat); NULL when the folder does not open. |  |
+| `0x188710` | `getEntryNames__12igPsx2FolderFv` | C |  | igPsx2Folder slot 0x60: lists the names of all the folder's entries, files and directories alike; NULL when the folder does not open. |  |
 | `0x1888A0` | `func_001888A0` | C |  | Cuts trailing spaces and tabs off a path string. |  |
 | `0x188930` | `func_00188930` | C |  | 0x188C40(name, kind, argLength, args) refuses an argument block of 0xFC bytes or more, finds the module path with 0x188930(name, kind), loads it with SifLo... | 2.1 |
 | `0x188C40` | `func_00188C40` | C | `(an Alchemy IRX loader)` | `(result, "sio2man.irx", 1, 0, 0)`, returns an igResult by value compared with `D_0042B270` | 2.1, 2.3 |
@@ -3532,8 +3532,8 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x18CB90` | `getTypeField__19igIntArrayMetaFieldFv` | C |  | Returns the int array field's type field D_0046FCD8. |  |
 | `0x18CBA0` | `getMeta__9igIGBFileFv` | C |  | Slot 0x50: returns igIGBFile's meta object. |  |
 | `0x18CBB0` | `getMeta__8igFolderFv` | C |  | Slot 0x50: returns igFolder's meta object. |  |
-| `0x18CBC0` | `vfunc5C__8igFolderFv` | C |  |  |  |
-| `0x18CBF0` | `vfunc60__8igFolderFv` | C |  |  |  |
+| `0x18CBC0` | `getFolderNames__8igFolderFv` | C |  |  |  |
+| `0x18CBF0` | `getEntryNames__8igFolderFv` | C |  |  |  |
 | `0x18CC20` | `getMeta__16igFloatMetaFieldFv` | C |  | Slot 0x50: returns igFloatMetaField's meta object. |  |
 | `0x18CC30` | `getTypeField__16igFloatMetaFieldFv` | C |  | Returns the float field's type field D_0046FF28. |  |
 | `0x18CC40` | `getMeta__21igFloatArrayMetaFieldFv` | C |  | Slot 0x50: returns igFloatArrayMetaField's meta object. |  |
@@ -4202,7 +4202,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x19E6A0` | `func_0019E6A0` | C |  | `0x1B8740`/`0x1B87C0` (32-bit to 1555/4444) and igClut's `0x19E3E0`/`0x19E6A0` convert alpha between the PC range (0..255) and the PS2 range (0..0x80): doubling... | 2.7 |
 | `0x19E710` | `destruct__6igClutFv` | C |  | Frees the palette entries. |  |
 | `0x19E750` | `func_0019E750` | C |  | Resizes the palette to count entries (reallocating the buffer), keeping its format and stride. |  |
-| `0x19E7B0` | `vfunc54__6igClutFPCc` | C |  | Loads the palette from a file named name when its extension is ".act" or ".ACT" (func_0019E840); false for any other file. |  |
+| `0x19E7B0` | `load__6igClutFPCc` | C |  | Loads the palette from a file named name when its extension is ".act" or ".ACT" (func_0019E840); false for any other file. |  |
 | `0x19E840` | `func_0019E840` | C |  | `0x19E840` loads an igClut from a file: 256 entries of three bytes each read into four-byte slots with alpha 0xFF (format 7, stride 4, 0x400 bytes). | 2.7, 2.8 |
 | `0x19EA20` | `resolveFromFile__20igExternalImageEntryFPv` | C |  | Loads the entry's image: makes an igImage in the entry's pool, reads the file into it (func_0019EAE0) and keeps it as the entry's object; false when the file ca... |  |
 | `0x19EAE0` | `func_0019EAE0` | C |  | Loads the entry's image file into image (slot 0x7C) by its name, and when that fails by the external file path, "/" and the name; returns false when both fail. | 2.7 |
@@ -4222,21 +4222,21 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x19FBC0` | `func_0019FBC0` | C |  |  |  |
 | `0x19FC00` | `func_0019FC00` | C |  |  |  |
 | `0x19FC70` | `copy__7igImageFP7igImageb` | C |  |  |  |
-| `0x19FF20` | `vfunc58__7igImageFP7igImageiiii` | C |  |  |  |
+| `0x19FF20` | `copyRegion__7igImageFP7igImageiiii` | C |  |  |  |
 | `0x1A0310` | `func_001A0310` | C |  | Nearest source index for a resample: value times scale, rounded, clamped below limit. | 2.6 |
 | `0x1A0350` | `ig_image_set_clut` | C |  | Sets the image's CLUT reference. |  |
-| `0x1A03D0` | `vfunc5C__7igImageFiiP7igImage` | C |  |  |  |
+| `0x1A03D0` | `resample__7igImageFiiP7igImage` | C |  |  |  |
 | `0x1A0890` | `func_001A0890` | C |  | `func_001A0890(image, format, &converter)` asks the converter's slot 0x58 (order, from, to, width, height) whether a conversion is possible; `X_8` to `X_4` also... | 2.7 |
 | `0x1A0950` | `func_001A0950` | guarded 99.3% |  | Converts source (image itself when NULL) to format into image: the converter's per-row or whole-image function, a copied CLUT for paletted formats, then a swizz... |  |
 | `0x1A1060` | `vfuncA0__7igImageF21IG_GFX_TEXTURE_FORMATP7igImage` | C |  | Returns false in the base class. |  |
 | `0x1A1070` | `setFormat__7igImageF21IG_GFX_TEXTURE_FORMAT` | C |  |  |  |
 | `0x1A1130` | `vfunc60__7igImageFP7igImage` | C |  |  |  |
 | `0x1A11B0` | `vfunc90__7igImageFP7igImageb` | asm |  | The body of slot 0x60: rebuilds the image's pixels from source through an igImageConvert row converter (its slot 0x54), unpacking packed formats through a row f... |  |
-| `0x1A1930` | `vfunc64__7igImageFPUci` | C |  |  |  |
+| `0x1A1930` | `setImage__7igImageFPUci` | C |  |  |  |
 | `0x1A19A0` | `func_001A19A0` | C |  | Sets the image's channel order to 0x66. | 2.7 |
 | `0x1A19B0` | `func_001A19B0` | C |  | Completes an image's description from its format: the format from the component count when unset, the compressed flag, the size, depth and row bytes, and the ch... |  |
 | `0x1A1B00` | `allocImage__7igImageFv` | C |  |  |  |
-| `0x1A1B70` | `vfunc88__7igImageFiiPCv` | C |  | Copies one pixel from src to x, y. |  |
+| `0x1A1B70` | `setPixel__7igImageFiiPCv` | C |  | Copies one pixel from src to x, y. |  |
 | `0x1A1BD0` | `swapOrder__7igImageFv` | C |  |  |  |
 | `0x1A1FA0` | `vfuncA8__7igImageFP6igFile` | C |  | Reads an image in Alchemy's native format (magic 0x1F295FF4) from an open file: the header, then the pixels, closing the file; the format follows from the compo... |  |
 | `0x1A2180` | `func_001A2180` | C |  | Load an image from an open file: the image's own slot 0x98 first; otherwise the raw header (size, width, height, depth, 1, packed channel bits, two skipped word... | 2.7 |
@@ -4327,7 +4327,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1A6F80` | `func_001A6F80` | C |  | Sets sprite index's size (one float) in the extension's vertex array, slot 0xCC. | 2.6 |
 | `0x1A6FA0` | `func_001A6FA0` | C |  | Sets sprite index's width and height in the extension's vertex array, slot 0xD4. | 2.6 |
 | `0x1A6FE0` | `convertFromAbstractProxy__20igPrimLengthArray1_1FP12igMetaObject` | C |  | Nothing to convert from older versions. |  |
-| `0x1A6FF0` | `func_001A6FF0` | asm |  | Vertex array locks (alch104): a component of an igVertexArray is read or written through a lock request (igVertexArrayLock, 0x1C bytes, zeroed by func_001A6F... | 2.13 |
+| `0x1A6FF0` | `ig_vertex_array_lock_init` | asm |  | Vertex array locks (alch104): a component of an igVertexArray is read or written through a lock request (igVertexArrayLock, 0x1C bytes, zeroed by ig_vertex_a... | 2.13 |
 | `0x1A7020` | `func_001A7020` | asm |  | igObject slot 0x48 takes the class meta like slot 0x4C (igVertexArray1_1's 0xE0 calls both with `igVertexArray1_1::_Meta`), and igVertexArray1_1 0xE0 rebuilds t... | 2.7, 2.9 |
 | `0x1A73E0` | `resetFields__16igVertexArray1_1Fb` | C |  | Resets the object, then takes the object's own memory pool for the vertex buffers. |  |
 | `0x1A7470` | `func_001A7470` | C |  |  |  |
@@ -4366,9 +4366,9 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1A88C0` | `func_001A88C0` | C |  | The first vertex data in list of component type type, set index and user id userID (func_001A8810 decides), or NULL. | 2.6 |
 | `0x1A8930` | `func_001A8930` | guarded 95.5% |  | `0x1A8930` finds an igVertexArray2's igVertexData by component type and index (it reads the cast result without a null test, so a non-vertex-data entry would cr... | 2.6 |
 | `0x1A8A10` | `func_001A8A10` | C |  | Collects the vertex data of an array that func_001ADF00 accepts into list. | 2.6 |
-| `0x1A8AE0` | `vfunc5C__14igVertexArray2Fi` | C |  | Returns the vertex count of position set index (an igVec3fList or igVec4fList), 0 otherwise. |  |
-| `0x1A8B80` | `vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext` | guarded 99.2% |  | Builds an internal igVertexArray in this array's format through an igVertexArray2Helper and copies every data set into it, element by element; 0 when either obj... |  |
-| `0x1A9260` | `vfunc64__14igVertexStreamFv` | C |  | Unconfigures the stream and drops its vertex data list. |  |
+| `0x1A8AE0` | `getVertexCount__14igVertexArray2Fi` | C |  | Returns the vertex count of position set index (an igVec3fList or igVec4fList), 0 otherwise. |  |
+| `0x1A8B80` | `configure__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext` | guarded 99.2% |  | Builds an internal igVertexArray in this array's format through an igVertexArray2Helper and copies every data set into it, element by element; 0 when either obj... |  |
+| `0x1A9260` | `unconfigure__14igVertexStreamFv` | C |  | Unconfigures the stream and drops its vertex data list. |  |
 | `0x1A92C0` | `vfunc54__20igVertexArray2HelperFPUii` | C |  |  |  |
 | `0x1AA060` | `__dt__27igRef<18igUnsignedCharList>Fv` | C |  |  |  |
 | `0x1AA0E0` | `vfunc60__20igVertexArray2HelperFUi` | C |  |  |  |
@@ -4486,7 +4486,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1B1760` | `vfunc54__11igTgaLoaderFP11igStringObjP7igImage` | guarded 99.3% |  |  |  |
 | `0x1B2120` | `func_001B2120` | C |  | Creates the context's buffer list with the number of entries the registry gives (D_004353A0, 4 by default; at least 1), all of them free, and clears the current... | 2.13 |
 | `0x1B2270` | `func_001B2270` | guarded 95.6% |  | Puts every used render buffer id back on the free list, highest first; unless keep is set, then frees the list itself. No buffer is current afterwards (66 diffs... |  |
-| `0x1B23F0` | `createRenderDestination__19igPsx2VisualContextFP25igRenderDestinationFormat` | C |  | Makes a render buffer from format and makes it current, growing the pool by 4 when no handle is free (func_001B3BE0's pattern). | 2.6 |
+| `0x1B23F0` | `createRenderDestination__19igPsx2VisualContextFP25igRenderDestinationFormat` | C |  | Makes a render buffer from format and makes it current, growing the pool by 4 when no handle is free (ig_psx2_visual_context_create_clut's pattern). | 2.6 |
 | `0x1B25B0` | `vfuncB4__19igPsx2VisualContextFi` | C |  |  |  |
 | `0x1B26A0` | `vfuncB8__19igPsx2VisualContextFi` | C |  |  |  |
 | `0x1B27E0` | `vfuncBC__19igPsx2VisualContextFiPi` | C |  |  |  |
@@ -4522,11 +4522,11 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1B37A0` | `func_001B37A0` | C |  | Clears a CLUT entry, dropping its reference. | 2.6 |
 | `0x1B3800` | `func_001B3800` | C |  | Creates the context's CLUT list with IG_GFX_VC_CLUT_ARRAY_SIZE slots from the registry (64 by default; at least 1), all of them free, and clears the current CLU... | 2.13 |
 | `0x1B3950` | `func_001B3950` | C |  | `0x1B40C0` frees handle `h` (the GS texture of its memory node at +8, then the node) and sets `_currentCLUT` to -1; `0x1B3950` frees every used handle from the... | 2.6 |
-| `0x1B3A40` | `func_001B3A40` | C |  | Frees a CLUT handle: the GS memory, the image reference, the heap block, then the handle goes back on the free list. | 2.6 |
-| `0x1B3BE0` | `func_001B3BE0` | C |  | Allocates a CLUT handle (size up to 256 entries), growing the pool by 4 when no handle is free. | 2.6, 2.13, 10.1 |
+| `0x1B3A40` | `ig_psx2_visual_context_free_clut` | C |  | Frees a CLUT handle: the GS memory, the image reference, the heap block, then the handle goes back on the free list. | 2.6 |
+| `0x1B3BE0` | `ig_psx2_visual_context_create_clut` | C |  | Allocates a CLUT handle (size up to 256 entries), growing the pool by 4 when no handle is free. | 2.13, 10.1, 2.6 |
 | `0x1B3D90` | `func_001B3D90` | C |  | Copies a CLUT: 16 entries for mode 0, 256 entries for mode 1 with bits 3 and 4 of the index swapped. | 2.6 |
-| `0x1B3E20` | `func_001B3E20` | C |  | Binds an igClut to a CLUT handle: sizes its colour block (16 entries for small CLUTs under _clutOptimization, else 256), waits for the old upload and copies the... | 10.1 |
-| `0x1B3F80` | `func_001B3F80` | C |  | Uploads a CLUT handle's colours to GS memory when it has no block yet or its igClut is dirty, then binds it unless it is already bound (state 5); the bind's res... | 2.5, 2.6 |
+| `0x1B3E20` | `ig_psx2_visual_context_load_clut` | C |  | Binds an igClut to a CLUT handle: sizes its colour block (16 entries for small CLUTs under _clutOptimization, else 256), waits for the old upload and copies the... | 10.1 |
+| `0x1B3F80` | `ig_psx2_visual_context_bind_clut` | C |  | Uploads a CLUT handle's colours to GS memory when it has no block yet or its igClut is dirty, then binds it unless it is already bound (state 5); the bind's res... | 2.5, 2.6 |
 | `0x1B40C0` | `func_001B40C0` | C |  | Frees a CLUT handle: its GS texture and memory node (s1/s2 swapped, see hard-functions.md). | 2.6 |
 | `0x1B41C0` | `allocateFields__19igPsx2VisualContextFi` | C |  | Passes to igVisualContext's slot 0x08. |  |
 | `0x1B41D0` | `setUp__19igPsx2VisualContextFi` | guarded 99.9% |  |  |  |
@@ -4547,8 +4547,8 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1B5B10` | `func_001B5B10` | C |  | Passes a and b to the PS2 layer's func_00243B20; the context is unused. | 8 |
 | `0x1B5B20` | `func_001B5B20` | C |  | Calls the PS2 layer's func_0024D430. |  |
 | `0x1B5B30` | `attachToContext__16igPsx2DisableExtFP9igContext` | C |  | Attaches the extension to its PS2 visual context. |  |
-| `0x1B5B40` | `vfunc70__16igPsx2DisableExtFi` | C |  |  |  |
-| `0x1B5BD0` | `vfunc74__16igPsx2DisableExtFib` | C |  | Sets disable switch which (the numbering of slot 0x70); other values do nothing. |  |
+| `0x1B5B40` | `getDisable__16igPsx2DisableExtFi` | C |  |  |  |
+| `0x1B5BD0` | `setDisable__16igPsx2DisableExtFib` | C |  | Sets disable switch which (the numbering of slot 0x70); other values do nothing. |  |
 | `0x1B5C60` | `setColor__19igPsx2VisualContextFPC7igVec4f` | C |  |  |  |
 | `0x1B5CF0` | `setColor__19igPsx2VisualContextFUi` | C |  |  |  |
 | `0x1B5D50` | `getColor__19igPsx2VisualContextFP7igVec4f` | C |  | Returns the current vertex colour as floats (alpha scaled from the GS's 0-0x80 range). | 17.2 |
@@ -4888,17 +4888,17 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1C7050` | `func_001C7050` | C |  | func_001C7050 runs when _bMultiPassNum > 1 and the pixel pipeline mode is 3: for each pass from 1 it finds the texture-coordinate vertex data of unit _texC... | 2.13 |
 | `0x1C7260` | `func_001C7260` | asm |  |  |  |
 | `0x1C7750` | `func_001C7750` | guarded 94.5% |  | Draws prim from the context's first vertex array: replays the stream's render list when it is still valid, else rebuilds it (func_001C7260). | 2.7 |
-| `0x1C79D0` | `vfunc54__18igPsx2VertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext` | C |  |  |  |
+| `0x1C79D0` | `configure__18igPsx2VertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext` | C |  |  |  |
 | `0x1C7C20` | `destruct__18igPsx2VertexArray2Fv` | C |  | Releases the vertex stream's PS2 data (slot 0x58). |  |
-| `0x1C7C30` | `vfunc58__18igPsx2VertexArray2Fv` | C |  |  |  |
+| `0x1C7C30` | `unconfigure__18igPsx2VertexArray2Fv` | C |  |  |  |
 | `0x1C7C60` | `func_001C7C60` | C |  | `func_001C7C60` (igPsx2VertexStream's setup) makes the `DMABuffer_PS2` memory type (alignment 0x10) and gives it to the stream's `_dmaBuffer` memory-ref field.... | 2.7 |
 | `0x1C7CF0` | `writeFilePreProcess__18igPsx2VertexStreamFv` | C |  |  |  |
 | `0x1C7D80` | `readFilePostProcess__18igPsx2VertexStreamFv` | C |  |  |  |
-| `0x1C7DE0` | `vfunc60__18igPsx2VertexStreamF25igRef<16igVertexDataList>P12igIndexArrayP17igPrimLengthArrayP15igVisualContext` | asm |  |  |  |
+| `0x1C7DE0` | `configure__18igPsx2VertexStreamF25igRef<16igVertexDataList>P12igIndexArrayP17igPrimLengthArrayP15igVisualContext` | asm |  |  |  |
 | `0x1C8410` | `getPixelPipelineMode__19igPsx2VisualContextFv` | C |  | Returns the pixel pipeline mode. |  |
 | `0x1C8420` | `func_001C8420` | guarded 96.0% |  | `0x1C8420(src, dst, range)` converts the alpha byte of each colour in an igUnsignedIntList into another of the same length (entries past `dst`'s count are skipp... | 2.6 |
 | `0x1C84F0` | `vfunc58__18igPsx2VertexStreamFP20igVertexStreamAccess` | C |  | Opens the stream for access: waits for the GS to finish with it when it is read-write, then, unless the access is write-only, points access at the data of the r... |  |
-| `0x1C8600` | `vfunc64__18igPsx2VertexStreamFv` | C |  |  |  |
+| `0x1C8600` | `unconfigure__18igPsx2VertexStreamFv` | C |  |  |  |
 | `0x1C86B0` | `getStream__14igVertexStreamFv` | C |  |  |  |
 | `0x1C86C0` | `func_001C86C0` | C |  | Waits until the PS2 packet sequence the stream was last drawn with is done. | 2.6, 2.7 |
 | `0x1C86D0` | `setBlendMatrices__19igPsx2VisualContextFUiP11igMatrix44f` | C |  |  |  |
@@ -4951,7 +4951,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1C94E0` | `vfuncD4__20igVertexArray2HelperFv` | C |  | Forgets the vertex array (no release). |  |
 | `0x1C9540` | `getMeta__14igVertexStreamFv` | C |  | Slot 0x50: returns igVertexStream's meta object. |  |
 | `0x1C9550` | `vfunc58__14igVertexStreamFP20igVertexStreamAccess` | C |  | Empty in the base class. |  |
-| `0x1C9560` | `vfunc60__14igVertexStreamF25igRef<16igVertexDataList>P12igIndexArrayP17igPrimLengthArrayP15igVisualContext` | C |  |  |  |
+| `0x1C9560` | `configure__14igVertexStreamF25igRef<16igVertexDataList>P12igIndexArrayP17igPrimLengthArrayP15igVisualContext` | C |  |  |  |
 | `0x1C9570` | `getMeta__14igVertexArray2Fv` | C |  | Slot 0x50: returns igVertexArray2's meta object. |  |
 | `0x1C9580` | `getMeta__16igVertexArray1_1Fv` | C |  | Slot 0x50: returns igVertexArray1_1's meta object. |  |
 | `0x1C9590` | `getMeta__20igPrimLengthArray1_1Fv` | C |  | Slot 0x50: returns igPrimLengthArray1_1's meta object. |  |
@@ -4967,7 +4967,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1C9630` | `getMeta__10igPsx2ClutFv` | C |  | Slot 0x50: returns igPsx2Clut's meta object. |  |
 | `0x1C9640` | `getMeta__10igDecalExtFv` | C |  | Slot 0x50: returns igDecalExt's meta object. |  |
 | `0x1C9650` | `getMeta__12igDisableExtFv` | C |  | Slot 0x50: returns igDisableExt's meta object. |  |
-| `0x1C9660` | `vfunc70__12igDisableExtFi` | C |  | The base class has no disable switches: returns -1. |  |
+| `0x1C9660` | `getDisable__12igDisableExtFi` | C |  | The base class has no disable switches: returns -1. |  |
 | `0x1C9670` | `getMeta__13igMemoryImageFv` | C |  | Slot 0x50: returns igMemoryImage's meta object. |  |
 | `0x1C9680` | `getMeta__14igImageConvertFv` | C |  | Slot 0x50: returns igImageConvert's meta object. |  |
 | `0x1C9690` | `getMeta__16igPsx2IndexArrayFv` | C |  | Slot 0x50: returns igPsx2IndexArray's meta object. |  |
@@ -5014,7 +5014,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1CA230` | `func_001CA230` | C |  | Returns a pointer to the vertex record's 0x64 field (the size's term multiplied by t * t). |  |
 | `0x1CA240` | `func_001CA240` | C |  |  |  |
 | `0x1CA4D0` | `func_001CA4D0` | guarded 96.0% |  |  |  |
-| `0x1CA510` | `func_001CA510` | C |  | Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t, and its 0x24 colour plus its 0x34 colour times t packed by func_001D... |  |
+| `0x1CA510` | `func_001CA510` | C |  | Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t, and its 0x24 colour plus its 0x34 colour times t packed by ig_vec4f_... |  |
 | `0x1CA770` | `func_001CA770` | C |  | Weighted add of four floats, out = a + b * t (as func_001C9F40). |  |
 | `0x1CA7D0` | `func_001CA7D0` | C |  | Returns a pointer to the vertex record's 0x34 field (the colour's term multiplied by t). |  |
 | `0x1CA7E0` | `func_001CA7E0` | C |  | Returns a pointer to the vertex record's 0x24 field (the colour). |  |
@@ -5384,7 +5384,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1D9A70` | `ig_matrix44f_transpose` | C |  | Transposes the matrix in place, through a raw stack copy. | 2.9, 2.6, 2.7 |
 | `0x1D9B10` | `ig_matrix44f_multiply_aligned` | C |  | Hand-written VU0 4x4 matrix product: dst = a * b, rows of a times b (macro mode). | 2.9 |
 | `0x1D9B90` | `ig_matrix44f_multiply` | C | `igMatrix44f` | Hand-written VU0 4x4 matrix product with any alignment: out = a * b as ig_matrix44f_multiply_aligned when all three pointers are 16-byte aligned, else the opera... | 2.9, 2.4, 2.6 |
-| `0x1D9D70` | `func_001D9D70` | C | `igMatrix44f` | Hand-written VU0 4x4 matrix product in place: m = other * m, with mtsab/qfsrv loads and word stores for operands that are not 16-byte aligned (MMI code no compi... | 2.4, 2.6, 2.9 |
+| `0x1D9D70` | `ig_matrix44f_pre_multiply` | C | `igMatrix44f` | Hand-written VU0 4x4 matrix product in place: m = other * m, with mtsab/qfsrv loads and word stores for operands that are not 16-byte aligned (MMI code no compi... | 2.9, 2.4, 2.6 |
 | `0x1D9F90` | `ig_matrix44f_copy` | C | `igMatrix44f` | `igMatrixStack`'s push and multiply routines |  |
 | `0x1DA050` | `ig_matrix44f_make_translation` | C | `igMatrix44f_makeTranslation` | Translation matrix. |  |
 | `0x1DA0B0` | `ig_matrix44f_set_translation` | C | `igMatrix44f_setTranslation` | Sets the translation row. | 2.6 |
@@ -5392,16 +5392,16 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1DA0F0` | `func_001DA0F0` | guarded 98.4% |  | Adds the vector scaled by each row's w to the row's xyz. |  |
 | `0x1DA220` | `ig_matrix44f_make_scale` | C | `igMatrix44f_makeScale` | Scale matrix. |  |
 | `0x1DA270` | `ig_matrix44f_set_scale` | C |  | Sets the diagonal scale. |  |
-| `0x1DA290` | `func_001DA290` | C |  | Scales the first three rows. |  |
+| `0x1DA290` | `ig_matrix44f_pre_scale` | C |  | Scales the first three rows. |  |
 | `0x1DA360` | `func_001DA360` | C |  | Scales the first three columns. |  |
-| `0x1DA430` | `func_001DA430` | C |  | Rotation by an angle about an axis: the 3x3 part from 0x1DA530, then the constant last row and column. | 2.6, 3.2, 3.4 |
-| `0x1DA4B0` | `func_001DA4B0` | C |  | Rotation from three angles: the 3x3 part from 0x1DA6A0, then the constant last row and column. | 2.6, 3.4 |
-| `0x1DA530` | `func_001DA530` | guarded 99.3% |  | 3x3 rotation by an angle about a unit axis (the identity for a tiny angle). | 2.6, 17.2 |
-| `0x1DA6A0` | `func_001DA6A0` | C |  | 3x3 rotation from three angles (an angle of zero skips its sinf and cosf). | 2.6 |
-| `0x1DA810` | `func_001DA810` | C |  | Multiplies by a rotation about an axis (0x1D9D70 order). | 2.6 |
-| `0x1DA850` | `func_001DA850` | C |  | Multiplies by a rotation about an axis (0x1D9B90 order). | 2.6, 3.2, 3.4 |
-| `0x1DA890` | `func_001DA890` | C |  | Rotation from a quaternion: the 3x3 part from 0x1DA910, then the constant last row and column. | 2.6 |
-| `0x1DA910` | `func_001DA910` | C |  | Rotation part of a matrix from a quaternion, normalised first. | 2.6 |
+| `0x1DA430` | `ig_matrix44f_make_rotation` | C |  | Rotation by an angle about an axis: the 3x3 part from 0x1DA530, then the constant last row and column. | 3.2, 3.4, 2.6 |
+| `0x1DA4B0` | `ig_matrix44f_make_rotation_angles` | C |  | Rotation from three angles: the 3x3 part from 0x1DA6A0, then the constant last row and column. | 2.6, 3.4 |
+| `0x1DA530` | `ig_matrix44f_set_rotation` | guarded 99.3% |  | 3x3 rotation by an angle about a unit axis (the identity for a tiny angle). | 2.6, 17.2 |
+| `0x1DA6A0` | `ig_matrix44f_set_rotation_angles` | C |  | 3x3 rotation from three angles (an angle of zero skips its sinf and cosf). | 2.6 |
+| `0x1DA810` | `ig_matrix44f_pre_rotate` | C |  | Multiplies by a rotation about an axis (0x1D9D70 order). | 2.6 |
+| `0x1DA850` | `ig_matrix44f_post_rotate` | C |  | Multiplies by a rotation about an axis (0x1D9B90 order). | 3.2, 3.4, 2.6 |
+| `0x1DA890` | `ig_matrix44f_make_rotation_quaternion` | C |  | Rotation from a quaternion: the 3x3 part from 0x1DA910, then the constant last row and column. | 2.6 |
+| `0x1DA910` | `ig_matrix44f_set_rotation_quaternion` | C |  | Rotation part of a matrix from a quaternion, normalised first. | 2.6 |
 | `0x1DAA00` | `ig_matrix44f_make_orthographic` | C | `igMatrix44f_makeOrthographic` | Orthographic projection matrix. | 2.6, 3.4, 9.1 |
 | `0x1DAAB0` | `ig_matrix44f_make_frustum` | C | `igMatrix44f_makeFrustum` | Perspective projection matrix from a frustum. | 2.6 |
 | `0x1DAB70` | `ig_matrix44f_make_perspective` | C |  | Perspective projection from fields of view (a negative x one is derived from y and the aspect). | 2.6, 8 |
@@ -5410,14 +5410,14 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1DB2E0` | `ig_matrix44f_invert` | C |  | The 4x4 determinant `0x1DB640` (alch112) is the Graphics Gems I `det4x4` (cofactors of row 0 through 3x3 and 2x2 determinant inlines); the inverse `0x1DB2E0` di... | 2.9, 8, 2.6, 2.7 |
 | `0x1DB3E0` | `ig_matrix44f_get_adjoint` | C |  | Adjoint of a 4x4 matrix (the transposed cofactors) into adjoint; self is not read. |  |
 | `0x1DB640` | `ig_matrix44f_get_determinant` | C |  | The determinant of a 4x4 matrix (Graphics Gems I det4x4: cofactors of row 0). | 2.6, 2.9 |
-| `0x1DB710` | `func_001DB710` | asm |  | VU0: transforms count directions (igVec3f, no translation) from src to dst by the matrix, `(matrix, src, dst, count)`; a misaligned matrix is loaded through qfs... | 2.6, 2.13 |
-| `0x1DB7E0` | `func_001DB7E0` | asm |  | VU0: transforms count points (igVec3f, w = 1) from src to dst by the matrix and divides by the resulting w, `(matrix, src, dst, count)`. | 2.6, 2.9, 2.13 |
-| `0x1DB8C0` | `func_001DB8C0` | asm |  | Batch transforms on VU0, all `(matrix, src, dst, count)` over packed igVec3f or igVec4f arrays: `0x1DB710` directions (no translation), `0x1DB7E0` points divide... | 2.6, 3.4 |
+| `0x1DB710` | `ig_vec3f_transform_vector_array` | asm |  | VU0: transforms count directions (igVec3f, no translation) from src to dst by the matrix, `(matrix, src, dst, count)`; a misaligned matrix is loaded through qfs... | 2.13, 2.6 |
+| `0x1DB7E0` | `ig_vec3f_transform_point_array` | asm |  | VU0: transforms count points (igVec3f, w = 1) from src to dst by the matrix and divides by the resulting w, `(matrix, src, dst, count)`. | 2.9, 2.6, 2.13 |
+| `0x1DB8C0` | `ig_vec4f_transform_array` | asm |  | Batch transforms on VU0, all `(matrix, src, dst, count)` over packed igVec3f or igVec4f arrays: `0x1DB710` directions (no translation), `0x1DB7E0` points divide... | 3.4, 2.6 |
 | `0x1DB9E0` | `func_001DB9E0` | C |  | Frustum planes (left, right, bottom, top, near, far) of a perspective projection matrix. | 2.9 |
-| `0x1DBAC0` | `func_001DBAC0` | C | `igQuaternionf::setMatrix` | Quaternion from a rotation matrix (the trace method; m[3][3] stands in for the 1). | 2.9 |
-| `0x1DBCE0` | `func_001DBCE0` | C |  | Quaternion from rotation angles about x, y and z. | 3.4 |
-| `0x1DBE00` | `func_001DBE00` | guarded 92.1% |  | Rotation matrix of a unit quaternion (row-major, no translation). |  |
-| `0x1DBED0` | `func_001DBED0` | asm |  | Writes the 3x3 rotation part of a matrix from a unit quaternion, `(q, m)`; the last row and column are left as they are (func_001DBE00 is the whole-matrix form)... | 2.6 |
+| `0x1DBAC0` | `ig_quaternionf_set_matrix` | C | `igQuaternionf::setMatrix` | Quaternion from a rotation matrix (the trace method; m[3][3] stands in for the 1). | 2.9 |
+| `0x1DBCE0` | `ig_quaternionf_set_rotation_angles` | C |  | Quaternion from rotation angles about x, y and z. | 3.4 |
+| `0x1DBE00` | `ig_quaternionf_get_matrix` | guarded 92.1% |  | Rotation matrix of a unit quaternion (row-major, no translation). |  |
+| `0x1DBED0` | `func_001DBED0` | asm |  | Writes the 3x3 rotation part of a matrix from a unit quaternion, `(q, m)`; the last row and column are left as they are (ig_quaternionf_get_matrix is the whole-... | 2.6 |
 | `0x1DBF80` | `func_001DBF80` | C |  | Euler angles of a quaternion through its rotation matrix. |  |
 | `0x1DC0A0` | `func_001DC0A0` | asm |  | Rotation method 3's quaternion interpolation (0x1DC0A0) is an approximate slerp: after the shorter-arc flip, a plain lerp when 1 - dot(a, b) is within D_00... | 2.6 |
 | `0x1DC2B0` | `func_001DC2B0` | C |  | Normalised linear interpolation of two quaternions along the shorter arc. | 2.6 |
@@ -5427,11 +5427,11 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x1DC520` | `func_001DC520` | C | `igVec3f_getOctant` | The octant a vector points into. | 2.6 |
 | `0x1DC5D0` | `ig_vec3f_lerp` | C | `igVec3f_lerp` | igVec3f interpolation: a + t * (b - a). | 2.9, 2.6 |
 | `0x1DC620` | `ig_vec3f_transform_vector` | C |  | igVec3f times the matrix's upper 3x3 (a direction). | 2.6, 2.7, 2.9 |
-| `0x1DC690` | `func_001DC690` | asm |  | The single-point transform `0x1DC690(dst, src, matrix)` divides by `\|w\|` (at least 5e-7) only when w is not exactly 1. | 2.6, 2.9, 17.2 |
+| `0x1DC690` | `ig_vec3f_transform_point` | asm |  | The single-point transform `0x1DC690(dst, src, matrix)` divides by `\|w\|` (at least 5e-7) only when w is not exactly 1. | 2.9, 2.6, 17.2 |
 | `0x1DC7C0` | `func_001DC7C0` | C | `igVec3f_bezier` | Point of a cubic Bezier curve at t, by repeated interpolation (de Casteljau). | 2.6, 2.9 |
 | `0x1DC880` | `func_001DC880` | C |  | Cross product into an igVec4f with w = 1. | 2.6 |
-| `0x1DC8D0` | `func_001DC8D0` | C |  | Packs a float colour into a 32-bit word: each channel clamped (D_004373E0..D_004373F0), scaled to a byte and placed by `format`, in channel order from the low b... | 2.6, 2.7, 2.9 |
-| `0x1DCC60` | `func_001DCC60` | C |  | Unpacks a 32-bit colour in one of func_001DC8D0's channel orders into a float colour. | 2.6, 2.7 |
+| `0x1DC8D0` | `ig_vec4f_pack_color` | C |  | Packs a float colour into a 32-bit word: each channel clamped (D_004373E0..D_004373F0), scaled to a byte and placed by `format`, in channel order from the low b... | 2.6, 2.7, 2.9 |
+| `0x1DCC60` | `func_001DCC60` | C |  | Unpacks a 32-bit colour in one of ig_vec4f_pack_color's channel orders into a float colour. | 2.6, 2.7 |
 | `0x1DD370` | `ig_vec4f_transform_vector` | C |  | igVec4f's xyz times the upper 3x3, w copied. | 2.6, 3.4 |
 | `0x1DD3F0` | `ig_vec4f_transform` | C |  | igVec4f times the matrix. | 5.3, 2.6 |
 | `0x1DD4B0` | `func_001DD4B0` | C |  | A point (w = 1) times the matrix, into an igVec4f. | 2.6 |
@@ -6845,8 +6845,8 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x22B6A0` | `getDefaultFlags__11igTransformFv` | C |  | Returns the default flag bits of a new transform: 2. |  |
 | `0x22B6B0` | `vfunc74__11igTransformFv` | C |  |  |  |
 | `0x22B700` | `reset__17igTransformSourceFv` | C |  |  |  |
-| `0x22B710` | `vfunc80__19igTransformSequenceFiP11igMatrix44f` | C |  |  |  |
-| `0x22B880` | `vfunc84__19igTransformSequenceFiP11igMatrix44f` | C |  | Key frame get: the rotation as a matrix, the translation corrected for a centre of rotation (when one is set), then the scale. |  |
+| `0x22B710` | `setKeyframeMatrix__19igTransformSequenceFiP11igMatrix44f` | C |  |  |  |
+| `0x22B880` | `getKeyframeMatrix__19igTransformSequenceFiP11igMatrix44f` | C |  | Key frame get: the rotation as a matrix, the translation corrected for a centre of rotation (when one is set), then the scale. |  |
 | `0x22B9A0` | `canApplyMatrix__19igTransformSequenceFv` | C |  |  |  |
 | `0x22BA10` | `applyMatrix__19igTransformSequenceFPC11igMatrix44f` | C |  | Applies m to every key frame and clears the centre of rotation. |  |
 | `0x22BAE0` | `func_0022BAE0` | C |  | Quotient and remainder of an unsigned 64-bit division, cached for a repeat of the last one. | 2.12 |
@@ -6854,14 +6854,14 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x22BCC0` | `getQuat__22igTransformSequence1_5Fi` | C |  |  |  |
 | `0x22BCF0` | `convertFromAbstractProxy__22igTransformSequence1_5FP12igMetaObject` | C |  | Upgrades data read as the older igTransformSequence: key times in seconds move to the nanosecond list and the start time becomes the key frame offset; then the... |  |
 | `0x22BE50` | `setKeyframeTimeOffset__22igTransformSequence1_5Fl` | C |  |  |  |
-| `0x22BE60` | `vfunc80__22igTransformSequence1_5FiP11igMatrix44f` | asm |  | Sets key frame index from a matrix (translation row, axis lengths as the scale, the rest as the rotation); in assembly. |  |
-| `0x22C0C0` | `vfunc8C__22igTransformSequence1_5Fi` | C |  | hand. Removes key index: its time, and for each driven channel its value and the two interpolation values (2 * index and 2 * index + 1) when that list is there. |  |
-| `0x22C410` | `vfunc84__22igTransformSequence1_5FiP11igMatrix44f` | asm |  | Builds key frame index's matrix into m, starting from identity, from the driven channels' keys (func_001DA290, func_001DA6A0, func_001DBE00, ig_vec3f_transform_... |  |
+| `0x22BE60` | `setKeyframeMatrix__22igTransformSequence1_5FiP11igMatrix44f` | asm |  | Sets key frame index from a matrix (translation row, axis lengths as the scale, the rest as the rotation); in assembly. |  |
+| `0x22C0C0` | `insertKeyframe__22igTransformSequence1_5Fi` | C |  | hand. Removes key index: its time, and for each driven channel its value and the two interpolation values (2 * index and 2 * index + 1) when that list is there. |  |
+| `0x22C410` | `getKeyframeMatrix__22igTransformSequence1_5FiP11igMatrix44f` | asm |  | Builds key frame index's matrix into m, starting from identity, from the driven channels' keys (ig_matrix44f_pre_scale, ig_matrix44f_set_rotation_angles, ig_qua... |  |
 | `0x22C600` | `func_0022C600` | C |  |  |  |
 | `0x22C670` | `setInterpolationMethod__22igTransformSequence1_5Fii` | C |  |  |  |
 | `0x22CAA0` | `getInterpolationMethod__22igTransformSequence1_5Fi` | C |  |  |  |
 | `0x22CB10` | `setDrivenChannels__22igTransformSequence1_5FUc` | C |  |  |  |
-| `0x22CFF0` | `vfuncEC__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f` | guarded 95.5% |  |  |  |
+| `0x22CFF0` | `setInterpolationData__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f` | guarded 95.5% |  |  |  |
 | `0x22D150` | `vfuncB8__22igTransformSequence1_5Fi` | C |  | Returns Euler key index (kept in the quaternion list's x, y, z), or NULL when the Euler rotation channel (bit 4) is not driven. |  |
 | `0x22D180` | `func_0022D180` | asm |  | Its 0x88 (int index) removes key frame index from the time list and from each driven channel's list (alch147); func_0022D270 (sequence, igMatrix44f* m, int... | 2.9 |
 | `0x22D270` | `func_0022D270` | asm |  | Its 0x88 (int index) removes key frame index from the time list and from each driven channel's list (alch147); func_0022D270 (sequence, igMatrix44f* m, int... | 2.9 |
@@ -6947,8 +6947,8 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x2371D0` | `getMeta__22igTransformSequence1_5Fv` | C |  | Slot 0x50: returns igTransformSequence1_5's meta object. |  |
 | `0x2371E0` | `vfuncCC__22igTransformSequence1_5FP13igQuaternionfl` | C |  | Forwards to slot 0x5C (rotation at a time). |  |
 | `0x2371F0` | `vfuncD0__22igTransformSequence1_5FP13igQuaternionfP7igVec3fl` | C |  | Forwards to slot 0x64 (rotation and translation at a time). |  |
-| `0x237200` | `vfunc88__22igTransformSequence1_5Fi` | C |  | Removes key frame index from the time list and from each driven channel's key list. |  |
-| `0x2372A0` | `vfunc90__22igTransformSequence1_5Fi` | C |  | Sets the key count: the time list always, each channel's list when its flag is driven (1 translation, 2 or 4 rotation, 8 scale). |  |
+| `0x237200` | `removeKeyframe__22igTransformSequence1_5Fi` | C |  | Removes key frame index from the time list and from each driven channel's key list. |  |
+| `0x2372A0` | `setKeyframeCount__22igTransformSequence1_5Fi` | C |  | Sets the key count: the time list always, each channel's list when its flag is driven (1 translation, 2 or 4 rotation, 8 scale). |  |
 | `0x2373B0` | `setKeyframeTime__22igTransformSequence1_5Fil` | C |  | Sets key index's time when index is in range. |  |
 | `0x2373F0` | `setXlate__22igTransformSequence1_5FiRC7igVec3f` | C |  | Sets translation key index when the channel is driven and index is in range. |  |
 | `0x237460` | `setQuat__22igTransformSequence1_5FiRC13igQuaternionf` | C |  | Sets quaternion key index when the quaternion channel (bit 2) is driven and index is in range. |  |
@@ -7989,9 +7989,9 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x2A8B20` | `func_002A8B20` | C |  | Returns its argument (an inline constructor left out of line). |  |
 | `0x2A8B30` | `view_input_update` | guarded 96.5% |  | Per-frame step of the trackball view g_view_input, called by game_draw_frame; writes the view matrix to its argument and returns it. - Takes the cursor's rotati... | 3.2 |
 | `0x2A8D30` | `func_002A8D30` | C |  | Copies a matrix (ig_matrix44f_copy) and returns the destination. |  |
-| `0x2A8D60` | `func_002A8D60` | C |  | Calls func_001DBAC0 with its two arguments swapped (a quaternion to matrix conversion, by its proposed name). |  |
-| `0x2A8D70` | `math_rotate_axis_deg` | C |  | Multiplies the matrix by a rotation of `degrees` about `axis` (func_001DA850). | 3.2, 3.4 |
-| `0x2A8D90` | `math_axis_rotation_deg` | C |  | Sets the matrix to a rotation of `degrees` about `axis` (func_001DA430). | 3.2, 3.4 |
+| `0x2A8D60` | `func_002A8D60` | C |  | Calls ig_quaternionf_set_matrix with its two arguments swapped (a quaternion to matrix conversion, by its proposed name). |  |
+| `0x2A8D70` | `math_rotate_axis_deg` | C |  | Multiplies the matrix by a rotation of `degrees` about `axis` (ig_matrix44f_post_rotate). | 3.2, 3.4 |
+| `0x2A8D90` | `math_axis_rotation_deg` | C |  | Sets the matrix to a rotation of `degrees` about `axis` (ig_matrix44f_make_rotation). | 3.2, 3.4 |
 | `0x2A8DB0` | `vec3_set` | C |  |  |  |
 | `0x2A8DD0` | `func_002A8DD0` | C |  | Returns its argument (an inline constructor left out of line). |  |
 | `0x2A8DE0` | `vec4_set` | C |  |  |  |
@@ -8120,7 +8120,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 |---|---|---|---|---|---|
 | `0x2AFC10` | `color_fade_to` | asm |  | Sets four colour bytes to `target` at once (time 0) or fades them there over `time` in (flags & 0xFF) + 1 steps (move type 2), mode flags >> 8; stops the runnin... | 3.4, 7.3 |
 | `0x2AFD20` | `xform_reset` | C |  | Resets a transform: position D_004373E0, the identity quaternion, scale D_004373F0, flags 0. |  |
-| `0x2AFDA0` | `xform_build_matrix` | asm |  | Builds the transform's matrix into `out`: the scale, times the rotation (func_001DBE00 of the quaternion, made from the angles by math_angles_to_quat when flags... | 3.4 |
+| `0x2AFDA0` | `xform_build_matrix` | asm |  | Builds the transform's matrix into `out`: the scale, times the rotation (ig_quaternionf_get_matrix of the quaternion, made from the angles by math_angles_to_qua... | 3.4 |
 | `0x2AFEB0` | `xform_get_rotation_matrix` | guarded 80.9% |  | The object's rotation as a matrix (hard-functions.md: the copy of the returned quaternion; the two unused matrices are the game's, their constructors run). | 7.4 |
 | `0x2AFF50` | `xform_scale_to` | asm |  | Sets the scale to `target`'s sizes at once (time 0) or over `time`, each axis keeping its current sign (a mirrored axis stays mirrored); stops the running scale... | 7.3, 9.1 |
 | `0x2B0150` | `xform_mark_dirty` | C |  | Animation callback: marks the transform it was registered with dirty (flags bits 0 and 1). | 3.4, 10.4 |
@@ -8137,7 +8137,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x2B07B0` | `math_angles_to_quat` | asm |  | Returns the quaternion of the Euler angles at `angles` by value: xform_angles_to_quat's product without storing it. |  |
 | `0x2B0870` | `xform_turn_to_angles` | asm |  | Sets the rotation to the Euler angles `angles` at once (time 0) or turns it there over `time` (move type 13), first putting the rotation in angle form; stops th... | 7.1, 7.3, 9.1 |
 | `0x2B09D0` | `xform_get_quat` | C |  | Returns the rotation as a quaternion, rebuilding it from the angles when flags bit 2 is set. | 3.4, 8 |
-| `0x2B0A10` | `xform_angles_to_quat` | guarded 92.2% |  | Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order (func_001DBCE0, ig_quaternionf_multiply), then clears flags bit 2. | 3.4 |
+| `0x2B0A10` | `xform_angles_to_quat` | guarded 92.2% |  | Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order (ig_quaternionf_set_rotation_angles, ig_quaternionf_multiply), then... | 3.4 |
 | `0x2B0AE0` | `xform_turn_to_quat` | C |  | Sets the rotation at once (time 0, angles to rebuild) or turns it to `target` over `time` in (flags & 0xFF) + 1 steps, mode flags >> 8; stops the running turn f... | 8 |
 | `0x2B0BF0` | `xform_face_direction` | C |  | Turns the object to face the direction `q`: its look angles (math_direction_to_angles) are set at once (time 0) or turned to over `time` in (flags & 0xFF) + 1 s... |  |
 | `0x2B0DA0` | `xform_turn_to_angles_wrapped` | asm |  | As xform_turn_to_angles, but the turn is a plain vector move (type 10) whose steps wrap the angles into -pi..pi (xform_wrap_angles_step), and the angles are wra... | 8, 10.2 |
@@ -10012,7 +10012,7 @@ Totals: 11089 functions (9305 C, 1020 guarded, 764 asm); 8012 with a purpose, 22
 | `0x33DA90` | `image2d_rect_copy` | C |  | Copies src into dst unless dst is in use (flags bit 0), marking it in use and counting the reference. | 9.3 |
 | `0x33DB70` | `image2d_rect_release` | C |  | Releases a rectangle's texture (counted down by texture_release, deleted at 0) and resets the rectangle (image2d_rect_reset). | 9.3 |
 | `0x33DBE0` | `image2d_rect_set_cluts` | C |  | Hands the CLUT list `value` and its count on to the slot's texture (texture_set_cluts) while the slot is in use (image2d_load passes the count in a2; this funct... |  |
-| `0x33DC70` | `image2d_rect_transform` | guarded 93.8% |  | When flags bit 0 is set: the rectangle's corners relative to pos, less half a pixel, at depth 0, transformed in place by m (func_001DB8C0). | 3.4 |
+| `0x33DC70` | `image2d_rect_transform` | guarded 93.8% |  | When flags bit 0 is set: the rectangle's corners relative to pos, less half a pixel, at depth 0, transformed in place by m (ig_vec4f_transform_array). | 3.4 |
 | `0x33DD40` | `image2d_rect_blend_colors` | asm |  | Sets the four corner colours of one textured rectangle from the object's four corner colours (image2d_update passes them with the object's halfwords 0x40 and 0x... | 10.3 |
 | `0x33E320` | `image2d_rect_draw` | C |  | Draws a rectangle as a CLUT quad: four vertices, the CLUT picked by index, and a type-3 draw command appended with scene_list_append. | 7.4, 9.3, 10.3 |
 | `0x33E5C0` | `image2d_init` | C |  | Image2D's constructor: grey colour slots, then the reset of image2d_reset. Returns the object. | 10.3 |

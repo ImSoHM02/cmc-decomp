@@ -45,7 +45,7 @@ void image2d_bank_base_init(Image2DBankBase *set, void **items, u16 count);
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
-void func_001B3A40(igPsx2VisualContext *context, int handle);
+void ig_psx2_visual_context_free_clut(igPsx2VisualContext *context, int handle);
 void texture_free_clut_handles(Texture *set);
 }
 /* Frees the context handles of a texture's CLUT set through the visual context
@@ -66,7 +66,7 @@ void texture_free_clut_handles(Texture *set) {
 
         if (set->clutHandles != NULL) {
             for (i = 0; i < set->clutCount; i++) {
-                func_001B3A40(context, set->clutHandles[i]);
+                ig_psx2_visual_context_free_clut(context, set->clutHandles[i]);
             }
             if (set->clutHandles != NULL) {
                 ig_free_block(set->clutHandles);
@@ -298,10 +298,10 @@ void image2d_rect_blend_colors(Image2DRect *slot, u32 *colors, u16 firstSize, u1
 }
 
 #ifdef NON_MATCHING
-extern "C" void func_001DB8C0(igMatrix44f *m, igVec4f *out, igVec4f *in, s32 count);
+extern "C" void ig_vec4f_transform_array(igMatrix44f *m, igVec4f *out, igVec4f *in, s32 count);
 
 /* When flags bit 0 is set: the rectangle's corners relative to pos, less half a pixel, at depth
- * 0, transformed in place by m (func_001DB8C0). */
+ * 0, transformed in place by m (ig_vec4f_transform_array). */
 extern "C" void image2d_rect_transform(Image2DRect *rect, igMatrix44f *m, f32 *pos) {
     if (rect->flags & 1) {
         f32 x = rect->left - pos[0];
@@ -326,7 +326,7 @@ extern "C" void image2d_rect_transform(Image2DRect *rect, igMatrix44f *m, f32 *p
         c[3].y = y + h - 0.5f;
         c[3].z = 0.0f;
         c[3].w = 1.0f;
-        func_001DB8C0(m, c, c, 4);
+        ig_vec4f_transform_array(m, c, c, 4);
     }
 }
 #else

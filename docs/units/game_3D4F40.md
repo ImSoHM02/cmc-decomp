@@ -99,7 +99,7 @@ Called by [`arkRegister__13ParticleArrayFv`](#arkregister__13particlearrayfv). C
 
 ParticleArray's fields: _xImageCount, _yImageCount (1.0) and _loopTime (true).
 
-Called by [`arkRegister__13ParticleArrayFv`](#arkregister__13particlearrayfv). Calls in other units `func_001375E0` (Alchemy), `ig_float_meta_field_set_default_value` (Alchemy), `ig_meta_object_get_meta_field` (Alchemy), `func_0015DB70` (Alchemy), `func_0015DBF0` (Alchemy), `ig_meta_object_get_meta_field_count` (Alchemy).
+Called by [`arkRegister__13ParticleArrayFv`](#arkregister__13particlearrayfv). Calls in other units `ig_bool_meta_field_set_default_value` (Alchemy), `ig_float_meta_field_set_default_value` (Alchemy), `ig_meta_object_get_meta_field` (Alchemy), `ig_meta_object_append_meta_fields` (Alchemy), `func_0015DBF0` (Alchemy), `ig_meta_object_get_meta_field_count` (Alchemy).
 
 ### `instantiateVtable__13ParticleTimerFv`
 
@@ -139,7 +139,7 @@ Called by [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv). C
 
 ParticleTimer's fields: _timeRunning (true), _timeBias and _time (0).
 
-Called by [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv). Calls in other units `func_001375E0` (Alchemy), `func_0014DDE0` (Alchemy), `ig_meta_object_get_meta_field` (Alchemy), `func_0015DB70` (Alchemy), `func_0015DBF0` (Alchemy), `ig_meta_object_get_meta_field_count` (Alchemy).
+Called by [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv). Calls in other units `ig_bool_meta_field_set_default_value` (Alchemy), `func_0014DDE0` (Alchemy), `ig_meta_object_get_meta_field` (Alchemy), `ig_meta_object_append_meta_fields` (Alchemy), `func_0015DBF0` (Alchemy), `ig_meta_object_get_meta_field_count` (Alchemy).
 
 ### `getMetaEnum_IG_PARTICLE_TIME_TYPE`
 
@@ -147,25 +147,25 @@ Called by [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv). C
 
 The getMetaEnum functions of IG_PARTICLE_TIME_TYPE (3 values), IG_PARTICLE_ALPHA_FUNCTION (2), IG_PARTICLE_ALPHA_TYPE (3) and IG_PARTICLE_EMITTER_TYPE (5), in that order: each makes the enum's igMetaEnum from its value and name tables on first use and returns it. The pairing comes from ParticleInfo's enum fields in arkRegisterFields__12ParticleInfoFv.
 
-Called by [`arkRegisterFields__12ParticleInfoFv`](#arkregisterfields__12particleinfofv). Calls in other units `func_0015BF90` (Alchemy).
+Called by [`arkRegisterFields__12ParticleInfoFv`](#arkregisterfields__12particleinfofv). Calls in other units `ig_meta_enum_create` (Alchemy).
 
 ### `getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION`
 
 `0x3D5640`, 96 bytes, C; no comment yet.
 
-Called by [`arkRegisterFields__12ParticleInfoFv`](#arkregisterfields__12particleinfofv). Calls in other units `func_0015BF90` (Alchemy).
+Called by [`arkRegisterFields__12ParticleInfoFv`](#arkregisterfields__12particleinfofv). Calls in other units `ig_meta_enum_create` (Alchemy).
 
 ### `getMetaEnum_IG_PARTICLE_ALPHA_TYPE`
 
 `0x3D56A0`, 96 bytes, C; no comment yet.
 
-Called by [`arkRegisterFields__12ParticleInfoFv`](#arkregisterfields__12particleinfofv). Calls in other units `func_0015BF90` (Alchemy).
+Called by [`arkRegisterFields__12ParticleInfoFv`](#arkregisterfields__12particleinfofv). Calls in other units `ig_meta_enum_create` (Alchemy).
 
 ### `getMetaEnum_IG_PARTICLE_EMITTER_TYPE`
 
 `0x3D5700`, 96 bytes, C; no comment yet.
 
-Called by [`arkRegisterFields__12ParticleInfoFv`](#arkregisterfields__12particleinfofv). Calls in other units `func_0015BF90` (Alchemy).
+Called by [`arkRegisterFields__12ParticleInfoFv`](#arkregisterfields__12particleinfofv). Calls in other units `ig_meta_enum_create` (Alchemy).
 
 ### `instantiateVtable__12ParticleInfoFv`
 
@@ -221,7 +221,7 @@ Called by [`arkRegister__12ParticleInfoFv`](#arkregister__12particleinfofv).
 
 ParticleInfo's fields: the curve points (192 floats) and control counts (32), _lifetime 10.0, _count 10, _texture as an igImage reference, the four enum fields, _xImageCount and _yImageCount 1 and _startOffset 0.0.
 
-Called by [`arkRegister__12ParticleInfoFv`](#arkregister__12particleinfofv). Calls [`getMetaEnum_IG_PARTICLE_TIME_TYPE`](#getmetaenum_ig_particle_time_type), [`getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION`](#getmetaenum_ig_particle_alpha_function), [`getMetaEnum_IG_PARTICLE_ALPHA_TYPE`](#getmetaenum_ig_particle_alpha_type), [`getMetaEnum_IG_PARTICLE_EMITTER_TYPE`](#getmetaenum_ig_particle_emitter_type); in other units `func_00120590` (Alchemy), `func_0013F9F0` (Alchemy), `ig_float_meta_field_set_default_value` (Alchemy), `func_0014CB20` (Alchemy), `ig_meta_object_get_meta_field` (Alchemy), `func_0015DB70` (Alchemy) and 2 more.
+Called by [`arkRegister__12ParticleInfoFv`](#arkregister__12particleinfofv). Calls [`getMetaEnum_IG_PARTICLE_TIME_TYPE`](#getmetaenum_ig_particle_time_type), [`getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION`](#getmetaenum_ig_particle_alpha_function), [`getMetaEnum_IG_PARTICLE_ALPHA_TYPE`](#getmetaenum_ig_particle_alpha_type), [`getMetaEnum_IG_PARTICLE_EMITTER_TYPE`](#getmetaenum_ig_particle_emitter_type); in other units `func_00120590` (Alchemy), `ig_enum_meta_field_set_default_value` (Alchemy), `ig_float_meta_field_set_default_value` (Alchemy), `ig_int_meta_field_set_default_value` (Alchemy), `ig_meta_object_get_meta_field` (Alchemy), `ig_meta_object_append_meta_fields` (Alchemy) and 2 more.
 
 ### `getMeta__12ParticleInfoFv`
 
@@ -275,9 +275,9 @@ ParticleArray's slot 0x68, igParticleArray's (num, offset, status, time) update:
 
 - Setup as the base's: the current visual context (func_001AFDC0) and its igPointSpriteExt, slot 0x54 when the array is not yet set up; then a new igVertexArray of the particle count (format bits 1, 4 and 0x200000) handed to the point sprite (its slot 0x84) when there is none.
 
-- Per particle (slot 0x60 gives the 0xA0-byte record): local time t = time - lifeStart, or (time + its offset 0x7C - lifeStart) wrapped by fmod into the life span; each value is start + rate * t + accel * t * t: position (0x00/0x0C/0x18, point sprite slot 0x88 with the velocity), colour (0x24/0x34/0x44, packed by func_001DC8D0, slot 0x90), size (0x54/0x5C/0x64, func_001A6FA0) and two texture coordinates (0x6C/0x80/0x88 and 0x74/0x90/0x98, slot 0xA0 units 0 and 1), these wrapped by fmod into 1 / _xImageCount and 1 / _yImageCount when the count is above 1 (a sprite-sheet frame).
+- Per particle (slot 0x60 gives the 0xA0-byte record): local time t = time - lifeStart, or (time + its offset 0x7C - lifeStart) wrapped by fmod into the life span; each value is start + rate * t + accel * t * t: position (0x00/0x0C/0x18, point sprite slot 0x88 with the velocity), colour (0x24/0x34/0x44, packed by ig_vec4f_pack_color, slot 0x90), size (0x54/0x5C/0x64, func_001A6FA0) and two texture coordinates (0x6C/0x80/0x88 and 0x74/0x90/0x98, slot 0xA0 units 0 and 1), these wrapped by fmod into 1 / _xImageCount and 1 / _yImageCount when the count is above 1 (a sprite-sheet frame).
 
-Listed in `__vt__13ParticleArray`. Calls in other units `ig_object_release` (Alchemy), `func_00160E30` (Alchemy), `instantiateFromPool__13igVertexArrayFP12igMemoryPool` (Alchemy), `func_001A6FA0` (Alchemy), `func_001A6FF0` (Alchemy), `func_001AFDC0` (Alchemy) and 1 more.
+Listed in `__vt__13ParticleArray`. Calls in other units `ig_object_release` (Alchemy), `func_00160E30` (Alchemy), `instantiateFromPool__13igVertexArrayFP12igMemoryPool` (Alchemy), `func_001A6FA0` (Alchemy), `ig_vertex_array_lock_init` (Alchemy), `func_001AFDC0` (Alchemy) and 1 more.
 
 ### `particle_timer_trav_proc`
 

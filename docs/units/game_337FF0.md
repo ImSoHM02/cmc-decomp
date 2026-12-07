@@ -229,7 +229,7 @@ Called from 1 function in other units (game_2CF6A0). Calls in other units [`anim
 
 Sets up the actor's attribute set (made on first use): finds or adds its blend function and its material (white diffuse and ambient), then with a blend mode in flags bits 29-30 sets the blend's source and destination from the mode's pair and links the material, else takes the blend function out of the set again (and the set off the node when that empties it).
 
-Called by [`actor_make_lists`](#actor_make_lists). Called from 2 functions in other units (game_2AB7A0). Calls in other units `instantiateFromPool__14igMaterialAttrFP12igMemoryPool` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_00161CD0` (Alchemy), `instantiateFromPool__17igOverrideAttrSetFP12igMemoryPool` (Alchemy) and 5 more.
+Called by [`actor_make_lists`](#actor_make_lists). Called from 2 functions in other units (game_2AB7A0). Calls in other units `instantiateFromPool__14igMaterialAttrFP12igMemoryPool` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_object_list_remove` (Alchemy), `instantiateFromPool__17igOverrideAttrSetFP12igMemoryPool` (Alchemy) and 5 more.
 
 ### `entry_chain_set_color`
 
@@ -441,7 +441,7 @@ Called from 1 function in other units (game_2AB7A0). Calls in other units `ig_fr
 
 The stage's loader-thread job callback (game_objects_create installs it): runs one job with the stage marked busy (unk7618), then sets *status to D_0042B270 (D_0042B278 with no job).
 
-Called from 1 function in other units (game_2AB7A0). Calls [`func_0033C050`](#func_0033c050); in other units `ig_object_release` (Alchemy), `func_001689F0` (Alchemy), [`effect_list_remove_id`](game_3239B0.md#effect_list_remove_id), [`clip_read_infos`](game_32E630.md#clip_read_infos), [`scene_teardown`](game_32E630.md#scene_teardown), [`scene_build`](game_32E630.md#scene_build).
+Called from 1 function in other units (game_2AB7A0). Calls [`func_0033C050`](#func_0033c050); in other units `ig_object_release` (Alchemy), `ig_resource_load_async` (Alchemy), [`effect_list_remove_id`](game_3239B0.md#effect_list_remove_id), [`clip_read_infos`](game_32E630.md#clip_read_infos), [`scene_teardown`](game_32E630.md#scene_teardown), [`scene_build`](game_32E630.md#scene_build).
 
 ### `func_0033C050`
 
@@ -599,7 +599,7 @@ Called by [`__dt__7TextureFv`](#__dt__7texturefv). Called from 1 function in oth
 
 Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it (bit 1), holds the list and takes its first CLUT as current, then makes a context handle for each CLUT (16 or 256 entries by the bit depth) and loads the CLUT into it.
 
-Called from 1 function in other units (game_33D360). Calls in other units `ig_calloc` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B3BE0` (Alchemy), `func_001B3E20` (Alchemy).
+Called from 1 function in other units (game_33D360). Calls in other units `ig_calloc` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `ig_psx2_visual_context_create_clut` (Alchemy), `ig_psx2_visual_context_load_clut` (Alchemy).
 
 ## In the handbook
 

@@ -9,7 +9,7 @@
    place by another matrix, and out = a * b. Grows a list's capacity to hold count elements of
    elementSize bytes (0x13A480). */
 extern "C" void ig_matrix44f_copy(igMatrix44f* dst, const igMatrix44f* src);
-extern "C" void func_001D9D70(igMatrix44f* m, const igMatrix44f* other);
+extern "C" void ig_matrix44f_pre_multiply(igMatrix44f* m, const igMatrix44f* other);
 extern "C" void ig_matrix44f_multiply(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
 extern "C" void func_0013A480(igDataList* list, int count, int elementSize);
 

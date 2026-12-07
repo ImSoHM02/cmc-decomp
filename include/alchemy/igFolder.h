@@ -18,9 +18,9 @@ class igFolder : public igObject {
 public:
     IG_DECLARE_META(igFolder)
     virtual igRef<igStringObj> getFilePath(const char* name); /* 0x54 getFilePath (hand): new string "_folderName/name" (D_00429EB8) */ /* hand */
-    virtual igRef<igStringRefList> vfunc58(); /* 0x58: the names of the folder's entries that are not directories (igPsx2Folder: fioDopen, fioDread, fioGetstat) */ /* hand */
-    virtual igRef<igStringRefList> vfunc5C(); /* 0x5C: the names of the folder's subdirectories */ /* hand */
-    virtual igRef<igStringRefList> vfunc60(); /* 0x60: the names of all the folder's entries */ /* hand */
+    virtual igRef<igStringRefList> getFileNames(); /* 0x58: the names of the folder's entries that are not directories (igPsx2Folder: fioDopen, fioDread, fioGetstat) */ /* hand */
+    virtual igRef<igStringRefList> getFolderNames(); /* 0x5C: the names of the folder's subdirectories */ /* hand */
+    virtual igRef<igStringRefList> getEntryNames(); /* 0x60: the names of all the folder's entries */ /* hand */
     void setFolderName(const char* name) { _folderName = name; } /* hand */
     igStringRef _folderName; /* 0x08 igStringMetaField (hand: counted string) */
 };

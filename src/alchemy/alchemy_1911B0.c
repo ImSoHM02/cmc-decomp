@@ -130,7 +130,7 @@ extern "C" igMetaObject* ig_particle_array_get_static_meta();
 /* hand. Module functions of this unit named by address; signatures read from the code. */
 extern igMetaField* D_00472648;
 extern "C" void func_0014DDE0(igMetaField* field, long value);
-extern "C" void func_001375E0(igMetaField* field, bool value);
+extern "C" void ig_bool_meta_field_set_default_value(igMetaField* field, bool value);
 extern "C" igMetaField* func_0011D500(igMemoryPool* pool);
 extern "C" igMetaField* func_0012FF10(igMemoryPool* pool);
 extern "C" void func_0016DF50(igMetaField* field, unsigned int value);
@@ -278,7 +278,7 @@ extern "C" void* ig_realloc_block(void* block, size_t size);
 extern "C" char D_00436A50[]; /* ">> internal list [%s] extpanded %d\n" */
 extern "C" char D_004353F0[]; /* "IG_GFX_VC_CLUT_ARRAY_SIZE" */
 extern "C" bool D_0046EA0C;
-struct igPsx2ClutSlot { int _00; igRef<igClut> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList; word 0x4 the handle's igClut (its _clutDirty and _pData in func_001B3F80); word 0x8 is the GS memory node, word 0x10 a heap block */
+struct igPsx2ClutSlot { int _00; igRef<igClut> _04; Ps2ListNode* _node; int _0C; void* _10; int _14; }; /* 0x18 bytes, entries of _pClutList; word 0x4 the handle's igClut (its _clutDirty and _pData in ig_psx2_visual_context_bind_clut); word 0x8 is the GS memory node, word 0x10 a heap block */
 /* The CLUT pool: same header as igPsx2MediaHandlePool; a handle is in use when it is in range and not on the free list. */
 struct igPsx2ClutList {
     unsigned short _count;
@@ -299,7 +299,7 @@ struct igPsx2ClutList {
     }
     igPsx2ClutSlot* at(int index) { return &_data[index]; }
 };
-extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle);
+extern "C" void ig_psx2_visual_context_free_clut(igPsx2VisualContext* context, int handle);
 extern "C" void func_0024CC30(void* arg);
 struct igPsx2ContextNode { char _pad00[4]; int _04; int _08; igObject* _object; bool _10; char _pad11[7]; char _18[0x1C8]; char _1E0[0x1C8]; long _3A8; char _pad3B0[8]; igPsx2ContextNode* _next; }; /* hand. List node at igPsx2VisualContext 0x610, at least 0x3BC bytes, freed through the context's memory pool (func_001C1090) */
 extern "C" void func_001C2F50(igPsx2VisualContext* context, int keep);
@@ -385,14 +385,14 @@ extern int D_004720CC[]; /* counts redundant texture stage functions, per unit *
 extern int D_003F39B0[];
 extern "C" void ig_ps2_gs_set_tfx(int function);
 extern int D_00471F4C;
-extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix);
+extern "C" void ig_vec3f_transform_point(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix);
 extern int D_00471F54;
 extern int D_004720A4;
 extern int D_004720A8;
 extern int D_00472030;
 extern long D_00471F10;
 extern "C" void func_0024CF30(unsigned int color);
-extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
+extern "C" unsigned int ig_vec4f_pack_color(const igVec4f* color, int arg);
 extern int D_00472048;
 extern int D_00472068;
 extern "C" void ig_ps2_gs_set_fog_color(float red, float green, float blue);
@@ -460,7 +460,7 @@ extern "C" igMemoryPool* func_00160E30(igObject* object);
 
 class igMetaEnum;
 /* Builds an igMetaEnum from its name, member names and values (0x15BF90). */
-extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
+extern "C" igMetaEnum* ig_meta_enum_create(const char* name, const char** names, int* values,
                                      int count);
 extern "C" igMetaField* func_0011EDB0(igMemoryPool* pool); /* makes an igObjectRefMetaField */
 extern "C" igMetaField* func_00117A90(igMemoryPool* pool); /* makes an igUnsignedIntMetaField */
@@ -469,10 +469,10 @@ extern "C" igMetaField* func_0011AAF0(igMemoryPool* pool); /* makes an igStringM
 extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
 extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
 /* Field defaults: int (0x14CB20), enum (0x13F9F0), float (0x1465F0) and string (0x16A420). */
-extern "C" void func_0014CB20(igMetaField* field, int value);
-extern "C" void func_0013F9F0(igMetaField* field, int* value);
+extern "C" void ig_int_meta_field_set_default_value(igMetaField* field, int value);
+extern "C" void ig_enum_meta_field_set_default_value(igMetaField* field, int* value);
 extern "C" void ig_float_meta_field_set_default_value(igMetaField* field, float value);
-extern "C" void func_0016A420(igMetaField* field, const char* value);
+extern "C" void ig_string_meta_field_set_default_value(igMetaField* field, const char* value);
 /* The meta-field type list (created in func_00135060) and its append (0x14CFB0). */
 extern __internalObjectList* D_00470AE8;
 extern "C" int func_0014CFB0(__internalObjectList* list, igObject* object);
@@ -503,7 +503,7 @@ extern "C" igMetaEnum* func_001911B0() {
         IG_GFX_INDEX_SIZE_32_BIT,
     };
     if (!sIndexDataSizeMetaEnum) {
-        sIndexDataSizeMetaEnum = func_0015BF90("IG_GFX_INDEX_DATA_SIZE", names, values, 2);
+        sIndexDataSizeMetaEnum = ig_meta_enum_create("IG_GFX_INDEX_DATA_SIZE", names, values, 2);
     }
     return sIndexDataSizeMetaEnum;
 }
@@ -521,7 +521,7 @@ extern "C" igMetaEnum* func_00191210() {
         IG_GFX_SCISSOR_TYPE_INDEPENDENT,
     };
     if (!sScissorTypeMetaEnum) {
-        sScissorTypeMetaEnum = func_0015BF90("IG_GFX_SCISSOR_TYPE", names, values, 2);
+        sScissorTypeMetaEnum = ig_meta_enum_create("IG_GFX_SCISSOR_TYPE", names, values, 2);
     }
     return sScissorTypeMetaEnum;
 }
@@ -551,7 +551,7 @@ extern "C" igMetaEnum* func_00191270() {
         IG_GFX_STENCIL_OPERATION_INVERT,
     };
     if (!sStencilOperationMetaEnum) {
-        sStencilOperationMetaEnum = func_0015BF90("IG_GFX_STENCIL_OPERATION", names, values, 8);
+        sStencilOperationMetaEnum = ig_meta_enum_create("IG_GFX_STENCIL_OPERATION", names, values, 8);
     }
     return sStencilOperationMetaEnum;
 }
@@ -581,7 +581,7 @@ extern "C" igMetaEnum* func_001912D0() {
         IG_GFX_STENCIL_FUNCTION_ALWAYS,
     };
     if (!sStencilFunctionMetaEnum) {
-        sStencilFunctionMetaEnum = func_0015BF90("IG_GFX_STENCIL_FUNCTION", names, values, 8);
+        sStencilFunctionMetaEnum = ig_meta_enum_create("IG_GFX_STENCIL_FUNCTION", names, values, 8);
     }
     return sStencilFunctionMetaEnum;
 }
@@ -601,7 +601,7 @@ extern "C" igMetaEnum* func_00191330() {
         IG_GFX_FOG_MODE_EXP2,
     };
     if (!sFogModeMetaEnum) {
-        sFogModeMetaEnum = func_0015BF90("IG_GFX_FOG_MODE", names, values, 3);
+        sFogModeMetaEnum = ig_meta_enum_create("IG_GFX_FOG_MODE", names, values, 3);
     }
     return sFogModeMetaEnum;
 }
@@ -619,7 +619,7 @@ extern "C" igMetaEnum* func_00191390() {
         IG_GFX_CULL_FACE_MODE_FRONT,
     };
     if (!sCullFaceModeMetaEnum) {
-        sCullFaceModeMetaEnum = func_0015BF90("IG_GFX_CULL_FACE_MODE", names, values, 2);
+        sCullFaceModeMetaEnum = ig_meta_enum_create("IG_GFX_CULL_FACE_MODE", names, values, 2);
     }
     return sCullFaceModeMetaEnum;
 }
@@ -637,7 +637,7 @@ extern "C" igMetaEnum* func_001913F0() {
         IG_GFX_SHADING_MODE_SMOOTH,
     };
     if (!sShadingModeMetaEnum) {
-        sShadingModeMetaEnum = func_0015BF90("IG_GFX_SHADING_MODE", names, values, 2);
+        sShadingModeMetaEnum = ig_meta_enum_create("IG_GFX_SHADING_MODE", names, values, 2);
     }
     return sShadingModeMetaEnum;
 }
@@ -667,7 +667,7 @@ extern "C" igMetaEnum* func_00191450() {
         IG_GFX_ALPHA_FUNCTION_ALWAYS,
     };
     if (!sAlphaFunctionMetaEnum) {
-        sAlphaFunctionMetaEnum = func_0015BF90("IG_GFX_ALPHA_FUNCTION", names, values, 8);
+        sAlphaFunctionMetaEnum = ig_meta_enum_create("IG_GFX_ALPHA_FUNCTION", names, values, 8);
     }
     return sAlphaFunctionMetaEnum;
 }
@@ -703,7 +703,7 @@ extern "C" igMetaEnum* func_001914B0() {
         IG_GFX_BLENDING_FUNCTION_SOURCE_ALPHA_SATURATE,
     };
     if (!sBlendingFunctionMetaEnum) {
-        sBlendingFunctionMetaEnum = func_0015BF90("IG_GFX_BLENDING_FUNCTION", names, values, 11);
+        sBlendingFunctionMetaEnum = ig_meta_enum_create("IG_GFX_BLENDING_FUNCTION", names, values, 11);
     }
     return sBlendingFunctionMetaEnum;
 }
@@ -729,7 +729,7 @@ extern "C" igMetaEnum* func_00191510() {
         IG_GFX_TEXTURE_COORD_SOURCE_CAMERA_SPACE_POSITION_WITH_COLOR_PS2,
     };
     if (!sTextureCoordSourceMetaEnum) {
-        sTextureCoordSourceMetaEnum = func_0015BF90("IG_GFX_TEXTURE_COORD_SOURCE", names, values, 6);
+        sTextureCoordSourceMetaEnum = ig_meta_enum_create("IG_GFX_TEXTURE_COORD_SOURCE", names, values, 6);
     }
     return sTextureCoordSourceMetaEnum;
 }
@@ -753,7 +753,7 @@ extern "C" igMetaEnum* func_00191570() {
         IG_GFX_PIXEL_PIPELINE_MODE_PSX2_MULTISTAGE,
     };
     if (!sPixelPipelineModeMetaEnum) {
-        sPixelPipelineModeMetaEnum = func_0015BF90("IG_GFX_PIXEL_PIPELINE_MODE", names, values, 5);
+        sPixelPipelineModeMetaEnum = ig_meta_enum_create("IG_GFX_PIXEL_PIPELINE_MODE", names, values, 5);
     }
     return sPixelPipelineModeMetaEnum;
 }
@@ -775,7 +775,7 @@ extern "C" igMetaEnum* func_001915D0() {
         IG_GFX_TEXTURE_MODE_SUB_IMAGE,
     };
     if (!sTextureModeMetaEnum) {
-        sTextureModeMetaEnum = func_0015BF90("IG_GFX_TEXTURE_MODE", names, values, 4);
+        sTextureModeMetaEnum = ig_meta_enum_create("IG_GFX_TEXTURE_MODE", names, values, 4);
     }
     return sTextureModeMetaEnum;
 }
@@ -799,7 +799,7 @@ extern "C" igMetaEnum* func_00191630() {
         IG_GFX_TEXTURE_SOURCE_BUFFER_REF,
     };
     if (!sTextureSourceMetaEnum) {
-        sTextureSourceMetaEnum = func_0015BF90("IG_GFX_TEXTURE_SOURCE", names, values, 5);
+        sTextureSourceMetaEnum = ig_meta_enum_create("IG_GFX_TEXTURE_SOURCE", names, values, 5);
     }
     return sTextureSourceMetaEnum;
 }
@@ -821,7 +821,7 @@ extern "C" igMetaEnum* func_00191690() {
         IG_GFX_TEXTURE_WRAP_REGION_REPEAT,
     };
     if (!sTextureWrapMetaEnum) {
-        sTextureWrapMetaEnum = func_0015BF90("IG_GFX_TEXTURE_WRAP", names, values, 4);
+        sTextureWrapMetaEnum = ig_meta_enum_create("IG_GFX_TEXTURE_WRAP", names, values, 4);
     }
     return sTextureWrapMetaEnum;
 }
@@ -847,7 +847,7 @@ extern "C" igMetaEnum* func_001916F0() {
         IG_GFX_TEXTURE_FILTER_LINEAR_MIPMAP_LINEAR,
     };
     if (!sTextureFilterMetaEnum) {
-        sTextureFilterMetaEnum = func_0015BF90("IG_GFX_TEXTURE_FILTER", names, values, 6);
+        sTextureFilterMetaEnum = ig_meta_enum_create("IG_GFX_TEXTURE_FILTER", names, values, 6);
     }
     return sTextureFilterMetaEnum;
 }
@@ -977,7 +977,7 @@ extern "C" igMetaEnum* func_00191750() {
         IG_GFX_TEXTURE_FORMAT_CLUT_INDEX_ALPHA_16,
     };
     if (!sTextureFormatMetaEnum) {
-        sTextureFormatMetaEnum = func_0015BF90("IG_GFX_TEXTURE_FORMAT", names, values, 58);
+        sTextureFormatMetaEnum = ig_meta_enum_create("IG_GFX_TEXTURE_FORMAT", names, values, 58);
     }
     return sTextureFormatMetaEnum;
 }
@@ -1003,7 +1003,7 @@ extern "C" igMetaEnum* func_001917B0() {
         IG_GFX_MATERIAL_COMPONENT_EMISSIVE,
     };
     if (!sMaterialComponentMetaEnum) {
-        sMaterialComponentMetaEnum = func_0015BF90("IG_GFX_MATERIAL_COMPONENT", names, values, 6);
+        sMaterialComponentMetaEnum = ig_meta_enum_create("IG_GFX_MATERIAL_COMPONENT", names, values, 6);
     }
     return sMaterialComponentMetaEnum;
 }
@@ -1023,7 +1023,7 @@ extern "C" igMetaEnum* func_00191810() {
         IG_GFX_LIGHT_TYPE_SPOT,
     };
     if (!sLightTypeMetaEnum) {
-        sLightTypeMetaEnum = func_0015BF90("IG_GFX_LIGHT_TYPE", names, values, 3);
+        sLightTypeMetaEnum = ig_meta_enum_create("IG_GFX_LIGHT_TYPE", names, values, 3);
     }
     return sLightTypeMetaEnum;
 }
@@ -1049,7 +1049,7 @@ extern "C" igMetaEnum* func_00191870() {
         IG_GFX_DRAW_TRIANGLE_FAN,
     };
     if (!sDrawMetaEnum) {
-        sDrawMetaEnum = func_0015BF90("IG_GFX_DRAW", names, values, 6);
+        sDrawMetaEnum = ig_meta_enum_create("IG_GFX_DRAW", names, values, 6);
     }
     return sDrawMetaEnum;
 }
@@ -1136,7 +1136,7 @@ void igVisualContextCapabilityManager::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igVisualContext::_Meta) {
         igVisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -1288,7 +1288,7 @@ void igVertexArray2Helper::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igVertexArray2::_Meta) {
         igVertexArray2::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -1354,7 +1354,7 @@ void igVertexArray2::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igObjectList::_Meta) {
         igObjectList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -1395,7 +1395,7 @@ extern "C" igMetaEnum* func_00192C20() {
         IG_VERTEX_STREAM_COMPILE_COMPACT_MAX,
     };
     if (!sVertexStreamCompileModeMetaEnum) {
-        sVertexStreamCompileModeMetaEnum = func_0015BF90("IG_VERTEX_STREAM_COMPILE_MODE", names, values, 2);
+        sVertexStreamCompileModeMetaEnum = ig_meta_enum_create("IG_VERTEX_STREAM_COMPILE_MODE", names, values, 2);
     }
     return sVertexStreamCompileModeMetaEnum;
 }
@@ -1417,7 +1417,7 @@ extern "C" igMetaEnum* func_00192C80() {
         IG_VERTEX_ACCESS_WRITE_ONCE,
     };
     if (!sVertexAccessModeMetaEnum) {
-        sVertexAccessModeMetaEnum = func_0015BF90("IG_VERTEX_ACCESS_MODE", names, values, 4);
+        sVertexAccessModeMetaEnum = ig_meta_enum_create("IG_VERTEX_ACCESS_MODE", names, values, 4);
     }
     return sVertexAccessModeMetaEnum;
 }
@@ -1482,7 +1482,7 @@ void igVertexStream::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 6);
+    ig_meta_object_append_meta_fields(meta, factories, 6);
     ig_meta_object_get_meta_field(meta, first)->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 1)->_persistent = false;
     {
@@ -1495,19 +1495,19 @@ void igVertexStream::arkRegisterFields() {
     {
     igEnumMetaField* enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_00192C80;
     }
     {
     igEnumMetaField* enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     static int defaultValue2 = 0;
-    func_0013F9F0(enumField, &defaultValue2);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue2);
     enumField->_getMetaEnumFunction = func_00191870;
     }
     {
     igEnumMetaField* enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     static int defaultValue3 = 0;
-    func_0013F9F0(enumField, &defaultValue3);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue3);
     enumField->_getMetaEnumFunction = func_00192C20;
     }
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -1595,7 +1595,7 @@ extern "C" igMetaEnum* func_00193370() {
         IG_VERTEX_COMPONENT_CUSTOM,
     };
     if (!sVertexComponentTypeMetaEnum) {
-        sVertexComponentTypeMetaEnum = func_0015BF90("IG_VERTEX_COMPONENT_TYPE", names, values, 11);
+        sVertexComponentTypeMetaEnum = ig_meta_enum_create("IG_VERTEX_COMPONENT_TYPE", names, values, 11);
     }
     return sVertexComponentTypeMetaEnum;
 }
@@ -1660,7 +1660,7 @@ void igVertexData::arkRegisterFields() {
     igObjectRefMetaField* field;
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 6);
+    ig_meta_object_append_meta_fields(meta, factories, 6);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igDataList::_Meta) {
         igDataList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -1668,7 +1668,7 @@ void igVertexData::arkRegisterFields() {
     field->_metaObject = igDataList::_Meta;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_00193370;
     func_0016DF50(ig_meta_object_get_meta_field(meta, first + 3), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -1733,7 +1733,7 @@ void igVertexArray1_1::arkRegisterFields() {
     igMemoryRefMetaField* memField;
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 6);
+    ig_meta_object_append_meta_fields(meta, factories, 6);
     igMetaField* baseField = ig_meta_object_get_meta_field(meta, first);
     baseField->_size = 4;
     memField = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
@@ -1831,7 +1831,7 @@ void igVertexArray::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* memField;
 
-    func_0015DB70(meta, factories, 4);
+    ig_meta_object_append_meta_fields(meta, factories, 4);
     memField = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046F9E0) {
         igMemoryRefMetaField::registerClass();
@@ -2033,7 +2033,7 @@ void igPrimLengthArray::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* memField;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     memField = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
@@ -2060,7 +2060,7 @@ extern "C" igMetaEnum* func_001945D0() {
         IG_GFX_SPRITE_TYPE_POINTS,
     };
     if (!sSpriteTypeMetaEnum) {
-        sSpriteTypeMetaEnum = func_0015BF90("IG_GFX_SPRITE_TYPE", names, values, 2);
+        sSpriteTypeMetaEnum = ig_meta_enum_create("IG_GFX_SPRITE_TYPE", names, values, 2);
     }
     return sSpriteTypeMetaEnum;
 }
@@ -2078,7 +2078,7 @@ extern "C" igMetaEnum* func_00194630() {
         IG_GFX_SPRITE_SIZE_SCREEN_COORDINATE,
     };
     if (!sSpriteSizeSpaceMetaEnum) {
-        sSpriteSizeSpaceMetaEnum = func_0015BF90("IG_GFX_SPRITE_SIZE_SPACE", names, values, 2);
+        sSpriteSizeSpaceMetaEnum = ig_meta_enum_create("IG_GFX_SPRITE_SIZE_SPACE", names, values, 2);
     }
     return sSpriteSizeSpaceMetaEnum;
 }
@@ -2156,7 +2156,7 @@ void igPointSpriteExt::arkRegisterFields() {
     igMetaField* baseField;
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 18);
+    ig_meta_object_append_meta_fields(meta, factories, 18);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igVisualContext::_Meta) {
         igVisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2176,7 +2176,7 @@ void igPointSpriteExt::arkRegisterFields() {
     ig_meta_object_get_meta_field(meta, first + 3)->_persistent = false;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_persistent = false;
     enumField->_getMetaEnumFunction = func_00194630;
     ig_meta_object_get_meta_field(meta, first + 5)->_persistent = false;
@@ -2278,7 +2278,7 @@ void igParticleArray::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMemoryRefMetaField* memField;
 
-    func_0015DB70(meta, factories, 19);
+    ig_meta_object_append_meta_fields(meta, factories, 19);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igParticleFormat::_Meta) {
         igParticleFormat::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2347,7 +2347,7 @@ extern "C" igMetaEnum* func_00195230() {
         IG_GFX_PARTICLE_COORD_QUADRATIC,
     };
     if (!sParticleCoordMetaEnum) {
-        sParticleCoordMetaEnum = func_0015BF90("IG_GFX_PARTICLE_COORD", names, values, 4);
+        sParticleCoordMetaEnum = ig_meta_enum_create("IG_GFX_PARTICLE_COORD", names, values, 4);
     }
     return sParticleCoordMetaEnum;
 }
@@ -2413,38 +2413,38 @@ void igParticleFormat::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 8);
+    ig_meta_object_append_meta_fields(meta, factories, 8);
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_00195230;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     static int defaultValue2 = 0;
-    func_0013F9F0(enumField, &defaultValue2);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue2);
     enumField->_getMetaEnumFunction = func_00195230;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     static int defaultValue3 = 0;
-    func_0013F9F0(enumField, &defaultValue3);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue3);
     enumField->_getMetaEnumFunction = func_00195230;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     static int defaultValue4 = 0;
-    func_0013F9F0(enumField, &defaultValue4);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue4);
     enumField->_getMetaEnumFunction = func_00195230;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     static int defaultValue5 = 0;
-    func_0013F9F0(enumField, &defaultValue5);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue5);
     enumField->_getMetaEnumFunction = func_00195230;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     static int defaultValue6 = 0;
-    func_0013F9F0(enumField, &defaultValue6);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue6);
     enumField->_getMetaEnumFunction = func_00191870;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     static int defaultValue7 = 1;
-    func_0013F9F0(enumField, &defaultValue7);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue7);
     enumField->_getMetaEnumFunction = func_001945D0;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 7);
     static int defaultValue8 = 0;
-    func_0013F9F0(enumField, &defaultValue8);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue8);
     enumField->_getMetaEnumFunction = func_00194630;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -2466,7 +2466,7 @@ extern "C" igMetaEnum* func_00195660() {
         igTextureFunctionAttr::IG_MULTITEXTURE_ARGUMENT_TEXTURE,
     };
     if (!sTextureArgumentMetaEnum) {
-        sTextureArgumentMetaEnum = func_0015BF90("TEXTURE_ARGUMENT", names, values, 4);
+        sTextureArgumentMetaEnum = ig_meta_enum_create("TEXTURE_ARGUMENT", names, values, 4);
     }
     return sTextureArgumentMetaEnum;
 }
@@ -2486,7 +2486,7 @@ extern "C" igMetaEnum* func_001956C0() {
         igTextureFunctionAttr::IG_MULTITEXTURE_STAGE_COMBINE2,
     };
     if (!sTextureStageTypeMetaEnum) {
-        sTextureStageTypeMetaEnum = func_0015BF90("TEXTURE_STAGE_TYPE", names, values, 3);
+        sTextureStageTypeMetaEnum = ig_meta_enum_create("TEXTURE_STAGE_TYPE", names, values, 3);
     }
     return sTextureStageTypeMetaEnum;
 }
@@ -2506,7 +2506,7 @@ extern "C" igMetaEnum* func_00195720() {
         igTextureFunctionAttr::IG_MULTITEXTURE_FUNCTION_TYPE_COLOR_AND_ALPHA,
     };
     if (!sTextureFunctionTypeMetaEnum) {
-        sTextureFunctionTypeMetaEnum = func_0015BF90("TEXTURE_FUNCTION_TYPE", names, values, 3);
+        sTextureFunctionTypeMetaEnum = ig_meta_enum_create("TEXTURE_FUNCTION_TYPE", names, values, 3);
     }
     return sTextureFunctionTypeMetaEnum;
 }
@@ -2585,7 +2585,7 @@ void igLineWidthExt::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first), 1.0f);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -2640,7 +2640,7 @@ void igIndexArray::arkRegisterFields() {
     igEnumMetaField* enumField;
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 5);
+    ig_meta_object_append_meta_fields(meta, factories, 5);
     memField = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
@@ -2651,7 +2651,7 @@ void igIndexArray::arkRegisterFields() {
     memField->_releaseOnReset = true;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_001911B0;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     field->_metaObject = igMemoryPool::_Meta;
@@ -2888,14 +2888,14 @@ void igImage::arkRegisterFields() {
     igMemoryRefMetaField* memField;
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 21);
+    ig_meta_object_append_meta_fields(meta, factories, 21);
     func_0016DF50(ig_meta_object_get_meta_field(meta, first + 3), 1);
     func_0016DF50(ig_meta_object_get_meta_field(meta, first + 4), 100);
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 9);
     static int defaultValue1 = 7;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_00191750;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 10), -2);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 10), -2);
     memField = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 11);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
@@ -2907,13 +2907,13 @@ void igImage::arkRegisterFields() {
         igCharMetaField::registerClass();
     }
     memField->_memType = D_00470450;
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 13), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 13), true);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 15);
     if (!igClut::_Meta) {
         igClut::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igClut::_Meta;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 17), -1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 17), -1);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_abstractProxy = igPsx2Image::getClassMeta;
 }
@@ -2984,7 +2984,7 @@ extern "C" igMetaEnum* func_00196860() {
         21,
     };
     if (!sContextTrackableMetaEnum) {
-        sContextTrackableMetaEnum = func_0015BF90("CONTEXT_TRACKABLE", names, values, 22);
+        sContextTrackableMetaEnum = ig_meta_enum_create("CONTEXT_TRACKABLE", names, values, 22);
     }
     return sContextTrackableMetaEnum;
 }
@@ -3173,7 +3173,7 @@ void igCustomStateField::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     field->_metaObject = igMetaField::_Meta;
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -3274,8 +3274,8 @@ void igCustomStateCollection::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 2);
-    func_0016A420(ig_meta_object_get_meta_field(meta, first), "");
+    ig_meta_object_append_meta_fields(meta, factories, 2);
+    ig_string_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first), "");
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -3455,7 +3455,7 @@ void igDecalExt::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_abstractProxy = igPsx2DecalExt::getClassMeta;
 }
@@ -3530,20 +3530,20 @@ void igClut::arkRegisterFields() {
     igMemoryRefMetaField* memField;
     igMetaField* baseField;
 
-    func_0015DB70(meta, factories, 7);
+    ig_meta_object_append_meta_fields(meta, factories, 7);
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first);
     static int defaultValue1 = 4294967295;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_00134EA0;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 2), -1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 2), -1);
     memField = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
     }
     memField->_memType = D_0046F3F0;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 4), -1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 4), -1);
     baseField = ig_meta_object_get_meta_field(meta, first + 5);
-    func_001375E0(baseField, true);
+    ig_bool_meta_field_set_default_value(baseField, true);
     baseField->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 6)->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -3621,9 +3621,9 @@ void igBlendEquationExt::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igEnumMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first);
-    func_0013F9F0(field, &equationDefault);
+    ig_enum_meta_field_set_default_value(field, &equationDefault);
     field->_getMetaEnumFunction = func_00134EA0;
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_abstractProxy = igPsx2BlendEquationExt::getClassMeta;
@@ -3709,7 +3709,7 @@ void igTgaLoader::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMemoryRefMetaField* memField;
 
-    func_0015DB70(meta, factories, 10);
+    ig_meta_object_append_meta_fields(meta, factories, 10);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046FF58) {
         D_0046FF58 = func_00120590(D_00470908->_metaObjectPool);
@@ -3792,7 +3792,7 @@ void igFileImagePng::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046FF58) {
         D_0046FF58 = func_00120590(D_00470908->_metaObjectPool);
@@ -3814,7 +3814,7 @@ extern "C" igMetaEnum* func_00199210() {
         IG_GFX_CLEARRENDERDESTINATION_MULTIPLE_PSX2,
     };
     if (!sClearrenderdestinationTypePsx2MetaEnum) {
-        sClearrenderdestinationTypePsx2MetaEnum = func_0015BF90("IG_GFX_CLEARRENDERDESTINATION_TYPE_PSX2", names, values, 2);
+        sClearrenderdestinationTypePsx2MetaEnum = ig_meta_enum_create("IG_GFX_CLEARRENDERDESTINATION_TYPE_PSX2", names, values, 2);
     }
     return sClearrenderdestinationTypePsx2MetaEnum;
 }
@@ -3832,7 +3832,7 @@ extern "C" igMetaEnum* func_00199270() {
         IG_GFX_CLIPPING_TYPE_GUARDBAND_PSX2,
     };
     if (!sClippingTypePsx2MetaEnum) {
-        sClippingTypePsx2MetaEnum = func_0015BF90("IG_GFX_CLIPPING_TYPE_PSX2", names, values, 2);
+        sClippingTypePsx2MetaEnum = ig_meta_enum_create("IG_GFX_CLIPPING_TYPE_PSX2", names, values, 2);
     }
     return sClippingTypePsx2MetaEnum;
 }
@@ -3931,8 +3931,8 @@ void igPsx2VertexStream::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 10);
-    func_001375E0(ig_meta_object_get_meta_field(meta, first), true);
+    ig_meta_object_append_meta_fields(meta, factories, 10);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first), true);
     ig_meta_object_get_meta_field(meta, first + 1)->_persistent = false;
     {
     igUnsignedIntArrayMetaField* arrField = (igUnsignedIntArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
@@ -4049,7 +4049,7 @@ void igPsx2VertexArray1_1::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 7);
+    ig_meta_object_append_meta_fields(meta, factories, 7);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPointerList::_Meta) {
         igPointerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4069,7 +4069,7 @@ void igPsx2VertexArray1_1::arkRegisterFields() {
     field->_metaObject = igPsx2LongList::_Meta;
     field->_persistent = false;
     igMetaField* intField = ig_meta_object_get_meta_field(meta, first + 3);
-    func_0014CB20(intField, -1);
+    ig_int_meta_field_set_default_value(intField, -1);
     intField->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 4)->_persistent = false;
     igIntArrayMetaField* arrField = (igIntArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
@@ -4185,7 +4185,7 @@ void igPsx2UserUCodeExt::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 4);
+    ig_meta_object_append_meta_fields(meta, factories, 4);
     {
     igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPsx2VisualContext::_Meta) {
@@ -4255,15 +4255,15 @@ void igPsx2ScissorExt::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 6);
+    ig_meta_object_append_meta_fields(meta, factories, 6);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPsx2VisualContext::_Meta) {
         igPsx2VisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igPsx2VisualContext::_Meta;
     field->_refCounted = false;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 4), 640);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 5), 448);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 4), 640);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 5), 448);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -4312,7 +4312,7 @@ void igPsx2PointSpriteExt::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPsx2VisualContext::_Meta) {
         igPsx2VisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4368,11 +4368,11 @@ void igPsx2ParticleArray::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 5);
+    ig_meta_object_append_meta_fields(meta, factories, 5);
     ig_meta_object_get_meta_field(meta, first)->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 1)->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 2)->_persistent = false;
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 3), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 3), true);
     ig_meta_object_get_meta_field(meta, first + 4)->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_writeProxy = igParticleArray::getClassMeta;
@@ -4393,7 +4393,7 @@ extern "C" igMetaEnum* func_0019CA80() {
         igPsx2MultiTextureExt::IG_MULTITEXTURE_BLENDING_ALPHA_FIX,
     };
     if (!sBlendingFunctionAlphaPsx2MetaEnum) {
-        sBlendingFunctionAlphaPsx2MetaEnum = func_0015BF90("BLENDING_FUNCTION_ALPHA_PSX2", names, values, 3);
+        sBlendingFunctionAlphaPsx2MetaEnum = ig_meta_enum_create("BLENDING_FUNCTION_ALPHA_PSX2", names, values, 3);
     }
     return sBlendingFunctionAlphaPsx2MetaEnum;
 }
@@ -4413,7 +4413,7 @@ extern "C" igMetaEnum* func_0019CAE0() {
         igPsx2MultiTextureExt::IG_MULTITEXTURE_BLENDING_COLOR_ZERO,
     };
     if (!sBlendingFunctionColorPsx2MetaEnum) {
-        sBlendingFunctionColorPsx2MetaEnum = func_0015BF90("BLENDING_FUNCTION_COLOR_PSX2", names, values, 3);
+        sBlendingFunctionColorPsx2MetaEnum = ig_meta_enum_create("BLENDING_FUNCTION_COLOR_PSX2", names, values, 3);
     }
     return sBlendingFunctionColorPsx2MetaEnum;
 }
@@ -4451,7 +4451,7 @@ extern "C" igMetaEnum* func_0019CB40() {
         igPsx2MultiTextureExt::IG_MULTITEXTURE_FUNCTION_MODULATE_DESTINATION_ALPHA_DESTINATION_MINUS_SOURCE,
     };
     if (!sTextureFunctionPsx2MetaEnum) {
-        sTextureFunctionPsx2MetaEnum = func_0015BF90("TEXTURE_FUNCTION_PSX2", names, values, 12);
+        sTextureFunctionPsx2MetaEnum = ig_meta_enum_create("TEXTURE_FUNCTION_PSX2", names, values, 12);
     }
     return sTextureFunctionPsx2MetaEnum;
 }
@@ -4510,7 +4510,7 @@ void igPsx2MultiTextureExt::arkRegisterFields() {
     igObjectRefMetaField* field;
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 8);
+    ig_meta_object_append_meta_fields(meta, factories, 8);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPsx2VisualContext::_Meta) {
         igPsx2VisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4519,23 +4519,23 @@ void igPsx2MultiTextureExt::arkRegisterFields() {
     field->_refCounted = false;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_0019CB40;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     static int defaultValue2 = 0;
-    func_0013F9F0(enumField, &defaultValue2);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue2);
     enumField->_getMetaEnumFunction = func_0019CAE0;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     static int defaultValue3 = 2;
-    func_0013F9F0(enumField, &defaultValue3);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue3);
     enumField->_getMetaEnumFunction = func_0019CAE0;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     static int defaultValue4 = 2;
-    func_0013F9F0(enumField, &defaultValue4);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue4);
     enumField->_getMetaEnumFunction = func_0019CA80;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     static int defaultValue5 = 1;
-    func_0013F9F0(enumField, &defaultValue5);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue5);
     enumField->_getMetaEnumFunction = func_0019CAE0;
     func_0016DD70(ig_meta_object_get_meta_field(meta, first + 7), 128);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -4687,7 +4687,7 @@ void igPsx2DisableExt::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPsx2VisualContext::_Meta) {
         igPsx2VisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4742,7 +4742,7 @@ void igPsx2DecalExt::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPsx2VisualContext::_Meta) {
         igPsx2VisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4796,9 +4796,9 @@ void igPsx2Clut::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igMetaField* field;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = ig_meta_object_get_meta_field(meta, first);
-    func_0014CB20(field, -1);
+    ig_int_meta_field_set_default_value(field, -1);
     field->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 1)->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -4850,7 +4850,7 @@ void igPsx2BlendEquationExt::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPsx2VisualContext::_Meta) {
         igPsx2VisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -5049,7 +5049,7 @@ extern "C" void func_0019E750(igClut* clut, unsigned int count) {
 
 /* Loads the palette from a file named name when its extension is ".act" or ".ACT"
    (func_0019E840); false for any other file. */
-bool igClut::vfunc54(const char* name) {
+bool igClut::load(const char* name) {
     const char* extension = func_001A4290(name);
     if (extension && (!strcmp(extension, D_00434700) || !strcmp(extension, D_00434708))) {
         return func_0019E840(this, name);
@@ -5464,7 +5464,7 @@ extern "C" int func_001A4150(int format);
 /* Makes the image a width by height copy of source's region at x, y (with its CLUT). A source
    whose pixels are not whole bytes is converted to a byte format first and the copy converted
    back to it after. */
-void igImage::vfunc58(igImage* source, int x, int y, int width, int height) {
+void igImage::copyRegion(igImage* source, int x, int y, int width, int height) {
     igRef<igImage> temp;
     igRef<igImageConvert> convert(igImageConvert::instantiateFromPool(func_00160E30(this)), igTakeOver);
     int bits = source->_bitsRed + source->_bitsGrn + source->_bitsBlu + source->_bitsAlpha + source->_bitsIdx + source->_bitsInt + source->_bitsDepth;
@@ -5531,7 +5531,7 @@ extern "C" int func_001A4150(int format);
 /* Resamples source to width by height into the image by nearest-neighbour (func_001A0310),
    unpacking each row to a byte format first when source's pixels are packed, and copies source's
    CLUT for a CLUT format. */
-void igImage::vfunc5C(int width, int height, igImage* source) {
+void igImage::resample(int width, int height, igImage* source) {
     int srcBytesPerRow;
     unsigned int srcDepth;
     unsigned char* srcImage;
@@ -5803,7 +5803,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc90__7igImageFP7igIma
 
 /* Points the image at caller-owned pixels of size bytes, freeing its own local pixels first, and
    rederives its description. */
-void igImage::vfunc64(unsigned char* image, int size) {
+void igImage::setImage(unsigned char* image, int size) {
     if (_pImage && _localImage) {
         ig_free_block(_pImage);
     }
@@ -5875,7 +5875,7 @@ void igImage::allocImage() {
 }
 
 /* Copies one pixel from src to x, y. */
-void igImage::vfunc88(int x, int y, const void* src) {
+void igImage::setPixel(int x, int y, const void* src) {
     int bits = _bitsRed + _bitsGrn + _bitsBlu + _bitsAlpha + _bitsIdx + _bitsInt + _bitsDepth;
     int bytes = bits >> 3;
     memcpy(_pImage + (y * _bytesPerRow + bytes * x), src, bytes);
@@ -7257,7 +7257,7 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
     _particleNum = num;
     _particleOffset = offset;
     igVertexArrayLock lock;
-    func_001A6FF0(&lock);
+    ig_vertex_array_lock_init(&lock);
     lock._component = 0;
     lock._access = 0;
     _internalVertexArray->lock(&lock, 1);
@@ -7273,9 +7273,9 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
             if (_particleFormat->_color == 1) {
                 igVec4f c(p->_24);
                 if (_pointSpriteInterface) {
-                    _pointSpriteInterface->setColor(i, func_001DC8D0(&c, 1));
+                    _pointSpriteInterface->setColor(i, ig_vec4f_pack_color(&c, 1));
                 } else {
-                    _internalVertexArray->setColor(i, func_001DC8D0(&c, 1));
+                    _internalVertexArray->setColor(i, ig_vec4f_pack_color(&c, 1));
                 }
             }
             if (_particleFormat->_textureCoord == 1) {
@@ -7332,7 +7332,7 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
                     colour.y = p->_24.y + d.y + p->_44.y * t2;
                     colour.z = p->_24.z + d.z + p->_44.z * t2;
                     colour.w = p->_24.w + d.w + p->_44.w * t2;
-                    _pointSpriteInterface->setColor(offset, func_001DC8D0(&colour, 1));
+                    _pointSpriteInterface->setColor(offset, ig_vec4f_pack_color(&colour, 1));
                 }
                 igParticleFormat* format = _particleFormat;
                 if (format->_height == 0) {
@@ -7372,7 +7372,7 @@ int igParticleArray::update(unsigned int num, unsigned int offset, int* status, 
                     colour.y = p->_24.y + d.y + p->_44.y * t2;
                     colour.z = p->_24.z + d.z + p->_44.z * t2;
                     colour.w = p->_24.w + d.w + p->_44.w * t2;
-                    _internalVertexArray->setColor(offset, func_001DC8D0(&colour, 1));
+                    _internalVertexArray->setColor(offset, ig_vec4f_pack_color(&colour, 1));
                 }
             }
         }
@@ -7634,7 +7634,7 @@ extern "C" void func_001DD4B0(igVec4f* out, const igVec3f* v, const igMatrix44f*
    triangles, by half the sprite size or by the point's texture-coordinate size. */
 void igPointSpriteExt::drawSprites(unsigned int count, unsigned int offset) {
     igVertexArrayLock lock;
-    func_001A6FF0(&lock);
+    ig_vertex_array_lock_init(&lock);
     lock._component = 0;
     lock._access = 0;
     _vertexArray->lock(&lock, 1);
@@ -7672,7 +7672,7 @@ void igPointSpriteExt::drawSprites(unsigned int count, unsigned int offset) {
             } else {
                 index = offset + i;
                 getPosition(index, &pos);
-                func_001DC690(&pos, &pos, &_modelviewMatrix);
+                ig_vec3f_transform_point(&pos, &pos, &_modelviewMatrix);
             }
             int first = index * 6;
             for (j = 0; j < 6; j++) {
@@ -7699,7 +7699,7 @@ void igPointSpriteExt::drawSprites(unsigned int count, unsigned int offset) {
                 pos.z = -clip.w;
             } else {
                 getPosition(index, &pos);
-                func_001DC690(&pos, &pos, &_modelviewMatrix);
+                ig_vec3f_transform_point(&pos, &pos, &_modelviewMatrix);
             }
             int first = index * 6;
             igVec3f v;
@@ -7745,7 +7745,7 @@ void igPointSpriteExt::drawSprites(unsigned int count, unsigned int offset) {
                 pos.z = -clip.w;
             } else {
                 getPosition(index, &pos);
-                func_001DC690(&pos, &pos, &_modelviewMatrix);
+                ig_vec3f_transform_point(&pos, &pos, &_modelviewMatrix);
             }
             int first = index * 6;
             igVec3f v;
@@ -7927,7 +7927,7 @@ void igPrimLengthArray1_1::convertFromAbstractProxy(igMetaObject* meta) {
 
 /* Clears the seven words of a 0x1C-byte record and returns it (callers: igGeometryAttr1_5 slots
    0x7C and 0x80, func_00202AD0). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001A6FF0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", ig_vertex_array_lock_init);
 
 /* Copies vertex srcIndex of src into vertex dstIndex of dst through the vertex arrays' get and
    set slots, for each component in format: position, normal, colour, the blend weights and
@@ -8400,7 +8400,7 @@ extern "C" void func_001A8A10(igVertexArray2* array, igRef<igVertexDataList> lis
 }
 
 /* Returns the vertex count of position set index (an igVec3fList or igVec4fList), 0 otherwise. */
-int igVertexArray2::vfunc5C(int index) {
+int igVertexArray2::getVertexCount(int index) {
     igVertexData* data = (igVertexData*)func_001A8930(this, 1, index);
     if (data) {
         if (igVec3fList::_Meta == data->_data->getMeta()) {
@@ -8417,7 +8417,7 @@ int igVertexArray2::vfunc5C(int index) {
 /* Builds an internal igVertexArray in this array's format through an igVertexArray2Helper and
    copies every data set into it, element by element; 0 when either object can't be made.
    31 diffs: i/j colouring in two nested loops and one format reload (row). */
-int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
+int igVertexArray2::configure(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
     igRef<igVertexArray> array(igVertexArray::instantiateFromPool(func_00160E30(this)), igTakeOver);
     if (!array) {
         return 0;
@@ -8429,7 +8429,7 @@ int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* 
     helper->setVertexArray(this);
     unsigned int format = 0;
     helper->vfuncE0(&format);
-    unsigned int count = vfunc5C(0);
+    unsigned int count = getVertexCount(0);
     array->configure(&format, count, helper->vfunc64(), context);
     unsigned int i;
     unsigned int j;
@@ -8497,11 +8497,11 @@ int igVertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* 
     return 1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", vfunc54__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", configure__14igVertexArray2FiP12igIndexArrayP17igPrimLengthArrayP15igVisualContext);
 #endif
 
 /* Unconfigures the stream and drops its vertex data list. */
-void igVertexStream::vfunc64() {
+void igVertexStream::unconfigure() {
     _isConfigured = false;
     _vertexDataList = NULL;
 }
@@ -8825,10 +8825,10 @@ void igVertexArray2Helper::vfunc9C(int index, const igVec4f* colour) {
     igVertexData* vertexData = (igVertexData*)func_001A8930(_vertexArray, 2, 0);
     if (igUnsignedIntList::_Meta == vertexData->_data->getMeta()) {
         igUnsignedIntList* list = (igUnsignedIntList*)vertexData->_data._ptr;
-        list->set(index, func_001DC8D0(colour, 1));
+        list->set(index, ig_vec4f_pack_color(colour, 1));
     } else if (igVec4ucList::_Meta == vertexData->_data->getMeta()) {
         igVec4ucList* list = (igVec4ucList*)vertexData->_data._ptr;
-        unsigned int packed = func_001DC8D0(colour, 1);
+        unsigned int packed = ig_vec4f_pack_color(colour, 1);
         list->set(index, *(igVec4uc*)&packed);
     }
 }
@@ -9947,7 +9947,7 @@ igVertexArray* igVisualContext::vfunc438(igVertexArray* source) {
                 if (weight > 0.0f) {
                     unsigned char index = source->getBlendMatrixIndex(w, i);
                     igVec3f t;
-                    func_001DC690(&t, src, (igMatrix44f*)_blendMatrices + index);
+                    ig_vec3f_transform_point(&t, src, (igMatrix44f*)_blendMatrices + index);
                     t[0] -= (*src)[0];
                     t[1] -= (*src)[1];
                     t[2] -= (*src)[2];
@@ -10270,7 +10270,7 @@ void igVisualContext::setVertexArray2(igVertexArray2* array, int index) {
     _vertexArray2[index] = array;
     if (array) {
         if (!ig_vertex_array2_get_internal_buffer(array)) {
-            array->vfunc54(0, 0, 0, NULL);
+            array->configure(0, 0, 0, NULL);
         }
         setVertexArray((igVertexArray*)(igObject*)ig_vertex_array2_get_internal_buffer(array));
     }
@@ -11261,7 +11261,7 @@ extern "C" bool D_0046EA04;
 extern "C" char D_00436A80[];
 
 /* Makes a render buffer from format and makes it current, growing the pool by 4 when no handle
-   is free (func_001B3BE0's pattern). */
+   is free (ig_psx2_visual_context_create_clut's pattern). */
 int igPsx2VisualContext::createRenderDestination(igRenderDestinationFormat* format) {
     igPsx2BufList* list = (igPsx2BufList*)_pBufList;
     if (list->_activeCount <= 0) {
@@ -11708,12 +11708,12 @@ extern "C" void func_001B3800(igPsx2VisualContext* context) {
     context->_currentCLUT = -1;
 }
 
-/* Frees every CLUT slot in use (func_001B3A40, from the last); when arg is 0 also frees the CLUT
+/* Frees every CLUT slot in use (ig_psx2_visual_context_free_clut, from the last); when arg is 0 also frees the CLUT
    list itself. */
 extern "C" void func_001B3950(igPsx2VisualContext* context, int arg) {
     for (int i = ((igPsx2ClutList*)context->_pClutList)->_count - 1; i > -1; i--) {
         if (((igPsx2ClutList*)context->_pClutList)->isUsed(i)) {
-            func_001B3A40(context, i);
+            ig_psx2_visual_context_free_clut(context, i);
         }
     }
     if (arg == 0) {
@@ -11728,7 +11728,7 @@ extern "C" void func_001B3950(igPsx2VisualContext* context, int arg) {
 }
 
 /* Frees a CLUT handle: the GS memory, the image reference, the heap block, then the handle goes back on the free list. */
-extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle) {
+extern "C" void ig_psx2_visual_context_free_clut(igPsx2VisualContext* context, int handle) {
     igPsx2ClutList* list = (igPsx2ClutList*)context->_pClutList;
     if (list->isUsed(handle)) {
         igPsx2ClutSlot* slot = list->at(handle);
@@ -11753,7 +11753,7 @@ extern "C" void func_001B3A40(igPsx2VisualContext* context, int handle) {
 }
 
 /* Allocates a CLUT handle (size up to 256 entries), growing the pool by 4 when no handle is free. */
-extern "C" int func_001B3BE0(igPsx2VisualContext* context, int size, int swizzle) {
+extern "C" int ig_psx2_visual_context_create_clut(igPsx2VisualContext* context, int size, int swizzle) {
     if (size > 0x100) {
         return -1;
     }
@@ -11800,7 +11800,7 @@ extern "C" void func_001B3D90(igPsx2VisualContext* context, int mode, unsigned i
 }
 
 /* Binds an igClut to a CLUT handle: sizes its colour block (16 entries for small CLUTs under _clutOptimization, else 256), waits for the old upload and copies the colours. */
-extern "C" void func_001B3E20(igPsx2VisualContext* context, int handle, igClut* clut) {
+extern "C" void ig_psx2_visual_context_load_clut(igPsx2VisualContext* context, int handle, igClut* clut) {
     igPsx2ClutSlot* slot = &((igPsx2ClutList*)context->_pClutList)->_data[handle];
     slot->_04 = clut;
     slot->_14 = 0;
@@ -11822,7 +11822,7 @@ extern "C" void func_001B3E20(igPsx2VisualContext* context, int handle, igClut* 
 }
 
 /* Uploads a CLUT handle's colours to GS memory when it has no block yet or its igClut is dirty, then binds it unless it is already bound (state 5); the bind's result. */
-extern "C" bool func_001B3F80(igPsx2VisualContext* context, int handle) {
+extern "C" bool ig_psx2_visual_context_bind_clut(igPsx2VisualContext* context, int handle) {
     bool result = true;
     igPsx2ClutSlot* slot = &((igPsx2ClutList*)context->_pClutList)->_data[handle];
     if (slot->_node == NULL || slot->_04->_clutDirty) {
@@ -12470,7 +12470,7 @@ void igPsx2DisableExt::attachToContext(igContext* context) {
    lighting, 2 blending, 4 fog, 5 depth test, 6 vertex blending, 7 alpha test, 8 clipping, 9
    culling, 10 D_0046EA48, 11 matrix optimisation (D_0046EA40), 12 particle updates (D_0046EA44);
    -1 for any other value. */
-int igPsx2DisableExt::vfunc70(int which) {
+int igPsx2DisableExt::getDisable(int which) {
     int result = -1;
     switch (which) {
     case 0:
@@ -12514,7 +12514,7 @@ int igPsx2DisableExt::vfunc70(int which) {
 }
 
 /* Sets disable switch which (the numbering of slot 0x70); other values do nothing. */
-void igPsx2DisableExt::vfunc74(int which, bool value) {
+void igPsx2DisableExt::setDisable(int which, bool value) {
     switch (which) {
     case 0:
         D_0046EA54 = value;
@@ -12558,7 +12558,7 @@ void igPsx2DisableExt::vfunc74(int which, bool value) {
 /* Sets the current vertex colour from a float colour (alpha halved for the GS), counting a
    redundant set in D_00471F10. */
 void igPsx2VisualContext::setColor(const igVec4f* color) {
-    unsigned int packed = func_001DC8D0(color, 1);
+    unsigned int packed = ig_vec4f_pack_color(color, 1);
     if (_currentColor == (packed & 0xFFFFFF) | ((packed >> 1) & 0x7F000000) + (packed & 0x1000000)) {
         D_00471F10++;
     }
@@ -14155,7 +14155,7 @@ void igPsx2VisualContext::setLightPosition(int lightId, const igVec3f& position)
         if (light->_08) {
             float matrix[4][4];
             getMatrix(1, *(igMatrix44f*)matrix);
-            func_001DC690(&light->_7C, &position, (igMatrix44f*)matrix);
+            ig_vec3f_transform_point(&light->_7C, &position, (igMatrix44f*)matrix);
         }
         func_001BA250(this, light);
     }
@@ -16924,13 +16924,13 @@ extern "C" void func_001C2CC0(igPsx2VisualContext* context, int keep) {
         context->_pTexLoadedList = NULL;
     }
     if (context->_iCLUT_A8 != -1) {
-        func_001B3A40(context, context->_iCLUT_A8);
+        ig_psx2_visual_context_free_clut(context, context->_iCLUT_A8);
     }
     if (context->_iCLUT_I8 != -1) {
-        func_001B3A40(context, context->_iCLUT_I8);
+        ig_psx2_visual_context_free_clut(context, context->_iCLUT_I8);
     }
     if (context->_iCLUT_IA16 != -1) {
-        func_001B3A40(context, context->_iCLUT_IA16);
+        ig_psx2_visual_context_free_clut(context, context->_iCLUT_IA16);
     }
     if (context->_pCLUT_I8) {
         ig_free_block(context->_pCLUT_I8);
@@ -17241,7 +17241,7 @@ extern "C" bool func_001C3C50(igPsx2VisualContext* context, void* texture, int u
     }
     if (slot) {
         slot->_14 = 5;
-        result = func_001B3F80(context, handle);
+        result = ig_psx2_visual_context_bind_clut(context, handle);
         if (result) {
             entry->_48[entry->_6C] = ig_ps2_clut_get_block(slot->_node);
             func_00260390(entry->_48[0], entry->_48[entry->_6C]);
@@ -17360,7 +17360,7 @@ void igPsx2VisualContext::freeTexture(int texture) {
     if (entry->_68 >= 0) {
         igPsx2Clut* clut = (igPsx2Clut*)(igClut*)entry->_34->_pClut;
         if (clut != NULL && clut->_refCount == 0) {
-            func_001B3A40(this, entry->_68);
+            ig_psx2_visual_context_free_clut(this, entry->_68);
             clut->_id = -1;
         }
     }
@@ -17403,7 +17403,7 @@ int igPsx2VisualContext::vfunc404(int texture, unsigned char* image) {
     if (entry->_14 != 2 || entry->_48 == 0) {
         return 0;
     }
-    entry->_34->vfunc64(image, entry->_20 * entry->_24 * D_003F3930[entry->_00]);
+    entry->_34->setImage(image, entry->_20 * entry->_24 * D_003F3930[entry->_00]);
     entry->_51 = true;
     return 1;
 }
@@ -17463,7 +17463,7 @@ bool igPsx2VisualContext::loadTexture(int texture, igImage* image, int level) {
             temp.instantiate(ig_visual_context_get_image_memory_pool(this));
             temp->copy(image, true);
         }
-        temp->vfunc5C(entry->_20, entry->_24, temp);
+        temp->resample(entry->_20, entry->_24, temp);
     }
     if (level != 0) {
         if (temp) {
@@ -17487,7 +17487,7 @@ bool igPsx2VisualContext::loadTexture(int texture, igImage* image, int level) {
             if (entry->_00 == 0x10001) {
                 swizzle = 0;
             }
-            entry->_68 = func_001B3BE0(this, size, swizzle);
+            entry->_68 = ig_psx2_visual_context_create_clut(this, size, swizzle);
             psx2Clut->_id = entry->_68;
         } else if (entry->_68 == -1) {
             entry->_68 = psx2Clut->_id;
@@ -17495,7 +17495,7 @@ bool igPsx2VisualContext::loadTexture(int texture, igImage* image, int level) {
         if (entry->_68 == -1) {
             return false;
         }
-        func_001B3E20(this, entry->_68, clut);
+        ig_psx2_visual_context_load_clut(this, entry->_68, clut);
     } else if (entry->_64 == -1) {
         entry->_68 = -1;
     }
@@ -18260,7 +18260,7 @@ extern "C" void func_001C8C30(igPsx2VisualContext* context, igPsx2VertexStream* 
 extern "C" void func_001C7750(igPsx2VisualContext* context, int prim, int count, int offset, int lengthIndex) {
     igRef<igVertexArray2> array = context->_vertexArray2[0];
     if (!array->_vertexStream || !array->_vertexStream->_isConfigured) {
-        array->vfunc54(prim, context->_pIndexArray, context->_pStripLengthArray, context);
+        array->configure(prim, context->_pIndexArray, context->_pStripLengthArray, context);
     }
     igPsx2VertexStream* stream = (igPsx2VertexStream*)(igVertexStream*)array->_vertexStream;
     bool cached = stream->_renderListHandle != 0;
@@ -18316,7 +18316,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1911B0", func_001C7750);
    is not configured yet, collects the vertex data into a new list (func_001A8A10), binds the
    array in the context and builds the stream from the list (stream slot 0x60). Returns 1 when
    the stream was already configured. */
-int igPsx2VertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
+int igPsx2VertexArray2::configure(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
     if (_vertexStream == NULL) {
         igRef<igVertexStream> created(igVertexStream::instantiateFromPool(func_00160E30(this)), igTakeOver);
         _vertexStream = created;
@@ -18329,20 +18329,20 @@ int igPsx2VertexArray2::vfunc54(int prim, igIndexArray* indices, igPrimLengthArr
     func_001A8A10(this, list);
     stream->_primitive = (IG_GFX_DRAW)prim;
     context->setVertexArray2(this, 0);
-    int result = stream->vfunc60(list, indices, primLengths, context);
+    int result = stream->configure(list, indices, primLengths, context);
     return result;
 }
 
 /* Releases the vertex stream's PS2 data (slot 0x58). */
 void igPsx2VertexArray2::destruct() {
-    vfunc58();
+    unconfigure();
 }
 
 /* Releases the vertex stream's render list and buffers (the stream's slot 0x64) when there is a
    stream. */
-void igPsx2VertexArray2::vfunc58() {
+void igPsx2VertexArray2::unconfigure() {
     if (_vertexStream) {
-        _vertexStream->vfunc64();
+        _vertexStream->unconfigure();
     }
 }
 
@@ -18442,7 +18442,7 @@ void igPsx2VertexStream::vfunc58(igVertexStreamAccess* access) {
 
 /* Releases the stream's PS2 data: frees the render list (or waits for its last draw), the DMA
    buffer and its header, then runs igVertexStream's slot 0x64. */
-void igPsx2VertexStream::vfunc64() {
+void igPsx2VertexStream::unconfigure() {
     if (_isConfigured && getStream()) {
         func_00244D00(_renderListHandle);
     } else if (_syncSequence) {
@@ -18458,7 +18458,7 @@ void igPsx2VertexStream::vfunc64() {
         ig_free_block(_dmaBufferStruct);
         _dmaBufferStruct = NULL;
     }
-    igVertexStream::vfunc64();
+    igVertexStream::unconfigure();
 }
 
 void* igVertexStream::getStream() {
@@ -18893,7 +18893,7 @@ void igVertexStream::vfunc58(igVertexStreamAccess* access) {
 
 /* Configures the stream for a vertex data list, index array and prim length array; false in the
    base class. */
-bool igVertexStream::vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
+bool igVertexStream::configure(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context) {
     return false;
 }
 
@@ -18973,7 +18973,7 @@ igMetaObject* igDisableExt::getMeta() {
 }
 
 /* The base class has no disable switches: returns -1. */
-int igDisableExt::vfunc70(int which) {
+int igDisableExt::getDisable(int which) {
     return -1;
 }
 

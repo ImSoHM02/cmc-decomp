@@ -20,9 +20,9 @@ class igPrimLengthArray; /* hand */
 class igVertexArray2 : public igNamedObject {
 public:
     IG_DECLARE_META(igVertexArray2)
-    virtual int vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand */ /* 0x54: makes the array drawable: igPsx2VertexArray2 configures its igVertexStream (0x60) unless it is configured; the base copies the data into a new igVertexArray kept in _internalBuffer */ /* hand */
-    virtual void vfunc58(); /* 0x58: undoes 0x54; empty here, igPsx2VertexArray2 unconfigures its stream (0x64) */
-    virtual int vfunc5C(int index); /* 0x5C: the vertex count of data set index (igVec3fList or igVec4fList positions), 0 otherwise (hand) */
+    virtual int configure(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand */ /* 0x54: makes the array drawable: igPsx2VertexArray2 configures its igVertexStream (0x60) unless it is configured; the base copies the data into a new igVertexArray kept in _internalBuffer */ /* hand */
+    virtual void unconfigure(); /* 0x58: undoes 0x54; empty here, igPsx2VertexArray2 unconfigures its stream (0x64) */
+    virtual int getVertexCount(int index); /* 0x5C: the vertex count of data set index (igVec3fList or igVec4fList positions), 0 otherwise (hand) */
     igRef<igObject> _internalBuffer; /* 0x0C igObjectRefMetaField (hand: counted reference) */
     igRef<igObjectList> _objList; /* 0x10 igObjectRefMetaField (hand: counted reference) */
     igRef<igVertexStream> _vertexStream; /* 0x14 igObjectRefMetaField (hand: counted reference) */

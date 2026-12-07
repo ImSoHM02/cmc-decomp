@@ -139,7 +139,7 @@ void arkRegisterFields__15ssTimeTransformFv(void) {
     igMetaObject *meta = _Meta__15ssTimeTransform;
     int base = ig_meta_object_get_meta_field_count(_Meta__15ssTimeTransform);
 
-    func_0015DB70(meta, types, 3);
+    ig_meta_object_append_meta_fields(meta, types, 3);
     func_0015DBF0(meta, names, indices, offsets, base);
 }
 
@@ -184,7 +184,7 @@ void arkRegisterFields__21ssExBlendFunctionAttrFv(void) {
     igMetaObject *meta = _Meta__21ssExBlendFunctionAttr;
     int base = ig_meta_object_get_meta_field_count(_Meta__21ssExBlendFunctionAttr);
 
-    func_0015DB70(meta, types, 1);
+    ig_meta_object_append_meta_fields(meta, types, 1);
     func_0015DBF0(meta, names, indices, offsets, base);
 }
 
@@ -283,7 +283,7 @@ void arkRegisterFields__19ssBlendFunctionAttrFv(void) {
     int base = ig_meta_object_get_meta_field_count(_Meta__19ssBlendFunctionAttr);
     igObjectRefMetaField *field;
 
-    func_0015DB70(meta, types, 3);
+    ig_meta_object_append_meta_fields(meta, types, 3);
     ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, base), 1.0f);
     field = (igObjectRefMetaField *)ig_meta_object_get_meta_field(meta, base + 2);
     if (_Meta__14igMaterialAttr == NULL) {

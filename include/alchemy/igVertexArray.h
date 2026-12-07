@@ -6,7 +6,7 @@
 #include "alchemy/igObject.h"
 
 class igVisualContext; /* hand */
-/* A lock request on one of a vertex array's components (hand). func_001A6FF0 zeroes it;
+/* A lock request on one of a vertex array's components (hand). ig_vertex_array_lock_init zeroes it;
    slot 0x64 locks (fills data and stride, and count when 0), slot 0x68 unlocks. */
 struct igVertexArrayLock {
     int _access;             /* 0x00 */
@@ -17,7 +17,7 @@ struct igVertexArrayLock {
     int _stride;             /* 0x14 */
     int _unk18;              /* 0x18 */
 };
-extern "C" igVertexArrayLock* func_001A6FF0(igVertexArrayLock* lock);
+extern "C" igVertexArrayLock* ig_vertex_array_lock_init(igVertexArrayLock* lock);
 /* igVertexArray: meta 0x00471190, size 0x18, abstract, registered by func_00193B60.
    vtable 0x00466D00 (19 slots; from getMeta slot).
    Slots this class sets (offset: function):

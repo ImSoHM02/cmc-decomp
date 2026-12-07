@@ -43,7 +43,7 @@ public:
     virtual void vfunc90(int index, igVec3f* out); /* 0x90 hand: copies out an igVec3fList element of a vertex data kind */
     virtual igVec3f* vfunc94(int index); /* 0x94 hand: an igVec3fList element of a vertex data kind */
     virtual void vfunc98(int index, igVec4uc colour); /* 0x98 sets a colour of kind 2: the word in an igUnsignedIntList, the four bytes in an igVec4ucList */ /* hand */
-    virtual void vfunc9C(int index, const igVec4f* colour); /* 0x9C as 0x98 with the colour packed by func_001DC8D0(colour, 1) */ /* hand */
+    virtual void vfunc9C(int index, const igVec4f* colour); /* 0x9C as 0x98 with the colour packed by ig_vec4f_pack_color(colour, 1) */ /* hand */
     virtual unsigned int vfuncA0(int index); /* 0xA0 hand: a colour of kind 2 (igUnsignedIntList or igVec4ucList) */
     virtual void vfuncA4(int index, igVec4f* colour); /* 0xA4 hand: vfuncA0's colour unpacked by func_001DCC60(colour, 1, packed) */
     virtual void vfuncA8(int component, int index, float value); /* 0xA8 stores a float component of vertex index's blend weight (component kind 5); vfuncAC's setter twin */ /* hand */

@@ -39,11 +39,11 @@ public:
     virtual bool canApplyMatrix(); /* 0x6C override; signature from igTransformSource */ /* hand */
     virtual long vfunc74(); /* 0x74 */ /* hand */
     virtual long vfunc78(); /* 0x78 */ /* hand */
-    virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 (igTransformSequence) */ /* hand */
-    virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 (igTransformSequence) */ /* hand */
-    virtual void vfunc88(int index); /* 0x88: removes key frame index from the lists (hand) */
-    virtual void vfunc8C(int index); /* 0x8C inserts a copy of key index at index in the time list, each driven channel's list and its interpolation data (the list insert func_0013A500) */ /* hand */
-    virtual void vfunc90(int count); /* 0x90 sets the count of _timeListLong and of each driven channel's list (flag bits 1, 2|4, 8) */ /* hand */
+    virtual void setKeyframeMatrix(int index, igMatrix44f* m); /* 0x80 (igTransformSequence) */ /* hand */
+    virtual void getKeyframeMatrix(int index, igMatrix44f* m); /* 0x84 (igTransformSequence) */ /* hand */
+    virtual void removeKeyframe(int index); /* 0x88: removes key frame index from the lists (hand) */
+    virtual void insertKeyframe(int index); /* 0x8C inserts a copy of key index at index in the time list, each driven channel's list and its interpolation data (the list insert func_0013A500) */ /* hand */
+    virtual void setKeyframeCount(int count); /* 0x90 sets the count of _timeListLong and of each driven channel's list (flag bits 1, 2|4, 8) */ /* hand */
     virtual int getKeyframeCount(); /* 0x94 */ /* hand */
     virtual void setXlate(int index, const igVec3f& value); /* 0x98 */ /* hand */
     virtual int getXlateCount(); /* 0x9C */ /* hand */
@@ -63,7 +63,7 @@ public:
     virtual void setDrivenChannels(unsigned char drivenChannels); /* 0xE0 stores _drivenChannels and makes or drops the channel lists (hand) */ /* hand */
     virtual int getInterpolationMethod(int channel); /* 0xE4 */ /* hand */
     virtual unsigned char getDrivenChannels(); /* 0xE8 */ /* hand */
-    virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out); /* 0xEC sets key index's in and out tangents in the list of the driven channel bit (8/4/2/1) */ /* hand */
+    virtual void setInterpolationData(int index, int channel, const igVec3f* in, const igVec3f* out); /* 0xEC sets key index's in and out tangents in the list of the driven channel bit (8/4/2/1) */ /* hand */
     virtual void setKeyframeTimeOffset(long offset); /* 0xF0 */ /* hand */
     virtual long getKeyframeTimeOffset(); /* 0xF4 */ /* hand */
     virtual void setAnimationDuration(long duration); /* 0xF8 */ /* hand */

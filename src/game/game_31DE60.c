@@ -89,7 +89,7 @@ extern u32 g_scene_blend_bits;
 extern UnkPoolHolder *g_pool_set;
 void __dl__FPv(void *p);
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
-void func_001B3F80(igObject *context, s32 arg);
+void ig_psx2_visual_context_bind_clut(igObject *context, s32 arg);
 s32 next_power_of_two(s32 n);
 void xform_reset(void *pose);
 void *mem_alloc_zeroed(void *owner, s32, u32 size, s32 align);
@@ -530,7 +530,7 @@ void scene_draw_command(DrawCommand *state) {
         {
             igObjectRef context = UnkScene_psx2Context(renderer);
             if (state->unk24 >= 0) {
-                func_001B3F80(context, state->unk24);
+                ig_psx2_visual_context_bind_clut(context, state->unk24);
             }
             renderer->setTexEnable(0, 1);
         }

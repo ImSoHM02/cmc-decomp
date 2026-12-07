@@ -85,7 +85,7 @@ extern "C" igObjectRef func_0015E830(bool abstractState, igMetaObject** meta,
    (0x15E070), append one field per factory (0x15DB70), field k (0x15DB30), and the names, index
    slots and offsets of the fields from first on (0x15DBF0). */
 extern "C" int ig_meta_object_get_meta_field_count(igMetaObject* meta);
-extern "C" void func_0015DB70(igMetaObject* meta, igMetaFieldFactory* factories, int count);
+extern "C" void ig_meta_object_append_meta_fields(igMetaObject* meta, igMetaFieldFactory* factories, int count);
 extern "C" igMetaField* ig_meta_object_get_meta_field(igMetaObject* meta, int index);
 extern "C" void func_0015DBF0(igMetaObject* meta, const char** names, igMetaField*** slots, int* offsets,
                               int first);

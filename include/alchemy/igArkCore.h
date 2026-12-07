@@ -32,7 +32,7 @@ public:
     __internalObjectList* _metaObjectList; /* 0x18 func_00136F70 appends to it, func_00136F80 finds a meta object in it by name */ /* hand */
     unsigned char _unknown1C[0x20 - 0x1C]; /* 0x1C not cleared by func_00134F50 */ /* hand */
     void* _unknown20; /* 0x20 cleared by func_00134F50 */ /* hand */
-    __internalObjectList* _unknown24; /* 0x24 func_00136FC0 appends to it (called from func_0015BF90, the enum meta maker) */ /* hand */
+    __internalObjectList* _unknown24; /* 0x24 func_00136FC0 appends to it (called from ig_meta_enum_create, the enum meta maker) */ /* hand */
     __internalObjectList* _unknown28; /* 0x28 func_00136FD0 appends function pointers to it (func_0015E080, called from arkRegisterFields bodies) */ /* hand */
     __internalObjectList* _unknown2C; /* 0x2C a list of function pointers: func_00136FE0 appends to it after calling one on every meta object, func_00137060 calls them all with one argument */ /* hand */
     igMemoryPool* _unknown30; /* 0x30 an igArenaMemoryPool made by func_00155C00; func_0015AB70/func_0015AB90 allocate and free through it */ /* hand */
@@ -65,7 +65,7 @@ public:
     int _unknown80; /* hand */
     int _unknown84; /* hand */
     int _unknown88; /* hand */
-    char _unknown8C[0x80]; /* 0x8C a format string, set by func_001370E0, which points D_003F0018 (igEventTracker::vfunc90's first format) at it */ /* hand */
+    char _unknown8C[0x80]; /* 0x8C a format string, set by func_001370E0, which points D_003F0018 (igEventTracker::formatEventRecord's first format) at it */ /* hand */
     char _unknown10C[0x80]; /* 0x10C a format string, set by func_00137150 (D_003F0020) */ /* hand */
     char _unknown18C[0x80]; /* 0x18C a format string, set by func_001371C0 (D_003F0028) */ /* hand */
     char _eventTrackerFileName[0x80]; /* 0x20C registry "eventTrackerFileName" (func_00157810), set by ig_ark_core_set_event_tracker_file_name */ /* hand */

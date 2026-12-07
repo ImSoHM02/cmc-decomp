@@ -42,13 +42,13 @@ extern "C" igMetaField* func_00116CD0(igMemoryPool* pool); /* makes an igUnsigne
 extern "C" igMetaField* ig_float_array_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igFloatArrayMetaField */
 extern "C" igMetaField* ig_unsigned_char_array_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igUnsignedCharArrayMetaField */
 /* Default values of meta-fields (int, bool, string, unsigned short, enum). */
-extern "C" void func_0014CB20(igMetaField* field, int value);
-extern "C" void func_001375E0(igMetaField* field, bool value);
-extern "C" void func_0016A420(igMetaField* field, const char* value);
-extern "C" void func_0016E2D0(igMetaField* field, unsigned short value);
-extern "C" void func_0013F9F0(igMetaField* field, int* value);
+extern "C" void ig_int_meta_field_set_default_value(igMetaField* field, int value);
+extern "C" void ig_bool_meta_field_set_default_value(igMetaField* field, bool value);
+extern "C" void ig_string_meta_field_set_default_value(igMetaField* field, const char* value);
+extern "C" void ig_unsigned_short_meta_field_set_default_value(igMetaField* field, unsigned short value);
+extern "C" void ig_enum_meta_field_set_default_value(igMetaField* field, int* value);
 /* Builds an igMetaEnum from its name, member names and values (0x15BF90). */
-extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
+extern "C" igMetaEnum* ig_meta_enum_create(const char* name, const char** names, int* values,
                                      int count);
 extern "C" igMetaEnum* func_00134EA0(); /* the igMetaEnum of igPsx2Controller::_type */
 /* Sony libpad. */
@@ -185,7 +185,7 @@ void igInterfaceManager::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igEventProducerList::_Meta) {
         igEventProducerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -416,7 +416,7 @@ void igDefaultInterfaceManager::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 16);
+    ig_meta_object_append_meta_fields(meta, factories, 16);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -467,7 +467,7 @@ void igControllerManager::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igControllerList::_Meta) {
         igControllerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -524,7 +524,7 @@ void igController::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* field;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046FCC8) {
         igIntMetaField::registerClass();
@@ -616,20 +616,20 @@ void igPsx2Window::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 12);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 640);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 1), 448);
+    ig_meta_object_append_meta_fields(meta, factories, 12);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first), 640);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 1), 448);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     if (!igVisualContext::_Meta) {
         igVisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igVisualContext::_Meta;
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 5), true);
-    func_0016A420(ig_meta_object_get_meta_field(meta, first + 6), NULL);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 7), -1);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 9), 24);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 10), 8);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 11), 32);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 5), true);
+    ig_string_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 6), NULL);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 7), -1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 9), 24);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 10), 8);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 11), 32);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_writeProxy = igWindow::getClassMeta;
 }
@@ -642,7 +642,7 @@ igMetaEnum* igPsx2ControllerManager::getMultitapPortMetaEnum() {
     static const char* names[] = {"NONE", "PORT0", "PORT1", "ALL"};
     static int values[] = {NONE, PORT0, PORT1, ALL};
     if (!sMultitapPortMetaEnum) {
-        sMultitapPortMetaEnum = func_0015BF90("MultitapPort", names, values, 4);
+        sMultitapPortMetaEnum = ig_meta_enum_create("MultitapPort", names, values, 4);
     }
     return sMultitapPortMetaEnum;
 }
@@ -698,11 +698,11 @@ void igPsx2ControllerManager::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igEnumMetaField* field;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first);
-    func_0013F9F0(field, &multitapDefault);
+    ig_enum_meta_field_set_default_value(field, &multitapDefault);
     field->_getMetaEnumFunction = getMultitapPortMetaEnum;
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 2), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 2), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -720,7 +720,7 @@ igMetaEnum* igPsx2Controller::getControllerPhaseMetaEnum() {
         WAIT_SET_ACTUATORS, SET_PRESSURE_BUTTONS, WAIT_SET_PRESSURE_BUTTONS, GET_DATA,
     };
     if (!sControllerPhaseMetaEnum) {
-        sControllerPhaseMetaEnum = func_0015BF90("ControllerPhase", names, values, 8);
+        sControllerPhaseMetaEnum = ig_meta_enum_create("ControllerPhase", names, values, 8);
     }
     return sControllerPhaseMetaEnum;
 }
@@ -827,9 +827,9 @@ void igPsx2Controller::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igMetaField* field;
 
-    func_0015DB70(meta, factories, 22);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 3), 16);
-    func_0016E2D0(ig_meta_object_get_meta_field(meta, first + 4), 2);
+    ig_meta_object_append_meta_fields(meta, factories, 22);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 3), 16);
+    ig_unsigned_short_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 4), 2);
     field = ig_meta_object_get_meta_field(meta, first + 5);
     if (!igWindow::_Meta) {
         igWindow::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -840,20 +840,20 @@ void igPsx2Controller::arkRegisterFields() {
     field = ig_meta_object_get_meta_field(meta, first + 7);
     ((igFloatArrayMetaField*)field)->_num = 2;
     field = ig_meta_object_get_meta_field(meta, first + 9);
-    func_0013F9F0(field, &typeDefault);
+    ig_enum_meta_field_set_default_value(field, &typeDefault);
     ((igEnumMetaField*)field)->_getMetaEnumFunction = func_00134EA0;
-    func_0016E2D0(ig_meta_object_get_meta_field(meta, first + 12), 0xFFFF);
+    ig_unsigned_short_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 12), 0xFFFF);
     field = ig_meta_object_get_meta_field(meta, first + 14);
     ((igUnsignedCharArrayMetaField*)field)->_num = 2;
     field = ig_meta_object_get_meta_field(meta, first + 15);
     ((igUnsignedCharArrayMetaField*)field)->_num = 2;
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 16), true);
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 17), true);
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 18), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 16), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 17), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 18), true);
     field = ig_meta_object_get_meta_field(meta, first + 20);
-    func_0013F9F0(field, &phaseDefault);
+    ig_enum_meta_field_set_default_value(field, &phaseDefault);
     ((igEnumMetaField*)field)->_getMetaEnumFunction = getControllerPhaseMetaEnum;
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 21), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 21), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 

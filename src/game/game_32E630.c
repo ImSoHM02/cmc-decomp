@@ -37,7 +37,7 @@ extern "C" {
 extern igMetaObject *_Meta__6igFile;
 extern void *D_00470910;
 void func_00151B50(const char *name, void *data, s32 size);
-void *func_001689F0(void *core, const char *name);
+void *ig_resource_load_async(void *core, const char *name);
 void track_apply_colors(Track *track);
 igNode *func_00213E60(igGraphPath *path);
 s32 camera_path_compare(igGraphPath **a, igGraphPath **b);
@@ -148,7 +148,7 @@ EntryLight *light_delete(EntryLight *light, s32 flags);
 void __destroy_arr(void *array, void (*dtor)(void), u32 size, u32 count);
 void func_00278E10(void);
 void func_00278E90(void);
-igResult func_00161CD0(void *list, igObject *object, s32 arg);
+igResult ig_object_list_remove(void *list, igObject *object, s32 arg);
 s32 lightset_set_light(EntryLightSet *set, s32 index, f32 *pos, f32 *color0, f32 *color1);
 EntryLight *light_init(EntryLight *light, f32 *pos, f32 *color0, f32 *color1);
 void lightset_clear_anims(EntryLightSet *set);
@@ -992,7 +992,7 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
         clip->job.data = clip;
         g_stage->renderer->vfunc60(&clip->job, 1);
     } else {
-        clip->file = func_001689F0(D_00470910, clip->name);
+        clip->file = ig_resource_load_async(D_00470910, clip->name);
         clip_poll_load(clip);
     }
     return 0;
@@ -1204,14 +1204,14 @@ s32 lightset_remove_light(EntryLightSet *set, s32 index) {
         for (i = 0; i < 11; i++) {
             if (set->refs[i] != NULL) {
                 EntryLight *light;
-                func_00161CD0(set->refs[i]->_lights, set->lights[index]->ref30, 0);
+                ig_object_list_remove(set->refs[i]->_lights, set->lights[index]->ref30, 0);
                 light = set->lights[index];
                 if (!light->ref38._ptr) {
                     light->ref38.instantiate(NULL);
                     setLight(light->ref38._ptr, light->ref30._ptr);
                     light->ref38->setEnabled(true);
                 }
-                func_00161CD0(set->nodes[i]->_attributes, light->ref38, 0);
+                ig_object_list_remove(set->nodes[i]->_attributes, light->ref38, 0);
             }
         }
         light_delete(set->lights[index], 1);

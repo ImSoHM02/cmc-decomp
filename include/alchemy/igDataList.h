@@ -88,7 +88,7 @@ public:
     virtual int getElementSize() { return sizeof(T); } /* 0x54 */
     /* hand. Stores value at index when the list holds that index (inlined in
        igCallStackTracer::getCallStack). igIntList has its own by-value set, which
-       func_001FE350 and igCallStackTable::vfunc70 need; vfunc58 needs this const T& one. */
+       func_001FE350 and igCallStackTable::addToHashIndex need; vfunc58 needs this const T& one. */
     void set(int index, const T& value) {
         int count = getCount();
         if (count != 0 && index >= 0 && index < count) {

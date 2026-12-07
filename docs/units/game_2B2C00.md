@@ -227,7 +227,7 @@ Called from 1 function in other units (game_2AFC10). Calls in other units [`vtx_
 
 The node's frame: handbook section 13 describes it; camera_nodes_update calls it for each of the six nodes.
 
-Called by [`camera_nodes_update`](#camera_nodes_update). Calls [`camera_node_aim`](#camera_node_aim), [`camera_node_orbit`](#camera_node_orbit), [`camera_node_apply_shake`](#camera_node_apply_shake), [`anim_find_in_range`](#anim_find_in_range); in other units `ig_matrix44f_copy` (Alchemy), `func_001DA850` (Alchemy), `ig_matrix44f_invert` (Alchemy), [`vtx_write_points_2d`](game_312140.md#vtx_write_points_2d).
+Called by [`camera_nodes_update`](#camera_nodes_update). Calls [`camera_node_aim`](#camera_node_aim), [`camera_node_orbit`](#camera_node_orbit), [`camera_node_apply_shake`](#camera_node_apply_shake), [`anim_find_in_range`](#anim_find_in_range); in other units `ig_matrix44f_copy` (Alchemy), `ig_matrix44f_post_rotate` (Alchemy), `ig_matrix44f_invert` (Alchemy), [`vtx_write_points_2d`](game_312140.md#vtx_write_points_2d).
 
 ### `camera_node_aim`
 
@@ -235,7 +235,7 @@ Called by [`camera_nodes_update`](#camera_nodes_update). Calls [`camera_node_aim
 
 Aims the camera node's view matrix from its position along its rotated forward axis.
 
-Called by [`camera_node_update`](#camera_node_update). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_make_look_at_direction` (Alchemy), `func_001DBE00` (Alchemy), `ig_vec3f_transform_vector` (Alchemy).
+Called by [`camera_node_update`](#camera_node_update). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_make_look_at_direction` (Alchemy), `ig_quaternionf_get_matrix` (Alchemy), `ig_vec3f_transform_vector` (Alchemy).
 
 ### `camera_node_orbit`
 
@@ -243,7 +243,7 @@ Called by [`camera_node_update`](#camera_node_update). Calls in other units `ig_
 
 Mode 5 of camera_node_update: orbits the node about its look-at point. Turns the point `distance` behind it by the node's angles, moves the node there (xform_move_to), then builds its matrix: a look-at along the angles' direction, or, when two of the direction's components are zero, the rotation matrix moved to the position, turned half a circle and inverted.
 
-Called by [`camera_node_update`](#camera_node_update). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `func_001DA0F0` (Alchemy), `func_001DA810` (Alchemy), `ig_matrix44f_make_look_at_direction` (Alchemy), `ig_matrix44f_invert` (Alchemy) and 7 more.
+Called by [`camera_node_update`](#camera_node_update). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `func_001DA0F0` (Alchemy), `ig_matrix44f_pre_rotate` (Alchemy), `ig_matrix44f_make_look_at_direction` (Alchemy), `ig_matrix44f_invert` (Alchemy) and 7 more.
 
 ### `camera_node_set_color`
 

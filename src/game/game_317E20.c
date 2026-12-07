@@ -151,12 +151,12 @@ u8 func_00112170(UnkRenderList *list, igVisualContext *context);
 /* The meta field giving the geometry's render list (its offset at 0x08). */
 extern igMetaField *D_00473D78;
 void scene_build_render_lists(void);
-void func_001B3A40(igPsx2VisualContext *context, igObject *object);
+void ig_psx2_visual_context_free_clut(igPsx2VisualContext *context, igObject *object);
 void __destroy_arr(void *array, void *dtor, u32 size, u32 count);
 void func_00105460(igObjectRef *ref);
 void func_001054E0(igObjectRef *ref);
-igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 swizzle);
-void func_001B3E20(igPsx2VisualContext *context, igObject *object, igClut *clut);
+igObject *ig_psx2_visual_context_create_clut(igPsx2VisualContext *context, s32 size, s32 swizzle);
+void ig_psx2_visual_context_load_clut(igPsx2VisualContext *context, igObject *object, igClut *clut);
 void image_copy_rect4(u8 *dst, s32 stride, s32, s32 x, s32 y, u8 *src, s32 width, s32 height);
 void image_copy_rect8(u8 *dst, s32 stride, s32, s32 x, s32 y, u8 *src, s32 width, s32 height);
 /* Registers `callback(anim, arg)` on the animation of the value at `value` (game_2AFC10). */
@@ -175,7 +175,7 @@ void layer2d_matrix_mul(igMatrix44f *m, igMatrix44f *other);
 void layer2d_unit_world_matrix(Layer2DUnit *unit, igMatrix44f *out);
 s32 layer2d_unit_changed(Layer2DUnit *unit);
 void xform_build_matrix(Layer2DUnit *unit, igMatrix44f *out);
-void func_001DB8C0(igMatrix44f *m, UnkLayerVec4 *out, UnkLayerVec4 *in, s32 count);
+void ig_vec4f_transform_array(igMatrix44f *m, UnkLayerVec4 *out, UnkLayerVec4 *in, s32 count);
 s32 layer2d_model_release(Layer2D *set, s32 index);
 void scene_prefix_textures(igSceneInfo *scene);
 
@@ -1084,15 +1084,15 @@ Layer2DModel *layer2d_model_init(Layer2DModel *model, u8 *data, s32 *key, u32 fl
             igObject *clut;
 
             if (model->bpp == 4) {
-                model->objects[i] = func_001B3BE0(context, 0x10, 0);
+                model->objects[i] = ig_psx2_visual_context_create_clut(context, 0x10, 0);
             } else {
-                model->objects[i] = func_001B3BE0(context, 0x100, 1);
+                model->objects[i] = ig_psx2_visual_context_create_clut(context, 0x100, 1);
             }
             clut = ((igObject **)((igDataList *)model->objectList._ptr)->_data)[i];
             if (clut == NULL || !ig_object_is_of_type(clut, igClut::_Meta)) {
                 clut = NULL;
             }
-            func_001B3E20(context, model->objects[i], (igClut *)clut);
+            ig_psx2_visual_context_load_clut(context, model->objects[i], (igClut *)clut);
         }
     }
     pool_set_make_current(g_pool_set, 0);
@@ -1142,7 +1142,7 @@ Layer2DModel *layer2d_model_delete(Layer2DModel *model, s32 flags) {
             igRef<igPsx2VisualContext> context = cast;
             if (model->objectList) {
                 for (i = 0; i < model->objectCount; i++) {
-                    func_001B3A40(context, model->objects[i]);
+                    ig_psx2_visual_context_free_clut(context, model->objects[i]);
                 }
                 model->objectList = NULL;
                 if (model->objects) {
@@ -1424,7 +1424,7 @@ void layer2d_unit_rebuild(Layer2DUnit *unit) {
         row->y = t.y;
         row->z = t.z;
         row->w = t.w;
-        func_001DB8C0(&world, unit->corners, unit->corners, 4);
+        ig_vec4f_transform_array(&world, unit->corners, unit->corners, 4);
     }
 }
 #else
@@ -1661,7 +1661,7 @@ void layer2d_unit_record_corners(Layer2DUnit *unit, UnkLayerVec4 *out) {
     row->y = t.y;
     row->z = t.z;
     row->w = t.w;
-    func_001DB8C0(&world, out, out, 4);
+    ig_vec4f_transform_array(&world, out, out, 4);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_317E20", layer2d_unit_record_corners);

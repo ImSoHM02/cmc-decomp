@@ -30,7 +30,7 @@ extern u32 D_0049337C;
 extern u8 D_005050B8[];
 extern Actor D_004FEC70[];
 
-void func_001DA430(igMatrix44f *m, igVec4f *axis, f32 angle);
+void ig_matrix44f_make_rotation(igMatrix44f *m, igVec4f *axis, f32 angle);
 void ig_vec4f_transform_vector(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 igVec4f *xform_get_angles(Actor *actor);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
@@ -163,7 +163,7 @@ f32 func_0032B480(Actor *actor, s32 index) {
     pos.w = D_00437420.w;
     igMatrix44f rot;
     node = camera_nodes_get(g_camera_nodes, index);
-    func_001DA430(&rot, &D_004372F8, xform_get_angles(actor)->y);
+    ig_matrix44f_make_rotation(&rot, &D_004372F8, xform_get_angles(actor)->y);
     ig_vec4f_transform_vector(&pos, &pos, &rot);
     ig_vec4f_transform_vector(&pos, &pos, &node->matrix);
     ig_vec4f_transform_vector(&pos, &pos, camera_node_get_projection(node));

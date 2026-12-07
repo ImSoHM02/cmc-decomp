@@ -104,10 +104,10 @@ extern "C" void func_001D3FA0();
 #include "alchemy/igMemoryRefMetaField.h" /* hand */
 /* hand. Module functions of this unit named by address; signatures read from the code. */
 extern "C" void func_001D9840(igVolume* volume, const igVec3f* point);
-extern "C" void func_001DA530(igMatrix44f* matrix, const igVec3f* axis, float angle);
-extern "C" void func_001DA6A0(igMatrix44f* matrix, float x, float y, float z);
-extern "C" void func_001DA910(igMatrix44f* matrix, const igQuaternionf* quat);
-extern "C" void func_001D9D70(igMatrix44f* m, const igMatrix44f* other);
+extern "C" void ig_matrix44f_set_rotation(igMatrix44f* matrix, const igVec3f* axis, float angle);
+extern "C" void ig_matrix44f_set_rotation_angles(igMatrix44f* matrix, float x, float y, float z);
+extern "C" void ig_matrix44f_set_rotation_quaternion(igMatrix44f* matrix, const igQuaternionf* quat);
+extern "C" void ig_matrix44f_pre_multiply(igMatrix44f* m, const igMatrix44f* other);
 extern "C" void ig_matrix44f_multiply(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
 extern const float D_00437430[4];
 extern const float D_004372C8[3];
@@ -133,7 +133,7 @@ extern "C" void ig_vec3f_transform_vector(igVec3f* out, const igVec3f* v, const 
 extern "C" IG_MATH_SPATIAL_REGION func_001DC520(const igVec3f* v);
 extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix);
 extern "C" void func_001D6E20(igSphere* sphere, const igMatrix44f* matrix);
-extern "C" void func_001DC690(igVec3f* dst, const igVec3f* src, const igMatrix44f* matrix); /* hand */
+extern "C" void ig_vec3f_transform_point(igVec3f* dst, const igVec3f* src, const igMatrix44f* matrix); /* hand */
 /* hand. The volume function tables (created by func_001D8400): one entry per volume
    class (igMetaObject::_id), or per pair of classes for the two-volume ones. Element types
    from the entries the file registers; the return of the ray-intersection entries is unknown. */
@@ -187,7 +187,7 @@ extern "C" int func_001D67F0(igPlane* plane, const igVec3f* point);
 extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMetaField */
 extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igFloatMetaField */
 extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
-extern "C" void func_0014CB20(igMetaField* field, int value);
+extern "C" void ig_int_meta_field_set_default_value(igMetaField* field, int value);
 extern "C" void ig_float_meta_field_set_default_value(igMetaField* field, float value);
 extern "C" void func_001D7C70(igMetaField* field, const igVec3f* value);
 /* The meta-field instances the creators below make once (other files name some by address). */
@@ -215,7 +215,7 @@ struct UnkMorphVertex {
 
 class igMetaEnum;
 /* Builds an igMetaEnum from its name, member names and values (0x15BF90). */
-extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values,
+extern "C" igMetaEnum* ig_meta_enum_create(const char* name, const char** names, int* values,
                                      int count);
 /* The meta-field type list (created in func_00135060) and its append (0x14CFB0). */
 extern __internalObjectList* D_00470AE8;
@@ -244,7 +244,7 @@ extern "C" void func_001D9A10();
    go through the sink's slots 0x88 (position) and 0x90 (packed colour) and func_001A6F80 or
    func_001A6FA0 (size), with target held as the sink's `_vertexArray` during the loop; without
    one they go to target's slots 0x6C, 0x9C, 0xCC (float size) and 0xD4 (size pair). Colours are
-   packed by func_001DC8D0(&colour, 1). There is one loop per combination of position, colour and
+   packed by ig_vec4f_pack_color(&colour, 1). There is one loop per combination of position, colour and
    size terms; the comment above each says which. */
 
 /* Morph loop, position only: each vertex's 0x00 vector plus its 0x0C vector times t, through
@@ -426,10 +426,10 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001CA4D0);
 extern "C" void func_001CA770(igVec4f* out, const igVec4f* a, const igVec4f* b, float t);
 extern "C" float* func_001CA7D0(UnkMorphVertex* vertex);
 extern "C" float* func_001CA7E0(UnkMorphVertex* vertex);
-extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
+extern "C" unsigned int ig_vec4f_pack_color(const igVec4f* color, int arg);
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   and its 0x24 colour plus its 0x34 colour times t packed by func_001DC8D0, through sink
+   and its 0x24 colour plus its 0x34 colour times t packed by ig_vec4f_pack_color, through sink
    (slots 0x88 and 0x90, holding a reference to target meanwhile), or target's 0x6C and 0x9C. */
 extern "C" void func_001CA510(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -443,7 +443,7 @@ extern "C" void func_001CA510(unsigned int count, unsigned int first, char* base
             func_001C9F40(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex), t);
             func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
         }
         sink->_vertexArray = NULL;
     } else {
@@ -452,7 +452,7 @@ extern "C" void func_001CA510(unsigned int count, unsigned int first, char* base
             func_001C9F40(&value, (igVec3f*)func_001C9F90(vertex), (igVec3f*)func_001C9F80(vertex), t);
             func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
         }
     }
 }
@@ -478,7 +478,7 @@ extern "C" void func_001CAB20(igVec4f* out, const igVec4f* a, const igVec4f* b, 
 extern "C" float* func_001CABA0(UnkMorphVertex* vertex);
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), and
+   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), and
    its 0x54 value plus 0x5C times t, through sink (slots 0x88, 0x90 and func_001A6F80, holding a reference to
    target meanwhile), or target's slots 0x6C, 0x9C and 0xCC. */
 extern "C" void func_001CA7F0(unsigned int count, unsigned int first, char* base, int stride,
@@ -497,7 +497,7 @@ extern "C" void func_001CA7F0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6F80(sink, i, size);
         }
         sink->_vertexArray = NULL;
@@ -509,7 +509,7 @@ extern "C" void func_001CA7F0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, size);
         }
     }
@@ -538,7 +538,7 @@ extern "C" float* func_001CABA0(UnkMorphVertex* vertex) {
 }
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), and
+   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), and
    its 0x54 pair plus 0x5C times t, through sink (slots 0x88, 0x90 and func_001A6FA0, holding a reference to
    target meanwhile), or target's slots 0x6C, 0x9C and 0xD4. */
 extern "C" void func_001CABB0(unsigned int count, unsigned int first, char* base, int stride,
@@ -557,7 +557,7 @@ extern "C" void func_001CABB0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
@@ -569,14 +569,14 @@ extern "C" void func_001CABB0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, pair);
         }
     }
 }
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   its 0x24 colour plus its 0x34 colour times t (packed by func_001DC8D0), and
+   its 0x24 colour plus its 0x34 colour times t (packed by ig_vec4f_pack_color), and
    its 0x54 value plus 0x5C times t plus 0x64 times t * t, through sink (slots 0x88, 0x90 and func_001A6F80, holding a reference to
    target meanwhile), or target's slots 0x6C, 0x9C and 0xCC. */
 extern "C" void func_001CAEE0(unsigned int count, unsigned int first, char* base, int stride,
@@ -595,7 +595,7 @@ extern "C" void func_001CAEE0(unsigned int count, unsigned int first, char* base
             func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
                           t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6F80(sink, i, size);
         }
         sink->_vertexArray = NULL;
@@ -607,14 +607,14 @@ extern "C" void func_001CAEE0(unsigned int count, unsigned int first, char* base
             func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
                           t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, size);
         }
     }
 }
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   its 0x24 colour plus its 0x34 colour times t (packed by func_001DC8D0), and its 0x54 pair plus
+   its 0x24 colour plus its 0x34 colour times t (packed by ig_vec4f_pack_color), and its 0x54 pair plus
    0x5C times t plus 0x64 times t * t, through sink (slots 0x88, 0x90 and func_001A6FA0, holding
    a reference to target meanwhile), or target's slots 0x6C, 0x9C and 0xD4. */
 extern "C" void func_001CB1E0(unsigned int count, unsigned int first, char* base, int stride,
@@ -633,7 +633,7 @@ extern "C" void func_001CB1E0(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
@@ -645,7 +645,7 @@ extern "C" void func_001CB1E0(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, pair);
         }
     }
@@ -655,7 +655,7 @@ extern "C" void func_001CAB20(igVec4f* out, const igVec4f* a, const igVec4f* b, 
                               float t, float u);
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   and its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), through
+   and its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), through
    sink (slots 0x88 and 0x90, holding a reference to target meanwhile), or target's 0x6C and 0x9C. */
 extern "C" void func_001CB500(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -671,7 +671,7 @@ extern "C" void func_001CB500(unsigned int count, unsigned int first, char* base
             func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
         }
         sink->_vertexArray = NULL;
     } else {
@@ -681,13 +681,13 @@ extern "C" void func_001CB500(unsigned int count, unsigned int first, char* base
             func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
         }
     }
 }
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), and
+   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), and
    its 0x54 value plus 0x5C times t, through sink (slots 0x88, 0x90 and func_001A6F80, holding a reference to
    target meanwhile), or target's slots 0x6C, 0x9C and 0xCC. */
 extern "C" void func_001CB790(unsigned int count, unsigned int first, char* base, int stride,
@@ -706,7 +706,7 @@ extern "C" void func_001CB790(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6F80(sink, i, size);
         }
         sink->_vertexArray = NULL;
@@ -718,14 +718,14 @@ extern "C" void func_001CB790(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, size);
         }
     }
 }
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), and
+   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), and
    its 0x54 pair plus 0x5C times t, through sink (slots 0x88, 0x90 and func_001A6FA0, holding a reference to
    target meanwhile), or target's slots 0x6C, 0x9C and 0xD4. */
 extern "C" void func_001CBAA0(unsigned int count, unsigned int first, char* base, int stride,
@@ -744,7 +744,7 @@ extern "C" void func_001CBAA0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
@@ -756,14 +756,14 @@ extern "C" void func_001CBAA0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, pair);
         }
     }
 }
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), and
+   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), and
    its 0x54 value plus 0x5C times t plus 0x64 times t * t, through sink (slots 0x88, 0x90 and func_001A6F80, holding a reference to
    target meanwhile), or target's slots 0x6C, 0x9C and 0xCC. */
 extern "C" void func_001CBDD0(unsigned int count, unsigned int first, char* base, int stride,
@@ -783,7 +783,7 @@ extern "C" void func_001CBDD0(unsigned int count, unsigned int first, char* base
             func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
                           t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6F80(sink, i, size);
         }
         sink->_vertexArray = NULL;
@@ -796,14 +796,14 @@ extern "C" void func_001CBDD0(unsigned int count, unsigned int first, char* base
             func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
                           t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, size);
         }
     }
 }
 
 /* Writes count vertices from first on: the record's 0x00 vector plus its 0x0C vector times t,
-   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), and
+   its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), and
    its 0x54 pair plus 0x5C times t plus 0x64 times t * t, through sink (slots 0x88, 0x90 and func_001A6FA0, holding a reference to
    target meanwhile), or target's slots 0x6C, 0x9C and 0xD4. */
 extern "C" void func_001CC100(unsigned int count, unsigned int first, char* base, int stride,
@@ -823,7 +823,7 @@ extern "C" void func_001CC100(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
@@ -836,7 +836,7 @@ extern "C" void func_001CC100(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, pair);
         }
     }
@@ -1017,7 +1017,7 @@ extern "C" void func_001CCE50(unsigned int count, unsigned int first, char* base
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus its 0x34 colour times t (packed by func_001DC8D0); through sink (0x88, 0x90, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus its 0x34 colour times t (packed by ig_vec4f_pack_color); through sink (0x88, 0x90, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C with no sink. */
 extern "C" void func_001CD110(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1033,7 +1033,7 @@ extern "C" void func_001CD110(unsigned int count, unsigned int first, char* base
                           (igVec3f*)func_001CC6A0(vertex), t, t2);
             func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
         }
         sink->_vertexArray = NULL;
     } else {
@@ -1043,12 +1043,12 @@ extern "C" void func_001CD110(unsigned int count, unsigned int first, char* base
                           (igVec3f*)func_001CC6A0(vertex), t, t2);
             func_001CA770(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
         }
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 value plus 0x5C times t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), its 0x54 value plus 0x5C times t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C, 0xCC with no sink. */
 extern "C" void func_001CD3A0(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1067,7 +1067,7 @@ extern "C" void func_001CD3A0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6F80(sink, i, size);
         }
         sink->_vertexArray = NULL;
@@ -1080,13 +1080,13 @@ extern "C" void func_001CD3A0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, size);
         }
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 pair plus 0x5C times t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), its 0x54 pair plus 0x5C times t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C, 0xD4 with no sink. */
 extern "C" void func_001CD6D0(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1105,7 +1105,7 @@ extern "C" void func_001CD6D0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
@@ -1118,13 +1118,13 @@ extern "C" void func_001CD6D0(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, pair);
         }
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus its 0x34 colour times t (packed by func_001DC8D0), its 0x54 value plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus its 0x34 colour times t (packed by ig_vec4f_pack_color), its 0x54 value plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C, 0xCC with no sink. */
 extern "C" void func_001CDA20(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1143,7 +1143,7 @@ extern "C" void func_001CDA20(unsigned int count, unsigned int first, char* base
             func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
                           t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6F80(sink, i, size);
         }
         sink->_vertexArray = NULL;
@@ -1156,13 +1156,13 @@ extern "C" void func_001CDA20(unsigned int count, unsigned int first, char* base
             func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
                           t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, size);
         }
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus its 0x34 colour times t (packed by func_001DC8D0), its 0x54 pair plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus its 0x34 colour times t (packed by ig_vec4f_pack_color), its 0x54 pair plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C, 0xD4 with no sink. */
 extern "C" void func_001CDD50(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1181,7 +1181,7 @@ extern "C" void func_001CDD50(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
@@ -1194,13 +1194,13 @@ extern "C" void func_001CDD50(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, pair);
         }
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0); through sink (0x88, 0x90, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color); through sink (0x88, 0x90, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C with no sink. */
 extern "C" void func_001CE0A0(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1217,7 +1217,7 @@ extern "C" void func_001CE0A0(unsigned int count, unsigned int first, char* base
             func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
         }
         sink->_vertexArray = NULL;
     } else {
@@ -1228,12 +1228,12 @@ extern "C" void func_001CE0A0(unsigned int count, unsigned int first, char* base
             func_001CAB20(&color, (igVec4f*)func_001CA7E0(vertex), (igVec4f*)func_001CA7D0(vertex),
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
         }
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 value plus 0x5C times t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), its 0x54 value plus 0x5C times t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C, 0xCC with no sink. */
 extern "C" void func_001CE360(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1252,7 +1252,7 @@ extern "C" void func_001CE360(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6F80(sink, i, size);
         }
         sink->_vertexArray = NULL;
@@ -1265,13 +1265,13 @@ extern "C" void func_001CE360(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001CAB00(&size, func_001C9F30(vertex), func_001C9F20(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, size);
         }
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 pair plus 0x5C times t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), its 0x54 pair plus 0x5C times t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C, 0xD4 with no sink. */
 extern "C" void func_001CE690(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1290,7 +1290,7 @@ extern "C" void func_001CE690(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
@@ -1303,13 +1303,13 @@ extern "C" void func_001CE690(unsigned int count, unsigned int first, char* base
                           (igVec4f*)func_001CABA0(vertex), t, t2);
             func_001C9EF0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex), t);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, pair);
         }
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 value plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), its 0x54 value plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6F80, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C, 0xCC with no sink. */
 extern "C" void func_001CE9E0(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1329,7 +1329,7 @@ extern "C" void func_001CE9E0(unsigned int count, unsigned int first, char* base
             func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
                           t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6F80(sink, i, size);
         }
         sink->_vertexArray = NULL;
@@ -1343,13 +1343,13 @@ extern "C" void func_001CE9E0(unsigned int count, unsigned int first, char* base
             func_001CA210(&size, func_001C9F30(vertex), func_001C9F20(vertex), func_001CA230(vertex),
                           t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, size);
         }
     }
 }
 
-/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by func_001DC8D0), its 0x54 pair plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
+/* Writes count vertices from first on: the record's 0x00 vector plus 0x0C times t plus 0x18 times t * t, its 0x24 colour plus 0x34 times t plus 0x44 times t * t (packed by ig_vec4f_pack_color), its 0x54 pair plus 0x5C times t plus 0x64 times t * t; through sink (0x88, 0x90, func_001A6FA0, holding a reference to
    target meanwhile), or target's 0x6C, 0x9C, 0xD4 with no sink. */
 extern "C" void func_001CED40(unsigned int count, unsigned int first, char* base, int stride,
                               igVertexArray* target, igPointSpriteExt* sink, float t) {
@@ -1369,7 +1369,7 @@ extern "C" void func_001CED40(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             sink->setPosition(i, &value);
-            sink->setColor(i, func_001DC8D0(&color, 1));
+            sink->setColor(i, ig_vec4f_pack_color(&color, 1));
             func_001A6FA0(sink, i, pair);
         }
         sink->_vertexArray = NULL;
@@ -1383,7 +1383,7 @@ extern "C" void func_001CED40(unsigned int count, unsigned int first, char* base
             func_001CA4D0(&pair, (igVec2f*)func_001C9F30(vertex), (igVec2f*)func_001C9F20(vertex),
                           (igVec2f*)func_001CA230(vertex), t, t2);
             target->setPosition(i, &value);
-            target->setColor(i, func_001DC8D0(&color, 1));
+            target->setColor(i, ig_vec4f_pack_color(&color, 1));
             target->setPointSpriteSize(i, pair);
         }
     }
@@ -1406,7 +1406,7 @@ extern "C" igMetaEnum* func_001CF0C0() {
         IG_MATH_SPATIAL_REGION_XN_YN_ZP, IG_MATH_SPATIAL_REGION_XN_YN_ZN,
     };
     if (!sSpatialRegionMetaEnum) {
-        sSpatialRegionMetaEnum = func_0015BF90("IG_MATH_SPATIAL_REGION", names, values, 8);
+        sSpatialRegionMetaEnum = ig_meta_enum_create("IG_MATH_SPATIAL_REGION", names, values, 8);
     }
     return sSpatialRegionMetaEnum;
 }
@@ -1738,8 +1738,8 @@ void igVec4fArrayMetaField::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 1);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1912,7 +1912,7 @@ void igSphere::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igMetaField* field;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = ig_meta_object_get_meta_field(meta, first);
     igVec3f center;
     center.x = 0.0f;
@@ -2017,7 +2017,7 @@ void igRay::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igMetaField* field;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = ig_meta_object_get_meta_field(meta, first);
     igVec3f pos;
     pos.x = 0.0f;
@@ -2081,7 +2081,7 @@ void igPlane::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igEnumMetaField* field;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     field->_getMetaEnumFunction = func_001CF0C0;
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -3081,7 +3081,7 @@ void igAABox::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igMetaField* field;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = ig_meta_object_get_meta_field(meta, first);
     igVec3f min;
     min.x = 3.4028235e+38f;
@@ -3240,7 +3240,7 @@ extern "C" void func_001D43A0(igAABox* box, const igMatrix44f* matrix) {
         zAxis.z *= matrix->m[2][2];
         igVec3f corners[8];
         corners[0] = min;
-        func_001DC690(&corners[0], &corners[0], matrix);
+        ig_vec3f_transform_point(&corners[0], &corners[0], matrix);
         addVec(corners[1], corners[0], zAxis);
         addVec(corners[2], corners[0], yAxis);
         addVec(corners[3], corners[0], xAxis);
@@ -3699,7 +3699,7 @@ extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix) {
     point.y = offset * plane->_norm.y;
     point.z = offset * plane->_norm.z;
     ig_vec3f_transform_vector(&plane->_norm, &plane->_norm, matrix);
-    func_001DC690(&point, &point, matrix);
+    ig_vec3f_transform_point(&point, &point, matrix);
     float inv = 1.0f / sqrtf(plane->_norm.dot(plane->_norm));
     plane->_norm.x *= inv;
     plane->_norm.y *= inv;
@@ -3991,7 +3991,7 @@ extern "C" void func_001D6A40(igRay* ray, const igVec3f* from, const igVec3f* to
     }
 }
 
-/* Transforms a ray by a matrix: both ends go through func_001DC690, then `_dir` is the unit
+/* Transforms a ray by a matrix: both ends go through ig_vec3f_transform_point, then `_dir` is the unit
    vector between them and `_len` their distance. */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001D6AF0);
 
@@ -4071,7 +4071,7 @@ extern "C" void func_001D6E20(igSphere* sphere, const igMatrix44f* matrix) {
             max = s2;
         }
         sphere->_radius *= sqrtf(max);
-        func_001DC690(&sphere->_center, &sphere->_center, matrix);
+        ig_vec3f_transform_point(&sphere->_center, &sphere->_center, matrix);
     }
 }
 
@@ -5133,7 +5133,7 @@ done:
 }
 
 /* Hand-written VU0 4x4 matrix product in place: m = other * m, with mtsab/qfsrv loads and word stores for operands that are not 16-byte aligned (MMI code no compiler emits). */
-extern "C" asm void func_001D9D70(igMatrix44f* m, const igMatrix44f* other)
+extern "C" asm void ig_matrix44f_pre_multiply(igMatrix44f* m, const igMatrix44f* other)
 {
     .set noreorder
     or v1, a1, a0
@@ -5405,7 +5405,7 @@ extern "C" void ig_matrix44f_set_scale(igMatrix44f* matrix, const igVec3f* scale
 }
 
 /* Scales the first three rows. */
-extern "C" void func_001DA290(igMatrix44f* matrix, const igVec3f* scale) {
+extern "C" void ig_matrix44f_pre_scale(igMatrix44f* matrix, const igVec3f* scale) {
     matrix->m[0][0] *= scale->x;
     matrix->m[0][1] *= scale->x;
     matrix->m[0][2] *= scale->x;
@@ -5437,8 +5437,8 @@ extern "C" void func_001DA360(igMatrix44f* matrix, const igVec3f* scale) {
 }
 
 /* Rotation by an angle about an axis: the 3x3 part from 0x1DA530, then the constant last row and column. */
-extern "C" void func_001DA430(igMatrix44f* matrix, const igVec3f* axis, float angle) {
-    func_001DA530(matrix, axis, angle);
+extern "C" void ig_matrix44f_make_rotation(igMatrix44f* matrix, const igVec3f* axis, float angle) {
+    ig_matrix44f_set_rotation(matrix, axis, angle);
     matrix->m[3][0] = D_00437430[0];
     matrix->m[3][1] = D_00437430[1];
     matrix->m[3][2] = D_00437430[2];
@@ -5449,8 +5449,8 @@ extern "C" void func_001DA430(igMatrix44f* matrix, const igVec3f* axis, float an
 }
 
 /* Rotation from three angles: the 3x3 part from 0x1DA6A0, then the constant last row and column. */
-extern "C" void func_001DA4B0(igMatrix44f* matrix, float x, float y, float z) {
-    func_001DA6A0(matrix, x, y, z);
+extern "C" void ig_matrix44f_make_rotation_angles(igMatrix44f* matrix, float x, float y, float z) {
+    ig_matrix44f_set_rotation_angles(matrix, x, y, z);
     matrix->m[3][0] = D_00437430[0];
     matrix->m[3][1] = D_00437430[1];
     matrix->m[3][2] = D_00437430[2];
@@ -5462,7 +5462,7 @@ extern "C" void func_001DA4B0(igMatrix44f* matrix, float x, float y, float z) {
 
 #ifdef NON_MATCHING
 /* 3x3 rotation by an angle about a unit axis (the identity for a tiny angle). */
-extern "C" void func_001DA530(igMatrix44f* matrix, const igVec3f* axis, float angle) {
+extern "C" void ig_matrix44f_set_rotation(igMatrix44f* matrix, const igVec3f* axis, float angle) {
     if (igFabs(angle) < 5e-07f) {
         matrix->m[0][0] = matrix->m[1][1] = matrix->m[2][2] = 1.0f;
         matrix->m[0][1] = matrix->m[0][2] = matrix->m[1][0] = matrix->m[1][2] = matrix->m[2][0] =
@@ -5489,11 +5489,11 @@ extern "C" void func_001DA530(igMatrix44f* matrix, const igVec3f* axis, float an
     matrix->m[2][2] = c + tz * axis->z;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA530);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", ig_matrix44f_set_rotation);
 #endif
 
 /* 3x3 rotation from three angles (an angle of zero skips its sinf and cosf). */
-extern "C" void func_001DA6A0(igMatrix44f* matrix, float x, float y, float z) {
+extern "C" void ig_matrix44f_set_rotation_angles(igMatrix44f* matrix, float x, float y, float z) {
     float sx, sy, sz, cx, cy, cz, sxsy, cxsz, cxcz;
     if (x != 0.0f) {
         sx = sinf(x);
@@ -5533,22 +5533,22 @@ extern "C" void func_001DA6A0(igMatrix44f* matrix, float x, float y, float z) {
 }
 
 /* Multiplies by a rotation about an axis (0x1D9D70 order). */
-extern "C" void func_001DA810(igMatrix44f* matrix, const igVec3f* axis, float angle) {
+extern "C" void ig_matrix44f_pre_rotate(igMatrix44f* matrix, const igVec3f* axis, float angle) {
     float rotation[4][4];
-    func_001DA430((igMatrix44f*)rotation, axis, angle);
-    func_001D9D70(matrix, (igMatrix44f*)rotation);
+    ig_matrix44f_make_rotation((igMatrix44f*)rotation, axis, angle);
+    ig_matrix44f_pre_multiply(matrix, (igMatrix44f*)rotation);
 }
 
 /* Multiplies by a rotation about an axis (0x1D9B90 order). */
-extern "C" void func_001DA850(igMatrix44f* matrix, const igVec3f* axis, float angle) {
+extern "C" void ig_matrix44f_post_rotate(igMatrix44f* matrix, const igVec3f* axis, float angle) {
     float rotation[4][4];
-    func_001DA430((igMatrix44f*)rotation, axis, angle);
+    ig_matrix44f_make_rotation((igMatrix44f*)rotation, axis, angle);
     ig_matrix44f_multiply(matrix, matrix, (igMatrix44f*)rotation);
 }
 
 /* Rotation from a quaternion: the 3x3 part from 0x1DA910, then the constant last row and column. */
-extern "C" void func_001DA890(igMatrix44f* matrix, const igQuaternionf* quat) {
-    func_001DA910(matrix, quat);
+extern "C" void ig_matrix44f_make_rotation_quaternion(igMatrix44f* matrix, const igQuaternionf* quat) {
+    ig_matrix44f_set_rotation_quaternion(matrix, quat);
     matrix->m[3][0] = D_00437430[0];
     matrix->m[3][1] = D_00437430[1];
     matrix->m[3][2] = D_00437430[2];
@@ -5559,7 +5559,7 @@ extern "C" void func_001DA890(igMatrix44f* matrix, const igQuaternionf* quat) {
 }
 
 /* Rotation part of a matrix from a quaternion, normalised first. */
-extern "C" void func_001DA910(igMatrix44f* m, const igQuaternionf* q) {
+extern "C" void ig_matrix44f_set_rotation_quaternion(igMatrix44f* m, const igQuaternionf* q) {
     float x = q->x;
     float y = q->y;
     float z = q->z;
@@ -5790,15 +5790,15 @@ extern "C" float ig_matrix44f_get_determinant(const igMatrix44f* m) {
 
 /* VU0: transforms count directions (igVec3f, no translation) from src to dst by the matrix,
    `(matrix, src, dst, count)`; a misaligned matrix is loaded through qfsrv. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB710);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", ig_vec3f_transform_vector_array);
 
 /* VU0: transforms count points (igVec3f, w = 1) from src to dst by the matrix and divides by the
    resulting w, `(matrix, src, dst, count)`. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB7E0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", ig_vec3f_transform_point_array);
 
 /* VU0: transforms count igVec4fs from src to dst by the whole matrix, `(matrix, src, dst,
    count)`, with a faster path when both arrays are 16-byte aligned. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DB8C0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", ig_vec4f_transform_array);
 
 /* Frustum planes (left, right, bottom, top, near, far) of a perspective projection matrix. */
 extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, float* bottom, float* top,
@@ -5819,7 +5819,7 @@ extern "C" void func_001DB9E0(const igMatrix44f* m, float* left, float* right, f
 }
 
 /* Quaternion from a rotation matrix (the trace method; m[3][3] stands in for the 1). */
-extern "C" void func_001DBAC0(igQuaternionf* q, const igMatrix44f* m) {
+extern "C" void ig_quaternionf_set_matrix(igQuaternionf* q, const igMatrix44f* m) {
     float s;
     float trace = m->m[0][0] + m->m[1][1] + m->m[2][2];
     if (trace >= 0.0f) {
@@ -5867,7 +5867,7 @@ extern "C" void func_001DBAC0(igQuaternionf* q, const igMatrix44f* m) {
 }
 
 /* Quaternion from rotation angles about x, y and z. */
-extern "C" void func_001DBCE0(igQuaternionf* q, float x, float y, float z) {
+extern "C" void ig_quaternionf_set_rotation_angles(igQuaternionf* q, float x, float y, float z) {
     float hx = 0.5f * -x;
     float cx = cosf(hx);
     float hy = 0.5f * -y;
@@ -5890,7 +5890,7 @@ extern "C" void func_001DBCE0(igQuaternionf* q, float x, float y, float z) {
 #ifdef NON_MATCHING
 /* FP registers and multiply order differ (row in hard-functions.md) */
 /* Rotation matrix of a unit quaternion (row-major, no translation). */
-extern "C" void func_001DBE00(const igQuaternionf* q, igMatrix44f* m) {
+extern "C" void ig_quaternionf_get_matrix(const igQuaternionf* q, igMatrix44f* m) {
     float x2 = 2.0f * q->x;
     float y2 = 2.0f * q->y;
     float z2 = 2.0f * q->z;
@@ -5921,17 +5921,17 @@ extern "C" void func_001DBE00(const igQuaternionf* q, igMatrix44f* m) {
     m->m[3][3] = 1.0f;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBE00);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", ig_quaternionf_get_matrix);
 #endif
 
 /* Writes the 3x3 rotation part of a matrix from a unit quaternion, `(q, m)`; the last row and
-   column are left as they are (func_001DBE00 is the whole-matrix form). */
+   column are left as they are (ig_quaternionf_get_matrix is the whole-matrix form). */
 INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DBED0);
 
 /* Euler angles of a quaternion through its rotation matrix. */
 extern "C" void func_001DBF80(const igQuaternionf* quat, float* x, float* y, float* z) {
     igMatrix44f m;
-    func_001DA890(&m, quat);
+    ig_matrix44f_make_rotation_quaternion(&m, quat);
     float s = -m.m[0][2];
     s = (s > -1.0f ? s : -1.0f) < 1.0f ? (s > -1.0f ? s : -1.0f) : 1.0f;
     *y = asinf(s);
@@ -6039,7 +6039,7 @@ extern "C" void ig_vec3f_transform_vector(igVec3f* out, const igVec3f* v, const 
 
 /* Transforms a point by a matrix, `(dst, src, matrix)` with row vectors and the translation in
    row 3; when the resulting w is not 1 the point is divided by |w| (at least 5e-7). */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DC690);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", ig_vec3f_transform_point);
 
 /* Point of a cubic Bezier curve at t, by repeated interpolation (de Casteljau). */
 extern "C" void func_001DC7C0(igVec3f* out, float t, const igVec3f* p0, const igVec3f* p1,
@@ -6078,7 +6078,7 @@ static inline unsigned int colorByte(float f) {
 /* Packs a float colour into a 32-bit word: each channel clamped (D_004373E0..D_004373F0), scaled
    to a byte and placed by `format`, in channel order from the low byte: 0 ABGR, 1 RGBA, 2 ARGB, 3
    BGR, 4 RGB, 6 BGRA; 5 gives 0. */
-extern "C" unsigned int func_001DC8D0(const igVec4f* color, int format) {
+extern "C" unsigned int ig_vec4f_pack_color(const igVec4f* color, int format) {
     unsigned int packed = 0;
     float r = color->x;
     float g = color->y;
@@ -6138,7 +6138,7 @@ static inline float colorFloat(unsigned int byte) {
     return byte / 255.0f;
 }
 
-/* Unpacks a 32-bit colour in one of func_001DC8D0's channel orders into a float colour. */
+/* Unpacks a 32-bit colour in one of ig_vec4f_pack_color's channel orders into a float colour. */
 extern "C" void func_001DCC60(igVec4f* color, int format, unsigned int packed) {
     switch (format) {
     case 2:

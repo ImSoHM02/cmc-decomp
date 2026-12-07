@@ -26,7 +26,7 @@ public:
     virtual void releaseContextData(); /* 0x68 override (0x110A60; the vtable holds it, igGeometryAttr1_5 inherits it) */ /* hand */
     void setIndexArray(igIndexArray* indexArray); /* 0x110990 */ /* hand */
     virtual int configureVertexArray(unsigned int* format, int count, int access, igVisualContext* context) = 0; /* 0x78 configureVertexArray (hand) */ /* hand: igGeometryAttr1_5 creates its vertex array and passes all four to igVertexArray::configure */
-    virtual void applyMatrix(const igMatrix44f* matrix) = 0; /* 0x7C applyMatrix (hand), pure; igGeometryAttr1_5 passes the matrix to func_001DB7E0 per vertex, igGeometry::applyMatrix passes its own */ /* hand */
+    virtual void applyMatrix(const igMatrix44f* matrix) = 0; /* 0x7C applyMatrix (hand), pure; igGeometryAttr1_5 passes the matrix to ig_vec3f_transform_point_array per vertex, igGeometry::applyMatrix passes its own */ /* hand */
     virtual void vfunc80(igVec3f* min, igVec3f* max) = 0; /* 0x80 pure (0 in the vtable); bounding box (igGeometryAttr1_5) */ /* hand */
     virtual bool vfunc84(void* a, igVec3f* b, igVec3f* c, void* d); /* 0x84: calls 0x88 with first/count = -1 */ /* hand */
     virtual bool vfunc88(void* a, igVec3f* b, igVec3f* c, int* first, int* count, void* d, bool e) = 0; /* 0x88: ray test over the prims (func_001D5100 per triangle) */ /* hand */

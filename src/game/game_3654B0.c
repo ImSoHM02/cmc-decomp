@@ -1056,7 +1056,7 @@ void func_0036D0E0(void) {
 
 /* Writes to *out the matrix camera_state_anim plays the node's animation against (its g_cam_anims
  * entry by camera_nodes_find).
- * - Rotation (func_001DA4B0): the entry's angles at 0xC0-0xC8, each wrapped into -pi..pi; when the
+ * - Rotation (ig_matrix44f_make_rotation_angles): the entry's angles at 0xC0-0xC8, each wrapped into -pi..pi; when the
  *   node names a stage entry (byte 0x2C0, 0xFF none), the yaw at 0xC4 first gains that entry's
  *   heading (its rotation through math_angles_to_direction).
  * - Translation: the entry's offset at 0xB0; with a stage entry, turned by the rotation and added
@@ -1142,7 +1142,7 @@ s32 cam_anim_base_matrix(CamNode *node, igMatrix44f *out) {
     while (roll > 3.141592f) {
         roll -= 6.283184f;
     }
-    func_001DA4B0(&m, pitch, yaw, roll);
+    ig_matrix44f_make_rotation_angles(&m, pitch, yaw, roll);
     offset.x = anim->unkB0[0];
     offset.y = anim->unkB0[1];
     offset.z = anim->unkB0[2];
@@ -1285,8 +1285,8 @@ void func_00214070(s32 anim, igMatrix44f *m, s64 time);
 void ig_matrix44f_multiply(igMatrix44f *out, const igMatrix44f *a, const igMatrix44f *b);
 igResult ig_matrix44f_invert(igMatrix44f *dst, const igMatrix44f *src);
 void ig_matrix44f_get_translation(const igMatrix44f *matrix, igVec3f *translation);
-void func_001DA810(igMatrix44f *matrix, const igVec3f *axis, float angle);
-void func_001DBAC0(igQuaternionf *q, const igMatrix44f *m);
+void ig_matrix44f_pre_rotate(igMatrix44f *matrix, const igVec3f *axis, float angle);
+void ig_quaternionf_set_matrix(igQuaternionf *q, const igMatrix44f *m);
 void *xform_move_to(CamNode *node, igVec4f *pos, s32 time, s32 mode);
 void cam_move_target_vec4(CamNode *node, igVec4f *pos, s32 time, s32 mode);
 igQuaternionf *xform_get_quat(CamNode *node);
@@ -1331,8 +1331,8 @@ s32 camera_state_anim(CamNode *node) {
         pos.w = 1.0f;
         xform_move_to(node, &pos, 0, 0);
         cam_move_target_vec4(node, &pos, 0, 0);
-        func_001DA810(&clip, &D_004372F8, 3.141592f);
-        func_001DBAC0(xform_get_quat(node), &clip);
+        ig_matrix44f_pre_rotate(&clip, &D_004372F8, 3.141592f);
+        ig_quaternionf_set_matrix(xform_get_quat(node), &clip);
         cam_set_distance(node, 0.0f, 0, 0);
     }
     cam_anim_step(node);

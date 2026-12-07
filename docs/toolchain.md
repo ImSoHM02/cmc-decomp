@@ -407,7 +407,7 @@ Every Alchemy file compiles to identical objects with both (unify1); b52 is the 
 - Warnings are `IG_REPORT_WARNING(flag, format, ...)` with a compiled-out debug break (MN 4). Many.
 - Layouts: `tools/alchemy_meta.py` generates the headers; `--layout-test` writes 2,025 compile-time sizeof/offset checks. Hand-marked headers (`/* hand: LANE */`) are kept (CO "Repository rules"; `docs/alchemy-classes.md`). Many.
 - Explicit zero data and value-initialisation: placement array value-initialisation `new (x) T[n]()` gives the in-place clear loop with the flag on; class value-initialisation clears nothing in 3.0b52; `S s = S();` clears a temporary and copies it (clear2). Few.
-- Hand-written assembly in the original: VU0 matrix routines (`ig_matrix44f_multiply_aligned`, `ig_matrix44f_multiply`, `func_001D9D70`, `ig_matrix44f_copy`), an idle `bc0f` loop (`func_002468E0`); these are `asm` functions (CO). Many. log: alch261, alch271, alch293
+- Hand-written assembly in the original: VU0 matrix routines (`ig_matrix44f_multiply_aligned`, `ig_matrix44f_multiply`, `ig_matrix44f_pre_multiply`, `ig_matrix44f_copy`), an idle `bc0f` loop (`func_002468E0`); these are `asm` functions (CO). Many. log: alch261, alch271, alch293
 
 ## 9. zlib 1.1.3 and libpng 1.0.8
 

@@ -84,7 +84,7 @@ Called by [`scene_draw_object_lists`](#scene_draw_object_lists). Called from 1 f
 
 Writes the vertices of one batch of units (from vertex `base`) and queues its draw command through scene_list_append (asm only; read from its callers).
 
-Called by [`layer2d_draw_units`](#layer2d_draw_units). Calls [`colornode_get_color`](#colornode_get_color), [`store_s32`](#store_s32), [`scene_list_append`](#scene_list_append); in other units `func_001A6FF0` (Alchemy), [`camera_node_project`](game_337FF0.md#camera_node_project).
+Called by [`layer2d_draw_units`](#layer2d_draw_units). Calls [`colornode_get_color`](#colornode_get_color), [`store_s32`](#store_s32), [`scene_list_append`](#scene_list_append); in other units `ig_vertex_array_lock_init` (Alchemy), [`camera_node_project`](game_337FF0.md#camera_node_project).
 
 ### `layer2d_find_unit_by_model_id`
 
@@ -266,7 +266,7 @@ Called by [`layer2d_draw_unit_batch`](#layer2d_draw_unit_batch). Called from 11 
 
 Draws one draw command: applies its blend mode when it changed, binds its texture, then runs its callback or draws its primitives.
 
-Called by [`scene_draw_light_lists`](#scene_draw_light_lists). Calls [`scene_set_blend_mode`](#scene_set_blend_mode); in other units `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B3F80` (Alchemy).
+Called by [`scene_draw_light_lists`](#scene_draw_light_lists). Calls [`scene_set_blend_mode`](#scene_set_blend_mode); in other units `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `ig_psx2_visual_context_bind_clut` (Alchemy).
 
 ### `light_set_rect`
 

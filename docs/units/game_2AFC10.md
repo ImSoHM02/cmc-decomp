@@ -22,7 +22,7 @@ The functions that other units call, most callers first (the first 15 of 52). Fu
 | [`file_load_take`](#file_load_take) | 32 (game_2AB7A0, game_2B7750, game_2BB7A0, game_2C3500 and 12 more) | Returns a load's data; a loaded slot (state 7) is freed. 0 for a negative handle. |
 | [`xform_scale_to`](#xform_scale_to) | 29 (game_2AB7A0, game_2B7750, game_2BB7A0, game_2C3500 and 15 more) | Sets the scale to `target`'s sizes at once (time 0) or over `time`, each axis keeping its current sign (a mirrored axis stays mirrored); stops the running scale first unless the mode has 0x1028. |
 | [`xform_move_y_to`](#xform_move_y_to) | 14 (game_2BB7A0, game_2D2310, game_300F70, game_30A050 and 5 more) | Moves position y to `target` over `time` (type 7) and marks the transform dirty. |
-| [`xform_build_matrix`](#xform_build_matrix) | 13 (game_2AB7A0, game_300F70, game_317E20, game_31DE60 and 5 more) | Builds the transform's matrix into `out`: the scale, times the rotation (func_001DBE00 of the quaternion, made from the angles by math_angles_to_quat when flags bit 2 is set), then the position as ... |
+| [`xform_build_matrix`](#xform_build_matrix) | 13 (game_2AB7A0, game_300F70, game_317E20, game_31DE60 and 5 more) | Builds the transform's matrix into `out`: the scale, times the rotation (ig_quaternionf_get_matrix of the quaternion, made from the angles by math_angles_to_quat when flags bit 2 is set), then the ... |
 | [`cam_set_distance`](#cam_set_distance) | 13 (game_2BB7A0, game_2BFB00, game_2E2C60, game_2E7D50 and 4 more) | Moves the camera's distance from its target to `target` over `time`; returns the old distance. |
 | [`cam_move_target`](#cam_move_target) | 12 (game_2BB7A0, game_2BFB00, game_2D2310, game_39B9F0 and 2 more) | Moves the camera's look-at point to the point `v` (w 1) over `time` (cam_move_target_vec4). |
 | [`xform_move_x_to`](#xform_move_x_to) | 11 (game_2BB7A0, game_2D2310, game_300F70, game_30A050 and 4 more) | Moves position x to `target` over `time` (type 7) and marks the transform dirty. |
@@ -95,9 +95,9 @@ Called by [`camera_node_init`](#camera_node_init). Called from 9 functions in ot
 
 `0x2AFDA0`, 272 bytes, asm.
 
-Builds the transform's matrix into `out`: the scale, times the rotation (func_001DBE00 of the quaternion, made from the angles by math_angles_to_quat when flags bit 2 is set), then the position as translation.
+Builds the transform's matrix into `out`: the scale, times the rotation (ig_quaternionf_get_matrix of the quaternion, made from the angles by math_angles_to_quat when flags bit 2 is set), then the position as translation.
 
-Called from 13 functions in other units (game_2AB7A0, game_300F70, game_317E20, game_31DE60 and 5 more). Calls [`math_angles_to_quat`](#math_angles_to_quat); in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `ig_matrix44f_copy` (Alchemy), `ig_matrix44f_set_translation` (Alchemy), `ig_matrix44f_make_scale` (Alchemy), `func_001DBE00` (Alchemy).
+Called from 13 functions in other units (game_2AB7A0, game_300F70, game_317E20, game_31DE60 and 5 more). Calls [`math_angles_to_quat`](#math_angles_to_quat); in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `ig_matrix44f_copy` (Alchemy), `ig_matrix44f_set_translation` (Alchemy), `ig_matrix44f_make_scale` (Alchemy), `ig_quaternionf_get_matrix` (Alchemy).
 
 ### `xform_get_rotation_matrix`
 
@@ -105,7 +105,7 @@ Called from 13 functions in other units (game_2AB7A0, game_300F70, game_317E20, 
 
 The object's rotation as a matrix (hard-functions.md: the copy of the returned quaternion; the two unused matrices are the game's, their constructors run).
 
-Called from 2 functions in other units (game_2D2310, game_373860). Calls [`math_angles_to_quat`](#math_angles_to_quat); in other units `ig_matrix44f_make_identity` (Alchemy), `func_001DBE00` (Alchemy).
+Called from 2 functions in other units (game_2D2310, game_373860). Calls [`math_angles_to_quat`](#math_angles_to_quat); in other units `ig_matrix44f_make_identity` (Alchemy), `ig_quaternionf_get_matrix` (Alchemy).
 
 ### `xform_scale_to`
 
@@ -209,7 +209,7 @@ Called from 39 functions in other units (game_2AB7A0, game_2BB7A0, game_2BFB00, 
 
 Returns the quaternion of the Euler angles at `angles` by value: xform_angles_to_quat's product without storing it.
 
-Called by [`xform_build_matrix`](#xform_build_matrix), [`xform_get_rotation_matrix`](#xform_get_rotation_matrix). Calls in other units `func_001DBCE0` (Alchemy), `ig_quaternionf_multiply` (Alchemy).
+Called by [`xform_build_matrix`](#xform_build_matrix), [`xform_get_rotation_matrix`](#xform_get_rotation_matrix). Calls in other units `ig_quaternionf_set_rotation_angles` (Alchemy), `ig_quaternionf_multiply` (Alchemy).
 
 ### `xform_turn_to_angles`
 
@@ -231,9 +231,9 @@ Called from 2 functions in other units (game_2BFB00, game_3654B0). Calls [`xform
 
 `0x2B0A10`, 208 bytes, guarded (92.2%).
 
-Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order (func_001DBCE0, ig_quaternionf_multiply), then clears flags bit 2.
+Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order (ig_quaternionf_set_rotation_angles, ig_quaternionf_multiply), then clears flags bit 2.
 
-Called by [`xform_get_quat`](#xform_get_quat), [`xform_turn_to_quat`](#xform_turn_to_quat). Calls in other units `func_001DBCE0` (Alchemy), `ig_quaternionf_multiply` (Alchemy).
+Called by [`xform_get_quat`](#xform_get_quat), [`xform_turn_to_quat`](#xform_turn_to_quat). Calls in other units `ig_quaternionf_set_rotation_angles` (Alchemy), `ig_quaternionf_multiply` (Alchemy).
 
 ### `xform_turn_to_quat`
 

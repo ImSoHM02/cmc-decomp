@@ -26,9 +26,9 @@ public:
     virtual igResult findLocation(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x64 finds the location whose first word is key (hash probe through vfunc70) and copies it out like 0x5C; D_0042B278 when absent; provisional, body only */ /* hand */
     virtual int findOrAppendLocation(unsigned int key, const char* symbol, int line, const char* file, int x); /* 0x68 index of the location with key (0x60), else appends it (0x6C) */ /* hand */
     virtual int appendLocation(unsigned int key, const char* symbol, int line, const char* file, int x); /* 0x6C appends a location record (key, symbol index, line, file index, x), returns its index */ /* hand */
-    virtual unsigned int vfunc70(unsigned int key); /* 0x70 hash bucket: key % _hashCapacity, 0 when empty */ /* hand */
-    virtual bool vfunc74(unsigned int key, int index); /* 0x74: stores index in the first empty bucket from key's (0x70); rebuilds through 0x78 when the probe fails */ /* hand */
-    virtual void vfunc78(int capacity); /* 0x78: sets _hashCapacity, refills _hashIndex and re-adds every location through 0x74 */ /* hand */
+    virtual unsigned int getHashBucket(unsigned int key); /* 0x70 hash bucket: key % _hashCapacity, 0 when empty */ /* hand */
+    virtual bool addToHashIndex(unsigned int key, int index); /* 0x74: stores index in the first empty bucket from key's (0x70); rebuilds through 0x78 when the probe fails */ /* hand */
+    virtual void rebuildHashIndex(int capacity); /* 0x78: sets _hashCapacity, refills _hashIndex and re-adds every location through 0x74 */ /* hand */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
     igRef<igUnsignedIntListNoClean> _locations; /* 0x10 igObjectRefMetaField (hand: counted reference) */

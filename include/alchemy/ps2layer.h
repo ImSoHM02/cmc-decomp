@@ -83,7 +83,7 @@ extern volatile int D_0047D550;
 /* The completed draw count (from p2readGSPrivRegister in the interrupt handler); 251940 waits
    until it reaches its target, an unsigned compare. */
 extern unsigned int D_0047D590;
-/* CLUT upload kinds by mode, and the size argument func_001B3F80 passes with them (hand). */
+/* CLUT upload kinds by mode, and the size argument ig_psx2_visual_context_bind_clut passes with them (hand). */
 extern int D_003F31A0[];
 extern int D_003F31AC;
 
@@ -168,9 +168,9 @@ void func_0025EDC0();
 void func_0025EA10(Ps2VramBlock* block, int depthBlock);
 /* Takes a GS memory list node of a kind for data (1911B0's CLUT upload). */
 Ps2ListNode* ig_ps2_clut_create(int kind, int format, int mode, void* data);
-/* Called on a CLUT block before func_001B3F80 refills it (hand). */
+/* Called on a CLUT block before ig_psx2_visual_context_bind_clut refills it (hand). */
 void func_002603A0(Ps2VramBlock* block);
-/* Binds the block for drawing; func_001B3F80 tests the result for nonzero (hand). */
+/* Binds the block for drawing; ig_psx2_visual_context_bind_clut tests the result for nonzero (hand). */
 int func_0025F770(Ps2VramBlock** block, int unit, int texPageOff);
 /* Called in this order at the end of igPsx2VisualContext::vfunc2AC's frame (hand). */ /* hand */
 void ig_ps2_flip_request();

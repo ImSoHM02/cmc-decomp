@@ -13,9 +13,9 @@
 class igPsx2Folder : public igFolder {
 public:
     IG_DECLARE_META(igPsx2Folder)
-    virtual igRef<igStringRefList> vfunc58(); /* 58: func_001882B0 (hand) */ /* hand */
-    virtual igRef<igStringRefList> vfunc5C(); /* 5C: func_001884E0 (hand) */ /* hand */
-    virtual igRef<igStringRefList> vfunc60(); /* 60: func_00188710 (hand) */ /* hand */
+    virtual igRef<igStringRefList> getFileNames(); /* 58: func_001882B0 (hand) */ /* hand */
+    virtual igRef<igStringRefList> getFolderNames(); /* 5C: func_001884E0 (hand) */ /* hand */
+    virtual igRef<igStringRefList> getEntryNames(); /* 60: func_00188710 (hand) */ /* hand */
 };
 
 #endif

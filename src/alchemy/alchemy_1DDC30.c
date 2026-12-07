@@ -430,12 +430,12 @@ extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name
 extern "C" igProperty* func_00214940(igHashedUserInfo* info); /* hand: creates _searchProperty on first use and returns it */
 extern igMetaField* igLightAttr_k_position; /* hand */
 extern igMetaField* igLightAttr_k_direction; /* hand */
-extern "C" void func_001DC690(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix); /* hand */
+extern "C" void ig_vec3f_transform_point(igVec3f* out, const igVec3f* in, const igMatrix44f* matrix); /* hand */
 extern "C" void ig_vec3f_transform_vector(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix); /* hand */
 extern "C" igRef<igVolumeList> func_001D8EC0(igMemoryPool* pool); /* hand */
 extern "C" void func_0021D1D0(igIntersectTraversal* traversal); /* hand */
 extern "C" bool func_001FC970(igAnimationBinding* binding, igAnimationHierarchy* hierarchy); /* hand */
-extern "C" igRef<igDirectory> func_00168110(void* owner, const void* key); /* the directory named key (its result goes to func_0013B8E0) */
+extern "C" igRef<igDirectory> ig_resource_find_directory(void* owner, const void* key); /* the directory named key (its result goes to func_0013B8E0) */
 extern "C" const char D_0043AAD0[];
 extern "C" const char D_0042B208[];
 extern "C" void func_00211920(igTextureCubeAttr* texture);
@@ -535,11 +535,11 @@ extern "C" igMetaField* func_001252B0(igMemoryPool* pool);
 extern "C" igMetaField* func_0012FF10(igMemoryPool* pool);
 extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool);
 extern "C" igMetaField* func_00117A90(igMemoryPool* pool);
-extern "C" void func_0014CB20(igMetaField* field, int value);
+extern "C" void ig_int_meta_field_set_default_value(igMetaField* field, int value);
 extern "C" void func_0015E080(void (*function)());
-extern "C" void func_001375E0(igMetaField* field, bool value);
-extern "C" void func_0016A420(igMetaField* field, const char* value);
-extern "C" void func_0016E2D0(igMetaField* field, unsigned short value);
+extern "C" void ig_bool_meta_field_set_default_value(igMetaField* field, bool value);
+extern "C" void ig_string_meta_field_set_default_value(igMetaField* field, const char* value);
+extern "C" void ig_unsigned_short_meta_field_set_default_value(igMetaField* field, unsigned short value);
 extern "C" igMetaField* func_0011D500(igMemoryPool* pool);
 extern "C" void func_0014DDE0(igMetaField* field, long value);
 extern "C" igMatrix44f func_00103A30(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3);
@@ -547,7 +547,7 @@ extern "C" void ig_float_meta_field_set_default_value(igMetaField* field, float 
 extern "C" void func_0013C700(igMetaField* field, double value);
 extern igMetaField* D_00472648;
 extern "C" igMetaField* func_00121250(igMemoryPool* pool);
-extern "C" void func_0013F9F0(igMetaField* field, int* value);
+extern "C" void ig_enum_meta_field_set_default_value(igMetaField* field, int* value);
 extern "C" igMetaEnum* func_001E4AD0();
 extern "C" igMetaField* func_00128E30(igMemoryPool* pool);
 extern "C" igMetaEnum* func_00134EA0();
@@ -574,7 +574,7 @@ extern "C" void func_0016DD70(igMetaField* field, unsigned char value);
 extern "C" igMetaField* ig_unsigned_char_array_meta_field_instantiate_from_pool(igMemoryPool* pool);
 extern "C" igMetaEnum* func_001F39F0();
 extern igMetaField* D_004725A0;
-extern "C" igMetaEnum* func_0015BF90(const char* name, const char** names, int* values, int count);
+extern "C" igMetaEnum* ig_meta_enum_create(const char* name, const char** names, int* values, int count);
 /* hand end */
 
 /* hand. Unnamed non-virtual routines of this unit, called on the object they take. */
@@ -678,7 +678,7 @@ void igUserInfo::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPropertyList::_Meta) {
         igPropertyList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -745,7 +745,7 @@ void igTraversal::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 5);
+    ig_meta_object_append_meta_fields(meta, factories, 5);
     func_0014DDE0(ig_meta_object_get_meta_field(meta, first + 2), -1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     if (!igTraversalFunctionList::_Meta) {
@@ -962,7 +962,7 @@ void igTransformSequence1_5::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 9);
+    ig_meta_object_append_meta_fields(meta, factories, 9);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igLongList::_Meta) {
         igLongList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -1069,7 +1069,7 @@ void igTransformSequence::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 9);
+    ig_meta_object_append_meta_fields(meta, factories, 9);
     {
     igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igVec3fList::_Meta) {
@@ -1106,12 +1106,12 @@ void igTransformSequence::arkRegisterFields() {
     {
     igEnumMetaField* enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_00134EA0;
     }
     {
     igMetaField* baseField = ig_meta_object_get_meta_field(meta, first + 7);
-    func_0014CB20(baseField, 1);
+    ig_int_meta_field_set_default_value(baseField, 1);
     baseField->_persistent = false;
     }
     {
@@ -1179,7 +1179,7 @@ void igTransformRecorder::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1311,14 +1311,14 @@ void igTransform::arkRegisterFields() {
     igMetaField* baseField;
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 4);
+    ig_meta_object_append_meta_fields(meta, factories, 4);
     baseField = ig_meta_object_get_meta_field(meta, first);
     {
     {
     func_001D5D70(baseField, func_00103A30(igVec4f(1.0f, 0.0f, 0.0f, 0.0f), igVec4f(0.0f, 1.0f, 0.0f, 0.0f), igVec4f(0.0f, 0.0f, 1.0f, 0.0f), igVec4f(0.0f, 0.0f, 0.0f, 1.0f)));
     }
     }
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 1), 0);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 1), 0);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igVisualAttribute::_Meta) {
         igVisualAttribute::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -1386,7 +1386,7 @@ void igTimeTransform1_5::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first), 1.0f);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -1435,7 +1435,7 @@ void igTimeTransform::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     func_0013C700(ig_meta_object_get_meta_field(meta, first), 1.0);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_abstractProxy = igTimeTransform1_5::getClassMeta;
@@ -1493,9 +1493,9 @@ void igObjectPool::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 3);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 1), 50);
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 2), true);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 1), 50);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 2), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1552,7 +1552,7 @@ void igStringValue::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1605,7 +1605,7 @@ void igStringKey::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1709,7 +1709,7 @@ void igSorter::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 36);
+    ig_meta_object_append_meta_fields(meta, factories, 36);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igDisplayListAttr::_Meta) {
         igDisplayListAttr::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2004,7 +2004,7 @@ void igRenderPackage::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 6);
+    ig_meta_object_append_meta_fields(meta, factories, 6);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igNonRefCountedAttrList::_Meta) {
         igNonRefCountedAttrList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2120,7 +2120,7 @@ void igSkin::arkRegisterFields() {
     igObjectRefMetaField* field;
     igObjectRefMetaField* field2;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igNode::_Meta) {
         igNode::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2224,7 +2224,7 @@ void igSkeleton::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMemoryRefMetaField* memField;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igSkeletonBoneInfoList::_Meta) {
         igSkeletonBoneInfoList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2324,8 +2324,8 @@ void igSkeletonBoneInfo::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 3);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 1), -1);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 1), -1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -2396,7 +2396,7 @@ void igSimpleShader::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 4);
+    ig_meta_object_append_meta_fields(meta, factories, 4);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igShaderData::_Meta) {
         igShaderData::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2516,7 +2516,7 @@ void igShaderInfo::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igShaderFactoryList::_Meta) {
         igShaderFactoryList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2590,7 +2590,7 @@ extern "C" igMetaEnum* func_001E4AD0() {
         igShaderFactory::GLOBAL_CACHE,
     };
     if (!sFileCachingModeMetaEnum) {
-        sFileCachingModeMetaEnum = func_0015BF90("FILE_CACHING_MODE", names, values, 4);
+        sFileCachingModeMetaEnum = ig_meta_enum_create("FILE_CACHING_MODE", names, values, 4);
     }
     return sFileCachingModeMetaEnum;
 }
@@ -2647,7 +2647,7 @@ void igShaderFactory::arkRegisterFields() {
     igObjectRefMetaField* field;
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igNamedObjectList::_Meta) {
         igNamedObjectList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2662,7 +2662,7 @@ void igShaderFactory::arkRegisterFields() {
     field->_construct = true;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     static int defaultValue1 = 3;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_001E4AD0;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -2723,7 +2723,7 @@ void igShaderData::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 4);
+    ig_meta_object_append_meta_fields(meta, factories, 4);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAttrListList::_Meta) {
         igAttrListList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2786,7 +2786,7 @@ void igShader2::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     ig_meta_object_get_meta_field(meta, first + 1)->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 2)->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -2848,14 +2848,14 @@ void igShader::arkRegisterFields() {
     igObjectRefMetaField* field;
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 7);
+    ig_meta_object_append_meta_fields(meta, factories, 7);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAttrListList::_Meta) {
         igAttrListList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igAttrListList::_Meta;
     field->_construct = true;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 1), -1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 1), -1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!igMatrix44fList::_Meta) {
         igMatrix44fList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -2876,7 +2876,7 @@ void igShader::arkRegisterFields() {
     field->_construct = true;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_00134EA0;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -3308,7 +3308,7 @@ void igSceneInfo::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 7);
+    ig_meta_object_append_meta_fields(meta, factories, 7);
     {
     igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igNode::_Meta) {
@@ -3484,7 +3484,7 @@ void igProperty::arkRegisterFields() {
     igObjectRefMetaField* field;
     igObjectRefMetaField* field2;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igPropertyKey::_Meta) {
         igPropertyKey::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -3568,7 +3568,7 @@ void igPlanarShadowShader::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 13);
+    ig_meta_object_append_meta_fields(meta, factories, 13);
     {
     igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igLightList::_Meta) {
@@ -3864,7 +3864,7 @@ void igNode::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 4);
+    ig_meta_object_append_meta_fields(meta, factories, 4);
     {
     igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igVolume::_Meta) {
@@ -3887,7 +3887,7 @@ void igNode::arkRegisterFields() {
     }
     {
     igMetaField* baseField = ig_meta_object_get_meta_field(meta, first + 3);
-    func_0014CB20(baseField, -1);
+    ig_int_meta_field_set_default_value(baseField, -1);
     baseField->_persistent = false;
     }
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -3950,9 +3950,9 @@ void igMultiTextureShader::arkRegisterFields() {
     igMetaField* baseField;
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 4);
+    ig_meta_object_append_meta_fields(meta, factories, 4);
     baseField = ig_meta_object_get_meta_field(meta, first);
-    func_0016E2D0(baseField, 0x1);
+    ig_unsigned_short_meta_field_set_default_value(baseField, 0x1);
     baseField->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 1)->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 2)->_persistent = false;
@@ -3995,7 +3995,7 @@ extern "C" igMetaEnum* func_001E9680() {
         igMorphSequence::BEZIER,
     };
     if (!sInterpolationMethodMetaEnum) {
-        sInterpolationMethodMetaEnum = func_0015BF90("INTERPOLATION_METHOD", names, values, 3);
+        sInterpolationMethodMetaEnum = ig_meta_enum_create("INTERPOLATION_METHOD", names, values, 3);
     }
     return sInterpolationMethodMetaEnum;
 }
@@ -4019,7 +4019,7 @@ extern "C" igMetaEnum* func_001E96E0() {
         igMorphSequence::BOUNCEONCE,
     };
     if (!sPlayModeMetaEnum) {
-        sPlayModeMetaEnum = func_0015BF90("PLAY_MODE", names, values, 5);
+        sPlayModeMetaEnum = ig_meta_enum_create("PLAY_MODE", names, values, 5);
     }
     return sPlayModeMetaEnum;
 }
@@ -4085,14 +4085,14 @@ void igMorphSequence::arkRegisterFields() {
     igEnumMetaField* enumField;
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 11);
+    ig_meta_object_append_meta_fields(meta, factories, 11);
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_001E96E0;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     static int defaultValue2 = 1;
-    func_0013F9F0(enumField, &defaultValue2);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue2);
     enumField->_getMetaEnumFunction = func_001E9680;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!igMorphSequenceDataList::_Meta) {
@@ -4100,7 +4100,7 @@ void igMorphSequence::arkRegisterFields() {
     }
     field->_metaObject = igMorphSequenceDataList::_Meta;
     field->_construct = true;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 4), -1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 4), -1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     if (!igUnsignedIntList::_Meta) {
         igUnsignedIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4197,7 +4197,7 @@ void igMorphSequenceData::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 6);
+    ig_meta_object_append_meta_fields(meta, factories, 6);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igUnsignedIntList::_Meta) {
         igUnsignedIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4216,7 +4216,7 @@ void igMorphSequenceData::arkRegisterFields() {
     }
     field->_metaObject = igFloatList::_Meta;
     field->_construct = true;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 4), -1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 4), -1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -4283,7 +4283,7 @@ void igMorphInstance::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 9);
+    ig_meta_object_append_meta_fields(meta, factories, 9);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igMorphBase::_Meta) {
         igMorphBase::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4406,7 +4406,7 @@ void igMorphBase::arkRegisterFields() {
     igObjectRefMetaField* field;
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 13);
+    ig_meta_object_append_meta_fields(meta, factories, 13);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igVertexArray::_Meta) {
         igVertexArray::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4439,7 +4439,7 @@ void igMorphBase::arkRegisterFields() {
     field->_metaObject = igIntListList::_Meta;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_00191870;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 11);
     if (!igUnsignedIntList::_Meta) {
@@ -4541,8 +4541,8 @@ void igModelViewMatrixBoneSelect::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 1);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first), -1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first), -1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -4599,7 +4599,7 @@ void igLightStateSet::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igLightStateAttrList::_Meta) {
         igLightStateAttrList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4666,7 +4666,7 @@ void igLightSet::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igLightList::_Meta) {
         igLightList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4757,7 +4757,7 @@ void igIntersectTraversal::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 7);
+    ig_meta_object_append_meta_fields(meta, factories, 7);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igMatrixStack::_Meta) {
         igMatrixStack::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4776,7 +4776,7 @@ void igIntersectTraversal::arkRegisterFields() {
     }
     field->_metaObject = igProbe::_Meta;
     field->_construct = true;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 3), 5);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 3), 5);
     ig_meta_object_get_meta_field(meta, first + 4)->_persistent = false;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     if (!igVolumeList::_Meta) {
@@ -4862,7 +4862,7 @@ void igProbe::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igVolume::_Meta) {
         igVolume::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -4982,7 +4982,7 @@ void igInterpretedShaderData::arkRegisterFields() {
     igObjectRefMetaField* field;
     igObjectRefMetaField* field2;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igShaderFactory::_Meta) {
         igShaderFactory::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -5125,7 +5125,7 @@ void igIniShaderFactory::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMetaField* baseField;
 
-    func_0015DB70(meta, factories, 9);
+    ig_meta_object_append_meta_fields(meta, factories, 9);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igObjectStringMap::_Meta) {
         igObjectStringMap::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -5145,10 +5145,10 @@ void igIniShaderFactory::arkRegisterFields() {
     field->_metaObject = igRegistry::_Meta;
     field->_persistent = false;
     baseField = ig_meta_object_get_meta_field(meta, first + 4);
-    func_0016A420(baseField, NULL);
+    ig_string_meta_field_set_default_value(baseField, NULL);
     baseField->_persistent = false;
     baseField = ig_meta_object_get_meta_field(meta, first + 5);
-    func_0014CB20(baseField, -1);
+    ig_int_meta_field_set_default_value(baseField, -1);
     baseField->_persistent = false;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     field->_metaObject = igMemoryPool::_Meta;
@@ -5217,7 +5217,7 @@ void igHashedUserInfo::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igProperty::_Meta) {
         igProperty::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -5279,7 +5279,7 @@ void igGroup::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igNodeList::_Meta) {
         igNodeList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -5373,7 +5373,7 @@ void igGraphPath::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMetaField* baseField;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igNodeList::_Meta) {
         igNodeList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -5483,12 +5483,12 @@ void igGeometry::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     {
     igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_trigger");
     int index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
-    func_001375E0(field, true);
+    ig_bool_meta_field_set_default_value(field, true);
     field->_externalEnumStorage = &D_00473170;
     func_0015DAA0(meta, index, field);
     }
@@ -5577,7 +5577,7 @@ void igFrustCullTraversal::arkRegisterFields() {
     igMetaField* baseField;
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 7);
+    ig_meta_object_append_meta_fields(meta, factories, 7);
     baseField = ig_meta_object_get_meta_field(meta, first);
     {
     {
@@ -5721,7 +5721,7 @@ void igEnvironmentMapShader2::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 21);
+    ig_meta_object_append_meta_fields(meta, factories, 21);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igTextureCubeAttr::_Meta) {
         igTextureCubeAttr::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -5884,7 +5884,7 @@ void igCompressedTransformSequence1_5Data::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 10);
+    ig_meta_object_append_meta_fields(meta, factories, 10);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igUnsignedShortList::_Meta) {
         igUnsignedShortList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -5929,7 +5929,7 @@ extern "C" igMetaEnum* func_001F0AE0() {
         igCompiledGraph::kSkinGraphEncountered,
     };
     if (!sIgcompileerrorMetaEnum) {
-        sIgcompileerrorMetaEnum = func_0015BF90("igCompileError", names, values, 6);
+        sIgcompileerrorMetaEnum = ig_meta_enum_create("igCompileError", names, values, 6);
     }
     return sIgcompileerrorMetaEnum;
 }
@@ -5949,7 +5949,7 @@ extern "C" igMetaEnum* func_001F0B40() {
         igCompiledGraph::kUsedAndRestored,
     };
     if (!sPriorstateusageMetaEnum) {
-        sPriorstateusageMetaEnum = func_0015BF90("PriorStateUsage", names, values, 3);
+        sPriorstateusageMetaEnum = ig_meta_enum_create("PriorStateUsage", names, values, 3);
     }
     return sPriorstateusageMetaEnum;
 }
@@ -6025,7 +6025,7 @@ void igCompiledGraph::arkRegisterFields() {
     igObjectRefMetaField* field;
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 15);
+    ig_meta_object_append_meta_fields(meta, factories, 15);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igNonRefCountedAttrList::_Meta) {
         igNonRefCountedAttrList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -6063,7 +6063,7 @@ void igCompiledGraph::arkRegisterFields() {
     field->_persistent = false;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     static int defaultValue1 = 2;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_001F0B40;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     if (!igNonRefCountedAttrList::_Meta) {
@@ -6103,7 +6103,7 @@ void igCompiledGraph::arkRegisterFields() {
     ig_meta_object_get_meta_field(meta, first + 11)->_persistent = false;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 12);
     static int defaultValue2 = 0;
-    func_0013F9F0(enumField, &defaultValue2);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue2);
     enumField->_persistent = false;
     enumField->_getMetaEnumFunction = func_001F0AE0;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 13);
@@ -6212,7 +6212,7 @@ void igBlendListRecord::arkRegisterFields() {
     igObjectRefMetaField* field;
     igObjectRefMetaField* field2;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igBlendMatrixPaletteAttr::_Meta) {
         igBlendMatrixPaletteAttr::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -6302,7 +6302,7 @@ void igCompileTraversal::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 12);
+    ig_meta_object_append_meta_fields(meta, factories, 12);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igModelViewMatrixAttrList::_Meta) {
         igModelViewMatrixAttrList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -6471,7 +6471,7 @@ void igCompiledTransform::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMetaField* baseField;
 
-    func_0015DB70(meta, factories, 8);
+    ig_meta_object_append_meta_fields(meta, factories, 8);
     ig_meta_object_get_meta_field(meta, first)->_persistent = false;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igTransformSource::_Meta) {
@@ -6480,7 +6480,7 @@ void igCompiledTransform::arkRegisterFields() {
     field->_metaObject = igTransformSource::_Meta;
     field->_persistent = false;
     baseField = ig_meta_object_get_meta_field(meta, first + 2);
-    func_0014CB20(baseField, -1);
+    ig_int_meta_field_set_default_value(baseField, -1);
     baseField->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 3)->_persistent = false;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
@@ -6491,7 +6491,7 @@ void igCompiledTransform::arkRegisterFields() {
     field->_construct = true;
     field->_persistent = false;
     baseField = ig_meta_object_get_meta_field(meta, first + 5);
-    func_001375E0(baseField, true);
+    ig_bool_meta_field_set_default_value(baseField, true);
     baseField->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 6)->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 7)->_persistent = false;
@@ -6610,7 +6610,7 @@ void igCommonTraversal::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 35);
+    ig_meta_object_append_meta_fields(meta, factories, 35);
     {
     igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAttrStackManager::_Meta) {
@@ -6930,10 +6930,10 @@ void igCamera::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 7);
+    ig_meta_object_append_meta_fields(meta, factories, 7);
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_001F39F0;
     ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 1), 45.0f);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -6952,7 +6952,7 @@ extern "C" igMetaEnum* func_001F39F0() {
         igCamera::CameraTarget,
     };
     if (!sCameratypeMetaEnum) {
-        sCameratypeMetaEnum = func_0015BF90("CameraType", names, values, 2);
+        sCameratypeMetaEnum = ig_meta_enum_create("CameraType", names, values, 2);
     }
     return sCameratypeMetaEnum;
 }
@@ -7021,10 +7021,10 @@ void igBoundingBoxesMaker::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 8);
+    ig_meta_object_append_meta_fields(meta, factories, 8);
     func_0014DDE0(ig_meta_object_get_meta_field(meta, first), -1);
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 1), true);
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 2), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 1), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 2), true);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!igAABox::_Meta) {
         igAABox::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -7036,7 +7036,7 @@ void igBoundingBoxesMaker::arkRegisterFields() {
         igObjectStringMap::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igObjectStringMap::_Meta;
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 5), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 5), true);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     if (!igStringObj::_Meta) {
         igStringObj::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -7101,7 +7101,7 @@ void igBlendMatrixSelect::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igIntList::_Meta) {
         igIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -7155,7 +7155,7 @@ void igBitMask::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -7209,7 +7209,7 @@ void igBillboard::arkRegisterFields() {
     igMetaField* baseField;
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 4);
+    ig_meta_object_append_meta_fields(meta, factories, 4);
     baseField = ig_meta_object_get_meta_field(meta, first + 1);
     igVec3f defaultValue1;
     defaultValue1.x = 0.0f;
@@ -7349,7 +7349,7 @@ void igAttrStackManager::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMemoryRefMetaField* memField;
 
-    func_0015DB70(meta, factories, 17);
+    ig_meta_object_append_meta_fields(meta, factories, 17);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igAttrStackList::_Meta) {
         igAttrStackList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -7535,13 +7535,13 @@ void igAttrStack::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 8);
+    ig_meta_object_append_meta_fields(meta, factories, 8);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAttr::_Meta) {
         igAttr::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igAttr::_Meta;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 1), -1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 1), -1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     if (!igAttr::_Meta) {
         igAttr::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -7616,7 +7616,7 @@ void igAttrSet::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAttrList::_Meta) {
         igAttrList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -7720,7 +7720,7 @@ void igAppearance::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 5);
+    ig_meta_object_append_meta_fields(meta, factories, 5);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igSkin::_Meta) {
         igSkin::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -7792,7 +7792,7 @@ void igAnimationSystem::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAnimationHierarchy::_Meta) {
         igAnimationHierarchy::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -7894,7 +7894,7 @@ extern "C" igMetaEnum* func_001F6790() {
         igAnimationState::kFinished,
     };
     if (!sStatusMetaEnum) {
-        sStatusMetaEnum = func_0015BF90("Status", names, values, 4);
+        sStatusMetaEnum = ig_meta_enum_create("Status", names, values, 4);
     }
     return sStatusMetaEnum;
 }
@@ -7920,7 +7920,7 @@ extern "C" igMetaEnum* func_001F67F0() {
         igAnimationState::kEaseInReplaceAll,
     };
     if (!sTransitionmodeMetaEnum) {
-        sTransitionmodeMetaEnum = func_0015BF90("TransitionMode", names, values, 6);
+        sTransitionmodeMetaEnum = ig_meta_enum_create("TransitionMode", names, values, 6);
     }
     return sTransitionmodeMetaEnum;
 }
@@ -7940,7 +7940,7 @@ extern "C" igMetaEnum* func_001F6850() {
         igAnimationState::kTween,
     };
     if (!sCombinemodeMetaEnum) {
-        sCombinemodeMetaEnum = func_0015BF90("CombineMode", names, values, 3);
+        sCombinemodeMetaEnum = ig_meta_enum_create("CombineMode", names, values, 3);
     }
     return sCombinemodeMetaEnum;
 }
@@ -8032,7 +8032,7 @@ void igAnimationState::arkRegisterFields() {
     igObjectRefMetaField* field;
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 25);
+    ig_meta_object_append_meta_fields(meta, factories, 25);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAnimation::_Meta) {
         igAnimation::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -8041,15 +8041,15 @@ void igAnimationState::arkRegisterFields() {
     field->_resetMethod = 2;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     static int defaultValue1 = 0;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_001F6850;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     static int defaultValue2 = 0;
-    func_0013F9F0(enumField, &defaultValue2);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue2);
     enumField->_getMetaEnumFunction = func_001F67F0;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     static int defaultValue3 = 0;
-    func_0013F9F0(enumField, &defaultValue3);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue3);
     enumField->_getMetaEnumFunction = func_001F6790;
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     if (!igAnimationState::_Meta) {
@@ -8057,7 +8057,7 @@ void igAnimationState::arkRegisterFields() {
     }
     field->_metaObject = igAnimationState::_Meta;
     field->_resetMethod = 2;
-    func_001375E0(ig_meta_object_get_meta_field(meta, first + 5), true);
+    ig_bool_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 5), true);
     ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 9), 1.0f);
     ig_meta_object_get_meta_field(meta, first + 16)->_persistent = false;
     ig_meta_object_get_meta_field(meta, first + 17)->_persistent = false;
@@ -8108,7 +8108,7 @@ void igAnimationHierarchy::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* memField;
 
-    func_0015DB70(meta, factories, 1);
+    ig_meta_object_append_meta_fields(meta, factories, 1);
     memField = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_004725C8) {
         igVec3fMetaField::registerClass();
@@ -8171,7 +8171,7 @@ extern "C" igMetaEnum* func_001F7210() {
         igAnimationModifier::kOverrideOrientation,
     };
     if (!sModifiertypeMetaEnum) {
-        sModifiertypeMetaEnum = func_0015BF90("ModifierType", names, values, 4);
+        sModifiertypeMetaEnum = ig_meta_enum_create("ModifierType", names, values, 4);
     }
     return sModifiertypeMetaEnum;
 }
@@ -8233,8 +8233,8 @@ void igAnimationModifier::arkRegisterFields() {
     igObjectRefMetaField* field;
     igEnumMetaField* enumField;
 
-    func_0015DB70(meta, factories, 3);
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first), -1);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first), -1);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igTransform::_Meta) {
         igTransform::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -8242,7 +8242,7 @@ void igAnimationModifier::arkRegisterFields() {
     field->_metaObject = igTransform::_Meta;
     enumField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     static int defaultValue1 = 2;
-    func_0013F9F0(enumField, &defaultValue1);
+    ig_enum_meta_field_set_default_value(enumField, &defaultValue1);
     enumField->_getMetaEnumFunction = func_001F7210;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -8301,7 +8301,7 @@ void igAnimationDatabase::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 5);
+    ig_meta_object_append_meta_fields(meta, factories, 5);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igSkeletonList::_Meta) {
         igSkeletonList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -8520,7 +8520,7 @@ void igAnimationCombinerBoneInfo::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMetaField* baseField;
 
-    func_0015DB70(meta, factories, 8);
+    ig_meta_object_append_meta_fields(meta, factories, 8);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAnimationState::_Meta) {
         igAnimationState::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -8534,9 +8534,9 @@ void igAnimationCombinerBoneInfo::arkRegisterFields() {
     field->_metaObject = igTransformSource::_Meta;
     field->_resetMethod = 2;
     baseField = ig_meta_object_get_meta_field(meta, first + 6);
-    func_0014CB20(baseField, 1);
+    ig_int_meta_field_set_default_value(baseField, 1);
     baseField->_persistent = false;
-    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 7), -1);
+    ig_int_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 7), -1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -8649,7 +8649,7 @@ void igAnimationCombiner::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMemoryRefMetaField* memField;
 
-    func_0015DB70(meta, factories, 10);
+    ig_meta_object_append_meta_fields(meta, factories, 10);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAnimationCombinerBoneInfoListList::_Meta) {
         igAnimationCombinerBoneInfoListList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -8809,7 +8809,7 @@ void igAnimationBinding::arkRegisterFields() {
     igObjectRefMetaField* field;
     igMemoryRefMetaField* memField;
 
-    func_0015DB70(meta, factories, 5);
+    ig_meta_object_append_meta_fields(meta, factories, 5);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAnimationHierarchy::_Meta) {
         igAnimationHierarchy::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -8934,7 +8934,7 @@ void igAnimation::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 8);
+    ig_meta_object_append_meta_fields(meta, factories, 8);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igAnimationBindingList::_Meta) {
         igAnimationBindingList::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -9049,7 +9049,7 @@ void igAnimationTransitionDefinition::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAnimation::_Meta) {
         igAnimation::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -9153,7 +9153,7 @@ void igAnimationTransitionPoint::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 2);
+    ig_meta_object_append_meta_fields(meta, factories, 2);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igAnimationTransitionParams::_Meta) {
         igAnimationTransitionParams::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -9210,7 +9210,7 @@ void igAnimationTransitionParams::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 4);
+    ig_meta_object_append_meta_fields(meta, factories, 4);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -9299,7 +9299,7 @@ void igAnimationTrack::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igTransformSource::_Meta) {
         igTransformSource::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -9361,7 +9361,7 @@ void igActorInfo::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 5);
+    ig_meta_object_append_meta_fields(meta, factories, 5);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igActor::_Meta) {
         igActor::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -9495,7 +9495,7 @@ void igActor::arkRegisterFields() {
     igMetaObject* meta = _Meta;
     int first = ig_meta_object_get_meta_field_count(meta);
 
-    func_0015DB70(meta, factories, 13);
+    ig_meta_object_append_meta_fields(meta, factories, 13);
     {
     igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igAnimationSystem::_Meta) {
@@ -9575,12 +9575,12 @@ void igActor::arkRegisterFields() {
     }
     {
     igMetaField* baseField = ig_meta_object_get_meta_field(meta, first + 11);
-    func_001375E0(baseField, true);
+    ig_bool_meta_field_set_default_value(baseField, true);
     baseField->_persistent = false;
     }
     {
     igMetaField* baseField = ig_meta_object_get_meta_field(meta, first + 12);
-    func_001375E0(baseField, true);
+    ig_bool_meta_field_set_default_value(baseField, true);
     baseField->_persistent = false;
     }
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -9635,7 +9635,7 @@ void igPsx2EnvironmentMapShader::arkRegisterFields() {
     int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
-    func_0015DB70(meta, factories, 3);
+    ig_meta_object_append_meta_fields(meta, factories, 3);
     field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igBlendFunctionAttr::_Meta) {
         igBlendFunctionAttr::_Meta = func_00120590(D_00470908->_metaObjectPool);
@@ -10090,7 +10090,7 @@ void igAnimationCombiner::setHierarchyUpdated(bool hierarchyUpdated) {
 
 /* igTransformSource's quaternion getters (slots 0x5C..0x68). The matrix local has no identity
    call, so it is raw storage and not a default-constructed igMatrix44f. */
-extern "C" void func_001DBAC0(igQuaternionf* q, const igMatrix44f* m);
+extern "C" void ig_quaternionf_set_matrix(igQuaternionf* q, const igMatrix44f* m);
 extern "C" void ig_matrix44f_get_translation(const igMatrix44f* matrix, igVec3f* translation);
 
 /* Takes the matrix at a time (slot 0x54) apart into a rotation quaternion and a translation;
@@ -10098,7 +10098,7 @@ extern "C" void ig_matrix44f_get_translation(const igMatrix44f* matrix, igVec3f*
 bool igTransformSource::getRotationAndTranslation(igQuaternionf* q, igVec3f* t, long time) {
     float m[4][4];
     bool ok = getMatrix(*(igMatrix44f*)m, time);
-    func_001DBAC0(q, (const igMatrix44f*)m);
+    ig_quaternionf_set_matrix(q, (const igMatrix44f*)m);
     ig_matrix44f_get_translation((const igMatrix44f*)m, t);
     return ok;
 }
@@ -10108,7 +10108,7 @@ bool igTransformSource::getRotationAndTranslation(igQuaternionf* q, igVec3f* t, 
 bool igTransformSource::getRotation(igQuaternionf* q, long time) {
     float m[4][4];
     bool ok = getMatrix(*(igMatrix44f*)m, time);
-    func_001DBAC0(q, (const igMatrix44f*)m);
+    ig_quaternionf_set_matrix(q, (const igMatrix44f*)m);
     return ok;
 }
 
@@ -10116,7 +10116,7 @@ bool igTransformSource::getRotation(igQuaternionf* q, long time) {
 bool igTransformSource::vfunc68(igQuaternionf* q, igVec3f* t, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
-    func_001DBAC0(q, (const igMatrix44f*)m);
+    ig_quaternionf_set_matrix(q, (const igMatrix44f*)m);
     ig_matrix44f_get_translation((const igMatrix44f*)m, t);
     return ok;
 }
@@ -10129,7 +10129,7 @@ bool igTransformSource::vfunc58(igMatrix44f& m, long time, int* extra, int extra
 bool igTransformSource::getRotation(igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
-    func_001DBAC0(q, (const igMatrix44f*)m);
+    ig_quaternionf_set_matrix(q, (const igMatrix44f*)m);
     return ok;
 }
 
@@ -11477,7 +11477,7 @@ extern "C" void func_00202AD0(igGeometryAttr* attr, igVec3f* min, igVec3f* max) 
     min->x = min->y = min->z = 1e20f;
     max->x = max->y = max->z = -1e20f;
     igVertexArrayLock lock;
-    func_001A6FF0(&lock);
+    ig_vertex_array_lock_init(&lock);
     lock._component = 0;
     lock._access = 0;
     lock._first = attr->_offset;
@@ -11656,7 +11656,7 @@ extern "C" bool func_00203220(igAABox* box, igObject* object) {
         unsigned int count = sequence->getKeyframeCount();
         for (unsigned int i = 0; i < count; i++) {
             igMatrix44f m;
-            sequence->vfunc84(i, &m);
+            sequence->getKeyframeMatrix(i, &m);
             func_001D43A0(box, &m);
             func_001D97D0(total, box);
             box->makeEmpty();
@@ -11812,7 +11812,7 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getTimeLong__17igCommonTr
 extern "C" igResult ig_matrix44f_invert(igMatrix44f* dst, const igMatrix44f* src);
 extern "C" void ig_matrix44f_transpose(igMatrix44f* matrix);
 extern "C" void func_001DCC60(igVec4f* colour, int arg, unsigned int packed);
-extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
+extern "C" unsigned int ig_vec4f_pack_color(const igVec4f* color, int arg);
 extern "C" unsigned char func_00204BB0(char* object, int index);
 extern const float D_004373F0[4];
 /* hand. A view of the object at 0x0C4 of func_00203AC0's node (class unknown): slot
@@ -11849,13 +11849,13 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
     igVertexArrayLock colours;
     igVertexArrayLock axisV;
     igVertexArrayLock axisU;
-    func_001A6FF0(&uv0);
-    func_001A6FF0(&uv1);
-    func_001A6FF0(&positions);
-    func_001A6FF0(&normals);
-    func_001A6FF0(&colours);
-    func_001A6FF0(&axisV);
-    func_001A6FF0(&axisU);
+    ig_vertex_array_lock_init(&uv0);
+    ig_vertex_array_lock_init(&uv1);
+    ig_vertex_array_lock_init(&positions);
+    ig_vertex_array_lock_init(&normals);
+    ig_vertex_array_lock_init(&colours);
+    ig_vertex_array_lock_init(&axisV);
+    ig_vertex_array_lock_init(&axisU);
     uv0._access = *(int*)(object + 0x30);
     uv0._component = 3;
     uv0._first = 0;
@@ -11921,7 +11921,7 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
             grey.x = level;
             grey.y = level;
             grey.z = level;
-            unsigned int packed = func_001DC8D0(&grey, 1);
+            unsigned int packed = ig_vec4f_pack_color(&grey, 1);
             for (int k = 0; k < count; k++) {
                 float* src = (float*)(uv0._data + k * uv0._stride);
                 float* dst = (float*)(uv1._data + k * uv1._stride);
@@ -11978,9 +11978,9 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
                 }
                 intensity = ((float*)(*(igDataList**)(object + 0x3C))->_data)[l];
                 if (*(UnkLightSpace**)(object + 0xC4)) {
-                    func_001DC690(&position, &position, &lightSpace);
+                    ig_vec3f_transform_point(&position, &position, &lightSpace);
                 } else {
-                    func_001DC690(&position, &position, (igMatrix44f*)(object + 0x50));
+                    ig_vec3f_transform_point(&position, &position, (igMatrix44f*)(object + 0x50));
                 }
                 for (int v = 0; v < count; v++) {
                     float* uv = (float*)(uv1._data + v * uv1._stride);
@@ -11990,7 +11990,7 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
                     float* w = (float*)(axisV._data + v * axisV._stride);
                     igVec3f p;
                     igVec3f n;
-                    func_001DC690(&p, (igVec3f*)(positions._data + v * positions._stride), &model);
+                    ig_vec3f_transform_point(&p, (igVec3f*)(positions._data + v * positions._stride), &model);
                     ig_vec3f_transform_vector(&n, normalIn, &normalMatrix);
                     float inv = 1.0f / sqrtf(n.x * n.x + n.y * n.y + n.z * n.z);
                     n.x *= inv;
@@ -12043,7 +12043,7 @@ extern "C" void func_00203AC0(char* object, igCommonTraversal* traversal) {
                     if (c.w > D_004373F0[3]) {
                         c.w = D_004373F0[3];
                     }
-                    *colour = func_001DC8D0(&c, 1);
+                    *colour = ig_vec4f_pack_color(&c, 1);
                 }
             }
             array->unlock(&uv0, 1);
@@ -12802,7 +12802,7 @@ extern "C" int func_00208830(igCommonTraversal* traversal, UnkFadeGeometry* geom
     if (geometry->_flags & 0x20) {
         return 0;
     }
-    func_001DC690(&eye, &center, matrix);
+    ig_vec3f_transform_point(&eye, &center, matrix);
     float distance = sqrtf(eye.x * eye.x + eye.y * eye.y + eye.z * eye.z);
     float nearD = geometry->_near;
     float farD = geometry->_far;
@@ -13570,7 +13570,7 @@ extern "C" int func_0020A850(igCommonTraversal* traversal, igLightSet* set) {
     for (int i = 0; i < set->_lights->_count; i++) {
         igLightAttr* light = ((igLightAttr**)set->_lights->_data)[i];
         igVec3f position;
-        func_001DC690(&position, (igVec3f*)((char*)light + igLightAttr_k_position->_offset), (igMatrix44f*)m);
+        ig_vec3f_transform_point(&position, (igVec3f*)((char*)light + igLightAttr_k_position->_offset), (igMatrix44f*)m);
         light->_cachedPosition = position;
         if (light->_lightType == IG_GFX_LIGHT_TYPE_DIRECTIONAL || light->_lightType == IG_GFX_LIGHT_TYPE_SPOT) {
             igVec3f direction;
@@ -13654,7 +13654,7 @@ extern "C" int func_0020AB40(igCommonTraversal* traversal, UnkLodGroup* lod) {
     } else {
         top = (igModelViewMatrixAttr*)(igAttr*)stack->_default;
     }
-    func_001DC690(&eye, &center, &top->_m);
+    ig_vec3f_transform_point(&eye, &center, &top->_m);
     igNode* child = func_0021ED20(lod, eye.x * eye.x + eye.y * eye.y + eye.z * eye.z);
     if (child) {
         if (func_0022EA60(traversal, child) == 2) {
@@ -15357,7 +15357,7 @@ extern "C" bool func_0020FF60(igObject* node, igCapabilityManager* caps) {
 extern "C" void func_00201E30(igAttrStackManager* manager, igAttr* attr);
 extern "C" void func_002281D0(igSorter* sorter, igAttrStackManager* manager);
 extern "C" void func_00229CC0(igSorter* sorter, igGeometry* geometry, igAttrStackManager* manager);
-extern "C" unsigned int func_001DC8D0(const igVec4f* color, int arg);
+extern "C" unsigned int ig_vec4f_pack_color(const igVec4f* color, int arg);
 extern unsigned char D_0046E7A4;
 extern unsigned char D_0046EA68;
 extern igClearAttr* D_00473CC0;
@@ -15407,7 +15407,7 @@ extern "C" void func_0020FF70(igObject* a, igObject* b) {
             float depth = vc->getClearDepth();
             igClearAttr* clear = D_00473CC0;
             clear->_color = colour;
-            clear->_colorPacked = func_001DC8D0(&colour, 1);
+            clear->_colorPacked = ig_vec4f_pack_color(&colour, 1);
             D_00473CC0->_depth = depth;
             D_00473CC0->_depthF = depth;
             func_0022AB20(traversal->_sorter, 0, 0);
@@ -16208,7 +16208,7 @@ extern "C" void func_00213F30(igGraphPath* path, int count, igMatrix44f* matrix,
             igTransform* transform = (igTransform*)node;
             if (transform->_target == 0) {
                 transform->updateMatrix(time);
-                func_001D9D70(matrix, &transform->_m);
+                ig_matrix44f_pre_multiply(matrix, &transform->_m);
             }
         } else if (func_0015DE80(node->getMeta(), igTimeTransform::_Meta)) {
             time = ((igTimeTransform*)node)->transformTimeLong(time);
@@ -17206,7 +17206,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
     IG_GFX_DRAW primType;
     unsigned char* data;
     int stride;
-    func_001A6FF0(&lock);
+    ig_vertex_array_lock_init(&lock);
     if (geom) {
         unsigned int format = *geom->_vertexArray->getVertexFormat();
         if ((unsigned char)((format & 0xF00) >> 8) || (unsigned char)((format & 0xF0) >> 4)) {
@@ -17235,7 +17235,7 @@ extern "C" bool func_0021D7D0(igIntersectTraversal* traversal, igObject* attr, i
         offset = attr2->_offset;
         numPrims = attr2->_numPrims;
         primType = attr2->_primType;
-        attr2->_vertexArray->vfunc5C(0);
+        attr2->_vertexArray->getVertexCount(0);
         igVec3fList* list = igDynamicCast<igVec3fList>(((igVertexData*)func_001A8930(array, 1, 0))->_data);
         data = (unsigned char*)list->_data;
         stride = sizeof(igVec3f);
@@ -17565,7 +17565,7 @@ void igLightSet::applyMatrix(const igMatrix44f* m) {
     for (unsigned int i = 0; i < count; i++) {
         igLightAttr* light = ((igLightAttr**)_lights->_data)[i];
         igVec3f position;
-        func_001DC690(&position, (igVec3f*)((char*)light + igLightAttr_k_position->_offset), m);
+        ig_vec3f_transform_point(&position, (igVec3f*)((char*)light + igLightAttr_k_position->_offset), m);
         light->setPosition(position);
         igVec3f direction;
         ig_vec3f_transform_vector(&direction, (igVec3f*)((char*)light + igLightAttr_k_direction->_offset), m);
@@ -18623,10 +18623,10 @@ extern "C" void func_002234B0(UnkTransformNode* node) {
     igVec4f white(1.0f, 1.0f, 1.0f, 1.0f);
     igClearAttr* clear = D_00473E40;
     clear->_color = white;
-    clear->_colorPacked = func_001DC8D0(&white, 1);
+    clear->_colorPacked = ig_vec4f_pack_color(&white, 1);
     clear = D_00473E48;
     clear->_color = black;
-    clear->_colorPacked = func_001DC8D0(&black, 1);
+    clear->_colorPacked = ig_vec4f_pack_color(&black, 1);
     D_00473E48->_clearMode = 1;
     D_00473E60->setEnabled(true);
     D_00473E60->setCachedUnitID(0);
@@ -19097,7 +19097,7 @@ extern "C" void func_00224CF0() {
     igVec4f white(1.0f, 1.0f, 1.0f, 1.0f);
     clear = D_00473F00;
     clear->_color = white;
-    clear->_colorPacked = func_001DC8D0(&white, 1);
+    clear->_colorPacked = ig_vec4f_pack_color(&white, 1);
     D_00473F00->_clearMode = 3;
     D_00473F08->setMode(IG_GFX_TEXTURE_COORD_SOURCE_CAMERA_SPACE_POSITION_WITH_COLOR_PS2);
     D_00473F08->setCachedUnitID(0);
@@ -19755,11 +19755,11 @@ void func_00226F10() {
     igShaderFactoryList::registerClass();
     igRef<igShaderInfo> info(igShaderInfo::instantiateFromPool(func_001523F0()), igTakeOver);
     ig_named_object_set_name(info, D_0043AAD0);
-    func_0013B8E0(func_00168110(D_00470910, D_0042B208), info);
+    func_0013B8E0(ig_resource_find_directory(D_00470910, D_0042B208), info);
 }
 
 void func_00226FE0() {
-    func_0013B7C0(func_00168110(D_00470910, D_0042B208), D_0043AAD0);
+    func_0013B7C0(ig_resource_find_directory(D_00470910, D_0042B208), D_0043AAD0);
 }
 
 /* For an object that is one of its factories and does not use the persistent cache, hands it to
@@ -19958,7 +19958,7 @@ void igSkeleton::vfunc54(igCommonTraversal* traversal, igActor* actor, igMatrix4
                         ig_matrix44f_copy(&m, tm);
                         ig_matrix44f_set_translation(&m, &translation);
                     } else if (modifier->_type == igAnimationModifier::kPre) {
-                        func_001D9D70(&m, tm);
+                        ig_matrix44f_pre_multiply(&m, tm);
                     } else if (modifier->_type == igAnimationModifier::kPost) {
                         ig_matrix44f_multiply(&m, &m, tm);
                     }
@@ -20685,11 +20685,11 @@ void igTransformSource::reset() {
 }
 
 extern "C" float ig_matrix44f_get_determinant(const igMatrix44f* m);
-extern "C" void func_001DA290(igMatrix44f* matrix, const igVec3f* scale);
+extern "C" void ig_matrix44f_pre_scale(igMatrix44f* matrix, const igVec3f* scale);
 
 /* Key frame set: the translation, the scale as the row lengths (negated for a mirrored matrix),
    then the rotation from the matrix with the scale divided out. */
-void igTransformSequence::vfunc80(int index, igMatrix44f* m) {
+void igTransformSequence::setKeyframeMatrix(int index, igMatrix44f* m) {
     igVec3f* xlate = &((igVec3f*)_xlateList->_data)[index];
     xlate->x = m->m[3][0];
     xlate->y = m->m[3][1];
@@ -20706,16 +20706,16 @@ void igTransformSequence::vfunc80(int index, igMatrix44f* m) {
     }
     igVec3f inverse;
     inverse.set(1.0f / scale[0], 1.0f / scale[1], 1.0f / scale[2]);
-    func_001DA290(&rotation, &inverse);
-    func_001DBAC0(&((igQuaternionf*)_quatList->_data)[index], &rotation);
+    ig_matrix44f_pre_scale(&rotation, &inverse);
+    ig_quaternionf_set_matrix(&((igQuaternionf*)_quatList->_data)[index], &rotation);
 }
 
-extern "C" void func_001DBE00(const igQuaternionf* q, igMatrix44f* m);
+extern "C" void ig_quaternionf_get_matrix(const igQuaternionf* q, igMatrix44f* m);
 
 /* Key frame get: the rotation as a matrix, the translation corrected for a centre of rotation
    (when one is set), then the scale. */
-void igTransformSequence::vfunc84(int index, igMatrix44f* m) {
-    func_001DBE00(&((igQuaternionf*)_quatList->_data)[index], m);
+void igTransformSequence::getKeyframeMatrix(int index, igMatrix44f* m) {
+    ig_quaternionf_get_matrix(&((igQuaternionf*)_quatList->_data)[index], m);
     igVec3f* xlate = &((igVec3f*)_xlateList->_data)[index];
     float x = xlate->x;
     float y = xlate->y;
@@ -20733,7 +20733,7 @@ void igTransformSequence::vfunc84(int index, igMatrix44f* m) {
     m->m[3][0] = x;
     m->m[3][1] = y;
     m->m[3][2] = z;
-    func_001DA290(m, &((igVec3f*)_scaleList->_data)[index]);
+    ig_matrix44f_pre_scale(m, &((igVec3f*)_scaleList->_data)[index]);
 }
 
 
@@ -20749,9 +20749,9 @@ void igTransformSequence::applyMatrix(const igMatrix44f* m) {
     int count = getKeyframeCount();
     for (int i = 0; i < count; i++) {
         igMatrix44f key;
-        vfunc84(i, &key);
+        getKeyframeMatrix(i, &key);
         ig_matrix44f_multiply(&key, &key, m);
-        vfunc80(i, &key);
+        setKeyframeMatrix(i, &key);
         _centerOfRotation.x = D_004372C8[0];
         _centerOfRotation.y = D_004372C8[1];
         _centerOfRotation.z = D_004372C8[2];
@@ -20842,12 +20842,12 @@ void igTransformSequence1_5::setKeyframeTimeOffset(long offset) {
 
 /* Sets key frame index from a matrix (translation row, axis lengths as the scale, the rest as
    the rotation); in assembly. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc80__22igTransformSequence1_5FiP11igMatrix44f);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", setKeyframeMatrix__22igTransformSequence1_5FiP11igMatrix44f);
 
 extern "C" void func_0013A500(igDataList* list, int index, int count, void* items, int size);
 /* hand. Removes key index: its time, and for each driven channel its value and the two
    interpolation values (2 * index and 2 * index + 1) when that list is there. */
-void igTransformSequence1_5::vfunc8C(int index) {
+void igTransformSequence1_5::insertKeyframe(int index) {
     long time = _timeListLong->get(index);
     func_0013A500(_timeListLong, index, 1, &time, sizeof(long));
     if (_drivenChannels & 1) {
@@ -20884,8 +20884,8 @@ void igTransformSequence1_5::vfunc8C(int index) {
 }
 
 /* Builds key frame index's matrix into m, starting from identity, from the driven channels' keys
-   (func_001DA290, func_001DA6A0, func_001DBE00, ig_vec3f_transform_vector); in assembly. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfunc84__22igTransformSequence1_5FiP11igMatrix44f);
+   (ig_matrix44f_pre_scale, ig_matrix44f_set_rotation_angles, ig_quaternionf_get_matrix, ig_vec3f_transform_vector); in assembly. */
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", getKeyframeMatrix__22igTransformSequence1_5FiP11igMatrix44f);
 
 extern "C" void func_0022C600() {
     igMetaObject* meta = igTransformSequence1_5::_Meta;
@@ -21018,7 +21018,7 @@ void igTransformSequence1_5::setDrivenChannels(unsigned char drivenChannels) {
 /* Sets key index's in and out tangents (2 * index and 2 * index + 1) in the interpolation list
    of the driven channel bit (1 translation, 2 or 4 rotation, 8 scale), sizing an empty list to
    two entries per key first. */
-void igTransformSequence1_5::vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) {
+void igTransformSequence1_5::setInterpolationData(int index, int channel, const igVec3f* in, const igVec3f* out) {
     if (_drivenChannels & channel) {
         igVec3fList* list = NULL;
         if (channel & 1) {
@@ -21038,7 +21038,7 @@ void igTransformSequence1_5::vfuncEC(int index, int channel, const igVec3f* in, 
 /* Sets key index's in and out tangents in the interpolation data list of the driven channel,
    growing the list as needed; in assembly. */
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", vfuncEC__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1DDC30", setInterpolationData__22igTransformSequence1_5FiiPC7igVec3fPC7igVec3f);
 #endif
 
 /* Returns Euler key index (kept in the quaternion list's x, y, z), or NULL when the Euler
@@ -21132,14 +21132,14 @@ bool igTransformSequence1_5::getMatrix(igMatrix44f& m, long time) {
         last = _animationDuration;
     }
     if (_animationDuration == 0) {
-        vfunc84(0, &m);
+        getKeyframeMatrix(0, &m);
         return true;
     }
     if (t > last) {
         unsigned long rem;
         switch (_playMode) {
         case 1:
-            vfunc84(list->_count - 1, &m);
+            getKeyframeMatrix(list->_count - 1, &m);
             return true;
         case 3:
         case 0:
@@ -21158,11 +21158,11 @@ bool igTransformSequence1_5::getMatrix(igMatrix44f& m, long time) {
             }
             break;
         default:
-            vfunc84(0, &m);
+            getKeyframeMatrix(0, &m);
             return true;
         }
     } else if (t < first) {
-        vfunc84(0, &m);
+        getKeyframeMatrix(0, &m);
         return true;
     }
     float frac;
@@ -21187,7 +21187,7 @@ bool igTransformSequence1_5::getMatrix(igMatrix44f& m, long time) {
                 frac = pos / span;
             }
         } else {
-            vfunc84(getKeyframeCount() - 1, &m);
+            getKeyframeMatrix(getKeyframeCount() - 1, &m);
             return true;
         }
     } else if (!_uniformTimeEnabled) {
@@ -23134,7 +23134,7 @@ bool igTransformSequence1_5::vfuncD0(igQuaternionf* q, igVec3f* t, long time) {
 }
 
 /* Removes key frame index from the time list and from each driven channel's key list. */
-void igTransformSequence1_5::vfunc88(int index) {
+void igTransformSequence1_5::removeKeyframe(int index) {
     func_0013A690(_timeListLong, index, sizeof(long));
     if (_drivenChannels & 1) {
         func_0013A690(_xlateList, index, sizeof(igVec3f));
@@ -23149,7 +23149,7 @@ void igTransformSequence1_5::vfunc88(int index) {
 
 /* Sets the key count: the time list always, each channel's list when its flag is driven
    (1 translation, 2 or 4 rotation, 8 scale). */
-void igTransformSequence1_5::vfunc90(int count) {
+void igTransformSequence1_5::setKeyframeCount(int count) {
     _timeListLong->setCount(count, sizeof(long));
     if (_drivenChannels & 1) {
         _xlateList->setCount(count, sizeof(igVec3f));
@@ -23254,7 +23254,7 @@ igMetaObject* igTransformSequence::getMeta() {
 bool igTransformSequence::getRotation(igQuaternionf* q, long time, int* extra, int extra2) {
     float m[4][4];
     bool ok = vfunc58(*(igMatrix44f*)m, time, extra, extra2);
-    func_001DBAC0(q, (const igMatrix44f*)m);
+    ig_quaternionf_set_matrix(q, (const igMatrix44f*)m);
     return ok;
 }
 

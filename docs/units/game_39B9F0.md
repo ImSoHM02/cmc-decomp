@@ -372,7 +372,7 @@ Called from 1 function in other units (game_35A5E0). Calls [`hit_waits_update`](
 
 Builds the top view's actor squares into *out (counted) and returns 0: an igAttrSet with a blend function (0x40000000 for mode 0, 0x20000000 for mode 1), the texture of g_layer2d unit 0xC4, lighting and depth off; then for each of the 32 board actors with bit 0 of 0x78 set, a 10x10 quad (geomattr_create, vtxwriter_put_quad) on its cell (x and z rounded down to tens) at its height, in grey 0x80, an igGeometry with bounding boxes. The quad takes one quarter of the texture: u and v 0.5-1 for actor 0, u 0.5-1 and v 0-0.5 for actor 16 (the first slot of each side), u 0-0.5 and v 0.5-1 for the others.
 
-Called by [`board_top_view_enter`](#board_top_view_enter). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_001A6FF0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__20igBoundingBoxesMakerFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy) and 12 more.
+Called by [`board_top_view_enter`](#board_top_view_enter). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_vertex_array_lock_init` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__20igBoundingBoxesMakerFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy) and 12 more.
 
 ### `board_top_view_enter`
 

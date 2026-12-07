@@ -415,7 +415,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_337FF0", entry_chain_set_own_color);
 
 extern "C" {
 s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
-igResult func_00161CD0(igAttrList *list, igObject *object, s32 arg);
+igResult ig_object_list_remove(igAttrList *list, igObject *object, s32 arg);
 igObject *attrlist_find_type(igAttrSet *set, igMetaObject *meta);
 extern igMetaObject *_Meta__19ssBlendFunctionAttr;
 extern s32 D_004419E0[];
@@ -483,7 +483,7 @@ void actor_set_blend(StageEntry *actor, s32 flags) {
         }
         function->_linkMaterial = link;
     } else {
-        func_00161CD0(actor->attrs->_attributes, blend, 0);
+        ig_object_list_remove(actor->attrs->_attributes, blend, 0);
         if (actor->attrs->_attributes->_count == 0) {
             group_take_children(actor->refC4, actor->attrs._ptr);
         }
@@ -1069,7 +1069,7 @@ s32 request_destroy_owned(StageLink *req) {
 extern "C" {
 extern void *D_00470910;
 extern void *g_effect_list;
-void *func_001689F0(void *core, const char *name);
+void *ig_resource_load_async(void *core, const char *name);
 void effect_list_remove_id(void *p, s32 slot);
 void clip_read_infos(s32 *out, void *data);
 void scene_teardown(StageEntry *entry);
@@ -1110,7 +1110,7 @@ void stage_loader_job_run(igResult *status, StageJob *job) {
     case 2: {
         Clip *clip = (Clip *)job->data;
 
-        clip->file = func_001689F0(D_00470910, clip->name);
+        clip->file = ig_resource_load_async(D_00470910, clip->name);
         clip->flags |= 8;
         break;
     }
@@ -1390,7 +1390,7 @@ extern "C" void texture_cut_image(Texture *slot, igImage *source, RectF *rect) {
     pool = pool_set_get(g_pool_set, -2);
     slot->image.instantiate((igMemoryPool *)pool);
     slot->image->setFormat(source->_pfmt);
-    slot->image->vfunc58(source, (s32)rect->left, (s32)rect->top, slot->width, slot->height);
+    slot->image->copyRegion(source, (s32)rect->left, (s32)rect->top, slot->width, slot->height);
     width = slot->image->_px;
     height = slot->image->_py;
     format = slot->image->_pfmt;
@@ -1433,8 +1433,8 @@ extern "C" s32 texture_release(Texture *binding) {
 
 #ifdef NON_MATCHING
 extern "C" {
-igObject *func_001B3BE0(igPsx2VisualContext *context, s32 size, s32 swizzle);
-void func_001B3E20(igPsx2VisualContext *context, s32 handle, igClut *clut);
+igObject *ig_psx2_visual_context_create_clut(igPsx2VisualContext *context, s32 size, s32 swizzle);
+void ig_psx2_visual_context_load_clut(igPsx2VisualContext *context, s32 handle, igClut *clut);
 }
 
 /* Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it
@@ -1472,15 +1472,15 @@ extern "C" void texture_set_cluts(Texture *set, igRef<igObjectList> cluts, u16 c
             igObject *clut;
 
             if (set->depth == 4) {
-                set->clutHandles[i] = (s32)func_001B3BE0(context, 0x10, 0);
+                set->clutHandles[i] = (s32)ig_psx2_visual_context_create_clut(context, 0x10, 0);
             } else {
-                set->clutHandles[i] = (s32)func_001B3BE0(context, 0x100, 1);
+                set->clutHandles[i] = (s32)ig_psx2_visual_context_create_clut(context, 0x100, 1);
             }
             clut = ((igObject **)set->cluts->_data)[i];
             if (clut == NULL || !ig_object_is_of_type(clut, igClut::_Meta)) {
                 clut = NULL;
             }
-            func_001B3E20(context, set->clutHandles[i], (igClut *)clut);
+            ig_psx2_visual_context_load_clut(context, set->clutHandles[i], (igClut *)clut);
         }
         set->clutHandle = set->clutHandles[0];
     }

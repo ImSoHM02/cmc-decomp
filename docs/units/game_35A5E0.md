@@ -340,7 +340,7 @@ Called from 1 function in other units (game_3BC880). Calls in other units [`flag
 
 Builds into *out an igAttrSet (blend 0x20000000, no texture, lighting off) holding one 10x10 quad per cell of the board's current grid (grids[gridIndex], w * h), at the cell's height times 1.25, coloured 0 (alpha 0); the board keeps it at 0x80 (ref80, use not read). script_op_board_load and script_op_board_load_number call it.
 
-Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_001A6FF0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__20igBoundingBoxesMakerFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy) and 10 more.
+Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_vertex_array_lock_init` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__20igBoundingBoxesMakerFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy) and 10 more.
 
 ### `board_attack_range_template_create`
 
@@ -348,7 +348,7 @@ Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in othe
 
 As board_cell_quads_create for the attack range: the quads 0.2 above each cell and inset by 1 on each side; the board keeps it as attackRangeTemplate (0xBC). script_op_board_load and script_op_board_load_number call it.
 
-Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_001A6FF0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__20igBoundingBoxesMakerFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy) and 10 more.
+Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_vertex_array_lock_init` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__20igBoundingBoxesMakerFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy) and 10 more.
 
 ### `board_move_range_template_create`
 
@@ -356,7 +356,7 @@ Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in othe
 
 As board_cell_quads_create for the move range: full 10x10 quads 0.1 above each cell; the board keeps it as moveRangeTemplate (0xC4). script_op_board_load and script_op_board_load_number call it.
 
-Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_001A6FF0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__20igBoundingBoxesMakerFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy) and 10 more.
+Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_vertex_array_lock_init` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__20igBoundingBoxesMakerFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy) and 10 more.
 
 ### `board_grid_lines_create`
 
@@ -364,7 +364,7 @@ Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in othe
 
 Builds the board's grid lines into *out, kept at 0x84 (group84): an igAttrSet (blend 0x40000000, no texture, lighting off, a depth write state) with, for each cell of the current grid, a five-vertex line strip (geomattr_create primitive 2) round its 10x10 square at the cell's height times 1.25, in colour 0x60FFFFFF. The other three builders use four-vertex strips (primitive 4). script_op_board_load and script_op_board_load_number call it.
 
-Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_001A6FF0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy), `appendChild__7igGroupFP6igNode` (Alchemy) and 8 more.
+Called from 2 functions in other units (game_2CB350, game_2E7D50). Calls in other units `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_vertex_array_lock_init` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy), `instantiateFromPool__9igAttrSetFP12igMemoryPool` (Alchemy), `appendChild__7igGroupFP6igNode` (Alchemy) and 8 more.
 
 ### `board_save_colors`
 
@@ -436,7 +436,7 @@ Called from 1 function in other units (game_2E7D50). Calls in other units [`acto
 
 Makes a flat-shaded model of a board grid and returns its attribute set (script_op_board_stage_rebuild gives it g_board->grids[0]). board_grid_build_mesh gives the triangles; a new igAttrSet gets the blend function, texture state and lighting state turned off and an igGeometry with a triangle geomattr (geomattr_create, three vertices each). Each triangle's vertex colour (alpha 0x80) comes from its normal and the cell under its centre: a shade of 4 for a top face, 3 for a wall facing x and 2 for one facing z (the sample point moved 5 units along that axis), times the per-channel factors of the cell's tile set (high byte of the cell id, cases 3-11 of jtbl_004592A0; grey for the others). The mesh buffer is freed afterwards.
 
-Called from 2 functions in other units (game_2E7D50). Calls in other units `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_001A6FF0` (Alchemy), `ig_vec3f_cross` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy) and 9 more.
+Called from 2 functions in other units (game_2E7D50). Calls in other units `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_vertex_array_lock_init` (Alchemy), `ig_vec3f_cross` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy) and 9 more.
 
 ### `board_mark_move_range`
 

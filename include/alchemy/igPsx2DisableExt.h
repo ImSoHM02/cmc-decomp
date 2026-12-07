@@ -16,8 +16,8 @@ class igPsx2DisableExt : public igDisableExt {
 public:
     IG_DECLARE_META(igPsx2DisableExt)
     virtual void attachToContext(igContext* context); /* 0x6C hand: the class's vtable fills this slot (func_001B5B30) */
-    virtual int vfunc70(int which); /* 0x70 override; hand */
-    virtual void vfunc74(int which, bool value); /* 0x74 hand (func_001B5BD0) */
+    virtual int getDisable(int which); /* 0x70 override; hand */
+    virtual void setDisable(int which, bool value); /* 0x74 hand (func_001B5BD0) */
     igPsx2VisualContext* _context; /* 0x14 igObjectRefMetaField */
 };
 

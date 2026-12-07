@@ -40,7 +40,7 @@ public:
     igRef<igShortListList> _metaFieldPerObjectIndices; /* 0x3C igObjectRefMetaField (hand: counted reference) */
     bool _autoWriteFilePreProcessState; /* 0x40 igBoolMetaField */
     unsigned char _pad41[0x3]; /* 0x41 not in the metadata */
-    /* hand. The name store in func_00168720 (as igPsx2File::setPrefix): the object
+    /* hand. The name store in ig_resource_load (as igPsx2File::setPrefix): the object
        stays the base register. */
     void setName(const char* name) { _name = name; }
 };

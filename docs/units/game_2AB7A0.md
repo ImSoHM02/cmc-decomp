@@ -132,7 +132,7 @@ Called from 33 functions in other units (game_2B7750, game_2C3500, game_2D2310, 
 
 Registers a memory file: its name, data and size; returns its slot, or -1.
 
-Called from 1 function in other units (game_2C3500). Calls [`memfile_get_meta`](#memfile_get_meta); in other units `func_00151B50` (Alchemy), `func_001689F0` (Alchemy).
+Called from 1 function in other units (game_2C3500). Calls [`memfile_get_meta`](#memfile_get_meta); in other units `func_00151B50` (Alchemy), `ig_resource_load_async` (Alchemy).
 
 ### `memfile_free`
 
@@ -480,7 +480,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `ig_ma
 
 Places `entry` in front of the camera: `packed` holds four signed bytes, the x, y and z offsets in the camera's frame and a scale change in percent; the entry gets the camera's matrix turned by pi, moved by the offset, with its axes scaled.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_copy` (Alchemy), `func_001DA850` (Alchemy), `ig_vec4f_transform_vector` (Alchemy), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
+Called from 1 function in other units (game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_copy` (Alchemy), `ig_matrix44f_post_rotate` (Alchemy), `ig_vec4f_transform_vector` (Alchemy), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
 
 ### `entry_face_camera`
 
@@ -488,7 +488,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `ig_ma
 
 Turns `entry` to face the camera.
 
-Called from 2 functions in other units (game_2C3500, game_38C400). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_copy` (Alchemy), `func_001DA850` (Alchemy), `ig_vec4f_transform_vector` (Alchemy), [`xform_face_direction`](game_2AFC10.md#xform_face_direction), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
+Called from 2 functions in other units (game_2C3500, game_38C400). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_copy` (Alchemy), `ig_matrix44f_post_rotate` (Alchemy), `ig_vec4f_transform_vector` (Alchemy), [`xform_face_direction`](game_2AFC10.md#xform_face_direction), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
 
 ### `entry_take_camera_heading`
 
@@ -520,7 +520,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `ig_ma
 
 As entry_copy_node_matrix, the position, with the source entry's heading.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `func_001DA4B0` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
+Called from 1 function in other units (game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_make_rotation_angles` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
 
 ### `fader_construct`
 

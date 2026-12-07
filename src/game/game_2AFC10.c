@@ -126,7 +126,7 @@ void xform_move_y_to(XformFloats *obj, s32 time, s32 mode, f32 target);
 void xform_move_z_to(XformFloats *obj, s32 time, s32 mode, f32 target);
 void *xform_get_quat(XformQuat *obj);
 void xform_angles_to_quat(XformQuat *obj, igVec4f *angles);
-void func_001DBCE0(igVec4f *q, f32 x, f32 y, f32 z);
+void ig_quaternionf_set_rotation_angles(igVec4f *q, f32 x, f32 y, f32 z);
 void ig_quaternionf_multiply(igVec4f *out, const igVec4f *a, const igVec4f *b);
 igVec4f *func_002B12D0(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 void anim_set_elapsed_at(u8 *value, s32 elapsed);
@@ -168,7 +168,7 @@ extern "C" void xform_reset(XformVecs *obj) {
     obj->flags = 0;
 }
 
-/* Builds the transform's matrix into `out`: the scale, times the rotation (func_001DBE00 of the
+/* Builds the transform's matrix into `out`: the scale, times the rotation (ig_quaternionf_get_matrix of the
  * quaternion, made from the angles by math_angles_to_quat when flags bit 2 is set), then the
  * position as translation. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", xform_build_matrix);
@@ -183,7 +183,7 @@ typedef struct UnkRotObj {
 } UnkRotObj;
 
 extern "C" igQuaternionf math_angles_to_quat(const igQuaternionf *q);
-extern "C" void func_001DBE00(const igQuaternionf *q, igMatrix44f *m);
+extern "C" void ig_quaternionf_get_matrix(const igQuaternionf *q, igMatrix44f *m);
 
 /* The object's rotation as a matrix (hard-functions.md: the copy of the returned quaternion;
  * the two unused matrices are the game's, their constructors run). */
@@ -192,9 +192,9 @@ extern "C" void xform_get_rotation_matrix(UnkRotObj *obj, igMatrix44f *m) {
     igMatrix44f unused1;
     if (obj->flags & 4) {
         igQuaternionf q = math_angles_to_quat(&obj->rot);
-        func_001DBE00(&q, m);
+        ig_quaternionf_get_matrix(&q, m);
     } else {
-        func_001DBE00(&obj->rot, m);
+        ig_quaternionf_get_matrix(&obj->rot, m);
     }
 }
 #else
@@ -381,7 +381,7 @@ void *xform_get_quat(XformQuat *obj) {
 
 #ifdef NON_MATCHING
 /* Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order
- * (func_001DBCE0, ig_quaternionf_multiply), then clears flags bit 2. */
+ * (ig_quaternionf_set_rotation_angles, ig_quaternionf_multiply), then clears flags bit 2. */
 void xform_angles_to_quat(XformQuat *obj, igVec4f *angles) {
     igVec4f q;
     igVec4f qz;
@@ -394,12 +394,12 @@ void xform_angles_to_quat(XformQuat *obj, igVec4f *angles) {
     f32 z;
     f32 w;
 
-    func_001DBCE0(&qz, 0.0f, 0.0f, angles->z);
+    ig_quaternionf_set_rotation_angles(&qz, 0.0f, 0.0f, angles->z);
     w = angles->x;
     px = &qx;
-    func_001DBCE0(px, w, 0.0f, 0.0f);
+    ig_quaternionf_set_rotation_angles(px, w, 0.0f, 0.0f);
     py = &qy;
-    func_001DBCE0(py, 0.0f, angles->y, 0.0f);
+    ig_quaternionf_set_rotation_angles(py, 0.0f, angles->y, 0.0f);
     ig_quaternionf_multiply(&q, &qz, px);
     ig_quaternionf_multiply(&q, &q, py);
     x = q.x;

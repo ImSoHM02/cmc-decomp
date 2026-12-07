@@ -13,9 +13,9 @@
 class igPsx2VertexArray2 : public igVertexArray2 {
 public:
     IG_DECLARE_META(igPsx2VertexArray2)
-    virtual void vfunc58(); /* 0x58 */ /* hand */
+    virtual void unconfigure(); /* 0x58 */ /* hand */
     virtual void destruct(); /* 0x2C */ /* hand */
-    virtual int vfunc54(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand */ /* 54: func_001C79D0 (hand) */ /* hand */
+    virtual int configure(int prim, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand */ /* 54: func_001C79D0 (hand) */ /* hand */
 };
 
 #endif

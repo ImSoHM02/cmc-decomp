@@ -17,8 +17,8 @@ public:
     virtual void readFilePostProcess(); /* 0x40 */ /* hand */
     virtual void writeFilePreProcess(); /* 38: func_001C7CF0 (hand) */
     virtual void vfunc58(igVertexStreamAccess* access); /* 58: func_001C84F0 (hand); fills access from the vertex data unless the access mode is a write mode */ /* hand */
-    virtual bool vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand */ /* 60: func_001C7DE0 (hand) */ /* hand */
-    virtual void vfunc64(); /* 64: func_001C8600 (hand) */
+    virtual bool configure(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand */ /* 60: func_001C7DE0 (hand) */ /* hand */
+    virtual void unconfigure(); /* 64: func_001C8600 (hand) */
     bool _scaleAlphaState; /* 0x24 igBoolMetaField */
     unsigned long _syncSequence; /* 0x28 igUnsignedLongMetaField */
     unsigned int _textureCoordCompiled[16]; /* 0x30 igUnsignedIntArrayMetaField */

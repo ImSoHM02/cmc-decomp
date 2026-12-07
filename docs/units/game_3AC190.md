@@ -516,13 +516,13 @@ Tests the ray probe g_ray_probe against the triangles of one igGeometry node, wi
 
 - The segment runs from the probe origin (0x24) to origin + direction (0x30). Each geometry attribute of the node's list at 0x20 gives a vertex array (0x0C) and a primitive type (0x14): 3 steps three vertices per triangle, 4 (a strip) one.
 
-- Each triangle is moved by the matrix (func_001DB8C0) and skipped when two corners are equal or two edges are parallel (\|dot of the unit edges\| at least 0.999); the rest go to geom_tri_push_sphere (pos the segment's end, prev its origin, swept 1, the radius), and a result above 0 is a hit. The pushed end point stays in a local, so later triangles test the pushed position and the probe never gets it back.
+- Each triangle is moved by the matrix (ig_vec4f_transform_array) and skipped when two corners are equal or two edges are parallel (\|dot of the unit edges\| at least 0.999); the rest go to geom_tri_push_sphere (pos the segment's end, prev its origin, swept 1, the radius), and a result above 0 is a hit. The pushed end point stays in a local, so later triangles test the pushed position and the probe never gets it back.
 
 - On a hit, when the probe has an IntList at 0x00, the node's parents (the same two slots) are climbed to the one two below the root, which is looked up among the board's entries (the node at 0xB4, else 0xC0, of each stage entry in g_board's list at 0xE0); the entry's index (0xFF none, 0xFE for a node too near the root) is added once (intlist_get, intlist_append).
 
 - After any hit the probe's hit byte 0x04 is 1, the matrix is copied to 0x5C and the node kept at 0x9C.
 
-Called by [`func_003B0DD0`](#func_003b0dd0). Calls [`geom_tri_push_sphere`](#geom_tri_push_sphere); in other units `ig_object_is_of_type` (Alchemy), `func_001A6FF0` (Alchemy), `ig_matrix44f_copy` (Alchemy), `func_001DB8C0` (Alchemy), [`intlist_append`](game_341B00.md#intlist_append), [`intlist_get`](game_341B00.md#intlist_get).
+Called by [`func_003B0DD0`](#func_003b0dd0). Calls [`geom_tri_push_sphere`](#geom_tri_push_sphere); in other units `ig_object_is_of_type` (Alchemy), `ig_vertex_array_lock_init` (Alchemy), `ig_matrix44f_copy` (Alchemy), `ig_vec4f_transform_array` (Alchemy), [`intlist_append`](game_341B00.md#intlist_append), [`intlist_get`](game_341B00.md#intlist_get).
 
 ### `func_003B0DD0`
 

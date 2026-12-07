@@ -129,7 +129,7 @@ StageRenderer *ig_queue_instantiate_from_pool(s32 pool);
 void func_00151B50(const char *name, void *data, s32 size);
 s32 ig_queue_start_service_thread(StageRenderer *renderer, void *func, s32 arg);
 void func_00164CA0(StageRenderer *renderer);
-void *func_001689F0(void *core, const char *name);
+void *ig_resource_load_async(void *core, const char *name);
 igTransform *ig_transform_instantiate_from_pool(s32 pool);
 s32 fader_update(Fader *fader);
 s32 func_002AF8A0(Stage *stage);
@@ -197,7 +197,7 @@ igRef<igActor> func_002AE880(RefArray *array);
 s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
 void ig_matrix44f_multiply(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
-void func_001DA850(igMatrix44f *m, igVec3f *axis, f32 angle);
+void ig_matrix44f_post_rotate(igMatrix44f *m, igVec3f *axis, f32 angle);
 void ig_vec4f_transform_vector(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_reset(Pose *pose);
 void xform_build_matrix(Pose *pose, igMatrix44f *out);
@@ -474,7 +474,7 @@ s32 memfile_add(Stage *stage, const char *name, void *data, s32 size) {
     g_memory_files[i].proxy = _Meta__6igFile->_abstractProxy;
     func_00151B50(file->name, data, size);
     _Meta__6igFile->_abstractProxy = memfile_get_meta;
-    g_memory_files[i].file = func_001689F0(D_00470910, file->name);
+    g_memory_files[i].file = ig_resource_load_async(D_00470910, file->name);
     file->loaded = 1;
     return i;
 }
@@ -1490,7 +1490,7 @@ s32 entry_place_at_camera(StageEntry *entry, s32 packed) {
     axis.y = row->y;
     axis.z = row->z;
     UnkVec3_normalize(&axis);
-    func_001DA850(&matrix, &axis, 3.141592f);
+    ig_matrix44f_post_rotate(&matrix, &axis, 3.141592f);
     moved.x = offset.x + x;
     moved.y = offset.y + y;
     moved.z = offset.z + z;
@@ -1534,7 +1534,7 @@ s32 entry_face_camera(StageEntry *entry) {
     axis.x = row->x;
     axis.y = row->y;
     axis.z = row->z;
-    func_001DA850(&matrix, &axis, 3.141592f);
+    ig_matrix44f_post_rotate(&matrix, &axis, 3.141592f);
     ig_vec4f_transform_vector(&dir, &D_00437420, &matrix);
     xform_face_direction(&entry->pose, &dir, 0, 0);
     return 0;
@@ -1612,7 +1612,7 @@ s32 entry_copy_node_position_heading(StageEntry *entry, s32 pair) {
     z = matrix.m[3][2];
     w = matrix.m[3][3];
     ig_matrix44f_make_identity(&entry->pose.m);
-    func_001DA4B0(&entry->pose.m, 0.0f, xform_get_angles(&src->pose)->y, 0.0f);
+    ig_matrix44f_make_rotation_angles(&entry->pose.m, 0.0f, xform_get_angles(&src->pose)->y, 0.0f);
     entry->pose.m.m[3][0] = x;
     entry->pose.m.m[3][1] = y;
     entry->pose.m.m[3][2] = z;

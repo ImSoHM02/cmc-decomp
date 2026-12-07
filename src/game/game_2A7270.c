@@ -68,7 +68,7 @@ public:
 
 
 extern "C" {
-unsigned int func_001DC8D0(const igVec4f &color, int arg);
+unsigned int ig_vec4f_pack_color(const igVec4f &color, int arg);
 }
 typedef struct DebugFont {
     /* 0x0000 */ char pad0000[0x1000];
@@ -138,11 +138,11 @@ extern ViewInput *g_view_input;
 extern s32 g_window;
 extern s32 D_004864E0;
 
-void func_001DA430(igMatrix44f *matrix, const igVec3f *axis, f32 radians);
-void func_001DA850(igMatrix44f *matrix, const igVec3f *axis, f32 radians);
+void ig_matrix44f_make_rotation(igMatrix44f *matrix, const igVec3f *axis, f32 radians);
+void ig_matrix44f_post_rotate(igMatrix44f *matrix, const igVec3f *axis, f32 radians);
 void ig_matrix44f_make_orthographic(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far);
-void func_001DBAC0(igVec4f *q, igMatrix44f *m);
-void func_001DBE00(const igVec4f *q, igMatrix44f *m);
+void ig_quaternionf_set_matrix(igVec4f *q, igMatrix44f *m);
+void ig_quaternionf_get_matrix(const igVec4f *q, igMatrix44f *m);
 void ig_matrix44f_set_translation(igMatrix44f *m, const igVec3f *v);
 void __ct__11igMatrix44fFv(igMatrix44f *m);
 void *sprite_delete(void *object, s32 flags);
@@ -356,10 +356,10 @@ extern "C" void debugfont_create_quads(DebugFont *view) {
     format &= 0xFFF0FFFF;
     format |= 0x10000;
     view->quads->configure(&format, 480, 4, view->context);
-    func_001A6FF0(&positions);
-    func_001A6FF0(&normals);
-    func_001A6FF0(&colors);
-    func_001A6FF0(&uvs);
+    ig_vertex_array_lock_init(&positions);
+    ig_vertex_array_lock_init(&normals);
+    ig_vertex_array_lock_init(&colors);
+    ig_vertex_array_lock_init(&uvs);
     positions._component = 0;
     positions._access = 0;
     positions._first = 0;
@@ -395,12 +395,12 @@ extern "C" void debugfont_create_quads(DebugFont *view) {
         ((igVec3f *)(positions._data + i3 * positions._stride))->set(x8, 0.0f, 0.0f);
         ((igVec3f *)(positions._data + i4 * positions._stride))->set(x8, 16.0f, 0.0f);
         ((igVec3f *)(positions._data + i5 * positions._stride))->set(x, 16.0f, 0.0f);
-        vertexAt<u32>(colors, i) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
-        vertexAt<u32>(colors, i1) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
-        vertexAt<u32>(colors, i2) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
-        vertexAt<u32>(colors, i3) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
-        vertexAt<u32>(colors, i4) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
-        vertexAt<u32>(colors, i5) = func_001DC8D0(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i) = ig_vec4f_pack_color(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i1) = ig_vec4f_pack_color(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i2) = ig_vec4f_pack_color(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i3) = ig_vec4f_pack_color(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i4) = ig_vec4f_pack_color(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
+        vertexAt<u32>(colors, i5) = ig_vec4f_pack_color(igVec4f(1.0f, 1.0f, 1.0f, 1.0f), 1);
         vertexAt<igVec3f>(normals, i).set(0.0f, 0.0f, 1.0f);
         vertexAt<igVec3f>(normals, i1).set(0.0f, 0.0f, 1.0f);
         vertexAt<igVec3f>(normals, i2).set(0.0f, 0.0f, 1.0f);
@@ -511,7 +511,7 @@ extern "C" igMatrix44f *view_input_update(igMatrix44f *out) {
     input->unk54 = 0;
     trackball_update(input->cursor, rot);
     vec4_set(&quat, rot[0], rot[1], rot[2], rot[3]);
-    func_001DBE00(&quat, &input->view);
+    ig_quaternionf_get_matrix(&quat, &input->view);
     __ct__11igMatrix44fFv((igMatrix44f *)turn);
     func_002A8DD0(&turnQuat);
     if (input->stickX != 0.0f || input->stickY != 0.0f) {
@@ -540,20 +540,20 @@ extern "C" igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src) 
     return dst;
 }
 
-/* Calls func_001DBAC0 with its two arguments swapped (a quaternion to matrix conversion, by its
+/* Calls ig_quaternionf_set_matrix with its two arguments swapped (a quaternion to matrix conversion, by its
  * proposed name). */
 void func_002A8D60(igMatrix44f *m, igVec4f *q) {
-    func_001DBAC0(q, m);
+    ig_quaternionf_set_matrix(q, m);
 }
 
-/* Multiplies the matrix by a rotation of `degrees` about `axis` (func_001DA850). */
+/* Multiplies the matrix by a rotation of `degrees` about `axis` (ig_matrix44f_post_rotate). */
 void math_rotate_axis_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
-    func_001DA850(matrix, axis, 0.017453292f * degrees);
+    ig_matrix44f_post_rotate(matrix, axis, 0.017453292f * degrees);
 }
 
-/* Sets the matrix to a rotation of `degrees` about `axis` (func_001DA430). */
+/* Sets the matrix to a rotation of `degrees` about `axis` (ig_matrix44f_make_rotation). */
 void math_axis_rotation_deg(igMatrix44f *matrix, const igVec3f *axis, f32 degrees) {
-    func_001DA430(matrix, axis, 0.017453292f * degrees);
+    ig_matrix44f_make_rotation(matrix, axis, 0.017453292f * degrees);
 }
 
 igVec3f *vec3_set(igVec3f *v, f32 x, f32 y, f32 z) {

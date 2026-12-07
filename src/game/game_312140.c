@@ -127,7 +127,7 @@ void vtxwriter_put_quad(VtxWriter *holder, VtxPos *positions, VtxColor *colors, 
 void attrlist_add_texture_state(igAttrSet *owner, bool enabled);
 igRef<ssBlendFunctionAttr> attrlist_add_blend_function(igAttrSet *owner, s32 flags, u32 mode);
 s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colors, s32 step, f32 z);
-igResult func_00161CD0(void *list, igObject *item, s32 arg);
+igResult ig_object_list_remove(void *list, igObject *item, s32 arg);
 igAttr *attrlist_find_type(igAttrSet *owner, void *meta);
 igAttr *attrlist_find_type_inherited(igNode *node, void *meta);
 void node_link_blend_materials(igNode *node);
@@ -163,7 +163,7 @@ extern "C" f32 sqrtf(f32 x);
    0x1DD370), then scaled to unit length over all four components. */
 extern "C" void math_angles_to_direction(igVec4f *out, igVec3f *angles) {
     igMatrix44f m;
-    func_001DA4B0(&m, angles->x, angles->y, angles->z);
+    ig_matrix44f_make_rotation_angles(&m, angles->x, angles->y, angles->z);
     *out = D_004FE090;
     ig_vec4f_transform_vector(out, out, &m);
     f32 inv = 1.0f / sqrtf(out->x * out->x + out->y * out->y + out->z * out->z + out->w * out->w);
@@ -654,7 +654,7 @@ s32 attrlist_remove_type(igAttrSet *owner, void *meta) {
         igAttr *item = owner->_attributes->get(i);
 
         if (item->getMeta() == meta) {
-            func_00161CD0(owner->_attributes._ptr, item, 0);
+            ig_object_list_remove(owner->_attributes._ptr, item, 0);
             return 1;
         }
     }
@@ -724,8 +724,8 @@ void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, Vt
     s32 colorStride;
     u32 i;
 
-    func_001A6FF0(&positionLock);
-    func_001A6FF0(&colorLock);
+    ig_vertex_array_lock_init(&positionLock);
+    ig_vertex_array_lock_init(&colorLock);
     positionLock._first = start;
     positionLock._count = count;
     positionLock._component = 0;
@@ -767,8 +767,8 @@ void vtx_write_points(igVertexArray *vertices, s32 start, VtxPos *points, VtxCol
     s32 colorStride;
     u32 i;
 
-    func_001A6FF0(&positionLock);
-    func_001A6FF0(&colorLock);
+    ig_vertex_array_lock_init(&positionLock);
+    ig_vertex_array_lock_init(&colorLock);
     positionLock._first = start;
     positionLock._count = count;
     positionLock._component = 0;
@@ -814,8 +814,8 @@ s32 vtx_write_rect(igVertexArray *vertices, s32 start, f32 *rect, VtxColor *colo
     s32 stride;
     u8 *c;
 
-    func_001A6FF0(&positionLock);
-    func_001A6FF0(&colorLock);
+    ig_vertex_array_lock_init(&positionLock);
+    ig_vertex_array_lock_init(&colorLock);
     positionLock._first = start;
     positionLock._count = 4;
     positionLock._component = 0;
