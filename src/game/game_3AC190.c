@@ -137,6 +137,12 @@ s32 script_op_4243C0_73(void) {
     return 1;
 }
 
+extern "C" {
+extern u8 g_current_actor;
+s32 stage_find_id(Stage *stage, s32 id, s32 start);
+void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
+}
+
 /* Script opcode: moves the stage entries with the id special_id_get(op[0..1]) (xform_move_to) to
  * the point op[2] / op[3] of the way along the line of cells with flag 0x80 (the line of a
  * direction-form effect, see board_mark_effect_direction) that starts at g_current_actor's cell,
@@ -146,15 +152,97 @@ s32 script_op_4243C0_73(void) {
  * - The line runs from the actor cell's edge on that side (1 or 9 units into the 10-unit cell,
  *   centred on the other axis) to the far edge of the farthest flagged cell in that direction;
  *   the scan does not stop at an unflagged cell. */
+#ifdef NON_MATCHING
+/* NonMatching: register allocation in the four scans and the point maths (382 words against 380); see docs/hard-functions.md */
+extern "C" s32 script_op_move_stage_id_along_line(void) {
+    u8 *op = g_script_data.code + g_script_data.pos;
+    s32 none = 1;
+    Actor *actor = &g_board_actors[g_current_actor];
+    u16 raw = op[0] | op[1] << 8;
+    s8 x = actor->place.a.x / 10.0f;
+    s8 z = actor->place.a.z / 10.0f;
+    s8 i;
+    f32 fromX;
+    f32 fromZ;
+    f32 toX;
+    f32 toZ;
+    u32 along;
+    u32 total;
+    f32 px;
+    f32 py;
+    f32 pz;
+    u16 id;
+    s32 n;
+
+    if (x - 1 >= 0 && none) {
+        for (i = x - 1; i >= 0; i--) {
+            if (g_board->cells[i + z * g_board->grids[g_board->gridIndex]->w].flags & 0x80) {
+                none = 0;
+                fromX = x * 10 + 1;
+                fromZ = z * 10 + 5;
+                toX = i * 10 + 1;
+                toZ = fromZ;
+            }
+        }
+    }
+    if (x + 1 < g_board->grids[g_board->gridIndex]->w && none) {
+        for (i = x + 1; i < g_board->grids[g_board->gridIndex]->w; i++) {
+            if (g_board->cells[i + z * g_board->grids[g_board->gridIndex]->w].flags & 0x80) {
+                none = 0;
+                fromX = x * 10 + 9;
+                fromZ = z * 10 + 5;
+                toX = i * 10 + 9;
+                toZ = fromZ;
+            }
+        }
+    }
+    if (z - 1 >= 0 && none) {
+        for (i = z - 1; i >= 0; i--) {
+            if (g_board->cells[x + i * g_board->grids[g_board->gridIndex]->w].flags & 0x80) {
+                none = 0;
+                fromX = x * 10 + 5;
+                fromZ = z * 10 + 1;
+                toZ = i * 10 + 1;
+                toX = fromX;
+            }
+        }
+    }
+    if (z + 1 < g_board->grids[g_board->gridIndex]->h && none) {
+        for (i = z + 1; i < g_board->grids[g_board->gridIndex]->h; i++) {
+            if (g_board->cells[x + i * g_board->grids[g_board->gridIndex]->w].flags & 0x80) {
+                none = 0;
+                fromX = x * 10 + 5;
+                fromZ = z * 10 + 9;
+                toZ = i * 10 + 9;
+                toX = fromX;
+            }
+        }
+    }
+    along = op[2];
+    total = op[3];
+    px = fromX + along * (toX - fromX) / total;
+    pz = fromZ + along * (toZ - fromZ) / total;
+    py = 1.25f * g_board->cells[(s32)(pz / 10.0f) * g_board->grids[g_board->gridIndex]->w + (s32)(px / 10.0f)].height;
+    id = special_id_get(raw);
+
+    for (n = stage_find_id(g_stage, id, 0); n >= 0; n = stage_find_id(g_stage, id, n + 1)) {
+        StageEntry *entry = g_stage->entries[n];
+        UnkActorVec4 target;
+        target.x = px;
+        target.y = py;
+        target.z = pz;
+        target.w = 1.0f;
+        xform_move_to(&entry->pose, &target, 0, 0);
+    }
+    g_script_data.pos += 4;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3AC190", script_op_move_stage_id_along_line);
+#endif
 
 #ifdef NON_MATCHING
 /* NonMatching: the cell height index (the game divides z by 10 before x, mult z by the width) and one loop scheduling swap; see docs/hard-functions.md */
-extern "C" {
-extern u8 g_current_actor;
-s32 stage_find_id(Stage *stage, s32 id, s32 start);
-void *xform_move_to(Pose *pose, UnkActorVec4 *target, s32 time, s32 flags);
-}
 
 /* Script opcode: picks one of the first 50 board cells with flag 0x40 (rand_n) and moves
  * every stage entry with the id special_id_get(op[0..1]) at once (xform_move_to) to its centre,
