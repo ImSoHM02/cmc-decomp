@@ -362,6 +362,12 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `heap_alloc` 716 B, 88.3%; read27; handoff/read27.md:10
 - `line2d_intersect` 288 B, 99.5%; docs7; handoff/docs7.md:15
 
+### game/game_337FF0 (4, 964 bytes)
+- `entry_chain_set_own_color` 464 B, 55.2%; cpatch14; handoff/cpatch14.md:15
+- `shaderbuf_set_transparent` 172 B, 99.8%; cpatch15; handoff/cpatch15.md:15
+- `shaderbuf_restore_transparent` 168 B, 99.8%; cpatch15; handoff/cpatch15.md:15
+- `image_rect_is_empty` 160 B, 92.6%; kdmul1; handoff/kdmul1.md:14
+
 ### game/game_2F9AF0 (2, 880 bytes)
 - `script_op_choice` 708 B; cdraft5; handoff/cdraft5.md:4
 - `script_op_4162C0_0` 172 B, 98.8%; bigname22, read14; handoff/read14.md:8
@@ -377,11 +383,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 ### game/game_33D360 (2, 820 bytes)
 - `image2d_update` 708 B; cpatch15; handoff/cpatch15.md:16
 - `func_00340270` 112 B, commented; game36, read15; handoff/read15.md:5
-
-### game/game_337FF0 (3, 804 bytes)
-- `entry_chain_set_own_color` 464 B, 55.2%; cpatch14; handoff/cpatch14.md:15
-- `shaderbuf_set_transparent` 172 B, 99.8%; cpatch15; handoff/cpatch15.md:15
-- `shaderbuf_restore_transparent` 168 B, 99.8%; cpatch15; handoff/cpatch15.md:15
 
 ### game/game_317E20 (2, 788 bytes)
 - `layer2d_model_delete` 644 B, 99.8%; cpatch15; handoff/cpatch15.md:15
@@ -672,4 +673,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 41 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 9 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4083 mentions, 3301 closed (renamed or matched), 216 commented only, 566 open; 413 distinct functions still open.
+Open targets: 4084 mentions, 3301 closed (renamed or matched), 216 commented only, 567 open; 414 distinct functions still open.
