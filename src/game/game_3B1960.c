@@ -80,6 +80,7 @@ s32 script_op_money_add_reward(void);
 s32 script_op_menu_actor_make_current(void);
 s32 script_op_actor_card_mark(void);
 s32 script_op_card_marks_clear_all(void);
+s32 script_op_add_marked_actor_parts(void);
 s32 script_op_card_set_level(void);
 s32 script_op_actor_clear_effects(void);
 s32 script_op_actor_card_mark_first_side(void);
@@ -775,7 +776,95 @@ s32 script_op_jump_if_pick_count_below_max(void) {
  *   loses its pick
  *   (its slots holding that part are freed and the part record's bit 0 cleared).
  * - Otherwise: the cards of actors 16-31 go into g_battle_state itself. Returns 1. */
+#ifdef NON_MATCHING
+s32 script_op_add_marked_actor_parts(void) {
+    s32 i;
+    s32 k;
+    s32 j;
+    s32 part;
+
+    if (flag_get_number(0x445, 2) == 2) {
+        Actor *actor = &g_board_actors[0];
+
+        if (actor->bits134.bit1) {
+            s32 side = g_battle_player;
+            s32 other;
+
+            part = actor->info->id * 5;
+            for (k = 0; k < 5; k++, part++) {
+                if (g_battle_state_copies.cur[side]->parts[part].present) {
+                    continue;
+                }
+                g_battle_state_copies.cur[side]->parts[part].present = 1;
+                g_battle_state_copies.cur[side]->parts[part].level = actor->info->level;
+                g_battle_state_copies.cur[side]->parts[part].exp = actor->info->exp;
+                g_battle_state_copies.cur[side]->parts[part].slotted = 0;
+                for (j = 0; j < 50; j++) {
+                    if (g_battle_state_copies.cur[side]->items[j].present) {
+                        continue;
+                    }
+                    g_battle_state_copies.cur[side]->items[j].present = 1;
+                    g_battle_state_copies.cur[side]->items[j].selected = 0;
+                    g_battle_state_copies.cur[side]->items[j].sub = k;
+                    g_battle_state_copies.cur[side]->items[j].level = actor->info->level;
+                    g_battle_state_copies.cur[side]->items[j].exp = actor->info->exp;
+                    g_battle_state_copies.cur[side]->items[j].id = actor->info->id;
+                    g_battle_state_copies.cur[side]->parts[part].slotted = 1;
+                    break;
+                }
+                other = 1 - side;
+                for (j = 0; j < 50; j++) {
+                    BattleItem *item = &g_battle_state_copies.cur[other]->items[j];
+
+                    if (item->present && g_battle_state_copies.picks[other] == item->sub + item->id * 5) {
+                        item->present = 0;
+                    }
+                }
+                g_battle_state_copies.cur[other]->parts[g_battle_state_copies.picks[other]].present = 0;
+                break;
+            }
+        }
+    } else {
+        for (i = 16; i < 32; i++) {
+            Actor *actor = &g_board_actors[i];
+
+            if (!actor->bits134.bit1) {
+                continue;
+            }
+            part = actor->info->id * 5;
+            for (k = 0; k < 5; k++, part++) {
+                if (g_battle_state.parts[part].present) {
+                    continue;
+                }
+                g_battle_state.parts[part].present = 1;
+                g_battle_state.parts[part].level = actor->info->level;
+                g_battle_state.parts[part].exp = actor->info->exp;
+                g_battle_state.parts[part].slotted = 0;
+                for (j = 0; j < 50; j++) {
+                    if (g_battle_state.items[j].present) {
+                        continue;
+                    }
+                    g_battle_state.items[j].present = 1;
+                    g_battle_state.items[j].selected = 0;
+                    g_battle_state.items[j].sub = k;
+                    g_battle_state.items[j].level = actor->info->level;
+                    g_battle_state.items[j].exp = actor->info->exp;
+                    g_battle_state.items[j].id = actor->info->id;
+                    g_battle_state.parts[part].slotted = 1;
+                    break;
+                }
+                break;
+            }
+        }
+    }
+    for (i = 0; i < 32; i++) {
+        g_board_actors[i].bits134.bit1 = 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_add_marked_actor_parts);
+#endif
 
 extern "C" {
 extern u16 D_005051AC;
