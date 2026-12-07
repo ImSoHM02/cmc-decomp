@@ -1394,18 +1394,18 @@ s32 func_003525C0(MsgBuf *pkt) {
  *   cleared. Missing rows are padded up to four. */
 #ifdef NON_MATCHING
 s32 script_op_shop_card_list_rows(MsgBuf *pkt) {
-    s32 row = D_004934D4;
+    s32 row = g_actor_set.menu.unk04;
     s32 i;
     CardData *card;
     u8 rows;
     s32 entry;
     u16 id;
 
-    rows = D_004934D6 < 4 ? D_004934D6 : 4;
+    rows = g_actor_set.menu.count < 4 ? g_actor_set.menu.count : 4;
     pkt->data[pkt->writePos++] = 0;
-    msg_buf_put_digits(pkt, D_004934D2 + 1, 3);
-    msg_buf_put_digits(pkt, D_004934D6, 0x203);
-    if (D_004934D6 > 4) {
+    msg_buf_put_digits(pkt, g_actor_set.menu.index + 1, 3);
+    msg_buf_put_digits(pkt, g_actor_set.menu.count, 0x203);
+    if (g_actor_set.menu.count > 4) {
         pkt->data[pkt->writePos++] = 0x8A;
         pkt->data[pkt->writePos++] = 0x8B;
     } else {
@@ -1414,13 +1414,13 @@ s32 script_op_shop_card_list_rows(MsgBuf *pkt) {
     }
     for (i = 0; i < rows; i++, row++) {
         pkt->data[pkt->writePos++] = 0;
-        if (row >= D_004934D6) {
+        if (row >= g_actor_set.menu.count) {
             row = 0;
         }
         entry = g_menu_list.entries[row];
         id = g_shop_card_list[entry].id;
         card = &g_card_data[id];
-        if (row == D_004934D2) {
+        if (row == g_actor_set.menu.index) {
             pkt->data[pkt->writePos++] = 0xF0;
             pkt->data[pkt->writePos++] = 0;
             pkt->data[pkt->writePos++] = id % 56;
@@ -1432,7 +1432,7 @@ s32 script_op_shop_card_list_rows(MsgBuf *pkt) {
             pkt->data[pkt->writePos++] = 0;
         }
         msg_buf_put_u16(pkt, (id / 156) << 8 | id % 156);
-        if (row == D_004934D2) {
+        if (row == g_actor_set.menu.index) {
             pkt->data[pkt->writePos++] = 0xF0;
             pkt->data[pkt->writePos++] = 0xF0;
             pkt->data[pkt->writePos++] = 0xF0;
