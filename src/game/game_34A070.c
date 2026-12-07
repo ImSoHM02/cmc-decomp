@@ -112,7 +112,7 @@ s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(
 s32 battle_screen_points_setup_panel(void); s32 script_op_nop_417200_55(void); s32 script_op_points_edit_status(void); s32 script_op_nop_417200_59(void);
 s32 script_op_nop_417200_63(void); s32 script_op_card_list_rows(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
 s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 script_op_element_choice_list_rows(MsgBuf *pkt);
-s32 script_op_shop_card_list_rows(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
+s32 script_op_shop_card_list_rows(MsgBuf *pkt); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
 
 }
 
@@ -1392,7 +1392,88 @@ s32 func_003525C0(MsgBuf *pkt) {
  * - When the item's bit 2 (byte 2) says its mark bit 1 changed, the mark 0x2A 2
  *   is drawn in (codes 0x260, 0x261) if bit 1 is set or blanked (0xFFF0) if not, and bit 2 is
  *   cleared. Missing rows are padded up to four. */
+#ifdef NON_MATCHING
+s32 script_op_shop_card_list_rows(MsgBuf *pkt) {
+    s32 row = D_004934D4;
+    s32 i;
+    CardData *card;
+    u8 rows;
+    s32 entry;
+    u16 id;
+
+    rows = D_004934D6 < 4 ? D_004934D6 : 4;
+    pkt->data[pkt->writePos++] = 0;
+    msg_buf_put_digits(pkt, D_004934D2 + 1, 3);
+    msg_buf_put_digits(pkt, D_004934D6, 0x203);
+    if (D_004934D6 > 4) {
+        pkt->data[pkt->writePos++] = 0x8A;
+        pkt->data[pkt->writePos++] = 0x8B;
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    for (i = 0; i < rows; i++, row++) {
+        pkt->data[pkt->writePos++] = 0;
+        if (row >= D_004934D6) {
+            row = 0;
+        }
+        entry = g_menu_list.entries[row];
+        id = g_shop_card_list[entry].id;
+        card = &g_card_data[id];
+        if (row == D_004934D2) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0;
+            pkt->data[pkt->writePos++] = id % 56;
+            pkt->data[pkt->writePos++] = id / 56 + 0x14;
+        } else {
+            pkt->data[pkt->writePos++] = id % 56;
+            pkt->data[pkt->writePos++] = id / 56 + 0x14;
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0;
+        }
+        msg_buf_put_u16(pkt, (id / 156) << 8 | id % 156);
+        if (row == D_004934D2) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0x70;
+        } else {
+            pkt->data[pkt->writePos++] = 0x40;
+            pkt->data[pkt->writePos++] = 0x40;
+            pkt->data[pkt->writePos++] = 0x40;
+            pkt->data[pkt->writePos++] = 0x80;
+        }
+        msg_buf_put_digits(pkt, card->price, 3);
+        pkt->data[pkt->writePos++] = g_element_glyph[card->element];
+        if (g_shop_card_list[entry].mark.bit2 == 1) {
+            if (g_shop_card_list[entry].mark.bit1 == 1) {
+                pkt->data[pkt->writePos++] = 0x2A;
+                pkt->data[pkt->writePos++] = 2;
+                msg_buf_put_u16(pkt, 0x260);
+            } else {
+                pkt->data[pkt->writePos++] = 0x2A;
+                pkt->data[pkt->writePos++] = 2;
+                msg_buf_put_u16(pkt, 0x261);
+            }
+            g_shop_card_list[entry].mark.bit2 = 0;
+        } else if (g_shop_card_list[entry].mark.bit1 == 1) {
+            pkt->data[pkt->writePos++] = 0x2A;
+            pkt->data[pkt->writePos++] = 2;
+            msg_buf_put_u16(pkt, 0xFFF0);
+        } else {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 2;
+            msg_buf_put_u16(pkt, 0xFFF0);
+        }
+    }
+    for (; i < 4; i++, row++) {
+        pkt->data[pkt->writePos++] = 1;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_shop_card_list_rows);
+#endif
 
 /* script_op_selected_actor_status's status line for a level-1 copy of the selected list card, built in a stack
  * actor (script_op_selected_next_level_change's layout); the values here are 0x140, 0x13E, 0x14A and 0x14C. */

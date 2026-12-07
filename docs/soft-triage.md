@@ -150,6 +150,7 @@ checked. They are candidates for a list, not a licence to skip reading a new fun
 | `script_op_card_marks_clear_all` | loop unrolled | fine | The game unrolls the 50-item loop by 8 (`< 0x2A` for the eight-a-pass part, then a one-a-pass tail); the same 50 bytes are cleared. |
 | `script_op_4152E0_2` | lost track; mask's place | fine | The entry is a `u16` built from two bytes and masked with 0xFFFF when it is set; ours keeps one masked copy for `file_load_start` and the compare with `D_004935C8[owner]`, the game masks again at the compare and passes the register itself. Both are the same 16-bit value. |
 | `script_op_turn_order_choose` | lost track | fine | The store of `randomBelow(2) + 2` to D_005051C5: the game adds 2 after the signed `% 2` joins, ours adds it on each of its two paths (`addiu v0, v1, 2` twice); both store the remainder plus 2. |
+| `script_op_shop_card_list_rows` | lost track | fine | The row loop's test `i < rows`: both sides compare the counter with the same twice-masked count (`rows` is a `u8` from the count clamped to 4); the checker loses the operand only. |
 
 `script_op_msg_wait` and `script_op_4157B0_53` are now read against the whole assembly (softtriage2): every return status, the
 ring-buffer walk and the actor offsets agree.
