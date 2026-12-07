@@ -6,6 +6,8 @@ Differences 22 (second pipeline) and 16 (unrolling), where each comes from and w
 
 Differences 20 (64-bit zero-extension: 2.3's peephole; a shift spelling gives it), 15 and 25 (constants as common subexpressions, 2.4/3.0-011126's IR CSE) and 34 (2.x's if-conversion of an arithmetic arm into `movz`): `docs/compiler-study-kd20.md` (kd20, 2026-12-01).
 
+The order of `a * b / 205` (`colornode_get_color`, `image_rect_is_empty`; the candidate under 22): 2.3's scheduler gives a multiply the latency of its table (1 for the three-operand `mult`), 2.3.3 and later that of the unit occupancy routine (4); a 4-byte study patch gives the game's order and moves no identical function: `docs/compiler-study-kdmul1.md` (kdmul1, 2026-12-07).
+
 Differences 3 (a loop offset started with `sll sN, zero, k` in a loop with a call: 2.3's IR copy and constant propagation refuses variables with flag `0x4000`, which 2.3.3 dropped; the pointer-walk half is closed by `lc`) and 20 (no donor build): `docs/compiler-study-kd3.md` (kd3, 2026-12-02).
 
 | Region | Range | Compiler build | Flags | Confidence |
