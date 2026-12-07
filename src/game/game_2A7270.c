@@ -140,10 +140,10 @@ extern s32 D_004864E0;
 
 void func_001DA430(igMatrix44f *matrix, const igVec3f *axis, f32 radians);
 void func_001DA850(igMatrix44f *matrix, const igVec3f *axis, f32 radians);
-void func_001DAA00(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far);
+void ig_matrix44f_make_orthographic(void *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 near, f32 far);
 void func_001DBAC0(igVec4f *q, igMatrix44f *m);
 void func_001DBE00(const igVec4f *q, igMatrix44f *m);
-void func_001DA0B0(igMatrix44f *m, const igVec3f *v);
+void ig_matrix44f_set_translation(igMatrix44f *m, const igVec3f *v);
 void __ct__11igMatrix44fFv(igMatrix44f *m);
 void *sprite_delete(void *object, s32 flags);
 void debugfont_set_projection(DebugFont *view);
@@ -323,7 +323,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", app_init);
 
 /* Sets an orthographic projection for the 640x448 screen. */
 void debugfont_set_projection(DebugFont *view) {
-    func_001DAA00(&view->projection, 0.0f, 639.0f, 447.0f, 0.0f, -100.0f, 100.0f);
+    ig_matrix44f_make_orthographic(&view->projection, 0.0f, 639.0f, 447.0f, 0.0f, -100.0f, 100.0f);
 }
 
 /* Makes the debug font's texture: an RGBA image of D_00401F98 x D_00401FA0 pixels, white where the
@@ -526,7 +526,7 @@ extern "C" igMatrix44f *view_input_update(igMatrix44f *out) {
     if (input->turnSpeed != 0.0f) {
         input->turn -= input->turnSpeed * step;
     }
-    func_001DA0B0(&input->view, vec3_set(&shift, 0.0f, 0.0f, input->turn));
+    ig_matrix44f_set_translation(&input->view, vec3_set(&shift, 0.0f, 0.0f, input->turn));
     func_002A8D30(out, &input->view);
     return out;
 }
@@ -534,9 +534,9 @@ extern "C" igMatrix44f *view_input_update(igMatrix44f *out) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2A7270", view_input_update);
 #endif
 
-/* Copies a matrix (func_001D9F90) and returns the destination. */
+/* Copies a matrix (ig_matrix44f_copy) and returns the destination. */
 extern "C" igMatrix44f *func_002A8D30(igMatrix44f *dst, const igMatrix44f *src) {
-    func_001D9F90(dst, src);
+    ig_matrix44f_copy(dst, src);
     return dst;
 }
 

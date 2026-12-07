@@ -46,7 +46,7 @@ typedef struct ReachCell {
 
 extern "C" {
 
-void *func_0014F460(size_t size, unsigned short alignment);
+void *ig_malloc_aligned(size_t size, unsigned short alignment);
 void ai_reach_map(BattleAI *ai, u8 index, s32 rounds, s32 blockActors, ReachCell *map);
 extern BattleAI *g_battle_ai;
 void __dl__FPv(void *p);
@@ -2662,7 +2662,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_exchange_move);
  *   of them;
  * - 4 for each such foe nearer (the larger of |dx| and |dz| in cells) than the nearest such ally;
  * - 2 when a foe needs fewer than 3 moves plus hits to defeat it: for every live actor of the other
- *   side an ai_reach_map map of 8 rounds (a func_0014F460 block, freed with ig_free_block) gives
+ *   side an ai_reach_map map of 8 rounds (a ig_malloc_aligned block, freed with ig_free_block) gives
  *   the moves it needs to attack the actor's cell, and battle_attack_calc_at the hits. */
 INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_rate_actor_danger);
 
@@ -2677,7 +2677,7 @@ extern "C" u16 ai_enemy_attack_moves(BattleAI *ai, u8 index) {
     BoardGrid *size = g_board->grids[g_board->gridIndex];
     s8 h = size->h;
     s8 w = size->w;
-    ReachCell *map = (ReachCell *)func_0014F460(h * (w * sizeof(ReachCell)), 8);
+    ReachCell *map = (ReachCell *)ig_malloc_aligned(h * (w * sizeof(ReachCell)), 8);
     s32 first;
     s32 last;
     u16 best;
@@ -2735,7 +2735,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3BC880", ai_choose_walk_move);
  * Moves: the AI's move list at 0xFC0 (8-byte entries: actor, -, x, z, flags at 0x04; count at
  *   0x2FC0); a move counts when its flag 0x01 is set, 0x04 clear, it belongs to the actor and its
  *   cell's byte 0x06 is below info 0x0E / 3 + cell byte 0x04 * actor 0x144.
- * Score: a board-sized map (func_0014F460 block, 4 bytes a cell) is filled from that cell with
+ * Score: a board-sized map (ig_malloc_aligned block, 4 bytes a cell) is filled from that cell with
  *   the move patterns of both sides (g_range_patterns, board_tile_solid, func_0036BEC0,
  *   func_0036BF10); the score is 10000 plus the bits 0x0C of each cell's second halfword minus
  *   those of its first (which side each half holds is not read), +0x10

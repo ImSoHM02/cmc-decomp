@@ -97,7 +97,7 @@ Called by [`camera_node_init`](#camera_node_init). Called from 9 functions in ot
 
 Builds the transform's matrix into `out`: the scale, times the rotation (func_001DBE00 of the quaternion, made from the angles by math_angles_to_quat when flags bit 2 is set), then the position as translation.
 
-Called from 13 functions in other units (game_2AB7A0, game_300F70, game_317E20, game_31DE60 and 5 more). Calls [`math_angles_to_quat`](#math_angles_to_quat); in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001D9F90` (Alchemy), `func_001DA0B0` (Alchemy), `func_001DA220` (Alchemy), `func_001DBE00` (Alchemy).
+Called from 13 functions in other units (game_2AB7A0, game_300F70, game_317E20, game_31DE60 and 5 more). Calls [`math_angles_to_quat`](#math_angles_to_quat); in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `ig_matrix44f_copy` (Alchemy), `ig_matrix44f_set_translation` (Alchemy), `ig_matrix44f_make_scale` (Alchemy), `func_001DBE00` (Alchemy).
 
 ### `xform_get_rotation_matrix`
 
@@ -105,7 +105,7 @@ Called from 13 functions in other units (game_2AB7A0, game_300F70, game_317E20, 
 
 The object's rotation as a matrix (hard-functions.md: the copy of the returned quaternion; the two unused matrices are the game's, their constructors run).
 
-Called from 2 functions in other units (game_2D2310, game_373860). Calls [`math_angles_to_quat`](#math_angles_to_quat); in other units `func_001D9A20` (Alchemy), `func_001DBE00` (Alchemy).
+Called from 2 functions in other units (game_2D2310, game_373860). Calls [`math_angles_to_quat`](#math_angles_to_quat); in other units `ig_matrix44f_make_identity` (Alchemy), `func_001DBE00` (Alchemy).
 
 ### `xform_scale_to`
 
@@ -209,7 +209,7 @@ Called from 39 functions in other units (game_2AB7A0, game_2BB7A0, game_2BFB00, 
 
 Returns the quaternion of the Euler angles at `angles` by value: xform_angles_to_quat's product without storing it.
 
-Called by [`xform_build_matrix`](#xform_build_matrix), [`xform_get_rotation_matrix`](#xform_get_rotation_matrix). Calls in other units `func_001DBCE0` (Alchemy), `func_001DC3C0` (Alchemy).
+Called by [`xform_build_matrix`](#xform_build_matrix), [`xform_get_rotation_matrix`](#xform_get_rotation_matrix). Calls in other units `func_001DBCE0` (Alchemy), `ig_quaternionf_multiply` (Alchemy).
 
 ### `xform_turn_to_angles`
 
@@ -231,9 +231,9 @@ Called from 2 functions in other units (game_2BFB00, game_3654B0). Calls [`xform
 
 `0x2B0A10`, 208 bytes, guarded (92.2%).
 
-Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order (func_001DBCE0, func_001DC3C0), then clears flags bit 2.
+Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order (func_001DBCE0, ig_quaternionf_multiply), then clears flags bit 2.
 
-Called by [`xform_get_quat`](#xform_get_quat), [`xform_turn_to_quat`](#xform_turn_to_quat). Calls in other units `func_001DBCE0` (Alchemy), `func_001DC3C0` (Alchemy).
+Called by [`xform_get_quat`](#xform_get_quat), [`xform_turn_to_quat`](#xform_turn_to_quat). Calls in other units `func_001DBCE0` (Alchemy), `ig_quaternionf_multiply` (Alchemy).
 
 ### `xform_turn_to_quat`
 
@@ -433,9 +433,9 @@ Called from 1 function in other units (game_300F70).
 
 `0x2B2300`, 512 bytes, guarded (93.3%).
 
-Another form of file_load_start, used by the sound code (game_2FC0B0): takes a free load slot of the 64 (searching from searchStart) for file `index` of archive `table`, from `offset` bytes into the file and at most `maxSize` bytes of its whole sectors. Returns the slot, -1 when none is free or func_0014F460 fails for a NULL `dest` (its block is not kept), -2 when nothing is left to read.
+Another form of file_load_start, used by the sound code (game_2FC0B0): takes a free load slot of the 64 (searching from searchStart) for file `index` of archive `table`, from `offset` bytes into the file and at most `maxSize` bytes of its whole sectors. Returns the slot, -1 when none is free or ig_malloc_aligned fails for a NULL `dest` (its block is not kept), -2 when nothing is left to read.
 
-Called from 2 functions in other units (game_2FC0B0). Calls in other units `func_0014F460` (Alchemy).
+Called from 2 functions in other units (game_2FC0B0). Calls in other units `ig_malloc_aligned` (Alchemy).
 
 ### `file_decompress`
 
@@ -491,7 +491,7 @@ Called from 1 function in other units (game_2BFB00). Calls in other units [`anim
 
 Sets up a new camera node (camera_nodes_create): its matrices to identity, the transform reset (xform_reset), its animated values started and cam_anims_reset.
 
-Called from 1 function in other units (game_2B2C00). Calls [`xform_reset`](#xform_reset); in other units `func_001D9A20` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`cam_anims_reset`](game_3654B0.md#cam_anims_reset).
+Called from 1 function in other units (game_2B2C00). Calls [`xform_reset`](#xform_reset); in other units `ig_matrix44f_make_identity` (Alchemy), [`anim_value_start`](game_2B2C00.md#anim_value_start), [`cam_anims_reset`](game_3654B0.md#cam_anims_reset).
 
 ### `camera_node_delete`
 

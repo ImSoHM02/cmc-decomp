@@ -108,7 +108,7 @@ extern "C" void func_001DA530(igMatrix44f* matrix, const igVec3f* axis, float an
 extern "C" void func_001DA6A0(igMatrix44f* matrix, float x, float y, float z);
 extern "C" void func_001DA910(igMatrix44f* matrix, const igQuaternionf* quat);
 extern "C" void func_001D9D70(igMatrix44f* m, const igMatrix44f* other);
-extern "C" void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
+extern "C" void ig_matrix44f_multiply(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b);
 extern const float D_00437430[4];
 extern const float D_004372C8[3];
 /* hand. Routines stored in function pointers by 0x1D8170 and 0x1D83D0; arguments of 0x1D80B0 and 0x1D81A0 read from their bodies. */
@@ -120,16 +120,16 @@ extern "C" void (*D_00472738)(float*, unsigned int, float*, unsigned char*, unsi
 extern "C" void (*D_00472740)(float*, unsigned int, float*, unsigned char*, int, igMatrix44f*, char*, int);
 extern "C" void (*D_00472748)(float*, float**, float*, unsigned int, unsigned int, float*, int);
 extern "C" void (*D_00472750)();
-extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
+extern "C" igMetaField* ig_meta_object_find_meta_field(igMetaObject* meta, const char* name);
 extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
-extern "C" void func_001DB3E0(igMatrix44f* self, const igMatrix44f* src, float adjoint[4][4]);
-extern "C" float func_001DB640(const igMatrix44f* m);
+extern "C" void ig_matrix44f_get_adjoint(igMatrix44f* self, const igMatrix44f* src, float adjoint[4][4]);
+extern "C" float ig_matrix44f_get_determinant(const igMatrix44f* m);
 /* hand end */
 #include "alchemy/__internalObjectList.h" /* hand */
 #include "alchemy/igEnumMetaField.h" /* hand */
 #include "alchemy/igFloatMetaField.h" /* hand */
-extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix);
+extern "C" void ig_vec3f_transform_vector(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix);
 extern "C" IG_MATH_SPATIAL_REGION func_001DC520(const igVec3f* v);
 extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix);
 extern "C" void func_001D6E20(igSphere* sphere, const igMatrix44f* matrix);
@@ -188,7 +188,7 @@ extern "C" igMetaField* func_001252B0(igMemoryPool* pool); /* makes an igIntMeta
 extern "C" igMetaField* ig_float_meta_field_instantiate_from_pool(igMemoryPool* pool); /* makes an igFloatMetaField */
 extern "C" igMetaField* func_00128E30(igMemoryPool* pool); /* makes an igEnumMetaField */
 extern "C" void func_0014CB20(igMetaField* field, int value);
-extern "C" void func_001465F0(igMetaField* field, float value);
+extern "C" void ig_float_meta_field_set_default_value(igMetaField* field, float value);
 extern "C" void func_001D7C70(igMetaField* field, const igVec3f* value);
 /* The meta-field instances the creators below make once (other files name some by address). */
 extern "C" igMetaField* D_00472590; /* igVec4ucMetaField */
@@ -1736,10 +1736,10 @@ void igVec4fArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igVec4fArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1909,17 +1909,17 @@ void igSphere::arkRegisterFields() {
     static igMetaField** slots[] = {&igSphere_k_center, &igSphere_k_radius};
     static int offsets[] = {0x8, 0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = func_0015DB30(meta, first);
+    field = ig_meta_object_get_meta_field(meta, first);
     igVec3f center;
     center.x = 0.0f;
     center.y = 0.0f;
     center.z = 0.0f;
     func_001D7C70(field, &center);
-    func_001465F0(func_0015DB30(meta, first + 1), -1.0f);
+    ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, first + 1), -1.0f);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -2014,17 +2014,17 @@ void igRay::arkRegisterFields() {
     static igMetaField** slots[] = {&igRay_k_pos, &igRay_k_dir, &igRay_k_len};
     static int offsets[] = {0x8, 0x14, 0x20};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMetaField* field;
 
     func_0015DB70(meta, factories, 3);
-    field = func_0015DB30(meta, first);
+    field = ig_meta_object_get_meta_field(meta, first);
     igVec3f pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
     func_001D7C70(field, &pos);
-    field = func_0015DB30(meta, first + 1);
+    field = ig_meta_object_get_meta_field(meta, first + 1);
     igVec3f dir;
     dir.x = 0.0f;
     dir.y = 1.0f;
@@ -2078,11 +2078,11 @@ void igPlane::arkRegisterFields() {
     static igMetaField** slots[] = {&igPlane_k_norm, &igPlane_k_offset, &igPlane_k_octant};
     static int offsets[] = {0x8, 0x14, 0x18};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igEnumMetaField* field;
 
     func_0015DB70(meta, factories, 3);
-    field = (igEnumMetaField*)func_0015DB30(meta, first + 2);
+    field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     field->_getMetaEnumFunction = func_001CF0C0;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -2685,7 +2685,7 @@ void igMatrix44fList::arkRegisterFields() {
     int index;
     igMemoryRefMetaField* field;
 
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     if (!D_00472648) {
@@ -2747,7 +2747,7 @@ void igQuaternionfList::arkRegisterFields() {
     int index;
     igMemoryRefMetaField* field;
 
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     if (!D_004725A0) {
@@ -2807,7 +2807,7 @@ void igVec4ucList::arkRegisterFields() {
     int index;
     igMemoryRefMetaField* field;
 
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     if (!D_00472590) {
@@ -2861,7 +2861,7 @@ void igVec4fList::arkRegisterFields() {
     int index;
     igMemoryRefMetaField* field;
 
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     if (!D_004725A0) {
@@ -2955,7 +2955,7 @@ void igVec3fList::arkRegisterFields() {
     int index;
     igMemoryRefMetaField* field;
 
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     if (!D_004725C8) {
@@ -3015,7 +3015,7 @@ void igVec2fList::arkRegisterFields() {
     int index;
     igMemoryRefMetaField* field;
 
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     if (!D_004725D8) {
@@ -3078,17 +3078,17 @@ void igAABox::arkRegisterFields() {
     static igMetaField** slots[] = {&igAABox_k_min, &igAABox_k_max};
     static int offsets[] = {0x8, 0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = func_0015DB30(meta, first);
+    field = ig_meta_object_get_meta_field(meta, first);
     igVec3f min;
     min.x = 3.4028235e+38f;
     min.y = 3.4028235e+38f;
     min.z = 3.4028235e+38f;
     func_001D7C70(field, &min);
-    field = func_0015DB30(meta, first + 1);
+    field = ig_meta_object_get_meta_field(meta, first + 1);
     igVec3f max;
     max.x = -3.4028235e+38f;
     max.y = -3.4028235e+38f;
@@ -3512,7 +3512,7 @@ extern "C" void func_001D50B0(igAABox* box, igVec3f* center) {
 }
 
 #ifdef NON_MATCHING
-extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
+extern "C" void ig_vec3f_cross(igVec3f* out, const igVec3f* a, const igVec3f* b);
 
 /* True when the float's sign bit is set (read through igFloatBits, so -0.0f counts). */
 static inline bool isNegative(float x) {
@@ -3544,7 +3544,7 @@ extern "C" float func_001D5100(igRay* ray, igVec3f* v0, igVec3f* v1, igVec3f* v2
     edge2.x = v2->x - v0->x;
     edge2.y = v2->y - v0->y;
     edge2.z = v2->z - v0->z;
-    func_001DC4E0(normal, &edge1, &edge2);
+    ig_vec3f_cross(normal, &edge1, &edge2);
     float inv = 1.0f / sqrtf(normal->dot(*normal));
     normal->x = normal->x * inv;
     normal->y = normal->y * inv;
@@ -3577,9 +3577,9 @@ extern "C" float func_001D5100(igRay* ray, igVec3f* v0, igVec3f* v1, igVec3f* v2
     igVec3f ab;
     igVec3f bc;
     igVec3f ca;
-    func_001DC4E0(&ab, &a, &b);
-    func_001DC4E0(&bc, &b, &c);
-    func_001DC4E0(&ca, &c, &a);
+    ig_vec3f_cross(&ab, &a, &b);
+    ig_vec3f_cross(&bc, &b, &c);
+    ig_vec3f_cross(&ca, &c, &a);
     float d0 = ab.dot(*normal);
     float d1 = bc.dot(*normal);
     float d2 = ca.dot(*normal);
@@ -3698,7 +3698,7 @@ extern "C" void func_001D5FB0(igPlane* plane, const igMatrix44f* matrix) {
     point.x = offset * plane->_norm.x;
     point.y = offset * plane->_norm.y;
     point.z = offset * plane->_norm.z;
-    func_001DC620(&plane->_norm, &plane->_norm, matrix);
+    ig_vec3f_transform_vector(&plane->_norm, &plane->_norm, matrix);
     func_001DC690(&point, &point, matrix);
     float inv = 1.0f / sqrtf(plane->_norm.dot(plane->_norm));
     plane->_norm.x *= inv;
@@ -4925,7 +4925,7 @@ extern "C" void func_001D9A10() {
 }
 
 /* igMatrix44f identity (its default constructor). */
-extern "C" void func_001D9A20(igMatrix44f* matrix) {
+extern "C" void ig_matrix44f_make_identity(igMatrix44f* matrix) {
     matrix->m[0][0] = 1.0f;
     matrix->m[0][1] = 0.0f;
     matrix->m[0][2] = 0.0f;
@@ -4945,7 +4945,7 @@ extern "C" void func_001D9A20(igMatrix44f* matrix) {
 }
 
 /* Transposes the matrix in place, through a raw stack copy. */
-extern "C" void func_001D9A70(igMatrix44f* matrix) {
+extern "C" void ig_matrix44f_transpose(igMatrix44f* matrix) {
     float t[4][4];
     t[0][0] = matrix->m[0][0];
     t[0][1] = matrix->m[1][0];
@@ -4963,11 +4963,11 @@ extern "C" void func_001D9A70(igMatrix44f* matrix) {
     t[3][1] = matrix->m[1][3];
     t[3][2] = matrix->m[2][3];
     t[3][3] = matrix->m[3][3];
-    func_001D9F90(matrix, (igMatrix44f*)t);
+    ig_matrix44f_copy(matrix, (igMatrix44f*)t);
 }
 
 /* Hand-written VU0 4x4 matrix product: dst = a * b, rows of a times b (macro mode). */
-extern "C" asm void func_001D9B10(void* dst, const void* a, const void* b)
+extern "C" asm void ig_matrix44f_multiply_aligned(void* dst, const void* a, const void* b)
 {
     .set noreorder
     lqc2 vf1, 0x0(a1)
@@ -5001,10 +5001,10 @@ extern "C" asm void func_001D9B10(void* dst, const void* a, const void* b)
     sqc2 vf12, 0x30(a0)
 }
 
-/* Hand-written VU0 4x4 matrix product with any alignment: out = a * b as func_001D9B10 when
+/* Hand-written VU0 4x4 matrix product with any alignment: out = a * b as ig_matrix44f_multiply_aligned when
    all three pointers are 16-byte aligned, else the operands are read through mtsab/qfsrv and
    an unaligned result is stored word by word (MMI code no compiler emits). */
-extern "C" asm void func_001D9B90(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b)
+extern "C" asm void ig_matrix44f_multiply(igMatrix44f* out, const igMatrix44f* a, const igMatrix44f* b)
 {
     .set noreorder
     or v1, a1, a2
@@ -5281,7 +5281,7 @@ L001D9F7C:
 /* Hand-written 4x4 matrix copy: four quadwords when both pointers are 16-byte aligned, else
    sixteen single floats through f0 (the a2-t1 quadword registers and the unfilled delay slot
    are not compiler output). */
-extern "C" asm void func_001D9F90(igMatrix44f* matrix, const igMatrix44f* other)
+extern "C" asm void ig_matrix44f_copy(igMatrix44f* matrix, const igMatrix44f* other)
 {
     .set noreorder
     or v1, a0, a1
@@ -5356,14 +5356,14 @@ extern "C" void ig_matrix44f_make_translation(igMatrix44f* matrix, const igVec3f
 }
 
 /* Sets the translation row. */
-extern "C" void func_001DA0B0(igMatrix44f* matrix, const igVec3f* translation) {
+extern "C" void ig_matrix44f_set_translation(igMatrix44f* matrix, const igVec3f* translation) {
     matrix->m[3][0] = translation->x;
     matrix->m[3][1] = translation->y;
     matrix->m[3][2] = translation->z;
 }
 
 /* Gets the translation row. */
-extern "C" void func_001DA0D0(const igMatrix44f* matrix, igVec3f* translation) {
+extern "C" void ig_matrix44f_get_translation(const igMatrix44f* matrix, igVec3f* translation) {
     translation->x = matrix->m[3][0];
     translation->y = matrix->m[3][1];
     translation->z = matrix->m[3][2];
@@ -5390,15 +5390,15 @@ INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DA0F0);
 #endif
 
 /* Scale matrix. */
-extern "C" void func_001DA220(igMatrix44f* matrix, const igVec3f* scale) {
-    func_001D9A20(matrix);
+extern "C" void ig_matrix44f_make_scale(igMatrix44f* matrix, const igVec3f* scale) {
+    ig_matrix44f_make_identity(matrix);
     matrix->m[0][0] = scale->x;
     matrix->m[1][1] = scale->y;
     matrix->m[2][2] = scale->z;
 }
 
 /* Sets the diagonal scale. */
-extern "C" void func_001DA270(igMatrix44f* matrix, const igVec3f* scale) {
+extern "C" void ig_matrix44f_set_scale(igMatrix44f* matrix, const igVec3f* scale) {
     matrix->m[0][0] = scale->x;
     matrix->m[1][1] = scale->y;
     matrix->m[2][2] = scale->z;
@@ -5543,7 +5543,7 @@ extern "C" void func_001DA810(igMatrix44f* matrix, const igVec3f* axis, float an
 extern "C" void func_001DA850(igMatrix44f* matrix, const igVec3f* axis, float angle) {
     float rotation[4][4];
     func_001DA430((igMatrix44f*)rotation, axis, angle);
-    func_001D9B90(matrix, matrix, (igMatrix44f*)rotation);
+    ig_matrix44f_multiply(matrix, matrix, (igMatrix44f*)rotation);
 }
 
 /* Rotation from a quaternion: the 3x3 part from 0x1DA910, then the constant last row and column. */
@@ -5581,7 +5581,7 @@ extern "C" void func_001DA910(igMatrix44f* m, const igQuaternionf* q) {
 }
 
 /* Orthographic projection matrix. */
-extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, float bottom, float top,
+extern "C" void ig_matrix44f_make_orthographic(igMatrix44f* matrix, float left, float right, float bottom, float top,
                               float nearZ, float farZ) {
     float x = 1.0f / (right - left);
     matrix->m[0][0] = 2.0f * x;
@@ -5605,7 +5605,7 @@ extern "C" void func_001DAA00(igMatrix44f* matrix, float left, float right, floa
 }
 
 /* Perspective projection matrix from a frustum. */
-extern "C" void func_001DAAB0(igMatrix44f* matrix, float left, float right, float bottom, float top,
+extern "C" void ig_matrix44f_make_frustum(igMatrix44f* matrix, float left, float right, float bottom, float top,
                               float nearZ, float farZ) {
     float x = 1.0f / (right - left);
     float twoNear = 2.0f * nearZ;
@@ -5630,7 +5630,7 @@ extern "C" void func_001DAAB0(igMatrix44f* matrix, float left, float right, floa
 }
 
 /* Perspective projection from fields of view (a negative x one is derived from y and the aspect). */
-extern "C" void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ,
+extern "C" void ig_matrix44f_make_perspective(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ,
                               float farZ) {
     if (fovX < 0.0f) {
         fovX = 2.0f * atanf(aspect * (nearZ * tanf(0.5f * fovY)) / nearZ);
@@ -5639,17 +5639,17 @@ extern "C" void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float
     }
     float left = nearZ * -tanf(0.5f * fovX);
     float bottom = nearZ * -tanf(0.5f * fovY);
-    func_001DAAB0(matrix, left, -left, bottom, -bottom, nearZ, farZ);
+    ig_matrix44f_make_frustum(matrix, left, -left, bottom, -bottom, nearZ, farZ);
 }
 
 #ifdef NON_MATCHING
-extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b);
+extern "C" void ig_vec3f_cross(igVec3f* out, const igVec3f* a, const igVec3f* b);
 
 /* 4 extra instructions: the side vector s caches &s.y/&s.z in s0/s1 and keeps y across the
    normalization (row in hard-functions.md) */
 /* Look-at view matrix: forward is eye minus center, side is up cross forward, both normalized
    when longer than the smallest normal float; the last row moves eye to the origin. */
-extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f* center,
+extern "C" void ig_matrix44f_make_look_at(igMatrix44f* m, const igVec3f* eye, const igVec3f* center,
                               const igVec3f* up) {
     igVec3f f;
     igVec3f u;
@@ -5675,13 +5675,13 @@ extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f*
         u.y = u.y * inv;
         u.z = u.z * inv;
     }
-    func_001DC4E0(&s, &u, &f);
+    ig_vec3f_cross(&s, &u, &f);
     len = s.x * s.x + s.y * s.y + s.z * s.z;
     if (1.17549435e-38f < len) {
         float inv = 1.0f / sqrtf(len);
         s.set(s.x * inv, s.y * inv, s.z * inv);
     }
-    func_001DC4E0(&v, &f, &s);
+    ig_vec3f_cross(&v, &f, &s);
     m->m[0][0] = s.x;
     m->m[0][1] = v.x;
     m->m[0][2] = f.x;
@@ -5700,20 +5700,20 @@ extern "C" void func_001DACB0(igMatrix44f* m, const igVec3f* eye, const igVec3f*
     m->m[3][3] = 1.0f - (m->m[0][3] * eye->x + m->m[1][3] * eye->y + m->m[2][3] * eye->z);
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DACB0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", ig_matrix44f_make_look_at);
 #endif
 
-/* Look-at view matrix from an eye and a view direction (the camera's form of func_001DACB0, which
+/* Look-at view matrix from an eye and a view direction (the camera's form of ig_matrix44f_make_look_at, which
    takes a centre): forward is the negated direction, side is up cross forward, both normalised
    when longer than the smallest normal float. */
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", func_001DAFD0);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1C9820", ig_matrix44f_make_look_at_direction);
 
 /* Matrix inverse: the adjoint scaled by one over the determinant; failure for a determinant
    below the smallest normal float. */
-extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src) {
+extern "C" igResult ig_matrix44f_invert(igMatrix44f* dst, const igMatrix44f* src) {
     float adj[4][4];
-    func_001DB3E0(dst, src, adj);
-    float det = func_001DB640(src);
+    ig_matrix44f_get_adjoint(dst, src, adj);
+    float det = ig_matrix44f_get_determinant(src);
     if (igFabs(det) < 1.17549435e-38f) {
         return D_0042B278;
     }
@@ -5727,7 +5727,7 @@ extern "C" igResult func_001DB2E0(igMatrix44f* dst, const igMatrix44f* src) {
 }
 
 /* Adjoint of a 4x4 matrix (the transposed cofactors) into adjoint; self is not read. */
-extern "C" void func_001DB3E0(igMatrix44f* self, const igMatrix44f* src, float adjoint[4][4]) {
+extern "C" void ig_matrix44f_get_adjoint(igMatrix44f* self, const igMatrix44f* src, float adjoint[4][4]) {
     float a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4, d1, d2, d3, d4;
     a1 = src->m[0][0];
     b1 = src->m[0][1];
@@ -5764,7 +5764,7 @@ extern "C" void func_001DB3E0(igMatrix44f* self, const igMatrix44f* src, float a
 }
 
 /* The determinant of a 4x4 matrix (Graphics Gems I det4x4: cofactors of row 0). */
-extern "C" float func_001DB640(const igMatrix44f* m) {
+extern "C" float ig_matrix44f_get_determinant(const igMatrix44f* m) {
     float a1, a2, a3, a4, b1, b2, b3, b4, c1, c2, c3, c4, d1, d2, d3, d4;
     a1 = m->m[0][0];
     b1 = m->m[0][1];
@@ -5977,7 +5977,7 @@ extern "C" void func_001DC2B0(igQuaternionf* out, const igQuaternionf* a, const 
 }
 
 /* Quaternion product out = a * b with eight multiplies (the Graphics Gems form). */
-extern "C" void func_001DC3C0(igQuaternionf* out, const igQuaternionf* a, const igQuaternionf* b) {
+extern "C" void ig_quaternionf_multiply(igQuaternionf* out, const igQuaternionf* a, const igQuaternionf* b) {
     float A = (a->w + a->x) * (b->w + b->x);
     float B = (a->z - a->y) * (b->y - b->z);
     float C = (a->w - a->x) * (b->y + b->z);
@@ -5993,13 +5993,13 @@ extern "C" void func_001DC3C0(igQuaternionf* out, const igQuaternionf* a, const 
 }
 
 /* igVec2f interpolation: a + t * (b - a). */
-extern "C" void func_001DC4A0(igVec2f* out, float t, const igVec2f* a, const igVec2f* b) {
+extern "C" void ig_vec2f_lerp(igVec2f* out, float t, const igVec2f* a, const igVec2f* b) {
     out->x = a->x + t * (b->x - a->x);
     out->y = a->y + t * (b->y - a->y);
 }
 
 /* igVec3f cross product. */
-extern "C" void func_001DC4E0(igVec3f* out, const igVec3f* a, const igVec3f* b) {
+extern "C" void ig_vec3f_cross(igVec3f* out, const igVec3f* a, const igVec3f* b) {
     float x = a->y * b->z - a->z * b->y;
     float y = a->z * b->x - a->x * b->z;
     float z = a->x * b->y - a->y * b->x;
@@ -6023,14 +6023,14 @@ extern "C" IG_MATH_SPATIAL_REGION func_001DC520(const igVec3f* v) {
 }
 
 /* igVec3f interpolation: a + t * (b - a). */
-extern "C" void func_001DC5D0(igVec3f* out, float t, const igVec3f* a, const igVec3f* b) {
+extern "C" void ig_vec3f_lerp(igVec3f* out, float t, const igVec3f* a, const igVec3f* b) {
     out->x = a->x + t * (b->x - a->x);
     out->y = a->y + t * (b->y - a->y);
     out->z = a->z + t * (b->z - a->z);
 }
 
 /* igVec3f times the matrix's upper 3x3 (a direction). */
-extern "C" void func_001DC620(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix) {
+extern "C" void ig_vec3f_transform_vector(igVec3f* out, const igVec3f* v, const igMatrix44f* matrix) {
     float x = v->x, y = v->y, z = v->z;
     out->x = x * matrix->m[0][0] + y * matrix->m[1][0] + z * matrix->m[2][0];
     out->y = x * matrix->m[0][1] + y * matrix->m[1][1] + z * matrix->m[2][1];
@@ -6049,12 +6049,12 @@ extern "C" void func_001DC7C0(igVec3f* out, float t, const igVec3f* p0, const ig
     igVec3f c;
     igVec3f ab;
     igVec3f bc;
-    func_001DC5D0(&a, t, p0, p1);
-    func_001DC5D0(&b, t, p1, p2);
-    func_001DC5D0(&c, t, p2, p3);
-    func_001DC5D0(&ab, t, &a, &b);
-    func_001DC5D0(&bc, t, &b, &c);
-    func_001DC5D0(out, t, &ab, &bc);
+    ig_vec3f_lerp(&a, t, p0, p1);
+    ig_vec3f_lerp(&b, t, p1, p2);
+    ig_vec3f_lerp(&c, t, p2, p3);
+    ig_vec3f_lerp(&ab, t, &a, &b);
+    ig_vec3f_lerp(&bc, t, &b, &c);
+    ig_vec3f_lerp(out, t, &ab, &bc);
 }
 
 /* Cross product into an igVec4f with w = 1. */
@@ -6183,7 +6183,7 @@ extern "C" void func_001DCC60(igVec4f* color, int format, unsigned int packed) {
 }
 
 /* igVec4f's xyz times the upper 3x3, w copied. */
-extern "C" void func_001DD370(igVec4f* out, const igVec4f* v, const igMatrix44f* matrix) {
+extern "C" void ig_vec4f_transform_vector(igVec4f* out, const igVec4f* v, const igMatrix44f* matrix) {
     float x = v->x, y = v->y, z = v->z;
     out->x = x * matrix->m[0][0] + y * matrix->m[1][0] + z * matrix->m[2][0];
     out->y = x * matrix->m[0][1] + y * matrix->m[1][1] + z * matrix->m[2][1];
@@ -6192,7 +6192,7 @@ extern "C" void func_001DD370(igVec4f* out, const igVec4f* v, const igMatrix44f*
 }
 
 /* igVec4f times the matrix. */
-extern "C" void func_001DD3F0(igVec4f* out, const igVec4f* v, const igMatrix44f* matrix) {
+extern "C" void ig_vec4f_transform(igVec4f* out, const igVec4f* v, const igMatrix44f* matrix) {
     float x = v->x, y = v->y, z = v->z, w = v->w;
     out->x = x * matrix->m[0][0] + y * matrix->m[1][0] + z * matrix->m[2][0] + w * matrix->m[3][0];
     out->y = x * matrix->m[0][1] + y * matrix->m[1][1] + z * matrix->m[2][1] + w * matrix->m[3][1];

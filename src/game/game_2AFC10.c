@@ -109,7 +109,7 @@ typedef struct FileLoader {
 
 extern "C" {
 
-void *func_0014F460(s32 size, s32 align);
+void *ig_malloc_aligned(s32 size, s32 align);
 
 extern const char *D_00470C98;
 extern const float D_004373E0[4];
@@ -127,7 +127,7 @@ void xform_move_z_to(XformFloats *obj, s32 time, s32 mode, f32 target);
 void *xform_get_quat(XformQuat *obj);
 void xform_angles_to_quat(XformQuat *obj, igVec4f *angles);
 void func_001DBCE0(igVec4f *q, f32 x, f32 y, f32 z);
-void func_001DC3C0(igVec4f *out, const igVec4f *a, const igVec4f *b);
+void ig_quaternionf_multiply(igVec4f *out, const igVec4f *a, const igVec4f *b);
 igVec4f *func_002B12D0(igVec4f *v, f32 x, f32 y, f32 z, f32 w);
 void anim_set_elapsed_at(u8 *value, s32 elapsed);
 s32 xform_rot_is_animating(XformRotView *obj);
@@ -381,7 +381,7 @@ void *xform_get_quat(XformQuat *obj) {
 
 #ifdef NON_MATCHING
 /* Rebuilds obj->rot from the x, y, z angles: the z, x and y rotations multiplied in that order
- * (func_001DBCE0, func_001DC3C0), then clears flags bit 2. */
+ * (func_001DBCE0, ig_quaternionf_multiply), then clears flags bit 2. */
 void xform_angles_to_quat(XformQuat *obj, igVec4f *angles) {
     igVec4f q;
     igVec4f qz;
@@ -400,8 +400,8 @@ void xform_angles_to_quat(XformQuat *obj, igVec4f *angles) {
     func_001DBCE0(px, w, 0.0f, 0.0f);
     py = &qy;
     func_001DBCE0(py, 0.0f, angles->y, 0.0f);
-    func_001DC3C0(&q, &qz, px);
-    func_001DC3C0(&q, &q, py);
+    ig_quaternionf_multiply(&q, &qz, px);
+    ig_quaternionf_multiply(&q, &q, py);
     x = q.x;
     y = q.y;
     z = q.z;
@@ -921,7 +921,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2AFC10", file_record_load);
 /* Another form of file_load_start, used by the sound code (game_2FC0B0): takes a free load slot of
  * the 64 (searching from searchStart) for file `index` of archive `table`, from `offset` bytes into
  * the file and at most `maxSize` bytes of its whole sectors. Returns the slot, -1 when none is free
- * or func_0014F460 fails for a NULL `dest` (its block is not kept), -2 when nothing is left to read. */
+ * or ig_malloc_aligned fails for a NULL `dest` (its block is not kept), -2 when nothing is left to read. */
 extern "C" s32 file_load_start_at(void *dest, s32 table, u16 index, s32 offset, u32 maxSize) {
     u32 slot = g_file_loader.searchStart;
     u32 i;
@@ -951,7 +951,7 @@ extern "C" s32 file_load_start_at(void *dest, s32 table, u16 index, s32 offset, 
         g_file_loader.slots[slot].unk08 = 0;
         g_file_loader.slots[slot].size = size;
         if (size != 0) {
-            if (dest == NULL && func_0014F460(size, 0x40) == NULL) {
+            if (dest == NULL && ig_malloc_aligned(size, 0x40) == NULL) {
                 return -1;
             }
             g_file_loader.slots[slot].unk0C = 0;

@@ -117,7 +117,7 @@ igVec4f *vec4_copy(igVec4f *dst, igVec4f *src) {
     return dst;
 }
 
-/* Copies a pose's 12 floats, its flags and its matrix (func_001D9F90); returns dst. */
+/* Copies a pose's 12 floats, its flags and its matrix (ig_matrix44f_copy); returns dst. */
 CamPose *pose_copy(CamPose *dst, CamPose *src) {
     dst->pose.t.pos.x = src->pose.t.pos.x;
     dst->pose.t.pos.y = src->pose.t.pos.y;
@@ -132,7 +132,7 @@ CamPose *pose_copy(CamPose *dst, CamPose *src) {
     dst->pose.t.scale.z = src->pose.t.scale.z;
     dst->pose.t.scale.w = src->pose.t.scale.w;
     dst->pose.t.flags = src->pose.t.flags;
-    func_001D9F90(&dst->pose.m, &src->pose.m);
+    ig_matrix44f_copy(&dst->pose.m, &src->pose.m);
     return dst;
 }
 

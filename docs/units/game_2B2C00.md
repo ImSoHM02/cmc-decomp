@@ -22,7 +22,7 @@ The functions that other units call, most callers first (the first 15 of 44). Fu
 | [`camera_nodes_get`](#camera_nodes_get) | 16 (game_2AB7A0, game_2BFB00, game_2D2310, game_32B1C0 and 4 more) | Returns node `index`, NULL from 6. |
 | [`camera_nodes_select`](#camera_nodes_select) | 11 (game_2A7270, game_2AB7A0, game_2BB7A0, game_2BFB00) | Makes node `index` the camera g_camera (creating it with camera_nodes_create when the slot is empty or out of range), stores `index` as the current number and returns the node. |
 | [`anim_find_in_range`](#anim_find_in_range) | 9 (game_2AFC10, game_2C3500, game_317E20, game_31DE60 and 4 more) | The first tracked node whose value address lies in [start, end), or 0. |
-| [`camera_node_get_projection`](#camera_node_get_projection) | 7 (game_2A7270, game_2BB7A0, game_2E2C60, game_300F70 and 3 more) | Returns the node's projection matrix (0x88), rebuilt with func_001DAB70 from the fov, near, far and aspect (0x150-0x15C) first when flag 8 says it changed. |
+| [`camera_node_get_projection`](#camera_node_get_projection) | 7 (game_2A7270, game_2BB7A0, game_2E2C60, game_300F70 and 3 more) | Returns the node's projection matrix (0x88), rebuilt with ig_matrix44f_make_perspective from the fov, near, far and aspect (0x150-0x15C) first when flag 8 says it changed. |
 | [`cam_pose_copy`](#cam_pose_copy) | 7 (game_2BB7A0, game_2E7D50, game_36DCC0, game_3AC190) | Copies a camera pose: the transform, the look-at target and the distance (cam_state_copy's fields, written out); returns dst. |
 | [`anim_update_in_range`](#anim_update_in_range) | 6 (game_2D9980, game_37E970, game_3B1960) | Calls anim_node_update for every tracked node whose value address lies in [start, end) and returns how many there were. |
 | [`camera_node_set_points`](#camera_node_set_points) | 5 (game_2BFB00, game_373860) | (no comment yet) |
@@ -163,9 +163,9 @@ Called from 1 function in other units (game_3B8680). Calls [`anim_value_start`](
 
 `0x2B3060`, 96 bytes, C.
 
-Returns the node's projection matrix (0x88), rebuilt with func_001DAB70 from the fov, near, far and aspect (0x150-0x15C) first when flag 8 says it changed.
+Returns the node's projection matrix (0x88), rebuilt with ig_matrix44f_make_perspective from the fov, near, far and aspect (0x150-0x15C) first when flag 8 says it changed.
 
-Called from 7 functions in other units (game_2A7270, game_2BB7A0, game_2E2C60, game_300F70 and 3 more). Calls in other units `func_001DAB70` (Alchemy).
+Called from 7 functions in other units (game_2A7270, game_2BB7A0, game_2E2C60, game_300F70 and 3 more). Calls in other units `ig_matrix44f_make_perspective` (Alchemy).
 
 ### `camera_node_copy_slot`
 
@@ -181,7 +181,7 @@ Called from 1 function in other units (game_2BFB00). Calls [`cam_pose_copy`](#ca
 
 Copies a camera pose: the transform, the look-at target and the distance (cam_state_copy's fields, written out); returns dst.
 
-Called by [`camera_node_copy_slot`](#camera_node_copy_slot). Called from 7 functions in other units (game_2BB7A0, game_2E7D50, game_36DCC0, game_3AC190). Calls in other units `func_001D9F90` (Alchemy).
+Called by [`camera_node_copy_slot`](#camera_node_copy_slot). Called from 7 functions in other units (game_2BB7A0, game_2E7D50, game_36DCC0, game_3AC190). Calls in other units `ig_matrix44f_copy` (Alchemy).
 
 ### `camera_node_set_points`
 
@@ -227,7 +227,7 @@ Called from 1 function in other units (game_2AFC10). Calls in other units [`vtx_
 
 The node's frame: handbook section 13 describes it; camera_nodes_update calls it for each of the six nodes.
 
-Called by [`camera_nodes_update`](#camera_nodes_update). Calls [`camera_node_aim`](#camera_node_aim), [`camera_node_orbit`](#camera_node_orbit), [`camera_node_apply_shake`](#camera_node_apply_shake), [`anim_find_in_range`](#anim_find_in_range); in other units `func_001D9F90` (Alchemy), `func_001DA850` (Alchemy), `func_001DB2E0` (Alchemy), [`vtx_write_points_2d`](game_312140.md#vtx_write_points_2d).
+Called by [`camera_nodes_update`](#camera_nodes_update). Calls [`camera_node_aim`](#camera_node_aim), [`camera_node_orbit`](#camera_node_orbit), [`camera_node_apply_shake`](#camera_node_apply_shake), [`anim_find_in_range`](#anim_find_in_range); in other units `ig_matrix44f_copy` (Alchemy), `func_001DA850` (Alchemy), `ig_matrix44f_invert` (Alchemy), [`vtx_write_points_2d`](game_312140.md#vtx_write_points_2d).
 
 ### `camera_node_aim`
 
@@ -235,7 +235,7 @@ Called by [`camera_nodes_update`](#camera_nodes_update). Calls [`camera_node_aim
 
 Aims the camera node's view matrix from its position along its rotated forward axis.
 
-Called by [`camera_node_update`](#camera_node_update). Calls in other units `func_001D9A20` (Alchemy), `func_001DAFD0` (Alchemy), `func_001DBE00` (Alchemy), `func_001DC620` (Alchemy).
+Called by [`camera_node_update`](#camera_node_update). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_make_look_at_direction` (Alchemy), `func_001DBE00` (Alchemy), `ig_vec3f_transform_vector` (Alchemy).
 
 ### `camera_node_orbit`
 
@@ -243,7 +243,7 @@ Called by [`camera_node_update`](#camera_node_update). Calls in other units `fun
 
 Mode 5 of camera_node_update: orbits the node about its look-at point. Turns the point `distance` behind it by the node's angles, moves the node there (xform_move_to), then builds its matrix: a look-at along the angles' direction, or, when two of the direction's components are zero, the rotation matrix moved to the position, turned half a circle and inverted.
 
-Called by [`camera_node_update`](#camera_node_update). Calls in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001DA0F0` (Alchemy), `func_001DA810` (Alchemy), `func_001DAFD0` (Alchemy), `func_001DB2E0` (Alchemy) and 7 more.
+Called by [`camera_node_update`](#camera_node_update). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `func_001DA0F0` (Alchemy), `func_001DA810` (Alchemy), `ig_matrix44f_make_look_at_direction` (Alchemy), `ig_matrix44f_invert` (Alchemy) and 7 more.
 
 ### `camera_node_set_color`
 
@@ -289,7 +289,7 @@ Called by [`camera_node_apply_screen_offset`](#camera_node_apply_screen_offset),
 
 Moves the node's matrix by its shift (camera_node_get_shake).
 
-Called by [`camera_node_update`](#camera_node_update). Calls [`camera_node_get_shake`](#camera_node_get_shake); in other units `func_001DA0B0` (Alchemy), `func_001DA0D0` (Alchemy).
+Called by [`camera_node_update`](#camera_node_update). Calls [`camera_node_get_shake`](#camera_node_get_shake); in other units `ig_matrix44f_set_translation` (Alchemy), `ig_matrix44f_get_translation` (Alchemy).
 
 ### `cam_stop_anims`
 

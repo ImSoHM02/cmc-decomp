@@ -84,7 +84,7 @@ Called from 2 functions in other units (game_2D2310, game_3239B0). Calls in othe
 
 Turns the vector D_00437420 by the actor's y angle, the camera node `index`'s matrix and its view matrix (camera_node_get_projection), and returns the y look angle of the result (math_direction_to_angles, with y and z swapped).
 
-Called from 1 function in other units (game_2D2310). Calls in other units `func_001D9A20` (Alchemy), `func_001DA430` (Alchemy), `func_001DD370` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get) and 1 more.
+Called from 1 function in other units (game_2D2310). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `func_001DA430` (Alchemy), `ig_vec4f_transform_vector` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get) and 1 more.
 
 ### `actor_in_attack`
 
@@ -372,7 +372,7 @@ No callers and no table lists it (unused, or reached through a computed address)
 
 Constructs the actor's pose part: the matrix at 0x34 set to the identity.
 
-Called by [`actor_init`](#actor_init). Calls in other units `func_001D9A20` (Alchemy).
+Called by [`actor_init`](#actor_init). Calls in other units `ig_matrix44f_make_identity` (Alchemy).
 
 ## In the handbook
 

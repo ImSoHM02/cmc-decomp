@@ -564,7 +564,7 @@ Step 1 of func_003A55B0's table: switches between the board and the stage entry 
 
 - 0: shows those entries again, fades the stage entry out and the board in, near plane 6.0, board_restore_colors and clears bit 0x10000.
 
-Listed in `jtbl_004243C0`. Calls in other units `func_0014F490` (Alchemy), `ig_free_block` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`camera_node_set_near`](game_2B2C00.md#camera_node_set_near), [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags) and 10 more.
+Listed in `jtbl_004243C0`. Calls in other units `ig_calloc` (Alchemy), `ig_free_block` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`camera_node_set_near`](game_2B2C00.md#camera_node_set_near), [`entry_chain_track_setup`](game_2C3500.md#entry_chain_track_setup), [`entry_link_flags`](game_2C3500.md#entry_link_flags) and 10 more.
 
 ### `script_op_markers_to_actor`
 

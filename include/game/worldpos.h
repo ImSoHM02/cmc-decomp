@@ -8,7 +8,7 @@
  * a cell index). Converted inline from an igVec4f; its copy constructor is out of line
  * (game_2BFB00), so passing one by value copies it through that call. The actors' positions,
  * the camera's board lookups and game_2E7D50's placements use it. An igVec4f itself: the actor's
- * 0xF8 goes to the Alchemy vector transform (func_001DD370) by address. C++ only. */
+ * 0xF8 goes to the Alchemy vector transform (ig_vec4f_transform_vector) by address. C++ only. */
 class Vec4 : public igVec4f {
 public:
     Vec4() {}

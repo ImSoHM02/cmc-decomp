@@ -31,7 +31,7 @@ extern u8 D_005050B8[];
 extern Actor D_004FEC70[];
 
 void func_001DA430(igMatrix44f *m, igVec4f *axis, f32 angle);
-void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
+void ig_vec4f_transform_vector(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 igVec4f *xform_get_angles(Actor *actor);
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
 class igNode;
@@ -164,9 +164,9 @@ f32 func_0032B480(Actor *actor, s32 index) {
     igMatrix44f rot;
     node = camera_nodes_get(g_camera_nodes, index);
     func_001DA430(&rot, &D_004372F8, xform_get_angles(actor)->y);
-    func_001DD370(&pos, &pos, &rot);
-    func_001DD370(&pos, &pos, &node->matrix);
-    func_001DD370(&pos, &pos, camera_node_get_projection(node));
+    ig_vec4f_transform_vector(&pos, &pos, &rot);
+    ig_vec4f_transform_vector(&pos, &pos, &node->matrix);
+    ig_vec4f_transform_vector(&pos, &pos, camera_node_get_projection(node));
     v.x = pos.x;
     v.y = pos.z;
     v.z = pos.y;
@@ -1027,6 +1027,6 @@ Actor *actor_init(Actor *actor) {
 
 /* Constructs the actor's pose part: the matrix at 0x34 set to the identity. */
 Actor *actor_pose_init(Actor *actor) {
-    func_001D9A20(&actor->place.m);
+    ig_matrix44f_make_identity(&actor->place.m);
     return actor;
 }

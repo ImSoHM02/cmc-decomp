@@ -17,9 +17,9 @@ class igPropertyKey; /* hand */
 class igUserInfo : public igGroup {
 public:
     IG_DECLARE_META(igUserInfo)
-    virtual igProperty* vfunc8C(igPropertyKey* key) = 0; /* 0x8C pure (0 in the vtable) */ /* hand: from igHashedUserInfo's override: the property with this key or NULL */
-    virtual igResult vfunc90(igPropertyKey* key) = 0; /* 0x90 pure (0 in the vtable) */ /* hand: removes the property with this key */
-    virtual igResult vfunc94(igProperty* property) = 0; /* 0x94 pure (0 in the vtable) */ /* hand: adds the property in key order unless the key is there */
+    virtual igProperty* getProperty(igPropertyKey* key) = 0; /* 0x8C pure (0 in the vtable) */ /* hand: from igHashedUserInfo's override: the property with this key or NULL */
+    virtual igResult removeProperty(igPropertyKey* key) = 0; /* 0x90 pure (0 in the vtable) */ /* hand: removes the property with this key */
+    virtual igResult addProperty(igProperty* property) = 0; /* 0x94 pure (0 in the vtable) */ /* hand: adds the property in key order unless the key is there */
     igRef<igPropertyList> _propertyList; /* 0x20 igObjectRefMetaField (hand: counted reference) */
 };
 

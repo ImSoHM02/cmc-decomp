@@ -84,9 +84,9 @@ extern "C" igObjectRef func_0015E830(bool abstractState, igMetaObject** meta,
 /* Field setup (docs/alchemy-classes.md "Fields"): the number of fields the class has so far
    (0x15E070), append one field per factory (0x15DB70), field k (0x15DB30), and the names, index
    slots and offsets of the fields from first on (0x15DBF0). */
-extern "C" int func_0015E070(igMetaObject* meta);
+extern "C" int ig_meta_object_get_meta_field_count(igMetaObject* meta);
 extern "C" void func_0015DB70(igMetaObject* meta, igMetaFieldFactory* factories, int count);
-extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index);
+extern "C" igMetaField* ig_meta_object_get_meta_field(igMetaObject* meta, int index);
 extern "C" void func_0015DBF0(igMetaObject* meta, const char** names, igMetaField*** slots, int* offsets,
                               int first);
 /* Runs a registration function and then the functions in the list it returns (0x15E780). */

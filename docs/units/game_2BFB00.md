@@ -86,9 +86,9 @@ Called by [`cam_state_copy`](#cam_state_copy). Called from 1 function in other u
 
 `0x2BFCB0`, 160 bytes, C.
 
-Copies a pose's 12 floats, its flags and its matrix (func_001D9F90); returns dst.
+Copies a pose's 12 floats, its flags and its matrix (ig_matrix44f_copy); returns dst.
 
-Called by [`cam_state_copy`](#cam_state_copy). Calls in other units `func_001D9F90` (Alchemy).
+Called by [`cam_state_copy`](#cam_state_copy). Calls in other units `ig_matrix44f_copy` (Alchemy).
 
 ### `script_op_camera_anim_flags`
 

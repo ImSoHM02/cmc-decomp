@@ -18,7 +18,7 @@ alchemy/alchemy_1027D0	apply__13igTextureAttrFP15igVisualContext	struct		30
 alchemy/alchemy_1911B0	func_001B6630	slot		31
 alchemy/alchemy_1911B0	func_001C54C0	colour		32
 alchemy/alchemy_1911B0	igPsx2VisualContext::setLightAttenuation	colour		33
-alchemy/alchemy_1C9820	func_001DACB0	stack		34
+alchemy/alchemy_1C9820	ig_matrix44f_make_look_at	stack		34
 alchemy/alchemy_1169E0	func_00166020	colour		35
 alchemy/alchemy_1169E0	func_0016C7D0	slot		36
 alchemy/alchemy_1DDC30	vfunc80__22igTransformSequence1_5FiP11igMatrix44f,vfunc84__22igTransformSequence1_5FiP11igMatrix44f	stack		37
@@ -40,7 +40,7 @@ alchemy/alchemy_1169E0	func_00188020	colour		52
 alchemy/alchemy_1169E0	func_00167610	struct		53
 alchemy/alchemy_1169E0	func_00189B90	colour		54
 alchemy/alchemy_1169E0	func_0018AE60	type		55
-alchemy/alchemy_1169E0	vfunc60__16igCallStackTableFPUi	colour		56
+alchemy/alchemy_1169E0	appendCallStack__16igCallStackTableFPUi	colour		56
 game/game_2B7750	line2d_intersect	colour		57
 game/game_2A7270	trackball_add_quats	sched		58
 alchemy/alchemy_1911B0	func_001B84D0	sched		59
@@ -541,7 +541,7 @@ alchemy/alchemy_1169E0	compare__17igStringMetaFieldFP8igObjectP8igObject	sched		
 game/game_32E630	pause__9AnimTrackFv,anim_track_last_state	compiler	4	554
 alchemy/alchemy_1DDC30	vfunc74__19igVertexArrayHelperFP14igGeometryAttr	type		555
 alchemy/alchemy_1DDC30	vfunc54__12igShaderDataFi	slot		556
-alchemy/alchemy_1DDC30	vfunc94__16igHashedUserInfoFP10igProperty	sched		557
+alchemy/alchemy_1DDC30	addProperty__16igHashedUserInfoFP10igProperty	sched		557
 alchemy/alchemy_1DDC30	func_00231A20	colour		558
 alchemy/alchemy_1DDC30	func_00201D50	colour		559
 alchemy/alchemy_1911B0	func_001C8420	sched		560
@@ -853,7 +853,7 @@ alchemy/alchemy_1911B0	func_001A3C90	struct		876
 alchemy/alchemy_1911B0	func_001C7750	struct		877
 alchemy/alchemy_1911B0	func_001A7940	struct		878
 alchemy/alchemy_1169E0	func_0015DCC0	struct		879
-alchemy/alchemy_1169E0	vfunc68__16igCallStackTableFPUi	struct		880
+alchemy/alchemy_1169E0	findCallStackIndex__16igCallStackTableFPUi	struct		880
 alchemy/alchemy_1169E0	func_00147840	struct		881
 alchemy/alchemy_1169E0	func_001475F0	struct		882
 alchemy/alchemy_1169E0	makeRef__16igMemoryDirEntryFP9igIGBFile	struct		883

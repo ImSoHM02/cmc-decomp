@@ -191,7 +191,7 @@ extern "C" void camera_reset_screen_offset(void) {
 }
 
 extern "C" {
-void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
+void ig_matrix44f_copy(igMatrix44f *dst, const igMatrix44f *src);
 }
 
 /* Animates the x offset (0x168) the point strip is drawn with (camera_node_draw_points). */
@@ -204,11 +204,11 @@ extern "C" void camera_node_set_points_offset_y(CamNode *node, s32 frames, s32 m
     anim_value_start(&node->pointsOffset[1], &target, frames, 7, mode);
 }
 
-/* Returns the node's projection matrix (0x88), rebuilt with func_001DAB70 from the fov, near,
+/* Returns the node's projection matrix (0x88), rebuilt with ig_matrix44f_make_perspective from the fov, near,
  * far and aspect (0x150-0x15C) first when flag 8 says it changed. */
 extern "C" igMatrix44f *camera_node_get_projection(CamNode *node) {
     if (node->flags & 8) {
-        func_001DAB70(&node->projection, node->fov, -1.0f, node->aspect, node->nearZ,
+        ig_matrix44f_make_perspective(&node->projection, node->fov, -1.0f, node->aspect, node->nearZ,
                       node->farZ);
         node->flags &= ~8;
     }
@@ -236,7 +236,7 @@ CamPose *cam_pose_copy(CamPose *dst, CamPose *src) {
     dst->pose.t.scale.z = src->pose.t.scale.z;
     dst->pose.t.scale.w = src->pose.t.scale.w;
     dst->pose.t.flags = src->pose.t.flags;
-    func_001D9F90(&dst->pose.m, &src->pose.m);
+    ig_matrix44f_copy(&dst->pose.m, &src->pose.m);
     dst->target.x = src->target.x;
     dst->target.y = src->target.y;
     dst->target.z = src->target.z;
@@ -391,9 +391,9 @@ void vtx_write_points_2d(igVertexArray *vertices, s32 start, igVec2f *points, Vt
 
 #ifdef NON_MATCHING
 extern "C" {
-void func_001D9F90(igMatrix44f *dst, const igMatrix44f *src);
+void ig_matrix44f_copy(igMatrix44f *dst, const igMatrix44f *src);
 void func_001DA850(igMatrix44f *m, const igVec3f *axis, f32 angle);
-igResult func_001DB2E0(igMatrix44f *dst, igMatrix44f *src);
+igResult ig_matrix44f_invert(igMatrix44f *dst, igMatrix44f *src);
 void camera_node_aim(CamNode *cam);
 void camera_node_orbit(CamNode *cam);
 void camera_node_apply_shake(CamNode *cam);
@@ -430,8 +430,8 @@ INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_write_points);
  * of the six nodes. */
 INCLUDE_ASM("asm/nonmatchings/game/game_2B2C00", camera_node_update);
 
-extern "C" void func_001DC620(igVec3f *out, const igVec3f *v, const igMatrix44f *matrix);
-extern "C" void func_001DAFD0(igMatrix44f *m, igVec3f *eye, igVec3f *dir, igVec3f *up);
+extern "C" void ig_vec3f_transform_vector(igVec3f *out, const igVec3f *v, const igMatrix44f *matrix);
+extern "C" void ig_matrix44f_make_look_at_direction(igMatrix44f *m, igVec3f *eye, igVec3f *dir, igVec3f *up);
 extern "C" void func_001DBE00(const igQuaternionf *q, igMatrix44f *m);
 extern igVec3f D_00487800;
 extern igVec3f D_004372F8;
@@ -445,23 +445,23 @@ extern "C" void camera_node_aim(CamNode *cam) {
     D_00487800.x = 0.0f;
     D_00487800.y = 0.0f;
     D_00487800.z = 1.0f;
-    func_001DC620(&dir, &D_00487800, &m);
+    ig_vec3f_transform_vector(&dir, &D_00487800, &m);
     eye.x = cam->cur.pose.t.pos.x;
     eye.y = cam->cur.pose.t.pos.y;
     eye.z = cam->cur.pose.t.pos.z;
-    func_001DAFD0(&cam->matrix, &eye, &dir, &D_004372F8);
+    ig_matrix44f_make_look_at_direction(&cam->matrix, &eye, &dir, &D_004372F8);
     cam->flags &= ~0x10;
 }
 
 extern "C" {
-void func_001D9A20(igMatrix44f *matrix);
-igResult func_001DB2E0(igMatrix44f *dst, igMatrix44f *src);
-void func_001D9B90(igMatrix44f *out, const igMatrix44f *a, const igMatrix44f *b);
+void ig_matrix44f_make_identity(igMatrix44f *matrix);
+igResult ig_matrix44f_invert(igMatrix44f *dst, igMatrix44f *src);
+void ig_matrix44f_multiply(igMatrix44f *out, const igMatrix44f *a, const igMatrix44f *b);
 void func_001DA0F0(igMatrix44f *matrix, const igVec3f *v);
 void func_001DA810(igMatrix44f *matrix, const igVec3f *axis, f32 angle);
 void func_001DBCE0(igQuaternionf *q, f32 x, f32 y, f32 z);
-void func_001DC3C0(igQuaternionf *out, const igQuaternionf *a, const igQuaternionf *b);
-void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
+void ig_quaternionf_multiply(igQuaternionf *out, const igQuaternionf *a, const igQuaternionf *b);
+void ig_vec4f_transform_vector(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void *xform_move_to(CamNode *node, igVec4f *pos, s32 time, s32 mode);
 void math_angles_to_direction(igVec4f *out, igVec4f *angles);
 }
@@ -491,10 +491,10 @@ extern "C" void camera_node_orbit(CamNode *cam) {
     func_001DBCE0(&turns[0], 0.0f, 0.0f, cam->cur.pose.t.rot.z);
     func_001DBCE0(&turns[1], cam->cur.pose.t.rot.x, 0.0f, 0.0f);
     func_001DBCE0(&turns[2], 0.0f, cam->cur.pose.t.rot.y, 0.0f);
-    func_001DC3C0(&q, &turns[0], &turns[1]);
-    func_001DC3C0(&q, &q, &turns[2]);
+    ig_quaternionf_multiply(&q, &turns[0], &turns[1]);
+    ig_quaternionf_multiply(&q, &q, &turns[2]);
     func_001DBE00(&q, &rot);
-    func_001DD370(&offset, &offset, &rot);
+    ig_vec4f_transform_vector(&offset, &offset, &rot);
     offset.set(offset.x + cam->cur.target.x, offset.y + cam->cur.target.y, offset.z + cam->cur.target.z,
                offset.w + cam->cur.target.w);
     xform_move_to(cam, &offset, 0, 0);
@@ -505,23 +505,23 @@ extern "C" void camera_node_orbit(CamNode *cam) {
     math_angles_to_direction(&dir, &angles);
     if ((dir.x == 0.0f && dir.y == 0.0f) || (dir.x == 0.0f && dir.z == 0.0f) ||
         (dir.y == 0.0f && dir.z == 0.0f)) {
-        func_001D9A20(&m);
-        func_001D9B90(&m, &m, &rot);
+        ig_matrix44f_make_identity(&m);
+        ig_matrix44f_multiply(&m, &m, &rot);
         pos.x = cam->cur.pose.t.pos.x;
         pos.y = cam->cur.pose.t.pos.y;
         pos.z = cam->cur.pose.t.pos.z;
         func_001DA0F0(&m, &pos);
         func_001DA810(&m, &D_004372F8, -3.141592f);
-        func_001DB2E0(&cam->matrix, &m);
+        ig_matrix44f_invert(&cam->matrix, &m);
     } else {
-        func_001DC620(&up, &D_004372F8, &rot);
+        ig_vec3f_transform_vector(&up, &D_004372F8, &rot);
         look.x = dir.x;
         look.y = dir.y;
         look.z = dir.z;
         eye.x = cam->cur.pose.t.pos.x;
         eye.y = cam->cur.pose.t.pos.y;
         eye.z = cam->cur.pose.t.pos.z;
-        func_001DAFD0(&cam->matrix, &eye, &look, &up);
+        ig_matrix44f_make_look_at_direction(&cam->matrix, &eye, &look, &up);
     }
     cam->flags &= ~0x10;
 }
@@ -600,8 +600,8 @@ extern "C" void camera_node_draw_points(CamNode *cam) {
 }
 
 extern "C" {
-void func_001DA0B0(igMatrix44f *m, igVec3f *in);
-void func_001DA0D0(igMatrix44f *m, igVec3f *out);
+void ig_matrix44f_set_translation(igMatrix44f *m, igVec3f *in);
+void ig_matrix44f_get_translation(igMatrix44f *m, igVec3f *out);
 }
 
 /* Draws a border along the polygon of the camera node's points when flags 4 and 0x100000 are set
@@ -623,11 +623,11 @@ extern "C" void camera_node_apply_shake(CamNode *cam) {
     igVec3f shifted = camera_node_get_shake(cam);
     igVec3f pos;
 
-    func_001DA0D0(&cam->matrix, &pos);
+    ig_matrix44f_get_translation(&cam->matrix, &pos);
     pos.x += shifted.x;
     pos.y += shifted.y;
     pos.z += shifted.z;
-    func_001DA0B0(&cam->matrix, &pos);
+    ig_matrix44f_set_translation(&cam->matrix, &pos);
 }
 
 /* Stops every animation inside the node (anim range of the whole node) and clears flags 2 and 0x100. */

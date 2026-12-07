@@ -48,9 +48,9 @@ CamAnim *cam_anim_init(CamAnim *entry);
 void cam_anim_get_view(s32 slot, igVec3f *pos, igVec3f *target, igVec4f *angles);
 
 
-void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
-void func_001DA0D0(igMatrix44f *m, igVec3f *out);
-void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
+void ig_matrix44f_multiply(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
+void ig_matrix44f_get_translation(igMatrix44f *m, igVec3f *out);
+void ig_vec4f_transform_vector(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_build_matrix(void *entry, igMatrix44f *out);
 igNode *node_find_by_name(s32 list, const char *name);
 
@@ -316,9 +316,9 @@ void cam_anim_get_view(s32 slot, igVec3f *pos, igVec3f *target, igVec4f *angles)
         entry = g_stage->entries[index];
         igMatrix44f rel0;
         xform_build_matrix(entry, &rel0);
-        func_001D9B90(&m, &m, &rel0);
+        ig_matrix44f_multiply(&m, &m, &rel0);
     }
-    func_001DA0D0(&m, &v);
+    ig_matrix44f_get_translation(&m, &v);
     pos->x = v.x;
     pos->y = v.y;
     pos->z = v.z;
@@ -327,13 +327,13 @@ void cam_anim_get_view(s32 slot, igVec3f *pos, igVec3f *target, igVec4f *angles)
         entry = g_stage->entries[index];
         igMatrix44f rel1;
         xform_build_matrix(entry, &rel1);
-        func_001D9B90(&m, &m, &rel1);
+        ig_matrix44f_multiply(&m, &m, &rel1);
     }
-    func_001DA0D0(&m, &v);
+    ig_matrix44f_get_translation(&m, &v);
     target->x = v.x;
     target->y = v.y;
     target->z = v.z;
-    func_001DD370(angles, &D_004FE090, &m);
+    ig_vec4f_transform_vector(angles, &D_004FE090, &m);
     math_direction_to_angles(angles, angles);
     angles->y += 3.141592f;
     while (angles->y < -3.141592f) {

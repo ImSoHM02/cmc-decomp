@@ -45,7 +45,7 @@ extern "C" {
 extern const BoneNameList D_00417630;
 extern igMatrix44f D_004FE880;
 extern igMatrix44f D_004FE8C0;
-void func_001DA270(igMatrix44f *matrix, const igVec3f *scale);
+void ig_matrix44f_set_scale(igMatrix44f *matrix, const igVec3f *scale);
 }
 extern u8 *g_shop_card_list;
 extern s32 g_script_file_request;
@@ -1030,7 +1030,7 @@ s32 script_op_actor_grow_slide_in(void) {
  * - Scale: halfword 0 of the card's g_card_model_fit record in percent (for the target side and card
  *   0x48 three tenths of it, and actor 30 is also scaled by 0.3 through xform_scale_to when the
  *   target's 0x12C is 0x48), built into D_004FE880 (actor 31) or D_004FE8C0 (actor 30) by
- *   func_001DA270, then given to the actor's entry objects (actor_build_remap,
+ *   ig_matrix44f_set_scale, then given to the actor's entry objects (actor_build_remap,
  *   entry_set_object_matrix) as script_op_scale_matrix_set does.
  * - Position (xform_move_to): the record's x, y, 95 - z in tenths for actor 31, and -x, y, z - 95 for
  *   actor 30 (y times 0.3 for card 0x48). */
@@ -1094,7 +1094,7 @@ s32 script_op_attack_pair_place(void) {
             pos[2] = 95.0f - fit->z / 10.0f;
             pos[3] = 1.0f;
             xform_move_to(actor, pos, 0, 0);
-            func_001DA270(&D_004FE880, &scale);
+            ig_matrix44f_set_scale(&D_004FE880, &scale);
             matrix = &D_004FE880;
         } else {
             if (card->info->id == 0x48) {
@@ -1112,7 +1112,7 @@ s32 script_op_attack_pair_place(void) {
                 pos[3] = 1.0f;
                 xform_move_to(actor, pos, 0, 0);
             }
-            func_001DA270(&D_004FE8C0, &scale);
+            ig_matrix44f_set_scale(&D_004FE8C0, &scale);
             matrix = &D_004FE8C0;
         }
         entry = g_stage->entries[actor->entry];
@@ -1384,7 +1384,7 @@ s32 script_op_script_file_load(void) {
 }
 
 extern "C" {
-void *func_0014F490(u32 count, s32 size);
+void *ig_calloc(u32 count, s32 size);
 u8 *file_load_take(s32 handle);
 s32 actor_clip_load_step(Actor *actor, s32 kind, s32 *key, u8 *data, s32 index, s32 withFlags);
 extern Actor D_00502FF0;
@@ -1415,7 +1415,7 @@ s32 script_op_script_file_call(void) {
             start = ((s32 *)D_00504150)[0];
             end = ((s32 *)D_00504150)[1] + 4;
             if (g_script_file_copy == NULL) {
-                g_script_file_copy = func_0014F490(0x1000, 1);
+                g_script_file_copy = ig_calloc(0x1000, 1);
             }
             dst = g_script_file_copy;
             memcpy(dst, D_00504150 + start, end - start);
@@ -1480,11 +1480,11 @@ s32 script_op_scale_matrix_set(void) {
     scale.z = (u32)(u16)((op[2] << 8) | op[1]) / 100.0f;
     if (op[0]) {
         actor = &g_board_actors[actor_resolve_code(0x1F, 0)];
-        func_001DA270(&D_004FE880, &scale);
+        ig_matrix44f_set_scale(&D_004FE880, &scale);
         matrix = &D_004FE880;
     } else {
         actor = &g_board_actors[actor_resolve_code(0x1E, 0)];
-        func_001DA270(&D_004FE8C0, &scale);
+        ig_matrix44f_set_scale(&D_004FE8C0, &scale);
         matrix = &D_004FE8C0;
     }
     entry = g_stage->entries[actor->entry];
@@ -1604,7 +1604,7 @@ s32 script_op_jump_if_first_player_turn(void) {
 }
 
 extern "C" {
-void *func_0014F490(u32 count, s32 size);
+void *ig_calloc(u32 count, s32 size);
 s32 stage_entry_create_parts(Stage *stage, s32 slot, s32 id, u32 flags, u8 *data, s32 size);
 u8 *file_load_take(s32 handle);
 extern Actor D_00502FF0;

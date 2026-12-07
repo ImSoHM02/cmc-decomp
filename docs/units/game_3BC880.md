@@ -1378,7 +1378,7 @@ Called from 2 functions in other units (game_2E2C60). Calls in other units [`bat
 
 The last decision stage of script_op_ai_turn, for the actors of `side` whose AISettings tie them to other actors: kind 20 (with a partner actor in `arg`), kind 8 (a group leader, its target in `arg`) and kind 9 (group members). Returns `prev` when the side has none of them. The record at 0xDC0 + 16 * actor is filled by ai_decide_actor_action: four pairs of halfwords (weighted score, raw sum) for no kind, attack, walk and card effect (criteria 32-45 feed the walk pair, 48-52 the effect pair), the weights g_ai_weight_none-g_ai_weight_effect. Lists the side's live actors (info bit 4 clear) by kind: kind 20 with its live partner, kind 9, the kind-8 leader. While a listed actor has info bit 3 set and bit 0 of byte 0x11 clear, returns the actor of that list with the highest weighted score of the first pair. A partner whose cost (0x140) the side's points (g_battle_state 0x8C8 + side * 0x54) cover gets the kind of its best weighted score: actor, actor + 0x1000, 0x2000 or 0x3000. Else rebuilds the moves (ai_select_actors with mask 0xD, ai_build_moves) and rates each attack of a kind-20 actor: damage in percent of the target's HP (150 for a kill, battle_attack_calc_at) taken with the target's own attacks from the second list (+200 on the partner, +100 on the actor, +50 on others; the list at 0x1FC0 is saved and restored), the distance to the nearest foe and the threat on the cell (how these combine is not read); returns 0x8000 + the best move. For the group, the target is the leader's `arg`, else the foe most members can attack; reach maps (ai_path_map mode 0xC, 4 bytes per cell) from the leader and each member give how far each is from it. A member near the front attacks the target (its best damage less a quarter of the cell's threat margin) when it has an attack score, else walks to the reachable cell with the least threat or stays; one further back walks to the reachable cell nearest the target. Returns 0x8000 + the move, or `prev`. The exact band test (0x2000 steps of the reach values) is not read.
 
-Called from 2 functions in other units (game_2E2C60). Calls [`ai_select_actors`](#ai_select_actors), [`ai_build_moves`](#ai_build_moves), [`ai_path_map`](#ai_path_map); in other units `func_0014F460` (Alchemy), `ig_free_block` (Alchemy), [`battle_attack_calc_at`](game_32B1C0.md#battle_attack_calc_at).
+Called from 2 functions in other units (game_2E2C60). Calls [`ai_select_actors`](#ai_select_actors), [`ai_build_moves`](#ai_build_moves), [`ai_path_map`](#ai_path_map); in other units `ig_malloc_aligned` (Alchemy), `ig_free_block` (Alchemy), [`battle_attack_calc_at`](game_32B1C0.md#battle_attack_calc_at).
 
 ### `ai_plan_attack_target`
 
@@ -1440,9 +1440,9 @@ Rates how endangered actor `index` is, for ai_decide_actor_action (which compare
 
 - 4 for each such foe nearer (the larger of \|dx\| and \|dz\| in cells) than the nearest such ally;
 
-- 2 when a foe needs fewer than 3 moves plus hits to defeat it: for every live actor of the other side an ai_reach_map map of 8 rounds (a func_0014F460 block, freed with ig_free_block) gives the moves it needs to attack the actor's cell, and battle_attack_calc_at the hits.
+- 2 when a foe needs fewer than 3 moves plus hits to defeat it: for every live actor of the other side an ai_reach_map map of 8 rounds (a ig_malloc_aligned block, freed with ig_free_block) gives the moves it needs to attack the actor's cell, and battle_attack_calc_at the hits.
 
-Called by [`ai_decide_actor_action`](#ai_decide_actor_action). Calls [`ai_reach_map`](#ai_reach_map); in other units `func_0014F460` (Alchemy), `ig_free_block` (Alchemy), [`battle_attack_calc_at`](game_32B1C0.md#battle_attack_calc_at).
+Called by [`ai_decide_actor_action`](#ai_decide_actor_action). Calls [`ai_reach_map`](#ai_reach_map); in other units `ig_malloc_aligned` (Alchemy), `ig_free_block` (Alchemy), [`battle_attack_calc_at`](game_32B1C0.md#battle_attack_calc_at).
 
 ### `ai_enemy_attack_moves`
 
@@ -1450,7 +1450,7 @@ Called by [`ai_decide_actor_action`](#ai_decide_actor_action). Calls [`ai_reach_
 
 The fewest moves after which some live actor of the other side can attack actor `index`'s cell (a ai_reach_map map of 8 rounds from each, other actors not blocking), or 0xFFFF when none can.
 
-Called by [`ai_decide_actor_action`](#ai_decide_actor_action). Calls [`ai_reach_map`](#ai_reach_map); in other units `func_0014F460` (Alchemy), `ig_free_block` (Alchemy).
+Called by [`ai_decide_actor_action`](#ai_decide_actor_action). Calls [`ai_reach_map`](#ai_reach_map); in other units `ig_malloc_aligned` (Alchemy), `ig_free_block` (Alchemy).
 
 ### `ai_decide_actor_action`
 
@@ -1474,15 +1474,15 @@ Called from 1 function in other units (game_2E2C60). Calls [`ai_select_actors`](
 
 For a decision of kind 0x2000 (walk): returns the index of the walk move actor `index` takes, scored with reach maps (ai_reach_map, ai_path_map, ai_best_walk_move), battle_attack_calc_at and the AI settings; it keeps state across calls in D_005098AC-D_00509920. The caller takes the cell from the move.
 
-Called from 1 function in other units (game_2E2C60). Calls [`ai_best_walk_move`](#ai_best_walk_move), [`ai_reach_map`](#ai_reach_map), [`ai_path_map`](#ai_path_map); in other units `func_0014F460` (Alchemy), `ig_free_block` (Alchemy), [`battle_attack_calc_at`](game_32B1C0.md#battle_attack_calc_at).
+Called from 1 function in other units (game_2E2C60). Calls [`ai_best_walk_move`](#ai_best_walk_move), [`ai_reach_map`](#ai_reach_map), [`ai_path_map`](#ai_path_map); in other units `ig_malloc_aligned` (Alchemy), `ig_free_block` (Alchemy), [`battle_attack_calc_at`](game_32B1C0.md#battle_attack_calc_at).
 
 ### `ai_best_walk_move`
 
 `0x3CFEA0`, 6080 bytes, asm.
 
-Scores the walk moves of actor `index` for ai_choose_walk_move and returns the index of the best one, or `prev` when none qualifies. Moves: the AI's move list at 0xFC0 (8-byte entries: actor, -, x, z, flags at 0x04; count at 0x2FC0); a move counts when its flag 0x01 is set, 0x04 clear, it belongs to the actor and its cell's byte 0x06 is below info 0x0E / 3 + cell byte 0x04 * actor 0x144. Score: a board-sized map (func_0014F460 block, 4 bytes a cell) is filled from that cell with the move patterns of both sides (g_range_patterns, board_tile_solid, func_0036BEC0, func_0036BF10); the score is 10000 plus the bits 0x0C of each cell's second halfword minus those of its first (which side each half holds is not read), +0x10 for `prev` and +3 when move flag 0x02 is clear and g_ai_exchange_actor holds an actor.
+Scores the walk moves of actor `index` for ai_choose_walk_move and returns the index of the best one, or `prev` when none qualifies. Moves: the AI's move list at 0xFC0 (8-byte entries: actor, -, x, z, flags at 0x04; count at 0x2FC0); a move counts when its flag 0x01 is set, 0x04 clear, it belongs to the actor and its cell's byte 0x06 is below info 0x0E / 3 + cell byte 0x04 * actor 0x144. Score: a board-sized map (ig_malloc_aligned block, 4 bytes a cell) is filled from that cell with the move patterns of both sides (g_range_patterns, board_tile_solid, func_0036BEC0, func_0036BF10); the score is 10000 plus the bits 0x0C of each cell's second halfword minus those of its first (which side each half holds is not read), +0x10 for `prev` and +3 when move flag 0x02 is clear and g_ai_exchange_actor holds an actor.
 
-Called by [`ai_choose_walk_move`](#ai_choose_walk_move). Calls in other units `func_0014F460` (Alchemy), `ig_free_block` (Alchemy), [`board_tile_solid`](game_3654B0.md#board_tile_solid), [`func_0036BEC0`](game_3654B0.md#func_0036bec0), [`func_0036BF10`](game_3654B0.md#func_0036bf10).
+Called by [`ai_choose_walk_move`](#ai_choose_walk_move). Calls in other units `ig_malloc_aligned` (Alchemy), `ig_free_block` (Alchemy), [`board_tile_solid`](game_3654B0.md#board_tile_solid), [`func_0036BEC0`](game_3654B0.md#func_0036bec0), [`func_0036BF10`](game_3654B0.md#func_0036bf10).
 
 ### `ai_choose_effect_targets`
 

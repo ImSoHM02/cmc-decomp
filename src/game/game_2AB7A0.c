@@ -196,9 +196,9 @@ StageEntry *stage_entry_get_next(StageEntry *entry);
 igRef<igActor> func_002AE880(RefArray *array);
 s32 node_visit_tree(void *list, void *meta, void *callback, s32 arg);
 void scene_node_set_depth_off(void);
-void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
+void ig_matrix44f_multiply(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 void func_001DA850(igMatrix44f *m, igVec3f *axis, f32 angle);
-void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
+void ig_vec4f_transform_vector(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_reset(Pose *pose);
 void xform_build_matrix(Pose *pose, igMatrix44f *out);
 void xform_scale_to(Pose *pose, f32 *color, s32 time, s32 mode);
@@ -1320,7 +1320,7 @@ s32 pose_follow(Pose *pose, StageEntry *src) {
         return -1;
     }
     UnkTransform_copy(&pose->t, &src->pose.t);
-    func_001D9F90(&pose->m, &src->pose.m);
+    ig_matrix44f_copy(&pose->m, &src->pose.m);
     xform_build_matrix(pose, &pose->m);
     return 1;
 }
@@ -1402,7 +1402,7 @@ s32 entry_place_in_frame(StageEntry *entry, s32 slot) {
         return -1;
     }
     UnkTransform_copy(&pose.t, &other->pose.t);
-    func_001D9F90(&pose.m, &other->pose.m);
+    ig_matrix44f_copy(&pose.m, &other->pose.m);
     color[0] = 1.0f;
     color[1] = 1.0f;
     color[2] = 1.0f;
@@ -1410,7 +1410,7 @@ s32 entry_place_in_frame(StageEntry *entry, s32 slot) {
     xform_scale_to(&pose, color, 0, 0);
     xform_build_matrix(&pose, &matrix);
     xform_build_matrix(&entry->pose, &entry->pose.m);
-    func_001D9B90(&entry->pose.m, &entry->pose.m, &matrix);
+    ig_matrix44f_multiply(&entry->pose.m, &entry->pose.m, &matrix);
     return 1;
 }
 
@@ -1442,7 +1442,7 @@ s32 entry_place_between(StageEntry *entry, s32 pair) {
     xform_face_direction(&pose, &dir, 0, 0);
     xform_build_matrix(&pose, &matrix);
     xform_build_matrix(&entry->pose, &entry->pose.m);
-    func_001D9B90(&entry->pose.m, &entry->pose.m, &matrix);
+    ig_matrix44f_multiply(&entry->pose.m, &entry->pose.m, &matrix);
     return 1;
 }
 #else
@@ -1478,13 +1478,13 @@ s32 entry_place_at_camera(StageEntry *entry, s32 packed) {
     offset.y += (s8)((lo >> 8) & 0xFF);
     offset.z += (s8)(hi & 0xFF);
     scale = 1.0f + (s8)((hi >> 8) & 0xFF) / 100.0f;
-    func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->cur.pose.m);
+    ig_matrix44f_copy(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->cur.pose.m);
     row = (igVec4f *)matrix.m[3];
     x = row->x;
     y = row->y;
     z = row->z;
     w = row->w;
-    func_001DD370(&offset, &offset, &matrix);
+    ig_vec4f_transform_vector(&offset, &offset, &matrix);
     row = (igVec4f *)matrix.m[1];
     axis.x = row->x;
     axis.y = row->y;
@@ -1515,7 +1515,7 @@ s32 entry_place_at_camera(StageEntry *entry, s32 packed) {
         row->y = axis.y;
         row->z = axis.z;
     }
-    func_001D9F90(&entry->pose.m, &matrix);
+    ig_matrix44f_copy(&entry->pose.m, &matrix);
     return 1;
 }
 #else
@@ -1529,13 +1529,13 @@ s32 entry_face_camera(StageEntry *entry) {
     igVec3f axis;
     igVec4f *row;
 
-    func_001D9F90(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->cur.pose.m);
+    ig_matrix44f_copy(&matrix, &camera_nodes_get(g_camera_nodes, g_camera_nodes->current)->cur.pose.m);
     row = (igVec4f *)matrix.m[1];
     axis.x = row->x;
     axis.y = row->y;
     axis.z = row->z;
     func_001DA850(&matrix, &axis, 3.141592f);
-    func_001DD370(&dir, &D_00437420, &matrix);
+    ig_vec4f_transform_vector(&dir, &D_00437420, &matrix);
     xform_face_direction(&entry->pose, &dir, 0, 0);
     return 0;
 }
@@ -1562,7 +1562,7 @@ s32 entry_copy_node_matrix(StageEntry *entry, u32 pair) {
     igMatrix44f matrix;
 
     actor_node_matrix(src, &matrix, (pair >> 16) & 0xFFFF);
-    func_001D9F90(&entry->pose.m, &matrix);
+    ig_matrix44f_copy(&entry->pose.m, &matrix);
     return 1;
 }
 #else
@@ -1611,7 +1611,7 @@ s32 entry_copy_node_position_heading(StageEntry *entry, s32 pair) {
     y = matrix.m[3][1];
     z = matrix.m[3][2];
     w = matrix.m[3][3];
-    func_001D9A20(&entry->pose.m);
+    ig_matrix44f_make_identity(&entry->pose.m);
     func_001DA4B0(&entry->pose.m, 0.0f, xform_get_angles(&src->pose)->y, 0.0f);
     entry->pose.m.m[3][0] = x;
     entry->pose.m.m[3][1] = y;

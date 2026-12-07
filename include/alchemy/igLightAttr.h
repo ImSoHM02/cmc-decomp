@@ -32,7 +32,7 @@ public:
     virtual void setCutoff(float cutoff); /* 0x8C */ /* hand */
     virtual void setFalloff(float falloff); /* 0x90 */ /* hand */
     virtual void setAttenuation(const igVec3f& attenuation); /* 0x94 */ /* hand */
-    virtual void vfunc98(igVisualContext* vc); /* 0x98: _vc = vc */ /* hand */
+    virtual void setVisualContext(igVisualContext* vc); /* 0x98: _vc = vc */ /* hand */
     IG_GFX_LIGHT_TYPE _lightType; /* 0x0C igEnumMetaField enum IG_GFX_LIGHT_TYPE */
     int _lightId; /* 0x10 igIntMetaField */
     igVec3f _position; /* 0x14 igVec3fMetaField */

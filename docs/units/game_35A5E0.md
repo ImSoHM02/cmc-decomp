@@ -124,7 +124,7 @@ Fades out the board entries that stand between the camera and the cursor cell an
 
 - Every "_O" entry (flag 0x80000, byte 0xFE set) then fades by entry_chain_set_alpha: marked (or all with game flag 0x4A5) to alpha 0, the rest back to 0x80, over its distance * 15 / 128 (0 when board flag 0x40000 asks for at once). Board flag 0x40000 is cleared at the end.
 
-Called by [`board_update`](#board_update). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__5igRayFP12igMemoryPool` (Alchemy), `func_001D6A40` (Alchemy), `func_001D9780` (Alchemy), `func_001D9A20` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles) and 4 more.
+Called by [`board_update`](#board_update). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__5igRayFP12igMemoryPool` (Alchemy), `func_001D6A40` (Alchemy), `func_001D9780` (Alchemy), `ig_matrix44f_make_identity` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles) and 4 more.
 
 ### `board_load`
 
@@ -164,7 +164,7 @@ Makes the board's stage entries from the named children of stage entry `id`'s sc
 
 - The list at 0xE0 (count 0xDC) is rebuilt to the highest number + 1 and the saved colours at 0x54 are reallocated to match; with append 0 the board entry's chain (entry_chain_track_setup) and its track 0xCC (slot 0x24) are called with 0xC0000000.
 
-Called from 2 functions in other units (game_2CB350). Calls [`board_name_number`](#board_name_number); in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_001D9A20` (Alchemy) and 19 more.
+Called from 2 functions in other units (game_2CB350). Calls [`board_name_number`](#board_name_number); in other units `operator_new` (Alchemy), `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_matrix44f_make_identity` (Alchemy) and 19 more.
 
 ### `board_entry_link`
 
@@ -436,7 +436,7 @@ Called from 1 function in other units (game_2E7D50). Calls in other units [`acto
 
 Makes a flat-shaded model of a board grid and returns its attribute set (script_op_board_stage_rebuild gives it g_board->grids[0]). board_grid_build_mesh gives the triangles; a new igAttrSet gets the blend function, texture state and lighting state turned off and an igGeometry with a triangle geomattr (geomattr_create, three vertices each). Each triangle's vertex colour (alpha 0x80) comes from its normal and the cell under its centre: a shade of 4 for a top face, 3 for a wall facing x and 2 for one facing z (the sample point moved 5 units along that axis), times the per-channel factors of the cell's tile set (high byte of the cell id, cases 3-11 of jtbl_004592A0; grey for the others). The mesh buffer is freed afterwards.
 
-Called from 2 functions in other units (game_2E7D50). Calls in other units `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_001A6FF0` (Alchemy), `func_001DC4E0` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy) and 9 more.
+Called from 2 functions in other units (game_2E7D50). Calls in other units `ig_free_block` (Alchemy), `ig_object_release` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `func_001A6FF0` (Alchemy), `ig_vec3f_cross` (Alchemy), `instantiateFromPool__10igGeometryFP12igMemoryPool` (Alchemy) and 9 more.
 
 ### `board_mark_move_range`
 

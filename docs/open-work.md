@@ -101,7 +101,7 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00204FC0` 100 B, 97.8%; asweep1; handoff/asweep1.md:20
 - `__ct__7igGroupFv` 92 B, 100.0%; alch212, ctor2; handoff/ctor2.md:22
 
-### alchemy/alchemy_1169E0 (64, 58752 bytes)
+### alchemy/alchemy_1169E0 (63, 58516 bytes)
 - `func_001742A0` 11920 B; aread12; handoff/aread12.md:7
 - `func_00171D80` 6400 B; aread12, sig23; handoff/sig23.md:27
 - `func_00177130` 3504 B; aread12; handoff/aread12.md:7
@@ -143,7 +143,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_00161CD0` 248 B, commented; aread10, gamefree3; handoff/gamefree3.md:12
 - `func_00168570` 248 B, commented; ruling sig13; docs/rulings.md:176
 - `ig_object_release` 240 B; avname1; handoff/avname1.md:13
-- `vfunc60__16igCallStackTableFPUi` 236 B, 86.1%; sig22, sig23; handoff/sig23.md:29
 - `func_0013A500` 232 B, commented; alch241; handoff/alch241.md:27
 - `func_0013DB20` 232 B, commented; alch1169lower, aread10, ruling alch457; docs/rulings.md:604
 - `func_0014CC20` 232 B, 99.7%; alch1169lower; handoff/alch1169lower.md:20
@@ -233,11 +232,16 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `ray_probe_test_geometry` 2404 B; bigname4, ruling bigname6; docs/rulings.md:810
 - `geom_tri_push_sphere` 1620 B; bigname5; handoff/bigname5.md:9
 
-### alchemy/alchemy_1C9820 (13, 6516 bytes)
+### game/game_37E970 (4, 6280 bytes)
+- `script_op_two_player_setup_menu` 4052 B; bigname2, bigname3; handoff/bigname3.md:12
+- `script_op_attack_pair_place` 1140 B, 75.4%; bigname11; handoff/bigname11.md:15
+- `script_op_part_list_build` 784 B, 98.0%; typename7; handoff/typename7.md:10
+- `script_op_side_pick_part` 304 B, 77.8%; ruling fold20; docs/rulings.md:819
+
+### alchemy/alchemy_1C9820 (12, 5724 bytes)
 - `func_001D55A0` 1340 B, commented; stackalch2; handoff/stackalch2.md:7
 - `func_001D5100` 1176 B, 91.7%; alch279; handoff/alch279.md:25
 - `func_001D43A0` 800 B, 89.4%; alch212, stackalch2; handoff/stackalch2.md:7
-- `func_001DACB0` 792 B, 92.1%; stackalch2; handoff/stackalch2.md:6
 - `func_001DC0A0` 524 B, commented; aread3; handoff/aread3.md:14
 - `func_001DA530` 364 B, 99.3%; alch217, alch219, alch221, alch223, asweep1; handoff/asweep1.md:23
 - `func_001DA0F0` 292 B, 98.4%; alch217, alch219, alch221, alch223, asweep1; handoff/asweep1.md:23
@@ -247,12 +251,6 @@ Functions an open-target list names that are neither renamed nor matched, by uni
 - `func_001DBE00` 196 B, 92.1%; alch217; handoff/alch217.md:19
 - `func_001DBED0` 168 B, commented; alch217, alch219, alch221, alch223; handoff/alch223.md:21
 - `func_001C9EF0` 44 B, 94.5%; reread3; handoff/reread3.md:15
-
-### game/game_37E970 (4, 6280 bytes)
-- `script_op_two_player_setup_menu` 4052 B; bigname2, bigname3; handoff/bigname3.md:12
-- `script_op_attack_pair_place` 1140 B, 75.4%; bigname11; handoff/bigname11.md:15
-- `script_op_part_list_build` 784 B, 98.0%; typename7; handoff/typename7.md:10
-- `script_op_side_pick_part` 304 B, 77.8%; ruling fold20; docs/rulings.md:819
 
 ### game/game_3654B0 (2, 5320 bytes)
 - `board_timer_step` 5028 B; read23; handoff/read23.md:8
@@ -674,4 +672,4 @@ Lines in a proposal paragraph that name no symbol or field the tool can read; mo
 
 Symbol proposals: 41 lines, 32 closed (renamed, applied or gone), 0 with a pending row, 9 open.
 Field proposals: 71 lines, 67 closed, 0 with a pending row, 4 open or to check.
-Open targets: 4083 mentions, 3298 closed (renamed or matched), 216 commented only, 569 open; 415 distinct functions still open.
+Open targets: 4083 mentions, 3301 closed (renamed or matched), 216 commented only, 566 open; 413 distinct functions still open.

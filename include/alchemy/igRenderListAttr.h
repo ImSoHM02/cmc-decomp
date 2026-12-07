@@ -21,7 +21,7 @@ public:
     virtual void destruct(); /* 0x2C */ /* hand */
     virtual void readFromContext(igVisualContext* context); /* 0x60 */ /* hand */
     virtual void releaseContextData(); /* 0x68 placeholder, signature unknown */
-    virtual void vfunc78(igVisualContext* vc); /* 0x78: _vc = vc */ /* hand */
+    virtual void setVisualContext(igVisualContext* vc); /* 0x78: _vc = vc */ /* hand */
     int _handle; /* 0x0C igIntMetaField */
     igRef<igVisualContext> _vc; /* 0x10 igObjectRefMetaField (hand: counted reference) */
 };

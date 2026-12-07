@@ -5,7 +5,7 @@
 
 /* The direction vector turned by a rotation matrix (bss 0x4FE090, 0x20 bytes reserved):
    math_angles_to_direction copies it and transforms it by the matrix of three angles, cam_anim_get_view
-   transforms it by the camera matrix (both through func_001DD370, whose source is an
+   transforms it by the camera matrix (both through ig_vec4f_transform_vector, whose source is an
    igVec4f), and math_direction_to_angles reads its x, y and z. */
 extern igVec4f D_004FE090;
 

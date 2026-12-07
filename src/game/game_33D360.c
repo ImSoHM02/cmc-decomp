@@ -1048,27 +1048,27 @@ extern "C" void resetFields__21ssExBlendFunctionAttrFb(ssExBlendFunctionAttr *se
 #ifdef NON_MATCHING
 extern "C" {
 extern char D_00459190[];
-void func_001B8B80(void *attr, s32 arg);
+void ig_psx2_multi_texture_ext_set_blending_state(void *attr, s32 arg);
 void readFromContext__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *self, igVisualContext *context);
 }
 /* ssExBlendFunctionAttr's 0x60 slot: takes the context's blend source and destination, and
    finds the context's "igMultiTextureExt" extension (D_005032E8) on first use, then passes it
-   to func_001B8B80 with 0. NonMatching: one argument-move pair and v0/v1; see docs/hard-functions.md */
+   to ig_psx2_multi_texture_ext_set_blending_state with 0. NonMatching: one argument-move pair and v0/v1; see docs/hard-functions.md */
 void readFromContext__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *self, igVisualContext *context) {
     self->setSrc(context->getBlendSrcMode());
     self->setDst(context->getBlendDestMode());
     if (D_005032E8 == NULL) {
         D_005032E8 = context->getExtension(D_00459190);
     }
-    func_001B8B80(D_005032E8, 0);
+    ig_psx2_multi_texture_ext_set_blending_state(D_005032E8, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", readFromContext__21ssExBlendFunctionAttrFP15igVisualContext);
 #endif
 
 extern "C" {
-void func_001B8B80(void *attr, s32 arg);
-void func_001B8B90(void *attr, s32 a, s32 b, s32 c, s32 d, s32 fix, s32 unitID);
+void ig_psx2_multi_texture_ext_set_blending_state(void *attr, s32 arg);
+void ig_psx2_multi_texture_ext_set_blending_function(void *attr, s32 a, s32 b, s32 c, s32 d, s32 fix, s32 unitID);
 void apply__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *self, igVisualContext *context);
 }
 /* ssExBlendFunctionAttr's 0x58 slot: sets the blend on the context, using the shared attr
@@ -1076,8 +1076,8 @@ void apply__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *se
 void apply__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *self, igVisualContext *context) {
     if (!self->_haveVertexColor) {
         if (self->_src == 0 && self->_dst == 3) {
-            func_001B8B80(D_005032E8, 1);
-            func_001B8B90(D_005032E8, 2, 0, 0, 1, 0x80, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032E8, 1);
+            ig_psx2_multi_texture_ext_set_blending_function(D_005032E8, 2, 0, 0, 1, 0x80, 0);
         } else {
             func_001BD000(context, self->_src, self->_dst, self->_blendConstant, self->_blendStage);
         }
@@ -1086,16 +1086,16 @@ void apply__21ssExBlendFunctionAttrFP15igVisualContext(ssExBlendFunctionAttr *se
         context->getMaterialDiffuse(color);
         s32 alpha = (u8)(128.0f * color.w);
         if (self->_src == 4 && self->_dst == 5) {
-            func_001B8B80(D_005032E8, 1);
-            func_001B8B90(D_005032E8, 0, 1, 2, 1, alpha, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032E8, 1);
+            ig_psx2_multi_texture_ext_set_blending_function(D_005032E8, 0, 1, 2, 1, alpha, 0);
         } else if (self->_src == 4 && self->_dst == 1) {
-            func_001B8B80(D_005032E8, 1);
-            func_001B8B90(D_005032E8, 0, 2, 2, 1, alpha, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032E8, 1);
+            ig_psx2_multi_texture_ext_set_blending_function(D_005032E8, 0, 2, 2, 1, alpha, 0);
         } else if (self->_src == 0 && self->_dst == 3) {
-            func_001B8B80(D_005032E8, 1);
-            func_001B8B90(D_005032E8, 2, 0, 2, 1, alpha, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032E8, 1);
+            ig_psx2_multi_texture_ext_set_blending_function(D_005032E8, 2, 0, 2, 1, alpha, 0);
         } else {
-            func_001B8B80(D_005032E8, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032E8, 0);
             ((igPsx2VisualContext *)context)->igPsx2VisualContext::setBlendFunction(self->_src, self->_dst);
         }
     }
@@ -1117,7 +1117,7 @@ void readFromContext__19ssBlendFunctionAttrFP15igVisualContext(ssBlendFunctionAt
     if (D_005032F8 == NULL) {
         D_005032F8 = context->getExtension(D_004591B0);
     }
-    func_001B8B80(D_005032F8, 0);
+    ig_psx2_multi_texture_ext_set_blending_state(D_005032F8, 0);
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/game/game_33D360", readFromContext__19ssBlendFunctionAttrFP15igVisualContext);
@@ -1135,8 +1135,8 @@ void apply__19ssBlendFunctionAttrFP15igVisualContext(ssBlendFunctionAttr *self, 
 void apply__19ssBlendFunctionAttrFP15igVisualContext(ssBlendFunctionAttr *self, igVisualContext *context) {
     if (!self->_haveVertexColor) {
         if (self->_src == 0 && self->_dst == 3) {
-            func_001B8B80(D_005032F8, 1);
-            func_001B8B90(D_005032F8, 2, 0, 0, 1, 0x80, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032F8, 1);
+            ig_psx2_multi_texture_ext_set_blending_function(D_005032F8, 2, 0, 0, 1, 0x80, 0);
         } else {
             func_001BD000(context, self->_src, self->_dst, self->_blendConstant, self->_blendStage);
         }
@@ -1147,16 +1147,16 @@ void apply__19ssBlendFunctionAttrFP15igVisualContext(ssBlendFunctionAttr *self, 
         }
         s32 alpha = (u8)(128.0f * self->_alpha);
         if (self->_src == 4 && self->_dst == 5) {
-            func_001B8B80(D_005032F8, 1);
-            func_001B8B90(D_005032F8, 0, 1, 2, 1, alpha, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032F8, 1);
+            ig_psx2_multi_texture_ext_set_blending_function(D_005032F8, 0, 1, 2, 1, alpha, 0);
         } else if (self->_src == 4 && self->_dst == 1) {
-            func_001B8B80(D_005032F8, 1);
-            func_001B8B90(D_005032F8, 0, 2, 2, 1, alpha, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032F8, 1);
+            ig_psx2_multi_texture_ext_set_blending_function(D_005032F8, 0, 2, 2, 1, alpha, 0);
         } else if (self->_src == 0 && self->_dst == 3) {
-            func_001B8B80(D_005032F8, 1);
-            func_001B8B90(D_005032F8, 2, 0, 2, 1, alpha, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032F8, 1);
+            ig_psx2_multi_texture_ext_set_blending_function(D_005032F8, 2, 0, 2, 1, alpha, 0);
         } else {
-            func_001B8B80(D_005032F8, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(D_005032F8, 0);
             ((igPsx2VisualContext *)context)->igPsx2VisualContext::setBlendFunction(self->_src, self->_dst);
         }
     }

@@ -81,7 +81,7 @@ extern "C" void func_0016A420(igMetaField* field, const char* value);
 extern "C" void func_0013F9F0(igMetaField* field, int* value);
 /* A class's meta-field by name (0x15DB50), a copy of a meta-field (0x160A90, the flag is 1 at
    every call) and the replacement of a class's field index by another (0x15DAA0). */
-extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
+extern "C" igMetaField* ig_meta_object_find_meta_field(igMetaObject* meta, const char* name);
 extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 /* The prototype fields of igLongMetaField, igObjectRefMetaField and igMatrix44fMetaField, set up
@@ -154,7 +154,7 @@ igMetaField* igLongStack_k_data;
    element type is the long meta-field, so the stack's block is described as 64-bit longs. */
 void igLongStack::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -207,7 +207,7 @@ igMetaField* igNonRefCountedObjectStack_k_data;
    meta-field: the block holds igObject pointers, which the stack does not count. */
 void igNonRefCountedObjectStack::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -259,7 +259,7 @@ igMetaField* igMatrixStack_k_data;
    the block holds whole 4x4 matrices. */
 void igMatrixStack::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -391,7 +391,7 @@ void igMatrixObject::arkRegisterFields() {
     static igMetaField** slots[] = {&igMatrixObject_k_m};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -438,7 +438,7 @@ void igIntObject::arkRegisterFields() {
     static igMetaField** slots[] = {&igIntObject_k_value};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -485,7 +485,7 @@ void igFloatObject::arkRegisterFields() {
     static igMetaField** slots[] = {&igFloatObject_k_value};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -542,11 +542,11 @@ void igDataPumpVec4fSource::arkRegisterFields() {
     static igMetaField** slots[] = {&igDataPumpVec4fSource_k_v4fList};
     static int offsets[] = {0x30};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igVec4fList::_Meta) {
         igVec4fList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -618,11 +618,11 @@ void igDataPumpVec4fLinearInterface::arkRegisterFields() {
     };
     static int offsets[] = {8, 0x18};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igDataPumpVec4fSource::_Meta) {
         igDataPumpVec4fSource::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -688,11 +688,11 @@ void igDataPumpVec4fBezierInterface::arkRegisterFields() {
     };
     static int offsets[] = {8, 0x18};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igDataPumpVec4fSource::_Meta) {
         igDataPumpVec4fSource::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -745,11 +745,11 @@ void igDataPumpVec3fSource::arkRegisterFields() {
     static igMetaField** slots[] = {&igDataPumpVec3fSource_k_v3fList};
     static int offsets[] = {0x30};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igVec3fList::_Meta) {
         igVec3fList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -815,11 +815,11 @@ void igDataPumpVec3fLinearInterface::arkRegisterFields() {
     };
     static int offsets[] = {8, 0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igDataPumpVec3fSource::_Meta) {
         igDataPumpVec3fSource::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -900,20 +900,20 @@ void igDataPumpSource::arkRegisterFields() {
     static int offsets[] = {8, 0x10, 0x18, 0x20, 0x28};
     static int timeModeDefault = TIME_MODE_REPEAT;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* listField;
     igEnumMetaField* modeField;
 
     func_0015DB70(meta, factories, 5);
-    listField = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    listField = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igLongList::_Meta) {
         igLongList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     listField->_metaObject = igLongList::_Meta;
-    modeField = (igEnumMetaField*)func_0015DB30(meta, first + 2);
+    modeField = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     func_0013F9F0(modeField, &timeModeDefault);
     modeField->_getMetaEnumFunction = getTimeModeMetaEnum;
-    func_0014CB20(func_0015DB30(meta, first + 4), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 4), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -968,11 +968,11 @@ void igDataPumpManager::arkRegisterFields() {
     static igMetaField** slots[] = {&igDataPumpManager_k_dataPumpList};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igDataPumpList::_Meta) {
         igDataPumpList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -1089,11 +1089,11 @@ void igDataPumpInfo::arkRegisterFields() {
     static igMetaField** slots[] = {&igDataPumpInfo_k_dataPumpList};
     static int offsets[] = {0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igDataPumpList::_Meta) {
         igDataPumpList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -1147,11 +1147,11 @@ void igDataPumpFloatSource::arkRegisterFields() {
     static igMetaField** slots[] = {&igDataPumpFloatSource_k_floatList};
     static int offsets[] = {0x30};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igFloatList::_Meta) {
         igFloatList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -1216,11 +1216,11 @@ void igDataPumpFloatLinearInterface::arkRegisterFields() {
     };
     static int offsets[] = {8, 0xC};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igDataPumpFloatSource::_Meta) {
         igDataPumpFloatSource::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -1286,20 +1286,20 @@ void igDataPump::arkRegisterFields() {
     };
     static int offsets[] = {8, 0xC, 0x10, 0x14, 0x18};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* objectField;
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 5);
-    objectField = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    objectField = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     objectField->_metaObject = igObject::_Meta;
     objectField->_construct = true;
-    objectField = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    objectField = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     objectField->_metaObject = igMetaField::_Meta;
     objectField->_persistent = false;
-    func_0016A420(func_0015DB30(meta, first + 2), NULL);
-    func_0016A420(func_0015DB30(meta, first + 3), NULL);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 4);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first + 2), NULL);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first + 3), NULL);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     if (!igDataPumpInterface::_Meta) {
         igDataPumpInterface::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -1348,7 +1348,7 @@ void igBoolObject::arkRegisterFields() {
     static igMetaField** slots[] = {&igBoolObject_k_value};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -1358,7 +1358,7 @@ void igBoolObject::arkRegisterFields() {
    object's meta, and keeps the field's class and field names so slot 0x40 can find it again. */
 void igDataPump::setDestination(const igObjectRef& object, const char* fieldName) {
     _destObj = object;
-    _destMeta = func_0015DB50(object->getMeta(), fieldName);
+    _destMeta = ig_meta_object_find_meta_field(object->getMeta(), fieldName);
     _destMetaClassName = _destMeta->_parentMetaObject->_name._string;
     _destMetaFieldName = _destMeta->_fieldName._string;
 }
@@ -1384,7 +1384,7 @@ bool igDataPump::update(long time) {
     _dpi->update(time);
     _destMeta->fieldFromValue(_destObj, (char*)(igDataPumpInterface*)_dpi + field->_offset);
     if (!sInvarianceField) {
-        sInvarianceField = func_0015DB50(igMetaField::_Meta, "_invarianceFunction");
+        sInvarianceField = ig_meta_object_find_meta_field(igMetaField::_Meta, "_invarianceFunction");
     }
     void (*invariance)(igObject*) =
         *(void (**)(igObject*))((char*)(igMetaField*)_destMeta + sInvarianceField->_offset);
@@ -1403,7 +1403,7 @@ void igDataPump::readFilePostProcess() {
     igRef<igMetaObject> meta;
     meta = func_0015E060(_destMetaClassName._string);
     if (meta) {
-        _destMeta = func_0015DB50(meta, _destMetaFieldName._string);
+        _destMeta = ig_meta_object_find_meta_field(meta, _destMetaFieldName._string);
     }
 }
 
@@ -1819,7 +1819,7 @@ int igMatrixStack::pushPostMultiply(const igMatrix44f* m) {
         return push(m);
     }
     int index = pushTop();
-    func_001D9B90(getTop(), getTop(), m);
+    ig_matrix44f_multiply(getTop(), getTop(), m);
     return index;
 }
 
@@ -1830,7 +1830,7 @@ void igMatrixStack::preMultiplyTop(const igMatrix44f* m) {
 
 /* Post-multiplies the top matrix by `m` in place (0x1D9B90). */
 void igMatrixStack::postMultiplyTop(const igMatrix44f* m) {
-    func_001D9B90(getTop(), getTop(), m);
+    ig_matrix44f_multiply(getTop(), getTop(), m);
 }
 
 /* Reads an int setting from the registry (0x166100, arguments passed on unchanged); the PS2

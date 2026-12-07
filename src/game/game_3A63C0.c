@@ -1051,7 +1051,7 @@ s32 ig_object_is_of_type(igObject *object, igMetaObject *meta);
 u8 ray_probe_cast(igVec3f *origin, igVec3f *direction, void *node, f32 radius, s32 (*visit)(s32, s32));
 s32 func_003B0DD0(s32 node, s32 geometry);
 void xform_build_matrix(Actor *actor, igMatrix44f *out);
-igResult func_001DB2E0(igMatrix44f *dst, const igMatrix44f *src);
+igResult ig_matrix44f_invert(igMatrix44f *dst, const igMatrix44f *src);
 }
 
 /* The ray probe at g_ray_probe as this opcode reads it: the hit list it clears before the cast,
@@ -1131,8 +1131,8 @@ extern "C" s32 script_op_actors_attach_to_entry_nodes(void) {
                             }
                             actor->unk1B8 = (s32)transform;
                             xform_build_matrix(actor, &world);
-                            func_001DB2E0(&inverse, &g_ray_probe->matrix);
-                            func_001D9B90(&actor->unk178, &world, &inverse);
+                            ig_matrix44f_invert(&inverse, &g_ray_probe->matrix);
+                            ig_matrix44f_multiply(&actor->unk178, &world, &inverse);
                             actor->flags |= 0x400;
                             actor->unk1C0 = op[g_script_data.regs[0].w];
                             for (follower = g_stage->entries[actor->entry]->next; follower; follower = follower->next) {

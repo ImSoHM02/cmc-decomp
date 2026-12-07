@@ -55,7 +55,7 @@ s32 actor_clip_owner(StageEntry *entry);
 IntList *__dt__7IntListFv(void *list, s32 flags);
 
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
-void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
+void ig_vec4f_transform_vector(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void xform_move_by(Actor *actor, igVec4f *pos, u16 time, s32 mode);
 void board_set_flags(Board *board, s32 mask, s32 mode);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
@@ -171,7 +171,7 @@ s32 script_op_actor_move_local(void) {
     pos.z = (s16)((op[7] << 8) | op[6]);
     pos.w = 1.0f;
     xform_get_rotation_matrix(actor, &m);
-    func_001DD370(&pos, &pos, &m);
+    ig_vec4f_transform_vector(&pos, &pos, &m);
     xform_move_by(actor, &pos, time, flags);
     g_script_data.pos += 14;
     return 1;
@@ -1518,7 +1518,7 @@ void *__ct__9ActorBaseFv(u8 *object) {
     __ct__9TransformFv(object + 0xB4);
     __ct__4Vec4Fv(object + 0xE8);
     __ct__4Vec4Fv(object + 0xF8);
-    func_001D9A20((igMatrix44f *)(object + 0x178));
+    ig_matrix44f_make_identity((igMatrix44f *)(object + 0x178));
     *(s32 *)(object + 0x1C0) = -1;
     *(s32 *)(object + 0x1B8) = 0;
     return object;
@@ -1533,7 +1533,7 @@ void *__ct__9TransformFv(void *object) {
 }
 
 u8 *__ct__12UnkPlacementFv(u8 *object) {
-    func_001D9A20((igMatrix44f *)(object + 0x34));
+    ig_matrix44f_make_identity((igMatrix44f *)(object + 0x34));
     return object;
 }
 

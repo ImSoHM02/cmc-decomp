@@ -99,7 +99,7 @@ Called by [`arkRegister__13ParticleArrayFv`](#arkregister__13particlearrayfv). C
 
 ParticleArray's fields: _xImageCount, _yImageCount (1.0) and _loopTime (true).
 
-Called by [`arkRegister__13ParticleArrayFv`](#arkregister__13particlearrayfv). Calls in other units `func_001375E0` (Alchemy), `func_001465F0` (Alchemy), `func_0015DB30` (Alchemy), `func_0015DB70` (Alchemy), `func_0015DBF0` (Alchemy), `func_0015E070` (Alchemy).
+Called by [`arkRegister__13ParticleArrayFv`](#arkregister__13particlearrayfv). Calls in other units `func_001375E0` (Alchemy), `ig_float_meta_field_set_default_value` (Alchemy), `ig_meta_object_get_meta_field` (Alchemy), `func_0015DB70` (Alchemy), `func_0015DBF0` (Alchemy), `ig_meta_object_get_meta_field_count` (Alchemy).
 
 ### `instantiateVtable__13ParticleTimerFv`
 
@@ -139,7 +139,7 @@ Called by [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv). C
 
 ParticleTimer's fields: _timeRunning (true), _timeBias and _time (0).
 
-Called by [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv). Calls in other units `func_001375E0` (Alchemy), `func_0014DDE0` (Alchemy), `func_0015DB30` (Alchemy), `func_0015DB70` (Alchemy), `func_0015DBF0` (Alchemy), `func_0015E070` (Alchemy).
+Called by [`arkRegister__13ParticleTimerFv`](#arkregister__13particletimerfv). Calls in other units `func_001375E0` (Alchemy), `func_0014DDE0` (Alchemy), `ig_meta_object_get_meta_field` (Alchemy), `func_0015DB70` (Alchemy), `func_0015DBF0` (Alchemy), `ig_meta_object_get_meta_field_count` (Alchemy).
 
 ### `getMetaEnum_IG_PARTICLE_TIME_TYPE`
 
@@ -221,7 +221,7 @@ Called by [`arkRegister__12ParticleInfoFv`](#arkregister__12particleinfofv).
 
 ParticleInfo's fields: the curve points (192 floats) and control counts (32), _lifetime 10.0, _count 10, _texture as an igImage reference, the four enum fields, _xImageCount and _yImageCount 1 and _startOffset 0.0.
 
-Called by [`arkRegister__12ParticleInfoFv`](#arkregister__12particleinfofv). Calls [`getMetaEnum_IG_PARTICLE_TIME_TYPE`](#getmetaenum_ig_particle_time_type), [`getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION`](#getmetaenum_ig_particle_alpha_function), [`getMetaEnum_IG_PARTICLE_ALPHA_TYPE`](#getmetaenum_ig_particle_alpha_type), [`getMetaEnum_IG_PARTICLE_EMITTER_TYPE`](#getmetaenum_ig_particle_emitter_type); in other units `func_00120590` (Alchemy), `func_0013F9F0` (Alchemy), `func_001465F0` (Alchemy), `func_0014CB20` (Alchemy), `func_0015DB30` (Alchemy), `func_0015DB70` (Alchemy) and 2 more.
+Called by [`arkRegister__12ParticleInfoFv`](#arkregister__12particleinfofv). Calls [`getMetaEnum_IG_PARTICLE_TIME_TYPE`](#getmetaenum_ig_particle_time_type), [`getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION`](#getmetaenum_ig_particle_alpha_function), [`getMetaEnum_IG_PARTICLE_ALPHA_TYPE`](#getmetaenum_ig_particle_alpha_type), [`getMetaEnum_IG_PARTICLE_EMITTER_TYPE`](#getmetaenum_ig_particle_emitter_type); in other units `func_00120590` (Alchemy), `func_0013F9F0` (Alchemy), `ig_float_meta_field_set_default_value` (Alchemy), `func_0014CB20` (Alchemy), `ig_meta_object_get_meta_field` (Alchemy), `func_0015DB70` (Alchemy) and 2 more.
 
 ### `getMeta__12ParticleInfoFv`
 

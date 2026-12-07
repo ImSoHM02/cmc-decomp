@@ -89,7 +89,7 @@ Listed in `jtbl_004155F0`. Calls in other units [`actor_resolve_code`](game_32B1
 
 Copies actor op[1]'s transform and matrix to actor op[0].
 
-Listed in `jtbl_004155F0`. Calls in other units `func_001D9F90` (Alchemy), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `jtbl_004155F0`. Calls in other units `ig_matrix44f_copy` (Alchemy), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_nop_4155F0_19`
 

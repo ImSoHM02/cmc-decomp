@@ -62,7 +62,7 @@ void entry_chain_set_alpha(void *entry, s32 alpha, s32 frames, s32 mode);
 s32 anim2d_file_queue_alloc(void);
 void actor_set_flags(Actor *actor, u32 mask, s32 mode);
 void board_cell_from_pos(CellPos *out, igVec3f *pos);
-void func_001DD370(igVec4f *out, const igVec4f *in, igMatrix44f *m);
+void ig_vec4f_transform_vector(igVec4f *out, const igVec4f *in, igMatrix44f *m);
 void xform_get_rotation_matrix(Actor *actor, igMatrix44f *m);
 void actor_set_alpha(Actor *actor, s32 alpha, s32 frames, s32 mode);
 void func_00377CB0(Actor *actor);
@@ -944,7 +944,7 @@ extern "C" void actor_sync_entry(Actor *actor) {
             igMatrix44f m;
 
             xform_build_matrix(actor, &m);
-            func_001DD370(&pos, &actor->unkF8, &m);
+            ig_vec4f_transform_vector(&pos, &actor->unkF8, &m);
             pos.set(pos.x + actor->cur.pos.x, pos.y + actor->cur.pos.y, pos.z + actor->cur.pos.z,
                     pos.w + actor->cur.pos.w);
         } else {
@@ -1028,7 +1028,7 @@ extern "C" f32 *func_00377B90(Actor *actor) {
     igVec4f v;
 
     xform_get_rotation_matrix(actor, &m);
-    func_001DD370(&v, &D_00437420, &m);
+    ig_vec4f_transform_vector(&v, &D_00437420, &m);
     actor->unkE8.x = v.x;
     actor->unkE8.y = v.y;
     actor->unkE8.z = v.z;

@@ -86,12 +86,12 @@ struct igQuaternionf { /* hand (igQuaternionfList's element; layout inferred) */
    instantiateVtable of a class with a matrix member calls it, and the game calls it right
    where each of its matrix locals is declared. */
 struct igMatrix44f;
-extern "C" void func_001D9A20(igMatrix44f* matrix);
-extern "C" void func_001D9F90(igMatrix44f* matrix, const igMatrix44f* other);
+extern "C" void ig_matrix44f_make_identity(igMatrix44f* matrix);
+extern "C" void ig_matrix44f_copy(igMatrix44f* matrix, const igMatrix44f* other);
 struct igMatrix44f {
     float m[4][4];
-    igMatrix44f() { func_001D9A20(this); }
-    igMatrix44f(const igMatrix44f& other) { func_001D9F90(this, &other); }
+    igMatrix44f() { ig_matrix44f_make_identity(this); }
+    igMatrix44f(const igMatrix44f& other) { ig_matrix44f_copy(this, &other); }
     /* hand. From four rows (func_00103A30 builds the meta fields' identity default with it). */
     igMatrix44f(const igVec4f& row0, const igVec4f& row1, const igVec4f& row2, const igVec4f& row3) {
         m[0][0] = row0.x; m[0][1] = row0.y; m[0][2] = row0.z; m[0][3] = row0.w;
@@ -100,7 +100,7 @@ struct igMatrix44f {
         m[3][0] = row3.x; m[3][1] = row3.y; m[3][2] = row3.z; m[3][3] = row3.w;
     }
     igMatrix44f& operator=(const igMatrix44f& other) {
-        func_001D9F90(this, &other);
+        ig_matrix44f_copy(this, &other);
         return *this;
     }
 };

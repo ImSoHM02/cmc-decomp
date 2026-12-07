@@ -504,7 +504,7 @@ Called by [`ray_probe_test_geometry`](#ray_probe_test_geometry). Calls in other 
 
 Creates the 0xB0-byte ray probe game_init stores in g_ray_probe, with its igRay, igAABox, igIntersectTraversal and igProbe (asm only).
 
-Called from 1 function in other units (game_2B2C00). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__5igRayFP12igMemoryPool` (Alchemy), `instantiateFromPool__7igAABoxFP12igMemoryPool` (Alchemy), `func_001D9A20` (Alchemy), `instantiateFromPool__20igIntersectTraversalFP12igMemoryPool` (Alchemy), `instantiateFromPool__7igProbeFP12igMemoryPool` (Alchemy).
+Called from 1 function in other units (game_2B2C00). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__5igRayFP12igMemoryPool` (Alchemy), `instantiateFromPool__7igAABoxFP12igMemoryPool` (Alchemy), `ig_matrix44f_make_identity` (Alchemy), `instantiateFromPool__20igIntersectTraversalFP12igMemoryPool` (Alchemy), `instantiateFromPool__7igProbeFP12igMemoryPool` (Alchemy).
 
 ### `ray_probe_test_geometry`
 
@@ -522,7 +522,7 @@ Tests the ray probe g_ray_probe against the triangles of one igGeometry node, wi
 
 - After any hit the probe's hit byte 0x04 is 1, the matrix is copied to 0x5C and the node kept at 0x9C.
 
-Called by [`func_003B0DD0`](#func_003b0dd0). Calls [`geom_tri_push_sphere`](#geom_tri_push_sphere); in other units `ig_object_is_of_type` (Alchemy), `func_001A6FF0` (Alchemy), `func_001D9F90` (Alchemy), `func_001DB8C0` (Alchemy), [`intlist_append`](game_341B00.md#intlist_append), [`intlist_get`](game_341B00.md#intlist_get).
+Called by [`func_003B0DD0`](#func_003b0dd0). Calls [`geom_tri_push_sphere`](#geom_tri_push_sphere); in other units `ig_object_is_of_type` (Alchemy), `func_001A6FF0` (Alchemy), `ig_matrix44f_copy` (Alchemy), `func_001DB8C0` (Alchemy), [`intlist_append`](game_341B00.md#intlist_append), [`intlist_get`](game_341B00.md#intlist_get).
 
 ### `func_003B0DD0`
 
@@ -538,7 +538,7 @@ Called from 1 function in other units (game_3A63C0). Calls [`ray_probe_test_geom
 
 Casts the ray probe g_ray_probe from origin along direction through node (node_visit_tree_with_matrix), copies the probe's direction back and returns its hit byte.
 
-Called from 1 function in other units (game_3A63C0). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__7igAABoxFP12igMemoryPool` (Alchemy), `func_001D9A20` (Alchemy), `func_001D9F90` (Alchemy), [`node_visit_tree_with_matrix`](game_312140.md#node_visit_tree_with_matrix).
+Called from 1 function in other units (game_3A63C0). Calls in other units `ig_object_release` (Alchemy), `instantiateFromPool__7igAABoxFP12igMemoryPool` (Alchemy), `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_copy` (Alchemy), [`node_visit_tree_with_matrix`](game_312140.md#node_visit_tree_with_matrix).
 
 ### `script_op_exp`
 

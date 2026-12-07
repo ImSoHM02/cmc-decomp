@@ -103,7 +103,7 @@ s32 script_op_player_read_leader(void); s32 script_op_actor_add_linked_entry(voi
 extern "C" {
 extern const BoneNameList D_004158B8;
 extern igMatrix44f D_004FE8C0;
-void func_001DA270(igMatrix44f *m, igVec3f *scale);
+void ig_matrix44f_set_scale(igMatrix44f *m, igVec3f *scale);
 }
 extern "C" {
 void board_cell_nearest_free(u8 *x, u8 *z);
@@ -573,7 +573,7 @@ s32 battle_fit_target_model(void) {
             size.x = scale;
             size.y = scale;
             size.z = scale;
-            func_001DA270(&D_004FE8C0, &size);
+            ig_matrix44f_set_scale(&D_004FE8C0, &size);
             entry = g_stage->entries[actor->entry];
             if (entry->model) {
                 if (actor_build_remap(entry, bones.names, 1) > 0) {

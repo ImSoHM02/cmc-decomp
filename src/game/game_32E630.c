@@ -105,7 +105,7 @@ inline void setLight(igLightStateAttr *state, igLightAttr *attr) {
 extern "C" {
 
 s64 __divdi3(s64 a, s64 b);
-void *func_0014F490(u32 count, s32 size);
+void *ig_calloc(u32 count, s32 size);
 void *ig_realloc(void *p, u32 size);
 void anim_stop_in_range(u32 start, u32 end);
 
@@ -256,7 +256,7 @@ s32 refarray_set(RefArray *array, s32 index, igObjectRef *value) {
             if (array->data != NULL) {
                 UnkRefArray_free(array->data);
             }
-            array->data = (igObjectRef *)func_0014F490(size, 1);
+            array->data = (igObjectRef *)ig_calloc(size, 1);
         } else {
             array->data = (igObjectRef *)ig_realloc(array->data, size);
             memset(&array->data[array->count], 0, (count - array->count) * sizeof(igObjectRef));
@@ -282,7 +282,7 @@ static inline void UnkRefArray_grow(RefArray *array, s32 count) {
             if (array->data != NULL) {
                 UnkRefArray_free(array->data);
             }
-            array->data = (igObjectRef *)func_0014F490(size, 1);
+            array->data = (igObjectRef *)ig_calloc(size, 1);
         } else {
             array->data = (igObjectRef *)ig_realloc(array->data, size);
             memset(&array->data[array->count], 0, (rounded - array->count) * sizeof(igObjectRef));
@@ -973,7 +973,7 @@ extern "C" s32 clip_load_data(Clip *clip, void *data, s32 size) {
             if (refs->data != NULL) {
                 UnkRefArray_free(refs->data);
             }
-            refs->data = (igObjectRef *)func_0014F490(4 * sizeof(igObjectRef), 1);
+            refs->data = (igObjectRef *)ig_calloc(4 * sizeof(igObjectRef), 1);
         } else {
             refs->data = (igObjectRef *)ig_realloc(refs->data, 4 * sizeof(igObjectRef));
             memset(&refs->data[refs->count], 0, (4 - refs->count) * sizeof(igObjectRef));

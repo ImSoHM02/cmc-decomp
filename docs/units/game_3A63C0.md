@@ -227,7 +227,7 @@ Script opcode: shows an actor's HP falling after an attack. Operand byte 0 picks
 
 - a pad press in 0x6800 or the end of the animation stores the new HP into the info, redraws the text and steps over the operand.
 
-Listed in `jtbl_004243C0`. Calls in other units `func_001D9A20` (Alchemy), `func_001DD3F0` (Alchemy), [`pad_select`](game_2A7270.md#pad_select), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 5 more.
+Listed in `jtbl_004243C0`. Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_vec4f_transform` (Alchemy), [`pad_select`](game_2A7270.md#pad_select), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`anim_start`](game_2B2C00.md#anim_start), [`anim_find_value`](game_2B2C00.md#anim_find_value) and 5 more.
 
 ### `script_op_slot_entry_depth_reset`
 
@@ -461,7 +461,7 @@ Script opcode: attaches every live actor standing on one of the listed stage ent
 
 - Step 2 skips the operands. script_op_actors_detach_nodes lets them go. NonMatching: register colouring and one alignment nop; see docs/hard-functions.md
 
-Listed in `jtbl_004243C0`. Calls in other units `ig_object_is_of_type` (Alchemy), `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001DB2E0` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix), [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at) and 4 more.
+Listed in `jtbl_004243C0`. Calls in other units `ig_object_is_of_type` (Alchemy), `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `ig_matrix44f_invert` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix), [`board_cell_index_at`](game_2BFB00.md#board_cell_index_at) and 4 more.
 
 ### `script_op_board_grid1_build`
 
@@ -477,7 +477,7 @@ Listed in `jtbl_004243C0`. Calls in other units `operator_new` (Alchemy), [`boar
 
 Script opcode: for every actor in use with unk1B8 set, clears it, sets unk1C0 to -1 and drops flag 0x400, moves the actor to the position of its entry's next entry and makes that chain follow the entry again (pose_follow).
 
-Listed in `jtbl_004243C0`. Calls in other units `func_001D9F90` (Alchemy), [`pose_follow`](game_2AB7A0.md#pose_follow), [`xform_move_to`](game_2AFC10.md#xform_move_to).
+Listed in `jtbl_004243C0`. Calls in other units `ig_matrix44f_copy` (Alchemy), [`pose_follow`](game_2AB7A0.md#pose_follow), [`xform_move_to`](game_2AFC10.md#xform_move_to).
 
 ### `script_op_actors_mask_bad_cell`
 

@@ -56,8 +56,8 @@ extern "C" {
 
 igObject *app_get_window(void);
 igObject *func_002A8E10(void);
-void func_001DAA00(igMatrix44f *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 nearVal, f32 farVal);
-void func_001DA0B0(igMatrix44f *matrix, const igVec3f *translation);
+void ig_matrix44f_make_orthographic(igMatrix44f *matrix, f32 left, f32 right, f32 bottom, f32 top, f32 nearVal, f32 farVal);
+void ig_matrix44f_set_translation(igMatrix44f *matrix, const igVec3f *translation);
 void layer2d_draw_unit_batch(Layer2D *mgr, Layer2DUnit **units, u16 base, u16 first, s32 count);
 }
 
@@ -113,8 +113,8 @@ extern char D_00441A60[];
 s32 vtx_write_rect(void *vertices, u16 start, f32 *rect, ColorRGBA *colors, s32 arg, f32 z);
 extern s32 D_004419E0[][2];
 extern s32 D_004419E4[][2];
-void func_001B8B80(void *attr, s32 arg);
-void func_001B8B90(void *attr, s32 a, s32 b, s32 c, s32 d, s32 fix, s32 unitID);
+void ig_psx2_multi_texture_ext_set_blending_state(void *attr, s32 arg);
+void ig_psx2_multi_texture_ext_set_blending_function(void *attr, s32 a, s32 b, s32 c, s32 d, s32 fix, s32 unitID);
 extern u32 g_traversal_masks[11];
 s32 anim_find_value(void *value);
 void scene_create_traversals(Scene *scene);
@@ -980,7 +980,7 @@ void scene_set_blend_mode(Scene *scene, u32 bits) {
     igVisualContext *renderer = scene->context;
     void *attr = renderer->getExtension(D_00441A60);
     u32 blend;
-    func_001B8B80(attr, 0);
+    ig_psx2_multi_texture_ext_set_blending_state(attr, 0);
     blend = bits & 0x60000000;
     if (blend) {
         s32 mode = (blend >> 29) - 1;
@@ -988,8 +988,8 @@ void scene_set_blend_mode(Scene *scene, u32 bits) {
             renderer->setBlendSrcMode(D_004419E0[mode][0]);
             renderer->setBlendDestMode(D_004419E4[mode][0]);
         } else {
-            func_001B8B80(attr, 1);
-            func_001B8B90(attr, 2, 0, 0, 1, 0x80, 0);
+            ig_psx2_multi_texture_ext_set_blending_state(attr, 1);
+            ig_psx2_multi_texture_ext_set_blending_function(attr, 2, 0, 0, 1, 0x80, 0);
         }
         renderer->setBlendingEnabled(1);
     } else {
@@ -1376,8 +1376,8 @@ s32 sprite_multitex_callback(DrawCommand *state) {
     igObjectRef context = UnkScene_psx2Context(renderer);
     void *attr;
     attr = renderer->getExtension(D_00441A60);
-    func_001B8B80(attr, 1);
-    func_001B8B90(attr, 0, 1, 2, 1, state->unk2C, 0);
+    ig_psx2_multi_texture_ext_set_blending_state(attr, 1);
+    ig_psx2_multi_texture_ext_set_blending_function(attr, 0, 1, 2, 1, state->unk2C, 0);
     renderer->setTexEnable(0, 1);
     func_001C3BE0(context, 0, 0);
     return 0;

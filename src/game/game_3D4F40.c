@@ -80,7 +80,7 @@ void func_0013F9F0(igMetaField *field, const char *name);
 void func_0014CB20(igMetaField *field, int value);
 void func_0014DDE0(igMetaField *field, long value);
 void func_001375E0(igMetaField *field, bool value);
-void func_001465F0(igMetaField *field, float value);
+void ig_float_meta_field_set_default_value(igMetaField *field, float value);
 igMetaEnum *func_0015BF90(int *name, const char **names, void **values, int count);
 igObjectRef ig_particle_array_ark_register(void);
 igObjectRef arkRegister__11igSceneInfoFv(void);
@@ -175,12 +175,12 @@ inline igMetaObject *getClassMeta__13ParticleArrayFv(void) {
 /* ParticleArray's fields: _xImageCount, _yImageCount (1.0) and _loopTime (true). */
 void arkRegisterFields__13ParticleArrayFv(void) {
     igMetaObject *meta = ParticleArray::_Meta;
-    int base = func_0015E070(ParticleArray::_Meta);
+    int base = ig_meta_object_get_meta_field_count(ParticleArray::_Meta);
 
     func_0015DB70(meta, D_00424E98, 3);
-    func_001465F0(func_0015DB30(meta, base), 1.0f);
-    func_001465F0(func_0015DB30(meta, base + 1), 1.0f);
-    func_001375E0(func_0015DB30(meta, base + 2), true);
+    ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, base), 1.0f);
+    ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, base + 1), 1.0f);
+    func_001375E0(ig_meta_object_get_meta_field(meta, base + 2), true);
     func_0015DBF0(meta, D_00424EA8, D_00424EB8, D_00424EC8, base);
 }
 
@@ -212,12 +212,12 @@ inline igMetaObject *getClassMeta__13ParticleTimerFv(void) {
 /* ParticleTimer's fields: _timeRunning (true), _timeBias and _time (0). */
 void arkRegisterFields__13ParticleTimerFv(void) {
     igMetaObject *meta = ParticleTimer::_Meta;
-    int base = func_0015E070(ParticleTimer::_Meta);
+    int base = ig_meta_object_get_meta_field_count(ParticleTimer::_Meta);
 
     func_0015DB70(meta, D_00424ED8, 3);
-    func_001375E0(func_0015DB30(meta, base), true);
-    func_0014DDE0(func_0015DB30(meta, base + 1), 0);
-    func_0014DDE0(func_0015DB30(meta, base + 2), 0);
+    func_001375E0(ig_meta_object_get_meta_field(meta, base), true);
+    func_0014DDE0(ig_meta_object_get_meta_field(meta, base + 1), 0);
+    func_0014DDE0(ig_meta_object_get_meta_field(meta, base + 2), 0);
     func_0015DBF0(meta, D_00424EE8, D_00424EF8, D_00424F08, base);
 }
 
@@ -295,38 +295,38 @@ igMetaObject *ig_scene_info_get_static_meta(void) {
  * and _startOffset 0.0. */
 void arkRegisterFields__12ParticleInfoFv(void) {
     igMetaObject *meta = ParticleInfo::_Meta;
-    int base = func_0015E070(ParticleInfo::_Meta);
+    int base = ig_meta_object_get_meta_field_count(ParticleInfo::_Meta);
     igMetaField *field;
 
     func_0015DB70(meta, D_00424FB0, 17);
-    field = func_0015DB30(meta, base);
+    field = ig_meta_object_get_meta_field(meta, base);
     ((igFloatArrayMetaField *)field)->_num = 192;
     field->_resetMethod = 3;
-    field = func_0015DB30(meta, base + 1);
+    field = ig_meta_object_get_meta_field(meta, base + 1);
     ((igFloatArrayMetaField *)field)->_num = 32;
     field->_resetMethod = 3;
-    func_001465F0(func_0015DB30(meta, base + 2), 10.0f);
-    func_0014CB20(func_0015DB30(meta, base + 3), 10);
-    field = func_0015DB30(meta, base + 4);
+    ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, base + 2), 10.0f);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, base + 3), 10);
+    field = ig_meta_object_get_meta_field(meta, base + 4);
     if (_Meta__7igImage == NULL) {
         _Meta__7igImage = func_00120590(D_00470908->_metaObjectPool);
     }
     ((igObjectRefMetaField *)field)->_metaObject = _Meta__7igImage;
-    field = func_0015DB30(meta, base + 5);
+    field = ig_meta_object_get_meta_field(meta, base + 5);
     func_0013F9F0(field, D_004250E8);
     ((igEnumMetaField *)field)->_getMetaEnumFunction = getMetaEnum_IG_PARTICLE_ALPHA_TYPE;
-    field = func_0015DB30(meta, base + 6);
+    field = ig_meta_object_get_meta_field(meta, base + 6);
     func_0013F9F0(field, D_004250F0);
     ((igEnumMetaField *)field)->_getMetaEnumFunction = getMetaEnum_IG_PARTICLE_ALPHA_FUNCTION;
-    field = func_0015DB30(meta, base + 9);
+    field = ig_meta_object_get_meta_field(meta, base + 9);
     func_0013F9F0(field, D_004250F8);
     ((igEnumMetaField *)field)->_getMetaEnumFunction = getMetaEnum_IG_PARTICLE_TIME_TYPE;
-    field = func_0015DB30(meta, base + 11);
+    field = ig_meta_object_get_meta_field(meta, base + 11);
     func_0013F9F0(field, D_00425100);
     ((igEnumMetaField *)field)->_getMetaEnumFunction = getMetaEnum_IG_PARTICLE_EMITTER_TYPE;
-    func_0014CB20(func_0015DB30(meta, base + 13), 1);
-    func_0014CB20(func_0015DB30(meta, base + 14), 1);
-    func_001465F0(func_0015DB30(meta, base + 16), 0.0f);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, base + 13), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, base + 14), 1);
+    ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, base + 16), 0.0f);
     func_0015DBF0(meta, D_00425000, D_00425050, D_004250A0, base);
 }
 

@@ -32,7 +32,7 @@ public:
     virtual void setMinFilter(IG_GFX_TEXTURE_FILTER arg); /* 0x7C */ /* hand */
     virtual void setWrapS(IG_GFX_TEXTURE_WRAP arg); /* 0x80 */ /* hand */
     virtual void setWrapT(IG_GFX_TEXTURE_WRAP arg); /* 0x84 */ /* hand */
-    virtual void vfunc88(igVisualContext* vc); /* 0x88: _vc = vc */ /* hand */
+    virtual void setVisualContext(igVisualContext* vc); /* 0x88: _vc = vc */ /* hand */
     virtual char* getDescription(int unused, igMemoryPool* pool); /* 0x8C getDescription: sprintf description of the attr, copied into pool (g_default_mem_pool when NULL); unused never read, the one caller passes 1 */ /* hand */
     virtual int matchesDescription(const char* name); /* 0x90 matchesDescription: parses name with sscanf (9 fields) and compares them with the image; nonzero when they match */ /* hand */
     igRef<igVisualContext> _vc; /* 0x0C igObjectRefMetaField (hand: counted reference) */

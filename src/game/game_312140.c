@@ -157,7 +157,7 @@ void *func_00317880(void **p);
 void func_00312140(void) {
 }
 
-extern "C" void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
+extern "C" void ig_vec4f_transform_vector(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 extern "C" f32 sqrtf(f32 x);
 /* out = D_004FE090 transformed by the rotation matrix of the three angles (0x1DA4B0,
    0x1DD370), then scaled to unit length over all four components. */
@@ -165,7 +165,7 @@ extern "C" void math_angles_to_direction(igVec4f *out, igVec3f *angles) {
     igMatrix44f m;
     func_001DA4B0(&m, angles->x, angles->y, angles->z);
     *out = D_004FE090;
-    func_001DD370(out, out, &m);
+    ig_vec4f_transform_vector(out, out, &m);
     f32 inv = 1.0f / sqrtf(out->x * out->x + out->y * out->y + out->z * out->z + out->w * out->w);
     out->x *= inv;
     out->y *= inv;
@@ -292,17 +292,17 @@ extern char D_004418A0[]; /* "_dpi" */
 extern char D_004418A8[]; /* "_source" */
 extern char D_004418B0[]; /* "_timeDuration" */
 /* The meta object's field of that name (0x15DB50). */
-igMetaField *func_0015DB50(void *meta, const char *name);
+igMetaField *ig_meta_object_find_meta_field(void *meta, const char *name);
 }
 
 /* An object's member through its meta field of that name. */
 static inline igObject *object_ref_field(igObject *object, char *name) {
-    igMetaField *field = igDynamicCast<igObjectRefMetaField>(func_0015DB50(object->getMeta(), name));
+    igMetaField *field = igDynamicCast<igObjectRefMetaField>(ig_meta_object_find_meta_field(object->getMeta(), name));
     return *(igObject **)((u8 *)object + field->_offset);
 }
 
 static inline s64 object_long_field(igObject *object, char *name) {
-    igMetaField *field = igDynamicCast<igLongMetaField>(func_0015DB50(object->getMeta(), name));
+    igMetaField *field = igDynamicCast<igLongMetaField>(ig_meta_object_find_meta_field(object->getMeta(), name));
     return *(s64 *)((u8 *)object + field->_offset);
 }
 
@@ -989,7 +989,7 @@ extern "C" igNode *node_visit_tree_with_matrix(igNode *node, void *meta, s32 (*v
         s32 i;
 
         if (transform != NULL) {
-            func_001D9B90(matrix, &transform->_m, matrix);
+            ig_matrix44f_multiply(matrix, &transform->_m, matrix);
         }
         count = group_count(group);
         for (i = 0; i < count; i++) {
@@ -1018,7 +1018,7 @@ igMatrix44f node_get_world_matrix(igNode *node, s64 frame) {
     igMatrix44f world;
     igMatrix44f local;
 
-    func_001D9A20(&world);
+    ig_matrix44f_make_identity(&world);
     do {
         void *meta = igTransform::_Meta;
 
@@ -1029,12 +1029,12 @@ igMatrix44f node_get_world_matrix(igNode *node, s64 frame) {
                 if (source != NULL) {
                     source->getMatrix(local, frame * 1000000000 / 60);
                 } else {
-                    func_001D9F90(&local, &((igTransform *)node)->_m);
+                    ig_matrix44f_copy(&local, &((igTransform *)node)->_m);
                 }
             } else {
-                func_001D9F90(&local, &((igTransform *)node)->_m);
+                ig_matrix44f_copy(&local, &((igTransform *)node)->_m);
             }
-            func_001D9B90(&world, &world, &local);
+            ig_matrix44f_multiply(&world, &world, &local);
         }
         if (node->getParentCount() > 0) {
             node = node->getParent(0);

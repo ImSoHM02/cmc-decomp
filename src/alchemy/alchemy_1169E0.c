@@ -344,7 +344,7 @@ extern "C" igMetaField* D_0046FC30;
 extern "C" igMetaField* D_0046FF28;
 extern "C" igMetaField* D_004701E0;
 extern "C" igMetaField* D_00470450;
-extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name);
+extern "C" igMetaField* ig_meta_object_find_meta_field(igMetaObject* meta, const char* name);
 extern "C" igObject* func_00160A90(igObject* object, int mode); /* clones object into its own pool (mode as func_00160A30) */
 extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field);
 extern "C" void func_00128E20();
@@ -900,10 +900,10 @@ void igUnsignedShortArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igUnsignedShortArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1039,10 +1039,10 @@ void igUnsignedLongArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igUnsignedLongArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1184,10 +1184,10 @@ void igUnsignedIntArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igUnsignedIntArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1320,10 +1320,10 @@ void igUnsignedCharArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igUnsignedCharArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1426,17 +1426,17 @@ void igThreadManager::arkRegisterFields() {
     static int offsets[] = {0x8, 0xC};
     _Meta->_volatile = true;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igNonRefCountedThreadList::_Meta) {
         igNonRefCountedThreadList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igNonRefCountedThreadList::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -1580,30 +1580,30 @@ void igThread::arkRegisterFields() {
     static int scopeDefault = 0x0;
     static int stateDefault = 0x0;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 10);
     {
-        igEnumMetaField* field = (igEnumMetaField*)func_0015DB30(meta, first);
+        igEnumMetaField* field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first);
         func_0013F9F0(field, &priorityDefault);
         field->_getMetaEnumFunction = func_00118D20;
     }
     {
-        igEnumMetaField* field = (igEnumMetaField*)func_0015DB30(meta, first + 1);
+        igEnumMetaField* field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
         func_0013F9F0(field, &typeDefault);
         field->_getMetaEnumFunction = func_00118E40;
     }
     {
-        igEnumMetaField* field = (igEnumMetaField*)func_0015DB30(meta, first + 2);
+        igEnumMetaField* field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
         func_0013F9F0(field, &scopeDefault);
         field->_getMetaEnumFunction = func_00118DE0;
     }
     {
-        igEnumMetaField* field = (igEnumMetaField*)func_0015DB30(meta, first + 3);
+        igEnumMetaField* field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
         func_0013F9F0(field, &stateDefault);
         field->_getMetaEnumFunction = func_00118D80;
     }
-    func_0016DF50(func_0015DB30(meta, first + 6), 0x1000);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 6), 0x1000);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_abstractProxy = igPsx2Thread::getClassMeta;
 }
@@ -1745,31 +1745,31 @@ void igSymbolTable::arkRegisterFields() {
     static igMetaField** slots[] = {&igSymbolTable_k_capacity, &igSymbolTable_k_hashCapacity, &igSymbolTable_k_lowAddress, &igSymbolTable_k_highAddress, &igSymbolTable_k_hashIncrement, &igSymbolTable_k_symbols, &igSymbolTable_k_hashIndex, &igSymbolTable_k_symbolNames, &igSymbolTable_k_sourceFileNames};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 9);
-    func_0016DF50(func_0015DB30(meta, first + 3), -1);
-    func_0016DF50(func_0015DB30(meta, first + 4), 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 5);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 3), -1);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 4), 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     if (!igUnsignedIntListNoClean::_Meta) {
         igUnsignedIntListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igUnsignedIntListNoClean::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 6);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     if (!igIntListNoClean::_Meta) {
         igIntListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igIntListNoClean::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 7);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 7);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igStringTable::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 8);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -1831,18 +1831,18 @@ void igStructMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igStructMetaField_k_alignment};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     int index;
     igMemoryRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_size");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_size");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     func_0016E2D0(field, 1);
     field->_externalEnumStorage = &igStructMetaField_k_size;
     func_0015DAA0(meta, index, field);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1913,17 +1913,17 @@ void igStringTable::arkRegisterFields() {
     static igMetaField** slots[] = {&igStringTable_k_capacity, &igStringTable_k_hashCapacity, &igStringTable_k_strings, &igStringTable_k_hashIndex};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 4);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igCharListNoClean::_Meta) {
         igCharListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igCharListNoClean::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!igIntListNoClean::_Meta) {
         igIntListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -1974,7 +1974,7 @@ igMetaField* igStringRefList_k_data;
 
 void igStringRefList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -2076,11 +2076,11 @@ void igStringObj::arkRegisterFields() {
     static igMetaField** slots[] = {&igStringObj_k_buffer, &igStringObj_k_length};
     static int offsets[] = {0x8, 0xC};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
@@ -2164,24 +2164,24 @@ void igStringMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igStringMetaField_k_refCounted};
     static int offsets[] = {0x38};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     int index;
     igMemoryRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_shallowCopyMethod");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_shallowCopyMethod");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     func_00138B10(field, 2);
     field->_externalEnumStorage = &igStringMetaField_k_shallowCopyMethod;
     func_0015DAA0(meta, index, field);
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_destruct");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_destruct");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     func_001375E0(field, true);
     field->_externalEnumStorage = &igStringMetaField_k_destruct;
     func_0015DAA0(meta, index, field);
-    func_001375E0(func_0015DB30(meta, first), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -2249,10 +2249,10 @@ void igStringArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igStringArrayMetaField_k_num};
     static int offsets[] = {0x3C};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -2386,10 +2386,10 @@ void igShortArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igShortArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -2537,56 +2537,56 @@ void igResource::arkRegisterFields() {
     static igMetaField** slots[] = {&igResource_k_imageDirectory, &igResource_k_directoryList, &igResource_k_relativeFilePath, &igResource_k_absoluteFilePath, &igResource_k_asyncLoadState, &igResource_k_loadQueue, &igResource_k_loadThread, &igResource_k_autoCompatibility, &igResource_k_alignmentStrings, &igResource_k_alignmentValues, &igResource_k_postProcessAsyncronousFilesState, &igResource_k_temporaryMemoryPool, &igResource_k_dataMemoryPool, &igResource_k_objectMemoryPool, &igResource_k_IGBSharingState, &igResource_k_IGBChunkSize};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 16);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igDirectory::_Meta) {
         igDirectory::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igDirectory::_Meta;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igDirectoryList::_Meta) {
         igDirectoryList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igDirectoryList::_Meta;
     field->_construct = true;
     field->_persistent = false;
-    func_0016A420(func_0015DB30(meta, first + 2), NULL);
-    func_0016A420(func_0015DB30(meta, first + 3), NULL);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 5);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first + 2), NULL);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first + 3), NULL);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     if (!igQueue::_Meta) {
         igQueue::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igQueue::_Meta;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 6);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     if (!igThread::_Meta) {
         igThread::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igThread::_Meta;
-    func_001375E0(func_0015DB30(meta, first + 7), true);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 8);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 7), true);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
     if (!igStringObjList::_Meta) {
         igStringObjList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igStringObjList::_Meta;
     field->_persistent = false;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 9);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 9);
     if (!igIntList::_Meta) {
         igIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igIntList::_Meta;
     field->_persistent = false;
-    func_001375E0(func_0015DB30(meta, first + 10), true);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 11);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 10), true);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 11);
     field->_metaObject = igMemoryPool::_Meta;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 12);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 12);
     field->_metaObject = igMemoryPool::_Meta;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 13);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 13);
     field->_metaObject = igMemoryPool::_Meta;
-    func_001375E0(func_0015DB30(meta, first + 14), true);
-    func_0014CB20(func_0015DB30(meta, first + 15), 0x20000);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 14), true);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 15), 0x20000);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -2644,29 +2644,29 @@ void igRegistry::arkRegisterFields() {
     static igMetaField** slots[] = {&igRegistry_k_valueTable, &igRegistry_k_registryFile, &igRegistry_k_additionalSectionNames, &igRegistry_k_showQueries, &igRegistry_k_valueNameCaseSensitive};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x15};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 5);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igRegistryValueList::_Meta) {
         igRegistryValueList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igRegistryValueList::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igFile::_Meta) {
         igFile::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igFile::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igStringObjList::_Meta) {
         igStringObjList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igStringObjList::_Meta;
     field->_construct = true;
-    func_001375E0(func_0015DB30(meta, first + 4), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 4), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -2756,18 +2756,18 @@ void igRegistryValue::arkRegisterFields() {
     static igMetaField** slots[] = {&igRegistryValue_k_section, &igRegistryValue_k_value, &igRegistryValue_k_valueName};
     static int offsets[] = {0x8, 0xC, 0x10};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 3);
-    func_0014CB20(func_0015DB30(meta, first), -1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), -1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igStringObj::_Meta) {
         igStringObj::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igStringObj::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igStringObj::_Meta) {
         igStringObj::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -2808,7 +2808,7 @@ void igRefMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igRefMetaField_k_construct, &igRefMetaField_k_destruct};
     static int offsets[] = {0x34, 0x35};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 2);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -2944,10 +2944,10 @@ void igRawRefArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igRawRefArrayMetaField_k_num};
     static int offsets[] = {0x38};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -3006,11 +3006,11 @@ void igQueue::arkRegisterFields() {
     static igMetaField** slots[] = {&igQueue_k_serviceThreads};
     static int offsets[] = {0x8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igThreadList::_Meta) {
         igThreadList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -3084,24 +3084,24 @@ void igPluginHelper::arkRegisterFields() {
     static igMetaField** slots[] = {&igPluginHelper_k_pluginExtension, &igPluginHelper_k_repositoryList, &igPluginHelper_k_libraryLoader, &igPluginHelper_k_loadedPlugins};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 4);
-    func_0016A420(func_0015DB30(meta, first), ".so");
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first), ".so");
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igPluginRepositoryList::_Meta) {
         igPluginRepositoryList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igPluginRepositoryList::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igLibraryLoader::_Meta) {
         igLibraryLoader::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igLibraryLoader::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!igLibraryList::_Meta) {
         igLibraryList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -3210,11 +3210,11 @@ void igPluginRepository::arkRegisterFields() {
     static igMetaField** slots[] = {&igPluginRepository_k_location, &igPluginRepository_k_locationType};
     static int offsets[] = {0xC, 0x10};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igEnumMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igEnumMetaField*)func_0015DB30(meta, first + 1);
+    field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     field->_getMetaEnumFunction = func_0011E5D0;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -3268,17 +3268,17 @@ void igObjectStringMap::arkRegisterFields() {
     static igMetaField** slots[] = {&igObjectStringMap_k_names, &igObjectStringMap_k_data};
     static int offsets[] = {0x8, 0xC};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igNamedObjectList::_Meta) {
         igNamedObjectList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igNamedObjectList::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igObjectList::_Meta) {
         igObjectList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -3353,16 +3353,16 @@ void igObjectRefMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igObjectRefMetaField_k_metaObject, &igObjectRefMetaField_k_refCounted, &igObjectRefMetaField_k_poolName};
     static int offsets[] = {0x38, 0x3C, 0x40};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 3);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     field->_metaObject = igMetaObject::_Meta;
     field->_refCounted = false;
     field->_deepCopyMethod = 1;
     field->_shallowCopyMethod = 1;
-    func_001375E0(func_0015DB30(meta, first + 1), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 1), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -3438,10 +3438,10 @@ void igObjectRefArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igObjectRefArrayMetaField_k_num};
     static int offsets[] = {0x44};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -3502,7 +3502,7 @@ igMetaField* igObjectList_k_data;
 
 void igObjectList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -3576,7 +3576,7 @@ void igObjectDirEntry::arkRegisterFields() {
     static igMetaField** slots[] = {&igObjectDirEntry_k_typeMeta, &igObjectDirEntry_k_typeMetaName, &igObjectDirEntry_k_majorVersion, &igObjectDirEntry_k_minorVersion, &igObjectDirEntry_k_typeMetaIndex};
     static int offsets[] = {0x1C, 0x20, 0x24, 0x28, 0x2C};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     int index;
     __internalObjectList* list;
     igObjectRefMetaField* field;
@@ -3584,19 +3584,19 @@ void igObjectDirEntry::arkRegisterFields() {
     igIntMetaField* field3;
 
     func_0015DB70(meta, factories, 5);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     field->_metaObject = igMetaObject::_Meta;
     field->_persistent = false;
-    field2 = (igStringMetaField*)func_0015DB30(meta, first + 1);
+    field2 = (igStringMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     func_0016A420(field2, "NoMeta");
     field2->_destruct = true;
     field2->_persistent = false;
-    field3 = (igIntMetaField*)func_0015DB30(meta, first + 2);
+    field3 = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     field3->_persistent = false;
-    field3 = (igIntMetaField*)func_0015DB30(meta, first + 3);
+    field3 = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     field3->_persistent = false;
     list = meta->_metaFields;
-    index = list->indexOf(func_0015DB50(meta, "_ref"));
+    index = list->indexOf(ig_meta_object_find_meta_field(meta, "_ref"));
     field = (igObjectRefMetaField*)func_0011EDB0(func_001523F0());
     func_0015C3A0(field, "_ref", &igObjectDirEntry_k_ref, 0x18, meta);
     field->_metaObject = igObject::_Meta;
@@ -3604,7 +3604,7 @@ void igObjectDirEntry::arkRegisterFields() {
     field->_persistent = false;
     field->_externalEnumStorage = &igObjectDirEntry_k_ref;
     func_0015DAA0(meta, index, field);
-    func_0014CB20(func_0015DB30(meta, first + 4), -1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 4), -1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -3646,7 +3646,7 @@ igMetaField* igNonRefCountedObjectList_k_data;
 
 void igNonRefCountedObjectList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -3741,10 +3741,10 @@ void igNamedObject::arkRegisterFields() {
     static igMetaField** slots[] = {&igNamedObject_k_name};
     static int offsets[] = {0x8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0016A420(func_0015DB30(meta, first), 0);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first), 0);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -3841,61 +3841,61 @@ void igMetaObject::arkRegisterFields() {
     static igMetaField** slots[] = {&igMetaObject_k_id, &igMetaObject_k_index, &igMetaObject_k_majorVersion, &igMetaObject_k_minorVersion, &igMetaObject_k_volatile, &igMetaObject_k_persistent, &igMetaObject_k_abstractState, &igMetaObject_k_name, &igMetaObject_k_runTimeSize, &igMetaObject_k_validity, &igMetaObject_k_metaFields, &igMetaObject_k_instanceCount, &igMetaObject_k_instances, &igMetaObject_k_children, &igMetaObject_k_parent, &igMetaObject_k_abstractProxy, &igMetaObject_k_writeProxy, &igMetaObject_k_templateObject, &igMetaObject_k_sizeofSize, &igMetaObject_k_setupFunction, &igMetaObject_k_cleanupFunction, &igMetaObject_k_instanceFunction, &igMetaObject_k_getMetaObjectFunction, &igMetaObject_k_requiredAlignment, &igMetaObject_k_vTablePointer, &igMetaObject_k_poolName};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x19, 0x1A, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0x60, 0x64};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igIntMetaField* field;
     igObjectRefMetaField* field2;
     igRawRefMetaField* field3;
 
     func_0015DB70(meta, factories, 26);
-    field = (igIntMetaField*)func_0015DB30(meta, first);
+    field = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first);
     func_0014CB20(field, -1);
     field->_persistent = false;
-    field = (igIntMetaField*)func_0015DB30(meta, first + 1);
+    field = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     func_0014CB20(field, -1);
     field->_persistent = false;
-    func_001375E0(func_0015DB30(meta, first + 5), true);
-    func_0016A420(func_0015DB30(meta, first + 7), NULL);
-    field = (igIntMetaField*)func_0015DB30(meta, first + 8);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 5), true);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first + 7), NULL);
+    field = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
     func_0014CB20(field, -1);
     field->_persistent = false;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 10);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 10);
     field2->_metaObject = __internalObjectList::_Meta;
     field2->_construct = true;
     field2->_destruct = true;
     field2->_refCounted = false;
-    field = (igIntMetaField*)func_0015DB30(meta, first + 11);
+    field = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 11);
     field->_persistent = false;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 12);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 12);
     field2->_metaObject = __internalObjectList::_Meta;
     field2->_destruct = true;
     field2->_refCounted = false;
     field2->_persistent = false;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 13);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 13);
     field2->_metaObject = __internalObjectList::_Meta;
     field2->_refCounted = false;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 14);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 14);
     field2->_metaObject = igMetaObject::_Meta;
     field2->_refCounted = false;
-    field3 = (igRawRefMetaField*)func_0015DB30(meta, first + 15);
+    field3 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 15);
     field3->_persistent = false;
-    field3 = (igRawRefMetaField*)func_0015DB30(meta, first + 16);
+    field3 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 16);
     field3->_persistent = false;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 17);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 17);
     field2->_metaObject = igObject::_Meta;
     field2->_destruct = true;
     field2->_refCounted = false;
     field2->_persistent = false;
-    func_0014CB20(func_0015DB30(meta, first + 18), -1);
-    field3 = (igRawRefMetaField*)func_0015DB30(meta, first + 19);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 18), -1);
+    field3 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 19);
     field3->_persistent = false;
-    field3 = (igRawRefMetaField*)func_0015DB30(meta, first + 20);
+    field3 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 20);
     field3->_persistent = false;
-    field3 = (igRawRefMetaField*)func_0015DB30(meta, first + 21);
+    field3 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 21);
     field3->_persistent = false;
-    field3 = (igRawRefMetaField*)func_0015DB30(meta, first + 22);
+    field3 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 22);
     field3->_persistent = false;
-    func_0016E2D0(func_0015DB30(meta, first + 23), 4);
-    field3 = (igRawRefMetaField*)func_0015DB30(meta, first + 24);
+    func_0016E2D0(ig_meta_object_get_meta_field(meta, first + 23), 4);
+    field3 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 24);
     field3->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -3965,36 +3965,36 @@ void igMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igMetaField_k_offset, &igMetaField_k_fieldName, &igMetaField_k_typeIndex, &igMetaField_k_internalIndex, &igMetaField_k_size, &igMetaField_k_parentMetaObject, &igMetaField_k_externalEnumStorage, &igMetaField_k_default, &igMetaField_k_resetMethod, &igMetaField_k_isRunTime, &igMetaField_k_persistent, &igMetaField_k_shallowCopyMethod, &igMetaField_k_deepCopyMethod, &igMetaField_k_constructCopyMethod, &igMetaField_k_isAlikeExactlyMethod, &igMetaField_k_isAlikeDeepMethod, &igMetaField_k_isAlikeShallowMethod, &igMetaField_k_invarianceFunction};
     static int offsets[] = {0x8, 0xC, 0x10, 0x12, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x30};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
     igRawRefMetaField* field2;
     igMemoryRefMetaField* field3;
 
     func_0015DB70(meta, factories, 18);
-    func_00169EA0(func_0015DB30(meta, first + 2), -1);
-    func_00169EA0(func_0015DB30(meta, first + 3), -1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 5);
+    func_00169EA0(ig_meta_object_get_meta_field(meta, first + 2), -1);
+    func_00169EA0(ig_meta_object_get_meta_field(meta, first + 3), -1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     field->_metaObject = igMetaObject::_Meta;
     field->_refCounted = false;
     field->_deepCopyMethod = 1;
     field->_shallowCopyMethod = 1;
-    field2 = (igRawRefMetaField*)func_0015DB30(meta, first + 6);
+    field2 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     field2->_persistent = false;
     field2->_deepCopyMethod = 1;
-    field3 = (igMemoryRefMetaField*)func_0015DB30(meta, first + 7);
+    field3 = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 7);
     field3->_destruct = true;
     field3->_releaseOnCopy = true;
     field3->_releaseOnReset = true;
     field3->_persistent = false;
-    func_00138B10(func_0015DB30(meta, first + 8), 0);
-    func_001375E0(func_0015DB30(meta, first + 10), true);
-    func_00138B10(func_0015DB30(meta, first + 11), 1);
-    func_00138B10(func_0015DB30(meta, first + 12), 0);
-    func_00138B10(func_0015DB30(meta, first + 13), 0);
-    func_00138B10(func_0015DB30(meta, first + 14), 0);
-    func_00138B10(func_0015DB30(meta, first + 15), 1);
-    func_00138B10(func_0015DB30(meta, first + 16), 2);
-    field2 = (igRawRefMetaField*)func_0015DB30(meta, first + 17);
+    func_00138B10(ig_meta_object_get_meta_field(meta, first + 8), 0);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 10), true);
+    func_00138B10(ig_meta_object_get_meta_field(meta, first + 11), 1);
+    func_00138B10(ig_meta_object_get_meta_field(meta, first + 12), 0);
+    func_00138B10(ig_meta_object_get_meta_field(meta, first + 13), 0);
+    func_00138B10(ig_meta_object_get_meta_field(meta, first + 14), 0);
+    func_00138B10(ig_meta_object_get_meta_field(meta, first + 15), 1);
+    func_00138B10(ig_meta_object_get_meta_field(meta, first + 16), 2);
+    field2 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 17);
     field2->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -4050,18 +4050,18 @@ void igMetaEnum::arkRegisterFields() {
     static igMetaField** slots[] = {&igMetaEnum_k_name, &igMetaEnum_k_names, &igMetaEnum_k_values};
     static int offsets[] = {0x8, 0xC, 0x10};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 3);
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
         if (!igStringRefList::_Meta) {
             igStringRefList::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
         field->_metaObject = igStringRefList::_Meta;
     }
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
         if (!igIntList::_Meta) {
             igIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
@@ -4147,7 +4147,7 @@ void igMemoryRefMetaField::arkRegisterFields() {
     static int offsets[] = {0x38, 0x3C, 0x40, 0x41, 0x42, 0x44, 0x48, 0x4C};
     static int resetMethodDefault = 0x3;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     int index;
     __internalObjectList* list;
     igMemoryRefMetaField* field;
@@ -4155,29 +4155,29 @@ void igMemoryRefMetaField::arkRegisterFields() {
     igEnumMetaField* field3;
 
     func_0015DB70(meta, factories, 8);
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_shallowCopyMethod");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_shallowCopyMethod");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     func_00138B10(field, 2);
     field->_externalEnumStorage = &igMemoryRefMetaField_k_shallowCopyMethod;
     func_0015DAA0(meta, index, field);
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     field2->_metaObject = igMetaField::_Meta;
     field2->_refCounted = false;
     field2->_deepCopyMethod = 1;
-    func_001375E0(func_0015DB30(meta, first + 2), true);
-    func_001375E0(func_0015DB30(meta, first + 3), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 2), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 3), true);
     list = meta->_metaFields;
-    index = list->indexOf(func_0015DB50(meta, "_resetMethod"));
+    index = list->indexOf(ig_meta_object_find_meta_field(meta, "_resetMethod"));
     field3 = (igEnumMetaField*)func_00128E30(func_001523F0());
     func_0015C3A0(field3, "_resetMethod", &igMemoryRefMetaField_k_resetMethod, 0x24, meta);
     func_0013F9F0(field3, &resetMethodDefault);
     field3->_getMetaEnumFunction = getMetaEnum_ResetType;
     field3->_externalEnumStorage = &igMemoryRefMetaField_k_resetMethod;
     func_0015DAA0(meta, index, field3);
-    func_001375E0(func_0015DB30(meta, first + 4), true);
-    func_0014CB20(func_0015DB30(meta, first + 5), -1);
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 6);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 4), true);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 5), -1);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     field2->_metaObject = igMetaField::_Meta;
     field2->_deepCopyMethod = 1;
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -4248,10 +4248,10 @@ void igMemoryRefArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igMemoryRefArrayMetaField_k_num};
     static int offsets[] = {0x50};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -4370,7 +4370,7 @@ void igMemoryPoolInfo::arkRegisterFields() {
     static igMetaField** slots[] = {&igMemoryPoolInfo_k_handleName, &igMemoryPoolInfo_k_aliasedTo, &igMemoryPoolInfo_k_size, &igMemoryPoolInfo_k_maxSize, &igMemoryPoolInfo_k_address, &igMemoryPoolInfo_k_class, &igMemoryPoolInfo_k_arenaType, &igMemoryPoolInfo_k_source, &igMemoryPoolInfo_k_scope, &igMemoryPoolInfo_k_debugOptions, &igMemoryPoolInfo_k_releaseOptions, &igMemoryPoolInfo_k_debugChecking, &igMemoryPoolInfo_k_releaseChecking, &igMemoryPoolInfo_k_debugMessages, &igMemoryPoolInfo_k_releaseMessages};
     static int offsets[] = {0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x4C};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 15);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -4428,11 +4428,11 @@ void igMemoryPoolContextInfo::arkRegisterFields() {
     static igMetaField** slots[] = {&igMemoryPoolContextInfo_k_memoryPoolInfos};
     static int offsets[] = {0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igMemoryPoolInfoList::_Meta) {
         igMemoryPoolInfoList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -4531,7 +4531,7 @@ void igMemoryFile::arkRegisterFields() {
     static igMetaField** slots[] = {&igMemoryFile_k_bIsOpen, &igMemoryFile_k_buffer, &igMemoryFile_k_iBufferSize, &igMemoryFile_k_iSeekPosition};
     static int offsets[] = {0x2C, 0x30, 0x34, 0x38};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 4);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -4650,7 +4650,7 @@ void igMemoryFileEntry::arkRegisterFields() {
     static igMetaField** slots[] = {&igMemoryFileEntry_k_buffer, &igMemoryFileEntry_k_size};
     static int offsets[] = {0xC, 0x10};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 2);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -4712,15 +4712,15 @@ void igMemoryDirEntry::arkRegisterFields() {
     static igMetaField** slots[] = {&igMemoryDirEntry_k_memSize, &igMemoryDirEntry_k_memTypeSize, &igMemoryDirEntry_k_memType, &igMemoryDirEntry_k_memTypeIndex, &igMemoryDirEntry_k_refCounted, &igMemoryDirEntry_k_alignmentTypeIndex};
     static int offsets[] = {0x1C, 0x20, 0x24, 0x28, 0x30, 0x2C};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igIntMetaField* field;
     igObjectRefMetaField* field2;
 
     func_0015DB70(meta, factories, 6);
-    field = (igIntMetaField*)func_0015DB30(meta, first + 1);
+    field = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     func_0014CB20(field, -1);
     field->_persistent = false;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     field2->_metaObject = igMetaField::_Meta;
     if (!D_00470450) {
         igCharMetaField::registerClass();
@@ -4728,9 +4728,9 @@ void igMemoryDirEntry::arkRegisterFields() {
     func_00163120(field2, D_00470450);
     field2->_refCounted = false;
     field2->_persistent = false;
-    func_0014CB20(func_0015DB30(meta, first + 3), -1);
-    func_001375E0(func_0015DB30(meta, first + 4), true);
-    func_0014CB20(func_0015DB30(meta, first + 5), -1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 3), -1);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 4), true);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 5), -1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -4789,18 +4789,18 @@ void igMemoryDictionary::arkRegisterFields() {
     static igMetaField** slots[] = {&igMemoryDictionary_k_capacity, &igMemoryDictionary_k_count, &igMemoryDictionary_k_memoryEntries, &igMemoryDictionary_k_cachedIndex};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
     igIntMetaField* field2;
 
     func_0015DB70(meta, factories, 4);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igUnsignedIntListNoClean::_Meta) {
         igUnsignedIntListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igUnsignedIntListNoClean::_Meta;
     field->_construct = true;
-    field2 = (igIntMetaField*)func_0015DB30(meta, first + 3);
+    field2 = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     field2->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -4857,17 +4857,17 @@ void igMediaFile::arkRegisterFields() {
     static igMetaField** slots[] = {&igMediaFile_k_isBinary, &igMediaFile_k_isOpen, &igMediaFile_k_write, &igMediaFile_k_read, &igMediaFile_k_bufSize, &igMediaFile_k_fileSize, &igMediaFile_k_bufPos, &igMediaFile_k_fBuf, &igMediaFile_k_media};
     static int offsets[] = {0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x34, 0x38, 0x3C, 0x40};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* field;
     igObjectRefMetaField* field2;
 
     func_0015DB70(meta, factories, 9);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 7);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 7);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
     }
     field->_memType = D_0046F3F0;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 8);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
     if (!igMedia::_Meta) {
         igMedia::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -5001,10 +5001,10 @@ void igLongTimer::arkRegisterFields() {
     static igMetaField** slots[] = {&igLongTimer_k_startTime, &igLongTimer_k_additionalTime, &igLongTimer_k_resetTime, &igLongTimer_k_isStopped};
     static int offsets[] = {0x8, 0x10, 0x18, 0x20};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 4);
-    func_001375E0(func_0015DB30(meta, first + 3), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 3), true);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_abstractProxy = igPsx2LongTimer::getClassMeta;
 }
@@ -5122,10 +5122,10 @@ void igLongArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igLongArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -5195,29 +5195,29 @@ void igLocationTable::arkRegisterFields() {
     static igMetaField** slots[] = {&igLocationTable_k_capacity, &igLocationTable_k_hashCapacity, &igLocationTable_k_locations, &igLocationTable_k_hashIndex, &igLocationTable_k_symbolNames, &igLocationTable_k_sourceFileNames};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 6);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igUnsignedIntListNoClean::_Meta) {
         igUnsignedIntListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igUnsignedIntListNoClean::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!igIntListNoClean::_Meta) {
         igIntListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igIntListNoClean::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 4);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igStringTable::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 5);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -5314,7 +5314,7 @@ void igLibrary::arkRegisterFields() {
     static igMetaField** slots[] = {&igLibrary_k_registerFunction};
     static int offsets[] = {0x8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -5381,11 +5381,11 @@ void __internalObjectList::arkRegisterFields() {
     static igMetaField** slots[] = {&__internalObjectList_k_data, &__internalObjectList_k_count};
     static int offsets[] = {0x8, 0xC};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046F798) {
         igObjectRefMetaField::registerClass();
     }
@@ -5522,10 +5522,10 @@ void igIntArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igIntArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -5621,18 +5621,18 @@ void igInfo::arkRegisterFields() {
     static igMetaField** slots[] = {&igInfo_k_directory, &igInfo_k_resolveState};
     static int offsets[] = {0xC, 0x10};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igDirectory::_Meta) {
         igDirectory::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igDirectory::_Meta;
     field->_refCounted = false;
     field->_persistent = false;
-    func_001375E0(func_0015DB30(meta, first + 1), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 1), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -5775,14 +5775,14 @@ void igIGBFile::arkRegisterFields() {
     static igMetaField** slots[] = {&igIGBFile_k_magicCookie, &igIGBFile_k_magicVersion, &igIGBFile_k_file, &igIGBFile_k_majorVersion, &igIGBFile_k_minorVersion, &igIGBFile_k_hasTemplates, &igIGBFile_k_entryCount, &igIGBFile_k_indexBufferSize, &igIGBFile_k_indexBuffer, &igIGBFile_k_entryBufferSize, &igIGBFile_k_metaObjectCount, &igIGBFile_k_metaObjectBufferSize, &igIGBFile_k_metaFieldCount, &igIGBFile_k_metaFieldBufferSize, &igIGBFile_k_objectCount, &igIGBFile_k_objectBufferSize, &igIGBFile_k_memoryRefCount, &igIGBFile_k_memoryRefBufferSize, &igIGBFile_k_userLoadFunction, &igIGBFile_k_forceChunkSize, &igIGBFile_k_endianSwap, &igIGBFile_k_metaObjectBuffer, &igIGBFile_k_dirBuf, &igIGBFile_k_objBuf, &igIGBFile_k_mfBuf, &igIGBFile_k_metaFieldListInFile, &igIGBFile_k_metaObjectListInFile, &igIGBFile_k_autoOpened, &igIGBFile_k_basePath, &igIGBFile_kimf, &igIGBFile_ksmf, &igIGBFile_k_hasInfo, &igIGBFile_k_hasExternal, &igIGBFile_k_sharedEntries, &igIGBFile_k_hasVersion1Cruft, &igIGBFile_k_version1CruftMultiply, &igIGBFile_k_infoListPlace, &igIGBFile_k_externalDirectoryBuffer, &igIGBFile_k_externalDirectoryBufferSize, &igIGBFile_k_previousResourceFilePath, &igIGBFile_k_alignmentBuffer, &igIGBFile_k_alignmentBufferSize, &igIGBFile_k_alignmentListInFile, &igIGBFile_k_alignmentCount, &igIGBFile_k_objectBufferPlace, &igIGBFile_k_memoryBufferPlace, &igIGBFile_k_chunkSize, &igIGBFile_k_chunk, &igIGBFile_k_chunkPlace, &igIGBFile_k_bufferPlace, &igIGBFile_k_bufferSize, &igIGBFile_k_memoryBytesCopied, &igIGBFile_k_bytesRemainingInChunk, &igIGBFile_k_hasCriticalFailure, &igIGBFile_k_autoReadFilePostProcessState, &igIGBFile_k_autoWriteFilePostProcessState, &igIGBFile_k_readFilePostProcessedState, &igIGBFile_k_temporaryMemoryPool, &igIGBFile_k_dataMemoryPool, &igIGBFile_k_objectMemoryPool, &igIGBFile_k_entryPool};
     static int offsets[] = {0x5C, 0x60, 0x64, 0x44, 0x48, 0x68, 0x6C, 0x70, 0x74, 0x78, 0x7C, 0x80, 0x84, 0x88, 0x8C, 0x90, 0x94, 0x98, 0x9C, 0xA0, 0xA4, 0xA8, 0xAC, 0xB0, 0xB4, 0xB8, 0xBC, 0xC0, 0xC4, 0xC8, 0xCC, 0xD0, 0xD1, 0xD2, 0xD3, 0xD4, 0xD8, 0xDC, 0xE0, 0xE4, 0xE8, 0xEC, 0xF0, 0xF4, 0xF8, 0xFC, 0x100, 0x104, 0x4C, 0x50, 0x54, 0x108, 0x10C, 0x110, 0x111, 0x112, 0x113, 0x114, 0x118, 0x11C, 0x58};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     int index;
     igMemoryRefMetaField* field;
     igObjectRefMetaField* field2;
     igRawRefMetaField* field3;
 
     func_0015DB70(meta, factories, 61);
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     if (!D_0046F798) {
@@ -5793,111 +5793,111 @@ void igIGBFile::arkRegisterFields() {
     field->_persistent = false;
     field->_externalEnumStorage = &igIGBFile_k_data;
     func_0015DAA0(meta, index, field);
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_count");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_count");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     field->_persistent = false;
     field->_externalEnumStorage = &igIGBFile_k_count;
     func_0015DAA0(meta, index, field);
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_capacity");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_capacity");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     field->_persistent = false;
     field->_externalEnumStorage = &igIGBFile_k_capacity;
     func_0015DAA0(meta, index, field);
-    func_0014CB20(func_0015DB30(meta, first), 0xfada);
-    func_0014CB20(func_0015DB30(meta, first + 1), 6);
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 0xfada);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 1), 6);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igFile::_Meta) {
         igFile::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igFile::_Meta;
     field2->_persistent = false;
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 8);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    field3 = (igRawRefMetaField*)func_0015DB30(meta, first + 18);
+    field3 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 18);
     field3->_persistent = false;
-    func_0014CB20(func_0015DB30(meta, first + 19), -1);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 21);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 19), -1);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 21);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 22);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 22);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 23);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 23);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 24);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 24);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 25);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 25);
     if (!igMetaFieldList::_Meta) {
         igMetaFieldList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igMetaFieldList::_Meta;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 26);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 26);
     if (!igMetaObjectList::_Meta) {
         igMetaObjectList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igMetaObjectList::_Meta;
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 28);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 28);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 29);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 29);
     field2->_metaObject = igMetaField::_Meta;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 30);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 30);
     field2->_metaObject = igMetaField::_Meta;
-    func_0014CB20(func_0015DB30(meta, first + 36), -1);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 37);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 36), -1);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 37);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    func_0016A420(func_0015DB30(meta, first + 39), NULL);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 40);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first + 39), NULL);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 40);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 42);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 42);
     if (!igIntList::_Meta) {
         igIntList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igIntList::_Meta;
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 44);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 44);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    func_0014CB20(func_0015DB30(meta, first + 46), -1);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 47);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 46), -1);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 47);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
     field->_memType = D_00470450;
-    func_0014CB20(func_0015DB30(meta, first + 50), -1);
-    func_001375E0(func_0015DB30(meta, first + 54), true);
-    func_001375E0(func_0015DB30(meta, first + 55), true);
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 57);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 50), -1);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 54), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 55), true);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 57);
     field2->_metaObject = igMemoryPool::_Meta;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 58);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 58);
     field2->_metaObject = igMemoryPool::_Meta;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 59);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 59);
     field2->_metaObject = igMemoryPool::_Meta;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 60);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 60);
     if (!igObjectList::_Meta) {
         igObjectList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -5958,7 +5958,7 @@ void igFolder::arkRegisterFields() {
     static igMetaField** slots[] = {&igFolder_k_folderName};
     static int offsets[] = {0x8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -6083,10 +6083,10 @@ void igFloatArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igFloatArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -6172,28 +6172,28 @@ void igFile::arkRegisterFields() {
     static int readModeDefault = 0x0;
     static int openModeDefault = 0x0;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igRawRefMetaField* field2;
     igStringMetaField* field3;
 
     func_0015DB70(meta, factories, 8);
-    func_0016A420(func_0015DB30(meta, first), "DefaultFileName");
+    func_0016A420(ig_meta_object_get_meta_field(meta, first), "DefaultFileName");
     {
-        igEnumMetaField* field = (igEnumMetaField*)func_0015DB30(meta, first + 1);
+        igEnumMetaField* field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
         func_0013F9F0(field, &readModeDefault);
         field->_getMetaEnumFunction = func_00127670;
     }
     {
-        igEnumMetaField* field = (igEnumMetaField*)func_0015DB30(meta, first + 2);
+        igEnumMetaField* field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
         func_0013F9F0(field, &openModeDefault);
         field->_getMetaEnumFunction = func_001276D0;
     }
-    field2 = (igRawRefMetaField*)func_0015DB30(meta, first + 3);
+    field2 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     field2->_persistent = false;
-    func_0014CB20(func_0015DB30(meta, first + 4), 0x100000);
-    func_0014CB20(func_0015DB30(meta, first + 5), 0x100000);
-    func_0014CB20(func_0015DB30(meta, first + 6), 0x1000);
-    field3 = (igStringMetaField*)func_0015DB30(meta, first + 7);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 4), 0x100000);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 5), 0x100000);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 6), 0x1000);
+    field3 = (igStringMetaField*)ig_meta_object_get_meta_field(meta, first + 7);
     field3->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_abstractProxy = igPsx2File::getClassMeta;
@@ -6260,12 +6260,12 @@ void igExternalInfoEntry::arkRegisterFields() {
     static igMetaField** slots[] = {&igExternalInfoEntry_k_key, &igExternalInfoEntry_k_directoryIndex, &igExternalInfoEntry_k_infoName};
     static int offsets[] = {0x1C, 0x20, 0x24};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 3);
-    func_0016A420(func_0015DB30(meta, first), NULL);
-    func_0014CB20(func_0015DB30(meta, first + 1), -1);
-    func_0016A420(func_0015DB30(meta, first + 2), NULL);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first), NULL);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 1), -1);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first + 2), NULL);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -6319,18 +6319,18 @@ void igExternalIndexedEntry::arkRegisterFields() {
     static igMetaField** slots[] = {&igExternalIndexedEntry_k_directoryIndex, &igExternalIndexedEntry_k_entryIndex, &igExternalIndexedEntry_k_entryType, &igExternalIndexedEntry_k_entryTypeIndex, &igExternalIndexedEntry_k_objectType, &igExternalIndexedEntry_k_objectTypeIndex};
     static int offsets[] = {0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 6);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     field->_metaObject = igMetaObject::_Meta;
     field->_persistent = false;
-    func_0014CB20(func_0015DB30(meta, first + 3), -1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 4);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 3), -1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     field->_metaObject = igMetaObject::_Meta;
     field->_persistent = false;
-    func_0014CB20(func_0015DB30(meta, first + 5), -1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 5), -1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -6381,7 +6381,7 @@ void igExternalDirEntry::arkRegisterFields() {
     static igMetaField** slots[] = {&igExternalDirEntry_k_directoryName, &igExternalDirEntry_k_entryName, &igExternalDirEntry_k_entryIndex, &igExternalDirEntry_k_externalFilePath};
     static int offsets[] = {0x1C, 0x20, 0x24, 0x28};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     int index;
     __internalObjectList* list;
     igObjectRefMetaField* field;
@@ -6389,16 +6389,16 @@ void igExternalDirEntry::arkRegisterFields() {
 
     func_0015DB70(meta, factories, 4);
     list = meta->_metaFields;
-    index = list->indexOf(func_0015DB50(meta, "_ref"));
+    index = list->indexOf(ig_meta_object_find_meta_field(meta, "_ref"));
     field = (igObjectRefMetaField*)func_0011EDB0(func_001523F0());
     func_0015C3A0(field, "_ref", &igExternalDirEntry_k_ref, 0x18, meta);
     field->_metaObject = igObject::_Meta;
     field->_persistent = false;
     field->_externalEnumStorage = &igExternalDirEntry_k_ref;
     func_0015DAA0(meta, index, field);
-    func_0016A420(func_0015DB30(meta, first), "Intrinsic");
-    func_0016A420(func_0015DB30(meta, first + 1), "default");
-    field2 = (igStringMetaField*)func_0015DB30(meta, first + 3);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first), "Intrinsic");
+    func_0016A420(ig_meta_object_get_meta_field(meta, first + 1), "default");
+    field2 = (igStringMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     func_0016A420(field2, "");
     field2->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -6500,7 +6500,7 @@ void igEventTracker::arkRegisterFields() {
     static igMetaField** slots[] = {&igEventTracker_k_flags, &igEventTracker_k_eventTypeFilterFlags, &igEventTracker_k_markerTypeFilterFlags, &igEventTracker_k_notificationTypeFilterFlags, &igEventTracker_k_notificationCodeFilterFlags, &igEventTracker_k_capacity, &igEventTracker_k_count, &igEventTracker_k_detachAllocationsCounter, &igEventTracker_k_names, &igEventTracker_k_groups, &igEventTracker_k_classNames, &igEventTracker_k_memberNames, &igEventTracker_k_annotations, &igEventTracker_k_sourceFileNames, &igEventTracker_k_callStacks, &igEventTracker_k_locations, &igEventTracker_k_eventRecords, &igEventTracker_k_hashIndex, &igEventTracker_k_codeReferenceAddress, &igEventTracker_k_callStackTracer, &igEventTracker_k_eventFormatOffsets, &igEventTracker_k_defaultMemoryEventFormat, &igEventTracker_k_eventTypeNameOffsets, &igEventTracker_k_markerTypeNameOffsets, &igEventTracker_k_notificationTypeNameOffsets, &igEventTracker_k_notificationCodeNameOffsets, &igEventTracker_k_formatBuffer, &igEventTracker_k_eventTag, &igEventTracker_k_eventTagOffset, &igEventTracker_k_eventClassName, &igEventTracker_k_eventClassNameOffset, &igEventTracker_k_lock};
     static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0xDC, 0xE0, 0x160, 0x1E0, 0x220, 0x320, 0x2324, 0x2424, 0x2428, 0x2528, 0x8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igIntMetaField* field;
     igObjectRefMetaField* field2;
     igIntArrayMetaField* field3;
@@ -6508,109 +6508,109 @@ void igEventTracker::arkRegisterFields() {
     igCharArrayMetaField* field5;
 
     func_0015DB70(meta, factories, 32);
-    func_0016DF50(func_0015DB30(meta, first + 1), -1);
-    func_0016DF50(func_0015DB30(meta, first + 2), -1);
-    func_0016DF50(func_0015DB30(meta, first + 3), -1);
-    func_0016DF50(func_0015DB30(meta, first + 4), -1);
-    field = (igIntMetaField*)func_0015DB30(meta, first + 7);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 1), -1);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 2), -1);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 3), -1);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 4), -1);
+    field = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 7);
     field->_persistent = false;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 8);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igStringTable::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 9);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 9);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igStringTable::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 10);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 10);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igStringTable::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 11);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 11);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igStringTable::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 12);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 12);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igStringTable::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 13);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 13);
     if (!igStringTable::_Meta) {
         igStringTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igStringTable::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 14);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 14);
     if (!igCallStackTable::_Meta) {
         igCallStackTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igCallStackTable::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 15);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 15);
     if (!igLocationTable::_Meta) {
         igLocationTable::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igLocationTable::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 16);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 16);
     if (!igCharListNoClean::_Meta) {
         igCharListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igCharListNoClean::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 17);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 17);
     if (!igIntListNoClean::_Meta) {
         igIntListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igIntListNoClean::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 19);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 19);
     if (!igCallStackTracer::_Meta) {
         igCallStackTracer::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igCallStackTracer::_Meta;
     field2->_construct = true;
     field2->_persistent = false;
-    field3 = (igIntArrayMetaField*)func_0015DB30(meta, first + 20);
+    field3 = (igIntArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 20);
     field3->_num = 32;
-    field4 = (igStringMetaField*)func_0015DB30(meta, first + 21);
+    field4 = (igStringMetaField*)ig_meta_object_get_meta_field(meta, first + 21);
     func_0016A420(field4, NULL);
     field4->_refCounted = false;
     field4->_persistent = false;
-    field3 = (igIntArrayMetaField*)func_0015DB30(meta, first + 22);
+    field3 = (igIntArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 22);
     field3->_num = 32;
-    field3 = (igIntArrayMetaField*)func_0015DB30(meta, first + 23);
+    field3 = (igIntArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 23);
     field3->_num = 32;
-    field3 = (igIntArrayMetaField*)func_0015DB30(meta, first + 24);
+    field3 = (igIntArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 24);
     field3->_num = 16;
-    field3 = (igIntArrayMetaField*)func_0015DB30(meta, first + 25);
+    field3 = (igIntArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 25);
     field3->_num = 64;
-    field5 = (igCharArrayMetaField*)func_0015DB30(meta, first + 26);
+    field5 = (igCharArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 26);
     field5->_num = 0x2004;
     field5->_persistent = false;
-    field5 = (igCharArrayMetaField*)func_0015DB30(meta, first + 27);
+    field5 = (igCharArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 27);
     field5->_num = 0x100;
     field5->_persistent = false;
-    field = (igIntMetaField*)func_0015DB30(meta, first + 28);
+    field = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 28);
     func_0014CB20(field, -1);
     field->_persistent = false;
-    field5 = (igCharArrayMetaField*)func_0015DB30(meta, first + 29);
+    field5 = (igCharArrayMetaField*)ig_meta_object_get_meta_field(meta, first + 29);
     field5->_num = 0x100;
     field5->_persistent = false;
-    field = (igIntMetaField*)func_0015DB30(meta, first + 30);
+    field = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 30);
     func_0014CB20(field, -1);
     field->_persistent = false;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 31);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 31);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -6734,11 +6734,11 @@ void igEnumMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igEnumMetaField_k_getMetaEnumFunction};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igRawRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igRawRefMetaField*)func_0015DB30(meta, first);
+    field = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     field->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
 }
@@ -6814,10 +6814,10 @@ void igEnumArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igEnumArrayMetaField_k_num};
     static int offsets[] = {0x38};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -6917,7 +6917,7 @@ void igDriverDatabase::arkRegisterFields() {
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34};
     static int overrideModeDefault = 0x0;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igEnumMetaField* field2;
     igIntMetaField* field3;
     igBoolMetaField* field4;
@@ -6925,7 +6925,7 @@ void igDriverDatabase::arkRegisterFields() {
 
     func_0015DB70(meta, factories, 12);
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
         if (!igStringObjList::_Meta) {
             igStringObjList::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
@@ -6933,7 +6933,7 @@ void igDriverDatabase::arkRegisterFields() {
         field->_construct = true;
     }
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
         if (!igStringRefListList::_Meta) {
             igStringRefListList::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
@@ -6941,7 +6941,7 @@ void igDriverDatabase::arkRegisterFields() {
         field->_construct = true;
     }
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
         if (!igStringRefListList::_Meta) {
             igStringRefListList::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
@@ -6949,18 +6949,18 @@ void igDriverDatabase::arkRegisterFields() {
         field->_construct = true;
     }
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
         if (!igRegistry::_Meta) {
             igRegistry::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
         field->_metaObject = igRegistry::_Meta;
     }
-    func_0014CB20(func_0015DB30(meta, first + 4), -1);
-    field2 = (igEnumMetaField*)func_0015DB30(meta, first + 5);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 4), -1);
+    field2 = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     func_0013F9F0(field2, &overrideModeDefault);
     field2->_getMetaEnumFunction = func_001295E0;
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 6);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
         if (!igFile::_Meta) {
             igFile::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
@@ -6970,7 +6970,7 @@ void igDriverDatabase::arkRegisterFields() {
         field->_shallowCopyMethod = 3;
     }
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 7);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 7);
         if (!igStringObj::_Meta) {
             igStringObj::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
@@ -6981,7 +6981,7 @@ void igDriverDatabase::arkRegisterFields() {
         field->_shallowCopyMethod = 3;
     }
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 8);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
         if (!igStringObj::_Meta) {
             igStringObj::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
@@ -6990,13 +6990,13 @@ void igDriverDatabase::arkRegisterFields() {
         field->_persistent = false;
         field->_deepCopyMethod = 3;
         field->_shallowCopyMethod = 3;
-        field3 = (igIntMetaField*)func_0015DB30(meta, first + 9);
+        field3 = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 9);
         field3->_persistent = false;
         field3->_deepCopyMethod = 3;
         field3->_shallowCopyMethod = 3;
-        field4 = (igBoolMetaField*)func_0015DB30(meta, first + 10);
+        field4 = (igBoolMetaField*)ig_meta_object_get_meta_field(meta, first + 10);
         field4->_persistent = false;
-        field5 = (igRawRefMetaField*)func_0015DB30(meta, first + 11);
+        field5 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 11);
         field5->_persistent = false;
         field5->_deepCopyMethod = 3;
         field5->_shallowCopyMethod = 3;
@@ -7109,10 +7109,10 @@ void igDoubleArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igDoubleArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -7233,50 +7233,50 @@ void igDirectory::arkRegisterFields() {
     static igMetaField** slots[] = {&igDirectory_k_name, &igDirectory_k_externalDirectoryList, &igDirectory_k_infoList, &igDirectory_k_managingResource, &igDirectory_k_loadPendingState, &igDirectory_k_validState, &igDirectory_k_compatibleState, &igDirectory_k_loadedRefCount, &igDirectory_k_metaFieldPerObjectIndices, &igDirectory_k_concreteState, &igDirectory_k_sharingState, &igDirectory_k_trackUniqueEntries, &igDirectory_k_uniqueEntryList, &igDirectory_k_refList, &igDirectory_k_autoWriteFilePreProcessState};
     static int offsets[] = {0x14, 0x18, 0x1C, 0x20, 0x30, 0x31, 0x32, 0x34, 0x3C, 0x38, 0x24, 0x25, 0x28, 0x2C, 0x40};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igStringMetaField* field;
     igObjectRefMetaField* field2;
 
     func_0015DB70(meta, factories, 15);
-    field = (igStringMetaField*)func_0015DB30(meta, first);
+    field = (igStringMetaField*)ig_meta_object_get_meta_field(meta, first);
     func_0016A420(field, NULL);
     field->_destruct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igDirectoryList::_Meta) {
         igDirectoryList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igDirectoryList::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igInfoList::_Meta) {
         igInfoList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igInfoList::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!igResource::_Meta) {
         igResource::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igResource::_Meta;
     field2->_refCounted = false;
-    func_001375E0(func_0015DB30(meta, first + 5), true);
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 8);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 5), true);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
     if (!igShortListList::_Meta) {
         igShortListList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igShortListList::_Meta;
-    func_001375E0(func_0015DB30(meta, first + 10), true);
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 12);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 10), true);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 12);
     if (!igDirectory::_Meta) {
         igDirectory::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igDirectory::_Meta;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 13);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 13);
     if (!igPointerList::_Meta) {
         igPointerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igPointerList::_Meta;
-    func_001375E0(func_0015DB30(meta, first + 14), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 14), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -7365,28 +7365,28 @@ void igDirEntry::arkRegisterFields() {
     static int resolveMethodDefault = 0x0;
     static int refTypeDefault = 0x0;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 4);
     {
-        igIntMetaField* field = (igIntMetaField*)func_0015DB30(meta, first);
+        igIntMetaField* field = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first);
         func_0014CB20(field, -1);
         field->_persistent = false;
     }
     {
-        igEnumMetaField* field = (igEnumMetaField*)func_0015DB30(meta, first + 1);
+        igEnumMetaField* field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
         func_0013F9F0(field, &resolveMethodDefault);
         field->_persistent = false;
         field->_getMetaEnumFunction = func_0012AA90;
     }
     {
-        igEnumMetaField* field = (igEnumMetaField*)func_0015DB30(meta, first + 2);
+        igEnumMetaField* field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
         func_0013F9F0(field, &refTypeDefault);
         field->_persistent = false;
         field->_getMetaEnumFunction = func_0012AA30;
     }
     {
-        igRawRefMetaField* field = (igRawRefMetaField*)func_0015DB30(meta, first + 3);
+        igRawRefMetaField* field = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
         field->_persistent = false;
     }
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -7527,11 +7527,11 @@ void igDataList::arkRegisterFields() {
     static igMetaField** slots[] = {&igDataList_k_count, &igDataList_k_capacity, &igDataList_k_data};
     static int offsets[] = {0x8, 0xC, 0x10};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* field;
 
     func_0015DB70(meta, factories, 3);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
     }
@@ -7730,7 +7730,7 @@ igMetaField* igPointerList_k_data;
 
 void igPointerList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -7779,7 +7779,7 @@ igMetaField* igDoubleList_k_data;
 
 void igDoubleList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -7834,7 +7834,7 @@ igMetaField* igFloatList_k_data;
 
 void igFloatList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -7891,7 +7891,7 @@ igMetaField* igUnsignedCharList_k_data;
 
 void igUnsignedCharList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -7986,7 +7986,7 @@ igMetaField* igShortList_k_data;
 
 void igShortList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -8044,7 +8044,7 @@ igMetaField* igUnsignedShortList_k_data;
 
 void igUnsignedShortList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -8148,7 +8148,7 @@ igMetaField* igUnsignedIntList_k_data;
 
 void igUnsignedIntList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -8197,7 +8197,7 @@ igMetaField* igLongList_k_data;
 
 void igLongList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -8300,7 +8300,7 @@ void igIntList::arkRegisterFields() {
     int index;
     igMemoryRefMetaField* field;
 
-    field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     index = meta->_metaFields->indexOf(field);
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
     if (!D_0046FCC8) {
@@ -8392,7 +8392,7 @@ igMetaField* igCharList_k_data;
 
 void igCharList::arkRegisterFields() {
     igMetaObject* meta = _Meta;
-    igMemoryRefMetaField* field = (igMemoryRefMetaField*)func_0015DB50(meta, "_data");
+    igMemoryRefMetaField* field = (igMemoryRefMetaField*)ig_meta_object_find_meta_field(meta, "_data");
     int index = meta->_metaFields->indexOf(field);
 
     field = (igMemoryRefMetaField*)func_00160A90(field, true);
@@ -8532,18 +8532,18 @@ void igContextExtInfo::arkRegisterFields() {
     static igMetaField** slots[] = {&igContextExtInfo_k_pMeta, &igContextExtInfo_k_pName, &igContextExtInfo_k_pVendorName};
     static int offsets[] = {0x8, 0xC, 0x10};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
     igStringMetaField* field2;
     igMemoryRefMetaField* field3;
 
     func_0015DB70(meta, factories, 3);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     field->_metaObject = igMetaObject::_Meta;
-    field2 = (igStringMetaField*)func_0015DB30(meta, first + 1);
+    field2 = (igStringMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     func_0016A420(field2, NULL);
     field2->_destruct = true;
-    field3 = (igMemoryRefMetaField*)func_0015DB30(meta, first + 2);
+    field3 = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!D_00470450) {
         igCharMetaField::registerClass();
     }
@@ -8656,18 +8656,18 @@ void igContext::arkRegisterFields() {
     static igMetaField** slots[] = {&igContext_k_pExtList, &igContext_k_iNumExts, &igContext_k_pExtInstances};
     static int offsets[] = {0x8, 0xC, 0x10};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 3);
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
         if (!igContextExtInfoList::_Meta) {
             igContextExtInfoList::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
         field->_metaObject = igContextExtInfoList::_Meta;
     }
     {
-        igObjectRefMetaField* field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+        igObjectRefMetaField* field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
         if (!igContextExtList::_Meta) {
             igContextExtList::_Meta = func_00120590(D_00470908->_metaObjectPool);
         }
@@ -8713,11 +8713,11 @@ void igCompoundMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igCompoundMetaField_k_fieldList};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igMetaFieldList::_Meta) {
         igMetaFieldList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -8878,10 +8878,10 @@ void igCharArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igCharArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -9001,17 +9001,17 @@ void igCallStackTable::arkRegisterFields() {
     static igMetaField** slots[] = {&igCallStackTable_k_capacity, &igCallStackTable_k_hashCapacity, &igCallStackTable_k_callStacks, &igCallStackTable_k_hashIndex};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 4);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igUnsignedIntListNoClean::_Meta) {
         igUnsignedIntListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igUnsignedIntListNoClean::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 3);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!igIntListNoClean::_Meta) {
         igIntListNoClean::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -9142,10 +9142,10 @@ void igBoolArrayMetaField::arkRegisterFields() {
     static igMetaField** slots[] = {&igBoolArrayMetaField_k_num};
     static int offsets[] = {0x34};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 1);
-    func_0014CB20(func_0015DB30(meta, first), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -9237,24 +9237,24 @@ void igAliasMemoryPool::arkRegisterFields() {
     static igMetaField** slots[] = {&igAliasMemoryPool_k_poolIndex, &igAliasMemoryPool_k_allocedBytes, &igAliasMemoryPool_k_nAllocs, &igAliasMemoryPool_k_nFrees, &igAliasMemoryPool_k_maxSize, &igAliasMemoryPool_k_eventTracker, &igAliasMemoryPool_k_allocedBytesHigh, &igAliasMemoryPool_k_netAllocsHigh, &igAliasMemoryPool_k_isActive, &igAliasMemoryPool_k_isReassignable, &igAliasMemoryPool_k_allocationLock, &igAliasMemoryPool_k_elementSize, &igAliasMemoryPool_k_alignment, &igAliasMemoryPool_k_aliasedMemoryPool};
     static int offsets[] = {0x10, 0x18, 0x20, 0x24, 0x28, 0x30, 0x38, 0x40, 0x8, 0x9, 0xC, 0x44, 0x48, 0x4C};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 14);
-    func_0014CB20(func_0015DB30(meta, first), -1);
-    func_0016E130(func_0015DB30(meta, first + 4), -1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 5);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), -1);
+    func_0016E130(ig_meta_object_get_meta_field(meta, first + 4), -1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     if (!igEventTracker::_Meta) {
         igEventTracker::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igEventTracker::_Meta;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 10);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 10);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igSemaphore::_Meta;
-    func_0016E2D0(func_0015DB30(meta, first + 12), 8);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 13);
+    func_0016E2D0(ig_meta_object_get_meta_field(meta, first + 12), 8);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 13);
     field->_metaObject = igMemoryPool::_Meta;
     field->_construct = false;
     field->_destruct = false;
@@ -9380,7 +9380,7 @@ void igArenaMemoryPool::arkRegisterFields() {
     static igMetaField** slots[] = {&igArenaMemoryPool_k_arenaState, &igArenaMemoryPool_k_rawMemory, &igArenaMemoryPool_k_isAlchemyMemory, &igArenaMemoryPool_k_allocedBytes, &igArenaMemoryPool_k_allocedBytesWithOverhead, &igArenaMemoryPool_k_systemAllocated, &igArenaMemoryPool_k_elementSize, &igArenaMemoryPool_k_nAllocs, &igArenaMemoryPool_k_nFrees, &igArenaMemoryPool_k_maxSize, &igArenaMemoryPool_k_size, &igArenaMemoryPool_k_preSize, &igArenaMemoryPool_k_alignment, &igArenaMemoryPool_k_eventTracker, &igArenaMemoryPool_k_isActive, &igArenaMemoryPool_k_allocationLock, &igArenaMemoryPool_k_poolIndex, &igArenaMemoryPool_k_heapIntegrityCheckLevel, &igArenaMemoryPool_k_messageLevel, &igArenaMemoryPool_k_poolOptionFlags, &igArenaMemoryPool_k_poolPreSized, &igArenaMemoryPool_k_allocedBytesHigh, &igArenaMemoryPool_k_allocedBytesHighWithOverhead, &igArenaMemoryPool_k_netAllocsHigh, &igArenaMemoryPool_k_smallestChunkSize, &igArenaMemoryPool_k_highestAddress};
     static int offsets[] = {0xC, 0x18, 0x1C, 0x20, 0x28, 0x30, 0x38, 0x3C, 0x40, 0x48, 0x50, 0x58, 0x5C, 0x60, 0x10, 0x14, 0x64, 0x68, 0x6C, 0x70, 0x74, 0x78, 0x80, 0x88, 0x8C, 0x8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igStructMetaField* field;
     igObjectRefMetaField* field2;
     igEnumMetaField* field3;
@@ -9388,32 +9388,32 @@ void igArenaMemoryPool::arkRegisterFields() {
     int value2;
 
     func_0015DB70(meta, factories, 26);
-    field = (igStructMetaField*)func_0015DB30(meta, first);
+    field = (igStructMetaField*)ig_meta_object_get_meta_field(meta, first);
     field->_size = 4;
     field->_resetMethod = 3;
     field->_persistent = false;
-    func_0016E130(func_0015DB30(meta, first + 9), -1);
-    func_0016E2D0(func_0015DB30(meta, first + 12), 8);
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 13);
+    func_0016E130(ig_meta_object_get_meta_field(meta, first + 9), -1);
+    func_0016E2D0(ig_meta_object_get_meta_field(meta, first + 12), 8);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 13);
     if (!igEventTracker::_Meta) {
         igEventTracker::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igEventTracker::_Meta;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 15);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 15);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igSemaphore::_Meta;
-    func_0014CB20(func_0015DB30(meta, first + 16), -1);
-    field3 = (igEnumMetaField*)func_0015DB30(meta, first + 17);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 16), -1);
+    field3 = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 17);
     value1 = D_00470B40;
     func_0013F9F0(field3, &value1);
     field3->_getMetaEnumFunction = func_00130B50;
-    field3 = (igEnumMetaField*)func_0015DB30(meta, first + 18);
+    field3 = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 18);
     value2 = D_003F0420;
     func_0013F9F0(field3, &value2);
     field3->_getMetaEnumFunction = func_00130AF0;
-    func_0016DF50(func_0015DB30(meta, first + 24), 16);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 24), 16);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_writeProxy = igMemoryPool::getClassMeta;
 }
@@ -9481,13 +9481,13 @@ void igStackMemoryPool::arkRegisterFields() {
     static igMetaField** slots[] = {&igStackMemoryPool_k_poolIndex, &igStackMemoryPool_k_alignment, &igStackMemoryPool_k_rawMemory, &igStackMemoryPool_k_totalSize, &igStackMemoryPool_k_elementSize, &igStackMemoryPool_k_stackPtr, &igStackMemoryPool_k_nextInt, &igStackMemoryPool_k_isActive, &igStackMemoryPool_k_isAlchemyMemory, &igStackMemoryPool_k_eventTracker};
     static int offsets[] = {0x28, 0x8, 0xC, 0x10, 0x18, 0x1C, 0x20, 0x24, 0x25, 0x2C};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 10);
-    func_0014CB20(func_0015DB30(meta, first), -1);
-    func_0016E2D0(func_0015DB30(meta, first + 1), 4);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 9);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), -1);
+    func_0016E2D0(ig_meta_object_get_meta_field(meta, first + 1), 4);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 9);
     if (!igEventTracker::_Meta) {
         igEventTracker::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -9541,14 +9541,14 @@ void igProgramFile::arkRegisterFields() {
     static int offsets[] = {0x8, 0xC};
     _Meta->_persistent = false;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igStringMetaField* field;
     igObjectRefMetaField* field2;
 
     func_0015DB70(meta, factories, 2);
-    field = (igStringMetaField*)func_0015DB30(meta, first);
+    field = (igStringMetaField*)ig_meta_object_get_meta_field(meta, first);
     field->_persistent = false;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igFile::_Meta) {
         igFile::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -9624,32 +9624,32 @@ void igElfFile::arkRegisterFields() {
     static int offsets[] = {0x10, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0x60};
     _Meta->_persistent = false;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igStructMetaField* field;
     igIntMetaField* field2;
 
     func_0015DB70(meta, factories, 9);
-    field = (igStructMetaField*)func_0015DB30(meta, first);
+    field = (igStructMetaField*)ig_meta_object_get_meta_field(meta, first);
     field->_size = 52;
     field->_persistent = false;
-    field2 = (igIntMetaField*)func_0015DB30(meta, first + 1);
+    field2 = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     field2->_persistent = false;
-    field = (igStructMetaField*)func_0015DB30(meta, first + 2);
+    field = (igStructMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     field->_size = 4;
     field->_persistent = false;
-    field2 = (igIntMetaField*)func_0015DB30(meta, first + 3);
+    field2 = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     field2->_persistent = false;
-    field = (igStructMetaField*)func_0015DB30(meta, first + 4);
+    field = (igStructMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     field->_size = 4;
     field->_persistent = false;
-    field2 = (igIntMetaField*)func_0015DB30(meta, first + 5);
+    field2 = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     field2->_persistent = false;
-    field = (igStructMetaField*)func_0015DB30(meta, first + 6);
+    field = (igStructMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     field->_size = 4;
     field->_persistent = false;
-    field2 = (igIntMetaField*)func_0015DB30(meta, first + 7);
+    field2 = (igIntMetaField*)ig_meta_object_get_meta_field(meta, first + 7);
     field2->_persistent = false;
-    field = (igStructMetaField*)func_0015DB30(meta, first + 8);
+    field = (igStructMetaField*)ig_meta_object_get_meta_field(meta, first + 8);
     field->_size = 4;
     field->_persistent = false;
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -9734,25 +9734,25 @@ void igMallocMemoryPool::arkRegisterFields() {
     static int offsets[] = {0x10, 0x18, 0x20, 0x28, 0x2C, 0x30, 0x38, 0x40, 0x48, 0x4C, 0x8, 0xC, 0x50, 0x58, 0x60, 0x68};
     static int messageLevelDefault = 0x1;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
     igEnumMetaField* field2;
 
     func_0015DB70(meta, factories, 16);
-    func_0014CB20(func_0015DB30(meta, first), -1);
-    func_0016E130(func_0015DB30(meta, first + 6), -1);
-    func_0016E2D0(func_0015DB30(meta, first + 8), 4);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 9);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), -1);
+    func_0016E130(ig_meta_object_get_meta_field(meta, first + 6), -1);
+    func_0016E2D0(ig_meta_object_get_meta_field(meta, first + 8), 4);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 9);
     if (!igEventTracker::_Meta) {
         igEventTracker::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igEventTracker::_Meta;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 11);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 11);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igSemaphore::_Meta;
-    field2 = (igEnumMetaField*)func_0015DB30(meta, first + 12);
+    field2 = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first + 12);
     func_0013F9F0(field2, &messageLevelDefault);
     field2->_getMetaEnumFunction = func_00131A60;
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -9880,31 +9880,31 @@ void igStandardQueue::arkRegisterFields() {
     static igMetaField** slots[] = {&igStandardQueue_k_insertLock, &igStandardQueue_k_removeLock, &igStandardQueue_k_queueSema, &igStandardQueue_k_capacity, &igStandardQueue_k_insertElement, &igStandardQueue_k_removeElement, &igStandardQueue_k_data, &igStandardQueue_k_maxCapacity};
     static int offsets[] = {0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
     igMemoryRefMetaField* field2;
 
     func_0015DB70(meta, factories, 8);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igSemaphore::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igSemaphore::_Meta;
     field->_construct = true;
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igSemaphore::_Meta;
     field->_construct = true;
-    func_0016DF50(func_0015DB30(meta, first + 3), 4);
-    field2 = (igMemoryRefMetaField*)func_0015DB30(meta, first + 6);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 3), 4);
+    field2 = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     if (!D_0046F6F8) {
         igRawRefMetaField::registerClass();
     }
@@ -9912,7 +9912,7 @@ void igStandardQueue::arkRegisterFields() {
     field2->_destruct = true;
     field2->_releaseOnCopy = true;
     field2->_releaseOnReset = true;
-    func_0016DF50(func_0015DB30(meta, first + 7), 0x2000);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 7), 0x2000);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_writeProxy = igQueue::getClassMeta;
 }
@@ -9998,18 +9998,18 @@ void igPsx2Thread::arkRegisterFields() {
     static igMetaField** slots[] = {&igPsx2Thread_k_threadID, &igPsx2Thread_k_threadDoneSema, &igPsx2Thread_k_result, &igPsx2Thread_k_isDeferred, &igPsx2Thread_k_stopRequested, &igPsx2Thread_k_atStoppingPoint};
     static int offsets[] = {0x3C, 0x30, 0x34, 0x38, 0x39, 0x3A};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 6);
-    func_0014CB20(func_0015DB30(meta, first), -1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), -1);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igSemaphore::_Meta;
     field->_construct = true;
-    func_001375E0(func_0015DB30(meta, first + 3), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 3), true);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_writeProxy = igThread::getClassMeta;
 }
@@ -10055,12 +10055,12 @@ void igPsx2Semaphore::arkRegisterFields() {
     static igMetaField** slots[] = {&igPsx2Semaphore_k_semaID, &igPsx2Semaphore_k_initCount, &igPsx2Semaphore_k_maxCount};
     static int offsets[] = {0xC, 0x10, 0x14};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 3);
-    func_0014CB20(func_0015DB30(meta, first), -1);
-    func_0016DF50(func_0015DB30(meta, first + 1), 1);
-    func_0016DF50(func_0015DB30(meta, first + 2), 1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), -1);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 1), 1);
+    func_0016DF50(ig_meta_object_get_meta_field(meta, first + 2), 1);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_writeProxy = igSemaphore::getClassMeta;
 }
@@ -10121,13 +10121,13 @@ void igPsx2Media::arkRegisterFields() {
     static igMetaField** slots[] = {&igPsx2Media_k_headAndTailBuffer, &igPsx2Media_k_connection, &igPsx2Media_k_sema, &igPsx2Media_k_commandBuffer, &igPsx2Media_k_writeBuffer, &igPsx2Media_k_handlePool, &igPsx2Media_k_conversionString, &igPsx2Media_k_initialized};
     static int offsets[] = {0x8, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* field;
     igObjectRefMetaField* field2;
     igRawRefMetaField* field3;
 
     func_0015DB70(meta, factories, 8);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
     }
@@ -10136,19 +10136,19 @@ void igPsx2Media::arkRegisterFields() {
     field->_destruct = true;
     field->_releaseOnCopy = true;
     field->_releaseOnReset = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 1);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 1);
     if (!igPsx2IopRpcConnection::_Meta) {
         igPsx2IopRpcConnection::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igPsx2IopRpcConnection::_Meta;
     field2->_construct = true;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 2);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 2);
     if (!igSemaphore::_Meta) {
         igSemaphore::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field2->_metaObject = igSemaphore::_Meta;
     field2->_construct = true;
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 3);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 3);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
     }
@@ -10157,7 +10157,7 @@ void igPsx2Media::arkRegisterFields() {
     field->_destruct = true;
     field->_releaseOnCopy = true;
     field->_releaseOnReset = true;
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first + 4);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
     }
@@ -10166,9 +10166,9 @@ void igPsx2Media::arkRegisterFields() {
     field->_destruct = true;
     field->_releaseOnCopy = true;
     field->_releaseOnReset = true;
-    field3 = (igRawRefMetaField*)func_0015DB30(meta, first + 5);
+    field3 = (igRawRefMetaField*)ig_meta_object_get_meta_field(meta, first + 5);
     field3->_resetMethod = 3;
-    field2 = (igObjectRefMetaField*)func_0015DB30(meta, first + 6);
+    field2 = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 6);
     if (!igStringObj::_Meta) {
         igStringObj::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -10256,7 +10256,7 @@ void igPsx2IopRpcConnection::arkRegisterFields() {
     static igMetaField** slots[] = {&igPsx2IopRpcConnection_k_sifData, &igPsx2IopRpcConnection_k_dataMemory, &igPsx2IopRpcConnection_k_sema};
     static int offsets[] = {0x8, 0xC, 0x10};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 3);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -10339,17 +10339,17 @@ void igPsx2File::arkRegisterFields() {
     static igMetaField** slots[] = {&igPsx2File_k_fBuf, &igPsx2File_k_bufSize, &igPsx2File_k_bufPos, &igPsx2File_k_fileSize, &igPsx2File_k_isBinary, &igPsx2File_k_isOpen, &igPsx2File_k_stringFile, &igPsx2File_k_prefix};
     static int offsets[] = {0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* field;
     igStringMetaField* field2;
 
     func_0015DB70(meta, factories, 8);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046F3F0) {
         igUnsignedCharMetaField::registerClass();
     }
     field->_memType = D_0046F3F0;
-    field2 = (igStringMetaField*)func_0015DB30(meta, first + 7);
+    field2 = (igStringMetaField*)ig_meta_object_get_meta_field(meta, first + 7);
     field2->_resetMethod = 3;
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_writeProxy = igFile::getClassMeta;
@@ -10990,24 +10990,24 @@ public:
     virtual int getPoolIndex(const char* name); /* 0x6C */
     virtual int getHandleIndex(const char* name); /* 0x70: the record index for a handle name (slot 0x84, func_00154920) */ /* func_00154480 */ /* hand */
     virtual int getPoolIndex(igMemoryPool* key); /* 0x74 */
-    virtual igResult vfunc78(igRegistry* registry, const char* section); /* 0x78 func_001545E0 */ /* hand */
-    virtual igResult vfunc7C(igRegistry* registry, int section); /* 0x7C func_001546F0 */ /* hand */
-    virtual igResult vfunc80(igMemoryPoolContextInfo* contextInfo); /* 0x80 func_00154800 */ /* hand */
-    virtual igResult vfunc84(igMemoryPoolContextInfo* info, int apply); /* 0x84 func_00154920 (func_001545E0 passes the table's context info and 1) */ /* hand */
-    virtual igResult vfunc88(int index, igMemoryPoolInfo* info); /* 0x88 copies record index's pool info into info */
-    virtual igResult vfunc8C(int index, igMemoryPoolInfo* info, int apply); /* 0x8C sets record index (-1 appends) from info; apply makes its pool through slot 0xC4 */
+    virtual igResult readFromRegistry(igRegistry* registry, const char* section); /* 0x78 func_001545E0 */ /* hand */
+    virtual igResult readFromRegistry(igRegistry* registry, int section); /* 0x7C func_001546F0 */ /* hand */
+    virtual igResult getContextInfo(igMemoryPoolContextInfo* contextInfo); /* 0x80 func_00154800 */ /* hand */
+    virtual igResult setContextInfo(igMemoryPoolContextInfo* info, int apply); /* 0x84 func_00154920 (func_001545E0 passes the table's context info and 1) */ /* hand */
+    virtual igResult getPoolInfo(int index, igMemoryPoolInfo* info); /* 0x88 copies record index's pool info into info */
+    virtual igResult setPoolInfo(int index, igMemoryPoolInfo* info, int apply); /* 0x8C sets record index (-1 appends) from info; apply makes its pool through slot 0xC4 */
     virtual void vfunc90(int flags); /* 0x90 */
-    virtual void vfunc94(); /* 0x94 */
-    virtual void vfunc98(); /* 0x98 func_00155950 */ /* hand */
-    virtual void vfunc9C(); /* 0x9C */
+    virtual void activatePools(); /* 0x94 */
+    virtual void deactivatePools(); /* 0x98 func_00155950 */ /* hand */
+    virtual void resetPools(); /* 0x9C */
     virtual void vfuncA0(); /* 0xA0 func_00155C00 */ /* hand */
     virtual void vfuncA4(); /* 0xA4 func_00155DF0 */ /* hand */
     virtual void vfuncA8(); /* 0xA8 func_00155E00; void() confirmed (no argument read, no result; callers pass only this) */ /* hand */
     virtual void vfuncAC(); /* 0xAC func_00155F20 */ /* hand */
     virtual igResult vfuncB0(); /* 0xB0 returns a result (func_00135790 passes a result slot) */ /* func_00155FA0 */ /* hand */
     virtual void vfuncB4(); /* 0xB4 func_001567F0 */ /* hand */
-    virtual igResult vfuncB8(igRegistry* registry, const char* section); /* 0xB8 func_001568F0 */ /* hand */
-    virtual void vfuncBC(); /* 0xBC func_00156E70; void() confirmed by its matched body */ /* hand */
+    virtual igResult createContextInfo(igRegistry* registry, const char* section); /* 0xB8 func_001568F0 */ /* hand */
+    virtual void releaseContextInfo(); /* 0xBC func_00156E70; void() confirmed by its matched body */ /* hand */
     virtual igResult vfuncC0(); /* 0xC0 func_00156F00 */ /* hand */
     virtual igResult createPool(int index, int create); /* 0xC4: makes the record's pool (func_00154050 passes 1) */ /* func_00156F10 */ /* hand */
     virtual void releasePool(int index); /* 0xC8: called for each record */ /* func_001575E0 */ /* hand */
@@ -11409,7 +11409,7 @@ extern "C" void func_00135FF0(igArkCore* core) {
         }
     }
     if (D_00470AC8) {
-        D_00470AC8->vfuncBC();
+        D_00470AC8->releaseContextInfo();
     }
     func_00136720(core);
     core->_unknown16 = true;
@@ -11602,8 +11602,8 @@ extern "C" void func_00136910(igArkCore* core) {
         igRef<igObject>::release(core->_metaObjectList);
         for (j = 0; j < total; j++) {
             igMetaObject* meta = (igMetaObject*)metas[j];
-            for (i = 0; i < func_0015E070(meta); i++) {
-                ig_meta_field_set_field_name(func_0015DB30(meta, i), igStringRef());
+            for (i = 0; i < ig_meta_object_get_meta_field_count(meta); i++) {
+                ig_meta_field_set_field_name(ig_meta_object_get_meta_field(meta, i), igStringRef());
             }
         }
         for (i = total - 1; i >= 3; i--) {
@@ -11621,11 +11621,11 @@ extern "C" void func_00136910(igArkCore* core) {
     objectMeta = (igMetaObject*)metas[2];
     fieldMeta = (igMetaObject*)metas[1];
     baseMeta = (igMetaObject*)metas[0];
-    func_00136880(listMeta, func_0015E070(listMeta->_parent), func_0015E070(listMeta));
+    func_00136880(listMeta, ig_meta_object_get_meta_field_count(listMeta->_parent), ig_meta_object_get_meta_field_count(listMeta));
     func_00136880(refFieldMeta, 22, 25);
-    func_00136880(objectMeta, func_0015E070(objectMeta->_parent), func_0015E070(objectMeta));
-    func_00136880(fieldMeta, func_0015E070(fieldMeta->_parent), func_0015E070(fieldMeta));
-    func_00136880(baseMeta, 0, func_0015E070(baseMeta));
+    func_00136880(objectMeta, ig_meta_object_get_meta_field_count(objectMeta->_parent), ig_meta_object_get_meta_field_count(objectMeta));
+    func_00136880(fieldMeta, ig_meta_object_get_meta_field_count(fieldMeta->_parent), ig_meta_object_get_meta_field_count(fieldMeta));
+    func_00136880(baseMeta, 0, ig_meta_object_get_meta_field_count(baseMeta));
     func_00136800(objectMeta);
     func_00136800(fieldMeta);
     func_00136800(baseMeta);
@@ -11884,12 +11884,12 @@ extern "C" void func_001376A0(igCallStackTable* table) {
 
 /* Drops every stored call stack (slot 0x58 with a count of 0). */
 extern "C" void func_00137770(igCallStackTable* table) {
-    table->vfunc58(0);
+    table->setCallStackCount(0);
 }
 
 /* Returns the number of stored call stacks: the list holds them back to back as zero-terminated
    address runs, so this counts the zero words. */
-int igCallStackTable::vfunc54() {
+int igCallStackTable::getCallStackCount() {
     int zeros = 0;
     unsigned int* data = (unsigned int*)_callStacks->_data;
     int count = _callStacks->_count;
@@ -11903,7 +11903,7 @@ int igCallStackTable::vfunc54() {
 
 /* Keeps only the first count call stacks by cutting the word list after the count-th terminating
    zero (0 empties it). Fails when the table holds fewer stacks. */
-igResult igCallStackTable::vfunc58(int count) {
+igResult igCallStackTable::setCallStackCount(int count) {
     int i;
     int found;
     igUnsignedIntListNoClean* stacks = _callStacks;
@@ -11928,7 +11928,7 @@ igResult igCallStackTable::vfunc58(int count) {
 
 /* Returns the call stack that starts at word index of the list, or NULL when index is out of
    range or not the start of a stack. */
-unsigned int* igCallStackTable::vfunc5C(int index) {
+unsigned int* igCallStackTable::getCallStack(int index) {
     if (index < 0 || index >= _callStacks->_count || _callStacks->_data == NULL) {
         return NULL;
     }
@@ -11945,7 +11945,7 @@ extern "C" void func_0013A8E0(igDataList* list, int count, const int* items);
    would overflow), enters it in the hash index when there is one, and returns the word index it
    starts at. */
 #ifdef NON_MATCHING
-int igCallStackTable::vfunc60(unsigned int* stack) {
+int igCallStackTable::appendCallStack(unsigned int* stack) {
     int length = 0;
     unsigned int* p = stack;
     while (*p++ != 0) {
@@ -11963,17 +11963,17 @@ int igCallStackTable::vfunc60(unsigned int* stack) {
     return index;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc60__16igCallStackTableFPUi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", appendCallStack__16igCallStackTableFPUi);
 #endif
 
 /* Returns the word index of a call stack equal to stack, adding it first when the table does not
    hold one yet. */
-int igCallStackTable::vfunc64(unsigned int* stack) {
-    int index = vfunc68(stack);
+int igCallStackTable::findOrAppendCallStack(unsigned int* stack) {
+    int index = findCallStackIndex(stack);
     if (index != -1) {
         return index;
     }
-    return vfunc60(stack);
+    return appendCallStack(stack);
 }
 
 #ifdef NON_MATCHING
@@ -11993,7 +11993,7 @@ static inline int compareCallStacks(const unsigned int* a, const unsigned int* b
 
 /* Finds a stored call stack equal to stack and returns its word index, or -1. With a hash index
    it probes linearly from the stack's hash; without one it walks the stacks in order. */
-int igCallStackTable::vfunc68(unsigned int* stack) {
+int igCallStackTable::findCallStackIndex(unsigned int* stack) {
     if (_hashIndex && _hashIndex->_count != 0) {
         int slot = vfunc6C(stack);
         int i = 0;
@@ -12035,7 +12035,7 @@ int igCallStackTable::vfunc68(unsigned int* stack) {
     return -1;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", vfunc68__16igCallStackTableFPUi);
+INCLUDE_ASM("asm/nonmatchings/alchemy/alchemy_1169E0", findCallStackIndex__16igCallStackTableFPUi);
 #endif
 
 /* Hashes a call stack: the sum of its return addresses modulo the hash index size, or 0 when
@@ -12808,7 +12808,7 @@ extern "C" void func_0013A370(igDataList* list, int capacity, unsigned int eleme
     } else {
         void* oldData = list->_data;
         igMemoryRefMetaField* field =
-            (igMemoryRefMetaField*)func_0015DB30(list->getMeta(), igDataList_k_data->_internalIndex);
+            (igMemoryRefMetaField*)ig_meta_object_get_meta_field(list->getMeta(), igDataList_k_data->_internalIndex);
         func_0015B640(field, list, capacity * elementSize / field->_memType->getTypeSize(), func_00160E30(list));
         if (oldData) {
             int n = list->_capacity < capacity ? list->_capacity : capacity;
@@ -13192,9 +13192,9 @@ extern "C" int func_0013B4D0(igDirectory* directory, igObjectRef oldObject, igOb
         if (object == NULL) {
             continue;
         }
-        int count = func_0015E070(object->getMeta());
+        int count = ig_meta_object_get_meta_field_count(object->getMeta());
         for (int j = 0; j < count; j++) {
-            igObjectRefMetaField* field = igDynamicCast<igObjectRefMetaField>(func_0015DB30(object->getMeta(), j));
+            igObjectRefMetaField* field = igDynamicCast<igObjectRefMetaField>(ig_meta_object_get_meta_field(object->getMeta(), j));
             if (field && *(igObject**)((char*)object._ptr + field->_offset) == oldObject._ptr) {
                 func_00163050(field, object, newObject);
                 replaced++;
@@ -14609,7 +14609,7 @@ int igEventTracker::addEventRecord(igEventRecord* record, int value) {
     }
     if (value != -1) {
         unsigned int* trace = _callStackTracer->getCallStack(D_003F0010, value + 1);
-        stack = _callStacks->vfunc64(trace);
+        stack = _callStacks->findOrAppendCallStack(trace);
         if (stack != -1) {
             flags |= 0x20;
         }
@@ -15302,10 +15302,10 @@ extern "C" int D_00470950;
 igResult igEventTracker::findSymbol(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igResult result;
     if (func_0014D3E0(_locations)) {
-        result = _locations->vfunc64(key, symbol, symbolSize, line, file, fileSize, x);
+        result = _locations->findLocation(key, symbol, symbolSize, line, file, fileSize, x);
         if (result == D_0042B278 && _callStackTracer->hasSymbols()) {
             result = _callStackTracer->findSymbol(key, symbol, symbolSize, line, file, fileSize, x);
-            _locations->vfunc6C(key, symbol, *line, file, *x);
+            _locations->appendLocation(key, symbol, *line, file, *x);
             D_00470948++;
         } else {
             D_00470950++;
@@ -15394,12 +15394,12 @@ void igEventTracker::vfuncAC() {
     int i;
     unsigned int* stack;
     bool locked;
-    count = _callStacks->vfunc54();
+    count = _callStacks->getCallStackCount();
     line = 0;
     x = 0;
     locked = isFlagSet(2);
     _flags |= 2;
-    stack = _callStacks->vfunc5C(0);
+    stack = _callStacks->getCallStack(0);
     if (stack) {
         for (i = 0; i < count; i++) {
             while (*stack) {
@@ -15842,7 +15842,7 @@ unsigned short igFloatMetaField::getTypeSize() {
 }
 
 /* Sets a float field's default value (slot 0x84). */
-extern "C" void func_001465F0(igMetaField* field, float value) {
+extern "C" void ig_float_meta_field_set_default_value(igMetaField* field, float value) {
     field->setDefaultValue(&value);
 }
 
@@ -16011,7 +16011,7 @@ extern "C" igResult func_00146EA0(igIGBFile* file) {
     for (int j = 0; j < count; j++) {
         data[j] = D_003F0298;
     }
-    first = func_0015E070(igObject::_Meta);
+    first = ig_meta_object_get_meta_field_count(igObject::_Meta);
     for (i = 0; i < file->_metaObjectCount; i++) {
         igMetaObject* meta = ((igMetaObject**)file->_metaObjectListInFile->_data)[i];
         __internalObjectList* fields = meta->_metaFields;
@@ -17405,8 +17405,8 @@ extern "C" bool func_00145B40(igIGBFile* file, igObject* owner, const char* name
 
 bool igInfo::resolve(igIGBFile* file, igObject* object) {
     igMetaObject* meta = getMeta();
-    for (int i = 0; i < func_0015E070(meta); i++) {
-        igMetaField* field = func_0015DB30(meta, i);
+    for (int i = 0; i < ig_meta_object_get_meta_field_count(meta); i++) {
+        igMetaField* field = ig_meta_object_get_meta_field(meta, i);
         if (ig_object_is_of_type(field, igRefMetaField::_Meta) && *(igObject**)((char*)this + field->_offset) == object) {
             func_00145B40(file, this, field->_fieldName._string, object);
             return true;
@@ -17424,7 +17424,7 @@ igObject* igInfo::findObject(const char* name) {
     if (!name) {
         return NULL;
     }
-    igMetaField* field = func_0015DB50(getMeta(), name);
+    igMetaField* field = ig_meta_object_find_meta_field(getMeta(), name);
     return field == NULL ? NULL : *(igObject**)((char*)this + field->_offset);
 }
 
@@ -17733,12 +17733,12 @@ extern "C" bool func_0014D3E0(igLocationTable* table) {
 
 /* Returns the number of locations; each takes five words (address, symbol name index, line,
    source file index, one more value). */
-int igLocationTable::vfunc54() {
+int igLocationTable::getLocationCount() {
     return _locations->_count / 5;
 }
 
 /* Sets the number of locations to count, growing the word list when needed. */
-igResult igLocationTable::vfunc58(int count) {
+igResult igLocationTable::setLocationCount(int count) {
     igUnsignedIntListNoClean* locations = _locations;
     int size = count * 5;
     if (size >= 0) {
@@ -17753,7 +17753,7 @@ igResult igLocationTable::vfunc58(int count) {
 
 /* Copies location index out: its address, symbol name, line, source file name and fifth value.
    Fails when index is out of range. */
-igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
+igResult igLocationTable::getLocation(int index, unsigned int* key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     igResult result = D_0042B278;
     const char* name;
     if (index >= 0 && index * 5 < _locations->_count) {
@@ -17782,7 +17782,7 @@ igResult igLocationTable::vfunc5C(int index, unsigned int* key, char* symbol, in
 
 /* Finds the location with address key through the hash index (linear probing) and returns its
    index, or -1. */
-int igLocationTable::vfunc60(unsigned int key) {
+int igLocationTable::findLocationIndex(unsigned int key) {
     int index = vfunc70(key);
     igIntListNoClean* hash = _hashIndex;
     int entry;
@@ -17814,7 +17814,7 @@ int igLocationTable::vfunc60(unsigned int key) {
 
 /* Looks the location with address key up through the hash index and copies its symbol name,
    line, source file name and fifth value out. Fails when no location has that address. */
-igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
+igResult igLocationTable::findLocation(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x) {
     int index = vfunc70(key);
     igIntListNoClean* hash = _hashIndex;
     int count;
@@ -17862,12 +17862,12 @@ igResult igLocationTable::vfunc64(unsigned int key, char* symbol, int symbolSize
 
 /* Returns the index of the location at address key, adding it with the given details when
    missing. */
-int igLocationTable::vfunc68(unsigned int key, const char* symbol, int line, const char* file, int x) {
-    int index = vfunc60(key);
+int igLocationTable::findOrAppendLocation(unsigned int key, const char* symbol, int line, const char* file, int x) {
+    int index = findLocationIndex(key);
     if (index != -1) {
         return index;
     }
-    return vfunc6C(key, symbol, line, file, x);
+    return appendLocation(key, symbol, line, file, x);
 }
 
 extern "C" int func_0016C8A0(igStringTable* table, const char* string);
@@ -17875,8 +17875,8 @@ extern "C" int func_0016C8A0(igStringTable* table, const char* string);
 /* Adds a location unless one with address key exists (then returns that one): stores the symbol
    and file names in their string tables, appends the five words (doubling the capacity when
    full), hashes it, and returns its index. */
-int igLocationTable::vfunc6C(unsigned int key, const char* symbol, int line, const char* file, int x) {
-    int index = vfunc60(key);
+int igLocationTable::appendLocation(unsigned int key, const char* symbol, int line, const char* file, int x) {
+    int index = findLocationIndex(key);
     if (index != -1) {
         return index;
     }
@@ -18566,17 +18566,17 @@ extern "C" void* func_0014F440(size_t size, igMemoryPool* pool) {
 }
 
 /* Allocates size bytes at alignment from the default pool. */
-extern "C" void* func_0014F460(size_t size, unsigned short alignment) {
+extern "C" void* ig_malloc_aligned(size_t size, unsigned short alignment) {
     return g_default_mem_pool->alloc(size, alignment);
 }
 
 /* Allocates count elements of size bytes from the default pool (slot 0xCC). */
-extern "C" void* func_0014F490(unsigned int count, unsigned int size) {
+extern "C" void* ig_calloc(unsigned int count, unsigned int size) {
     return g_default_mem_pool->allocZeroed(count, size);
 }
 
 /* Allocates count elements of size bytes at alignment from the default pool (slot 0xD0). */
-extern "C" void* func_0014F4C0(unsigned int count, unsigned int size, unsigned short alignment) {
+extern "C" void* ig_calloc_aligned(unsigned int count, unsigned int size, unsigned short alignment) {
     return g_default_mem_pool->allocZeroed(count, size, alignment);
 }
 
@@ -18597,7 +18597,7 @@ extern "C" void* ig_realloc(void* block, size_t size) {
    aligned allocation from the default pool. */
 extern "C" void* func_0014F570(void* block, size_t size, unsigned short alignment) {
     if (!block) {
-        return func_0014F460(size, alignment);
+        return ig_malloc_aligned(size, alignment);
     }
     igMemoryPool* pool = func_00152580(block);
     if (pool) {
@@ -20138,7 +20138,7 @@ int igNamedPoolTable::getPoolIndex(igMemoryPool* key) {
 
 /* Reads the table's context info from a registry section found by name (the core's registry
    for NULL) and applies it through slot 0x84; makes the context info first when it has none. */
-igResult igNamedPoolTable::vfunc78(igRegistry* registry, const char* section) {
+igResult igNamedPoolTable::readFromRegistry(igRegistry* registry, const char* section) {
     if (this->_contextInfo == NULL) {
         this->_contextInfo.instantiate(func_00160E30(this));
     }
@@ -20147,13 +20147,13 @@ igResult igNamedPoolTable::vfunc78(igRegistry* registry, const char* section) {
     }
     igResult result = this->_contextInfo->readFromRegistry(registry, section);
     if (result == D_0042B270) {
-        result = this->vfunc84(this->_contextInfo, 1);
+        result = this->setContextInfo(this->_contextInfo, 1);
     }
     return result;
 }
 
 /* func_001545E0 for a registry section given by index (slot 0x60). */
-igResult igNamedPoolTable::vfunc7C(igRegistry* registry, int section) {
+igResult igNamedPoolTable::readFromRegistry(igRegistry* registry, int section) {
     if (this->_contextInfo == NULL) {
         this->_contextInfo.instantiate(func_00160E30(this));
     }
@@ -20162,7 +20162,7 @@ igResult igNamedPoolTable::vfunc7C(igRegistry* registry, int section) {
     }
     igResult result = this->_contextInfo->readFromRegistry(registry, section);
     if (result == D_0042B270) {
-        result = this->vfunc84(this->_contextInfo, 1);
+        result = this->setContextInfo(this->_contextInfo, 1);
     }
     return result;
 }
@@ -20171,13 +20171,13 @@ extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* i
 extern "C" void func_00159790(igMemoryPoolContextInfo* info);
 /* Refills contextInfo with a copy of each record's pool info (slot 0x88) for the records that
    have one; a failed copy is dropped and makes the result a failure. */
-igResult igNamedPoolTable::vfunc80(igMemoryPoolContextInfo* contextInfo) {
+igResult igNamedPoolTable::getContextInfo(igMemoryPoolContextInfo* contextInfo) {
     igResult result = D_0042B270;
     func_00159790(contextInfo);
     for (int i = 0; i < 40; i++) {
         if (this->_records[i]._object84) {
             igMemoryPoolInfo* info = igMemoryPoolInfo::instantiateFromPool(func_00160E30(contextInfo));
-            if (this->vfunc88(i, info) == D_0042B278) {
+            if (this->getPoolInfo(i, info) == D_0042B278) {
                 result = D_0042B278;
                 igObjectRef::release(info);
             } else {
@@ -20193,7 +20193,7 @@ extern "C" igMemoryPoolInfo* func_001596D0(igMemoryPoolContextInfo* info, int in
 /* igNamedPoolTable slot 0x84: stores every pool info of info into the record its handle name
    finds (slot 0x70), through slot 0x8C; fails when one of them fails. Makes the table's context
    info first when it has none. */
-igResult igNamedPoolTable::vfunc84(igMemoryPoolContextInfo* info, int apply) {
+igResult igNamedPoolTable::setContextInfo(igMemoryPoolContextInfo* info, int apply) {
     int count;
     int i;
     igMemoryPoolInfo* item;
@@ -20206,7 +20206,7 @@ igResult igNamedPoolTable::vfunc84(igMemoryPoolContextInfo* info, int apply) {
     }
     for (i = 0; i < count; i++) {
         if ((item = func_001596D0(info, i)) != NULL) {
-            if (this->vfunc8C(this->getHandleIndex(item->_handleName._string), item, apply) == D_0042B278) {
+            if (this->setPoolInfo(this->getHandleIndex(item->_handleName._string), item, apply) == D_0042B278) {
                 result = D_0042B278;
             }
         }
@@ -20219,7 +20219,7 @@ extern "C" const char* D_003F02C0[];
 
 /* Copies record index's pool info (name, aliasing, sizes, options) into info; the size comes
    from the live arena pool when it is larger. */
-igResult igNamedPoolTable::vfunc88(int index, igMemoryPoolInfo* info) {
+igResult igNamedPoolTable::getPoolInfo(int index, igMemoryPoolInfo* info) {
     igResult result = D_0042B270;
     if (index >= 0 && index < 40) {
         igNamedPoolRecord* record = &_records[index];
@@ -20267,7 +20267,7 @@ extern "C" void func_001596F0(igMemoryPoolContextInfo* info, igMemoryPoolInfo* i
 /* Slot 0x8C, the reverse of vfunc88 (slot 0x88): stores info into record index (-1 appends a record at the
    count, named after its default handle), finding or making the record's pool info in the
    context info and copying info's fields into it; create makes the record's pool (slot 0xC4). */
-igResult igNamedPoolTable::vfunc8C(int index, igMemoryPoolInfo* info, int create) {
+igResult igNamedPoolTable::setPoolInfo(int index, igMemoryPoolInfo* info, int create) {
     igResult result = D_0042B270;
     if (index == -1) {
         index = this->_unknown08;
@@ -20323,7 +20323,7 @@ void igNamedPoolTable::vfunc90(int flags) {
 }
 
 /* Activates every pool in the table (pool slot 0x70) and sets flag 8. */
-void igNamedPoolTable::vfunc94() {
+void igNamedPoolTable::activatePools() {
     igNamedPoolRecord* record = _records;
     for (int i = 0; i < 40; i++, record++) {
         if (record->_key != NULL) {
@@ -20338,7 +20338,7 @@ extern "C" void func_00170EE0(igArenaMemoryPool* pool);
 /* igNamedPoolTable slot 0x98: each record pool held only by the table, when its slot 0xB4 says
    so, prints its statistics (slot 0x148) and, for an arena pool, func_00170EE0's report; then
    slot 0x78 on it. Then sets the table's flags without bit 3. */
-void igNamedPoolTable::vfunc98() {
+void igNamedPoolTable::deactivatePools() {
     igNamedPoolRecord* record;
     int i;
 
@@ -20358,7 +20358,7 @@ void igNamedPoolTable::vfunc98() {
 }
 
 /* Resets (pool slot 0x74) every pool that only the table still references. */
-void igNamedPoolTable::vfunc9C() {
+void igNamedPoolTable::resetPools() {
     igNamedPoolRecord* record = _records;
     for (int i = 0; i < 40; i++, record++) {
         igMemoryPool* pool = record->_key;
@@ -20371,7 +20371,7 @@ void igNamedPoolTable::vfunc9C() {
 /* Shuts the table down: slots 0xBC and 0xD0, slot 0xC8 on each record from the last, then empty
    records with the default names. */
 void igNamedPoolTable::clean() {
-    vfuncBC();
+    releaseContextInfo();
     vfuncD0();
     for (int i = 39; i >= 0; i--) {
         releasePool(i);
@@ -20460,7 +20460,7 @@ void igNamedPoolTable::vfuncB4() {
     int i;
     igMemoryPool* arena = D_00470908->_unknown30;
     igMemoryPool* metaPool = D_00470908->_metaObjectPool;
-    this->vfuncBC();
+    this->releaseContextInfo();
     if (this == D_00470AC8) {
         func_001521F0(NULL);
     }
@@ -20489,7 +20489,7 @@ extern "C" const char D_0042A500[];
 extern "C" const char D_0042A510[];
 /* Rebuilds the pool table's context info: an igMemoryPoolInfo per named pool (the first 24),
    then the registry's section over them when one is given. */
-igResult igNamedPoolTable::vfuncB8(igRegistry* registry, const char* section) {
+igResult igNamedPoolTable::createContextInfo(igRegistry* registry, const char* section) {
     int i;
     igMemoryPoolInfo* info;
     igNamedPoolRecord* record = this->_records;
@@ -20545,7 +20545,7 @@ igResult igNamedPoolTable::vfuncB8(igRegistry* registry, const char* section) {
 /* igNamedPoolTable slot 0xBC: clears the records' pool infos and releases the context info.
    The loop never steps record, so only record 0's info is cleared; the target keeps the
    single store and the loop's branch shape. */
-void igNamedPoolTable::vfuncBC() {
+void igNamedPoolTable::releaseContextInfo() {
     int i;
     igNamedPoolRecord* record = this->_records;
     for (i = 0; i < 24; i++) {
@@ -22619,7 +22619,7 @@ extern "C" igObject* func_0015D750(igMetaObject* meta, igMemoryPool* pool) {
 }
 
 extern "C" void func_0015DA50(igMetaObject* meta, igMetaField* field);
-extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index);
+extern "C" igMetaField* ig_meta_object_get_meta_field(igMetaObject* meta, int index);
 /* Makes parent meta's parent: adds meta to the parent's children (the list made on first use),
    then copies the parent's vtable, alignment and sizes and inherits each of its fields. */
 extern "C" void func_0015D850(igMetaObject* meta, igMetaObject* parent) {
@@ -22635,7 +22635,7 @@ extern "C" void func_0015D850(igMetaObject* meta, igMetaObject* parent) {
         meta->_sizeofSize = meta->_parent->_sizeofSize;
         int count = parent->_metaFields->_count;
         for (int i = 0; i < count; i++) {
-            func_0015DA50(meta, func_0015DB30(parent, i));
+            func_0015DA50(meta, ig_meta_object_get_meta_field(parent, i));
         }
     }
 }
@@ -22681,12 +22681,12 @@ extern "C" void func_0015DAA0(igMetaObject* meta, int index, igMetaField* field)
 }
 
 /* Returns the meta object's field at index. */
-extern "C" igMetaField* func_0015DB30(igMetaObject* meta, int index) {
+extern "C" igMetaField* ig_meta_object_get_meta_field(igMetaObject* meta, int index) {
     return (igMetaField*)meta->_metaFields->_data[index];
 }
 
 /* Returns the meta object's field named name, or NULL. */
-extern "C" igMetaField* func_0015DB50(igMetaObject* meta, const char* name) {
+extern "C" igMetaField* ig_meta_object_find_meta_field(igMetaObject* meta, const char* name) {
     return (igMetaField*)func_0014CD10(meta->_metaFields, igMetaField_k_fieldName, name);
 }
 
@@ -22701,7 +22701,7 @@ extern "C" void func_0015DB70(igMetaObject* meta, igMetaFieldFactory* factories,
 /* Names the fields from first on and sets their index slots and offsets, then finishes each. */
 extern "C" void func_0015DBF0(igMetaObject* meta, const char** names, igMetaField*** slots, int* offsets,
                               int first) {
-    int count = func_0015E070(meta);
+    int count = ig_meta_object_get_meta_field_count(meta);
     int i;
     for (i = 0; first < count; first++, i++) {
         igMetaField* field = (igMetaField*)meta->_metaFields->_data[first];
@@ -22717,14 +22717,14 @@ extern "C" void func_0015DBF0(igMetaObject* meta, const char** names, igMetaFiel
    validity bit 4, then hands the class to the ark core (func_00137060). */
 extern "C" void func_0015DCC0(void* object) {
     igMetaObject* meta = (igMetaObject*)object;
-    int count = func_0015E070(meta);
+    int count = ig_meta_object_get_meta_field_count(meta);
     int offset = 0;
     int size = 0;
     int alignment = 4;
     int runTime = 0;
     unsigned short required = 4;
     for (int i = 0; i < count; i++) {
-        igMetaField* field = func_0015DB30(meta, i);
+        igMetaField* field = ig_meta_object_get_meta_field(meta, i);
         unsigned short fieldAlignment = field->getTypeAlignment();
         if (required < fieldAlignment) {
             required = fieldAlignment;
@@ -22735,9 +22735,9 @@ extern "C" void func_0015DCC0(void* object) {
             field->_offset = offset;
         } else {
             bool own = false;
-            if (!meta->_parent || func_0015E070(meta->_parent) <= i) {
+            if (!meta->_parent || ig_meta_object_get_meta_field_count(meta->_parent) <= i) {
                 own = true;
-            } else if (func_0015DB30(meta->_parent, i) != field) {
+            } else if (ig_meta_object_get_meta_field(meta->_parent, i) != field) {
                 own = true;
             }
             if (own) {
@@ -22835,7 +22835,7 @@ extern "C" igMetaObject* func_0015E060(const char* name) {
 }
 
 /* Returns the number of fields in the meta object's field list. */
-extern "C" int func_0015E070(igMetaObject* meta) {
+extern "C" int ig_meta_object_get_meta_field_count(igMetaObject* meta) {
     return meta->_metaFields->_count;
 }
 
@@ -22856,8 +22856,8 @@ extern "C" void func_0015E090(void (*function)(igMetaObject*)) {
    releases the children list. */
 void igMetaObject::destruct() {
     if (_parent) {
-        func_0014CEC0(_metaFields, func_0015E070(_parent));
-        for (int i = func_0015E070(_parent) - 1; i >= 0; i--) {
+        func_0014CEC0(_metaFields, ig_meta_object_get_meta_field_count(_parent));
+        for (int i = ig_meta_object_get_meta_field_count(_parent) - 1; i >= 0; i--) {
             igObject* field = _metaFields->_data[i];
             if (field != _parent->_metaFields->_data[i]) {
                 igObjectRef::release(field);
@@ -22915,9 +22915,9 @@ void igMetaObject::readFilePostProcess() {
     }
     if (_metaFields) {
         _metaFields->_refCount++;
-        for (int i = 0; i < func_0015E070(this); i++) {
-            if (func_0015DB30(this, i)->_parentMetaObject == this) {
-                func_0015DB30(this, i)->_refCount++;
+        for (int i = 0; i < ig_meta_object_get_meta_field_count(this); i++) {
+            if (ig_meta_object_get_meta_field(this, i)->_parentMetaObject == this) {
+                ig_meta_object_get_meta_field(this, i)->_refCount++;
             }
         }
     }
@@ -22950,8 +22950,8 @@ extern "C" int func_0015E510(igMetaObject* meta) {
     int count = 0;
     int i;
 
-    for (i = 0; i < func_0015E070(meta); i++) {
-        if (!func_0015DB30(meta, i)->_isRunTime) {
+    for (i = 0; i < ig_meta_object_get_meta_field_count(meta); i++) {
+        if (!ig_meta_object_get_meta_field(meta, i)->_isRunTime) {
             count++;
         }
     }
@@ -23354,8 +23354,8 @@ extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igM
     if (metaObjects) {
         index = func_0015E3E0(metaObjects, meta);
     }
-    int count = func_0015E070(meta);
-    int i = func_0015E070(igObject::_Meta);
+    int count = ig_meta_object_get_meta_field_count(meta);
+    int i = ig_meta_object_get_meta_field_count(igObject::_Meta);
     ((int*)place)[0] = index;
     ((int*)place)[1] = func_0015FAE0((igObject*)object);
     if (endianSwap) {
@@ -23366,7 +23366,7 @@ extern "C" int func_0015FBB0(igObject* object, char* place, igIGBFile* file, igM
     }
     place += 8;
     for (; i < count; i++) {
-        igMetaField* field = func_0015DB30(meta, i);
+        igMetaField* field = ig_meta_object_get_meta_field(meta, i);
         if (field->_persistent == true && !field->_isRunTime) {
             place += func_0015C780(field, (igObject*)object, place, file, endianSwap);
         }
@@ -23390,12 +23390,12 @@ extern "C" int func_0015FD50(igObject* object, char* place, igIGBFile* file, igM
         D_0046FCC8->endianSwap(place, 3);
     }
     char* data = place + 12;
-    int i = func_0015E070(igObject::_Meta);
-    int count = func_0015E070(meta);
+    int i = ig_meta_object_get_meta_field_count(igObject::_Meta);
+    int count = ig_meta_object_get_meta_field_count(meta);
     int runTime = 0;
     int read = 0;
     for (; i < count; i++) {
-        igMetaField* field = func_0015DB30(meta, i);
+        igMetaField* field = ig_meta_object_get_meta_field(meta, i);
         if (field->_isRunTime) {
             runTime++;
             field->constructField((igObject*)object);
@@ -23469,13 +23469,13 @@ extern "C" int func_00160060(void* object, char* place, igIGBFile* file, igMetaO
     }
     igShortList* stored = ((igShortList**)indices->_data)[*(int*)place];
     char* data = place + 8;
-    int i = func_0015E070(igObject::_Meta);
-    int count = func_0015E070(meta);
+    int i = ig_meta_object_get_meta_field_count(igObject::_Meta);
+    int count = ig_meta_object_get_meta_field_count(meta);
     int read = 0;
     int next = 0;
     limit = nextStoredField(stored, read, next, count);
     for (; i < count; i++) {
-        igMetaField* field = func_0015DB30(meta, i);
+        igMetaField* field = ig_meta_object_get_meta_field(meta, i);
         if (i < limit) {
             field->constructField((igObject*)object);
             if (!ig_object_is_of_type(field, igRefMetaField::_Meta) || !((igRefMetaField*)field)->_construct) {
@@ -23538,7 +23538,7 @@ extern "C" void func_001602C0(igObject* object, int recurse, const char* indent)
 extern "C" void func_00160430(igObject* object, igObject* source) {
     __internalObjectList* fields = object->getMeta()->_metaFields;
     int count = fields->_count;
-    for (int i = func_0015E070(igObject::_Meta); i < count; i++) {
+    for (int i = ig_meta_object_get_meta_field_count(igObject::_Meta); i < count; i++) {
         func_0015CA50((igMetaField*)fields->_data[i], object, source);
     }
 }
@@ -23550,7 +23550,7 @@ extern "C" void func_001604D0(igObject* object, igObject* source) {
     source->clean();
     __internalObjectList* fields = meta->_metaFields;
     int count = fields->_count;
-    for (int i = func_0015E070(igObject::_Meta); i < count; i++) {
+    for (int i = ig_meta_object_get_meta_field_count(igObject::_Meta); i < count; i++) {
         func_0015CA40((igMetaField*)fields->_data[i], object, source);
     }
     object->vfunc10(source);
@@ -23560,7 +23560,7 @@ extern "C" void func_001604D0(igObject* object, igObject* source) {
 extern "C" void func_001605A0(igObject* object, igObject* source) {
     __internalObjectList* fields = object->getMeta()->_metaFields;
     int count = fields->_count;
-    for (int i = func_0015E070(igObject::_Meta); i < count; i++) {
+    for (int i = ig_meta_object_get_meta_field_count(igObject::_Meta); i < count; i++) {
         func_0015CA30((igMetaField*)fields->_data[i], object, source);
     }
     object->vfunc14(source);
@@ -23577,7 +23577,7 @@ extern "C" bool func_00160650(igObject* object1, igObject* object2) {
     }
     fields = object1->getMeta()->_metaFields;
     count = fields->_count;
-    for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+    for (i = ig_meta_object_get_meta_field_count(igObject::_Meta); i < count; i++) {
         if (!func_0015D000((igMetaField*)fields->_data[i], object1, object2)) {
             return false;
         }
@@ -23596,7 +23596,7 @@ extern "C" bool func_00160750(igObject* object1, igObject* object2) {
     }
     fields = object1->getMeta()->_metaFields;
     count = fields->_count;
-    for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+    for (i = ig_meta_object_get_meta_field_count(igObject::_Meta); i < count; i++) {
         if (!func_0015D010((igMetaField*)fields->_data[i], object1, object2)) {
             return false;
         }
@@ -23615,7 +23615,7 @@ extern "C" bool func_00160850(igObject* object1, igObject* object2) {
     }
     fields = object1->getMeta()->_metaFields;
     count = fields->_count;
-    for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+    for (i = ig_meta_object_get_meta_field_count(igObject::_Meta); i < count; i++) {
         if (!func_0015CFF0((igMetaField*)fields->_data[i], object1, object2)) {
             return false;
         }
@@ -23635,7 +23635,7 @@ extern "C" void func_00160930(igObject* object, igMetaFieldVisitFunction functio
         object->clean();
         fields = object->getMeta()->_metaFields;
         count = fields->_count;
-        for (i = func_0015E070(igObject::_Meta); i < count; i++) {
+        for (i = ig_meta_object_get_meta_field_count(igObject::_Meta); i < count; i++) {
             field = (igMetaField*)fields->_data[i];
             if (function(object, field, userData) != 1) {
                 field->visitReferences(object, function, userData);
@@ -26264,10 +26264,10 @@ extern "C" void func_00169540(igDirectory* directory, const char* fromName, cons
             igObjectRef object = (igObject*)entry->_ref;
             igObjectRef created = func_0015D610(to);
             igObjectRef::release(created);
-            int fieldCount = func_0015E070(from);
-            for (int j = func_0015E070(igObject::_Meta); j < fieldCount; j++) {
-                igMetaField* field = func_0015DB30(from, j);
-                igMetaField* toField = func_0015DB50(to, field->_fieldName._string);
+            int fieldCount = ig_meta_object_get_meta_field_count(from);
+            for (int j = ig_meta_object_get_meta_field_count(igObject::_Meta); j < fieldCount; j++) {
+                igMetaField* field = ig_meta_object_get_meta_field(from, j);
+                igMetaField* toField = ig_meta_object_find_meta_field(to, field->_fieldName._string);
                 if (toField && !toField->isNotOfType(field->getMeta())) {
                     func_0015CA30(field, (igObject*)((char*)created._ptr + toField->_offset - field->_offset), object);
                 }
@@ -26312,10 +26312,10 @@ extern "C" void func_00169890(igDirectory* directory) {
     }
     igObjectRef info = func_0015D610(infoMeta);
     igObjectRef::release(info);
-    igObjectRefMetaField* objectField = igDynamicCast<igObjectRefMetaField>(func_0015DB50(info->getMeta(), D_0042B228));
+    igObjectRefMetaField* objectField = igDynamicCast<igObjectRefMetaField>(ig_meta_object_find_meta_field(info->getMeta(), D_0042B228));
     func_00163050(objectField, info, found);
-    objectField = igDynamicCast<igObjectRefMetaField>(func_0015DB50(info->getMeta(), D_0042B238));
-    igObjectRefMetaField* listField = igDynamicCast<igObjectRefMetaField>(func_0015DB50(info->getMeta(), D_0042B250));
+    objectField = igDynamicCast<igObjectRefMetaField>(ig_meta_object_find_meta_field(info->getMeta(), D_0042B238));
+    igObjectRefMetaField* listField = igDynamicCast<igObjectRefMetaField>(ig_meta_object_find_meta_field(info->getMeta(), D_0042B250));
     igObjectList* list = igDynamicCast<igObjectList>(*(igObject**)((char*)info._ptr + listField->_offset));
     if (list) {
         func_00161F10(list, found);
@@ -26360,7 +26360,7 @@ extern "C" igObject* func_00169BB0(igResource* resource, const char* name, const
     if (meta) {
         for (i = 0; i < count; i++) {
             if (ig_object_is_of_type(func_0013B940(directory, i), meta)) {
-                field = func_0015DB50(func_0013B940(directory, i)->getMeta(), fieldName);
+                field = ig_meta_object_find_meta_field(func_0013B940(directory, i)->getMeta(), fieldName);
                 return func_00169420(resource, directory, func_0013B940(directory, i), field);
             }
         }
@@ -27725,17 +27725,17 @@ igResult igSymbolTable::findSymbol(unsigned int address, char* name, int nameSiz
 
 /* Returns the index of the symbol covering address, adding a new symbol with the given details
    when none does. */
-int igSymbolTable::vfunc68(const char* name, unsigned int address, int size, const char* file) {
+int igSymbolTable::findOrAppendSymbol(const char* name, unsigned int address, int size, const char* file) {
     int index = findSymbolIndex(address);
     if (index != -1) {
         return index;
     }
-    return vfunc6C(name, address, size, file);
+    return appendSymbol(name, address, size, file);
 }
 
 /* Adds a symbol: stores its name and source file in the string tables, appends the four words
    (doubling the capacity when full), hashes it by address, and returns its index. */
-int igSymbolTable::vfunc6C(const char* name, unsigned int address, int size, const char* file) {
+int igSymbolTable::appendSymbol(const char* name, unsigned int address, int size, const char* file) {
     int nameIndex = -1;
     int fileIndex = -1;
     int index = _symbols->_count / 4;
@@ -30001,7 +30001,7 @@ igResult igElfFile::vfunc68(igSymbolTable* table, int flag) {
         }
         char name[256];
         vfunc6C((const char*)(_symbolStringTable + symbol->st_name), name, 0xFF, 0);
-        table->vfunc6C(name, symbol->st_value, symbol->st_size, NULL);
+        table->appendSymbol(name, symbol->st_value, symbol->st_size, NULL);
     }
     return D_0042B270;
 }
@@ -33428,8 +33428,8 @@ void igPsx2Media::allocateFields(int arg) {
         pool->_capacity = 8;
         pool->_freeCount = 8;
         pool->_freeCapacity = 8;
-        pool->_handles = (igPsx2MediaHandle*)func_0014F490(pool->_capacity, sizeof(igPsx2MediaHandle));
-        pool->_free = (unsigned short*)func_0014F490(pool->_freeCapacity, sizeof(unsigned short));
+        pool->_handles = (igPsx2MediaHandle*)ig_calloc(pool->_capacity, sizeof(igPsx2MediaHandle));
+        pool->_free = (unsigned short*)ig_calloc(pool->_freeCapacity, sizeof(unsigned short));
         for (int i = 0; i < pool->_freeCount; i++) {
             pool->_free[i] = i;
         }

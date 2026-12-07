@@ -157,7 +157,7 @@ Called by [`cam_anim_get_view`](#cam_anim_get_view), [`cam_anim_find_camera`](#c
 
 Finds the record of camera slot `slot`, its "<name>.Target" node (or its first child's "<name>_aim" node), and writes the target's and the record's positions at the entry's time (relative to the stage entry in camera byte 0x2C0 unless it is 0xFF) to `pos` and `target`; `angles` gets the look angles, y turned by pi and kept in [-pi, pi].
 
-Called from 1 function in other units (game_2BFB00). Calls [`camera_search_found`](#camera_search_found); in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001D9F90` (Alchemy), `func_001DA0D0` (Alchemy), `func_001DD370` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix) and 4 more.
+Called from 1 function in other units (game_2BFB00). Calls [`camera_search_found`](#camera_search_found); in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `ig_matrix44f_copy` (Alchemy), `ig_matrix44f_get_translation` (Alchemy), `ig_vec4f_transform_vector` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix) and 4 more.
 
 ### `cam_anim_find_camera`
 

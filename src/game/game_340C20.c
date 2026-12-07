@@ -34,7 +34,7 @@ void registerClass__14igMaterialAttrFv(void);
 igMetaField *func_0011EDB0(igMemoryPool *pool);
 igMetaField *ig_float_meta_field_instantiate_from_pool(igMemoryPool *pool);
 igMetaField *func_0012FF10(igMemoryPool *pool);
-void func_001465F0(igMetaField *field, float value);
+void ig_float_meta_field_set_default_value(igMetaField *field, float value);
 void *func_00159600(int arg);
 void func_0015E080(void (*cleanup)(void), igMetaObject *(*proxy)(void));
 igMetaObject *getStaticMeta__7igGroupFv(void);
@@ -137,7 +137,7 @@ void arkRegisterFields__15ssTimeTransformFv(void) {
     static igMetaField **indices[] = { &ssTimeTransform_k_bias, &ssTimeTransform_k_scale, &ssTimeTransform_k_duration };
     static int offsets[] = { 0x20, 0x24, 0x28 };
     igMetaObject *meta = _Meta__15ssTimeTransform;
-    int base = func_0015E070(_Meta__15ssTimeTransform);
+    int base = ig_meta_object_get_meta_field_count(_Meta__15ssTimeTransform);
 
     func_0015DB70(meta, types, 3);
     func_0015DBF0(meta, names, indices, offsets, base);
@@ -182,7 +182,7 @@ void arkRegisterFields__21ssExBlendFunctionAttrFv(void) {
     static igMetaField **indices[] = { &ssExBlendFunctionAttr_k_haveVertexColor };
     static int offsets[] = { 0x24 };
     igMetaObject *meta = _Meta__21ssExBlendFunctionAttr;
-    int base = func_0015E070(_Meta__21ssExBlendFunctionAttr);
+    int base = ig_meta_object_get_meta_field_count(_Meta__21ssExBlendFunctionAttr);
 
     func_0015DB70(meta, types, 1);
     func_0015DBF0(meta, names, indices, offsets, base);
@@ -280,12 +280,12 @@ void arkRegisterFields__19ssBlendFunctionAttrFv(void) {
     static igMetaField **indices[] = { &ssBlendFunctionAttr_k_alpha, &ssBlendFunctionAttr_k_haveVertexColor, &ssBlendFunctionAttr_k_linkMaterial };
     static int offsets[] = { 0x24, 0x28, 0x2C };
     igMetaObject *meta = _Meta__19ssBlendFunctionAttr;
-    int base = func_0015E070(_Meta__19ssBlendFunctionAttr);
+    int base = ig_meta_object_get_meta_field_count(_Meta__19ssBlendFunctionAttr);
     igObjectRefMetaField *field;
 
     func_0015DB70(meta, types, 3);
-    func_001465F0(func_0015DB30(meta, base), 1.0f);
-    field = (igObjectRefMetaField *)func_0015DB30(meta, base + 2);
+    ig_float_meta_field_set_default_value(ig_meta_object_get_meta_field(meta, base), 1.0f);
+    field = (igObjectRefMetaField *)ig_meta_object_get_meta_field(meta, base + 2);
     if (_Meta__14igMaterialAttr == NULL) {
         _Meta__14igMaterialAttr = func_00120590(D_00470908->_metaObjectPool);
     }

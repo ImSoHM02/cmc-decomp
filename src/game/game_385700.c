@@ -84,7 +84,7 @@ s32 script_op_script_file_request(void) {
 
 extern "C" {
 u8 *file_load_take(s32 handle);
-void *func_0014F490(u32 count, s32 size);
+void *ig_calloc(u32 count, s32 size);
 s32 script_file_load_step(Actor *actor, s32 kind, s32 *arg, u8 *data, s32 state, u8 *file);
 extern Actor D_00502FF0;
 extern u8 *D_00504160;
@@ -94,7 +94,7 @@ extern void *g_script_file_copy;
 /* The 0x1000-byte buffer a loaded script is copied to, allocated on first use. */
 static inline void *scriptBuffer(void) {
     if (g_script_file_copy == NULL) {
-        g_script_file_copy = func_0014F490(0x1000, 1);
+        g_script_file_copy = ig_calloc(0x1000, 1);
     }
     return g_script_file_copy;
 }

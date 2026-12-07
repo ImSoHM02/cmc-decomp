@@ -168,7 +168,7 @@ void layer2d_unit_move_offset_x(Layer2DUnit *unit, s32 frames, s32 mode, f32 tar
 void layer2d_unit_move_offset_y(Layer2DUnit *unit, s32 frames, s32 mode, f32 target);
 void xform_mirror_x(Layer2DUnit *unit, u32 on);
 void xform_mirror_y(Layer2DUnit *unit, u32 on);
-void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
+void ig_matrix44f_multiply(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 s32 layer2d_unit_update(Layer2DUnit *unit);
 void layer2d_unit_rebuild(Layer2DUnit *unit);
 void layer2d_matrix_mul(igMatrix44f *m, igMatrix44f *other);
@@ -1406,7 +1406,7 @@ void layer2d_unit_rebuild(Layer2DUnit *unit) {
         xform_build_matrix(unit, &world);
         if (unit->parent) {
             /* The game calls __ct__11igMatrix44fFv here, Alchemy's out-of-line copy of this
-             * constructor (it calls func_001D9A20 and returns the matrix). */
+             * constructor (it calls ig_matrix44f_make_identity and returns the matrix). */
             igMatrix44f parent;
 
             layer2d_unit_world_matrix(unit->parent, &parent);
@@ -1433,7 +1433,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_317E20", layer2d_unit_rebuild);
 
 /* m = m * other. */
 inline void layer2d_matrix_mul(igMatrix44f *m, igMatrix44f *other) {
-    func_001D9B90(m, m, other);
+    ig_matrix44f_multiply(m, m, other);
 }
 
 /* The unit's matrix times its parent's world matrix, the unit's translation z dropped first. */

@@ -72,7 +72,7 @@ extern "C" int func_0028E9A8(int port, int slot, int actuator, int term); /* pad
 extern "C" int sceMtapPortOpen(int port);
 extern "C" int func_00291070(); /* sceMtapInit? */
 /* Memory: an aligned block and its release. */
-extern "C" void* func_0014F460(int size, int align);
+extern "C" void* ig_malloc_aligned(int size, int align);
 extern "C" void ig_free_block(void* block);
 /* Loads an IRX module (name, then three words: 1, 0, 0 here). */
 extern "C" igResult func_00188C40(const char* name, int a, int b, int c);
@@ -182,11 +182,11 @@ void igInterfaceManager::arkRegisterFields() {
     static igMetaField** slots[] = {&igInterfaceManager_k_devices};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igEventProducerList::_Meta) {
         igEventProducerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -414,7 +414,7 @@ void igDefaultInterfaceManager::arkRegisterFields() {
         0x2C, 0x30, 0x34, 0x38, 0x3C, 0x40, 0x44, 0x48,
     };
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
 
     func_0015DB70(meta, factories, 16);
     func_0015DBF0(meta, names, slots, offsets, first);
@@ -464,11 +464,11 @@ void igControllerManager::arkRegisterFields() {
     static igMetaField** slots[] = {&igControllerManager_k_controllers};
     static int offsets[] = {8};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 1);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!igControllerList::_Meta) {
         igControllerList::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
@@ -521,11 +521,11 @@ void igController::arkRegisterFields() {
     static igMetaField** slots[] = {&igController_k_buttonMap, &igController_k_isMapped};
     static int offsets[] = {8, 0xC};
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMemoryRefMetaField* field;
 
     func_0015DB70(meta, factories, 2);
-    field = (igMemoryRefMetaField*)func_0015DB30(meta, first);
+    field = (igMemoryRefMetaField*)ig_meta_object_get_meta_field(meta, first);
     if (!D_0046FCC8) {
         igIntMetaField::registerClass();
     }
@@ -613,23 +613,23 @@ void igPsx2Window::arkRegisterFields() {
         0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34,
     };
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igObjectRefMetaField* field;
 
     func_0015DB70(meta, factories, 12);
-    func_0014CB20(func_0015DB30(meta, first), 640);
-    func_0014CB20(func_0015DB30(meta, first + 1), 448);
-    field = (igObjectRefMetaField*)func_0015DB30(meta, first + 4);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first), 640);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 1), 448);
+    field = (igObjectRefMetaField*)ig_meta_object_get_meta_field(meta, first + 4);
     if (!igVisualContext::_Meta) {
         igVisualContext::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     field->_metaObject = igVisualContext::_Meta;
-    func_001375E0(func_0015DB30(meta, first + 5), true);
-    func_0016A420(func_0015DB30(meta, first + 6), NULL);
-    func_0014CB20(func_0015DB30(meta, first + 7), -1);
-    func_0014CB20(func_0015DB30(meta, first + 9), 24);
-    func_0014CB20(func_0015DB30(meta, first + 10), 8);
-    func_0014CB20(func_0015DB30(meta, first + 11), 32);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 5), true);
+    func_0016A420(ig_meta_object_get_meta_field(meta, first + 6), NULL);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 7), -1);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 9), 24);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 10), 8);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 11), 32);
     func_0015DBF0(meta, names, slots, offsets, first);
     _Meta->_writeProxy = igWindow::getClassMeta;
 }
@@ -695,14 +695,14 @@ void igPsx2ControllerManager::arkRegisterFields() {
     static int offsets[] = {0x0C, 0x10, 0x11};
     static int multitapDefault = NONE;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igEnumMetaField* field;
 
     func_0015DB70(meta, factories, 3);
-    field = (igEnumMetaField*)func_0015DB30(meta, first);
+    field = (igEnumMetaField*)ig_meta_object_get_meta_field(meta, first);
     func_0013F9F0(field, &multitapDefault);
     field->_getMetaEnumFunction = getMultitapPortMetaEnum;
-    func_001375E0(func_0015DB30(meta, first + 2), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 2), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -824,36 +824,36 @@ void igPsx2Controller::arkRegisterFields() {
     static int typeDefault = 1;
     static int phaseDefault = SET_TYPE;
     igMetaObject* meta = _Meta;
-    int first = func_0015E070(meta);
+    int first = ig_meta_object_get_meta_field_count(meta);
     igMetaField* field;
 
     func_0015DB70(meta, factories, 22);
-    func_0014CB20(func_0015DB30(meta, first + 3), 16);
-    func_0016E2D0(func_0015DB30(meta, first + 4), 2);
-    field = func_0015DB30(meta, first + 5);
+    func_0014CB20(ig_meta_object_get_meta_field(meta, first + 3), 16);
+    func_0016E2D0(ig_meta_object_get_meta_field(meta, first + 4), 2);
+    field = ig_meta_object_get_meta_field(meta, first + 5);
     if (!igWindow::_Meta) {
         igWindow::_Meta = func_00120590(D_00470908->_metaObjectPool);
     }
     ((igObjectRefMetaField*)field)->_metaObject = igWindow::_Meta;
-    field = func_0015DB30(meta, first + 6);
+    field = ig_meta_object_get_meta_field(meta, first + 6);
     ((igFloatArrayMetaField*)field)->_num = 2;
-    field = func_0015DB30(meta, first + 7);
+    field = ig_meta_object_get_meta_field(meta, first + 7);
     ((igFloatArrayMetaField*)field)->_num = 2;
-    field = func_0015DB30(meta, first + 9);
+    field = ig_meta_object_get_meta_field(meta, first + 9);
     func_0013F9F0(field, &typeDefault);
     ((igEnumMetaField*)field)->_getMetaEnumFunction = func_00134EA0;
-    func_0016E2D0(func_0015DB30(meta, first + 12), 0xFFFF);
-    field = func_0015DB30(meta, first + 14);
+    func_0016E2D0(ig_meta_object_get_meta_field(meta, first + 12), 0xFFFF);
+    field = ig_meta_object_get_meta_field(meta, first + 14);
     ((igUnsignedCharArrayMetaField*)field)->_num = 2;
-    field = func_0015DB30(meta, first + 15);
+    field = ig_meta_object_get_meta_field(meta, first + 15);
     ((igUnsignedCharArrayMetaField*)field)->_num = 2;
-    func_001375E0(func_0015DB30(meta, first + 16), true);
-    func_001375E0(func_0015DB30(meta, first + 17), true);
-    func_001375E0(func_0015DB30(meta, first + 18), true);
-    field = func_0015DB30(meta, first + 20);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 16), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 17), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 18), true);
+    field = ig_meta_object_get_meta_field(meta, first + 20);
     func_0013F9F0(field, &phaseDefault);
     ((igEnumMetaField*)field)->_getMetaEnumFunction = getControllerPhaseMetaEnum;
-    func_001375E0(func_0015DB30(meta, first + 21), true);
+    func_001375E0(ig_meta_object_get_meta_field(meta, first + 21), true);
     func_0015DBF0(meta, names, slots, offsets, first);
 }
 
@@ -1475,7 +1475,7 @@ void igPsx2ControllerManager::init(igWindow* window) {
         int slots = (multitap & (1 << port)) ? 4 : 1;
         int slot;
         for (slot = 0; slot < slots; slot++) {
-            void* buffer = func_0014F460(0x100, 0x40);
+            void* buffer = ig_malloc_aligned(0x100, 0x40);
             if (padPortOpen(port, slot, buffer) != 1) {
                 ig_free_block(buffer);
                 continue;

@@ -156,7 +156,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `ig_fr
 
 The stage's update: clips, entries (faders, scene updates), links that finished, then the entries waiting to be shown.
 
-Called from 1 function in other units (game_2A7270). Calls [`stage_load_queued_clip`](#stage_load_queued_clip), [`stage_entry_remove`](#stage_entry_remove), [`fader_update`](#fader_update), [`func_002AF8A0`](#func_002af8a0); in other units `func_001D9A20` (Alchemy), [`func_003250B0`](game_3239B0.md#func_003250b0), [`clip_tick`](game_32E630.md#clip_tick), [`clip_update`](game_32E630.md#clip_update), [`clip_poll_load`](game_32E630.md#clip_poll_load), [`scene_is_built`](game_32E630.md#scene_is_built) and 5 more.
+Called from 1 function in other units (game_2A7270). Calls [`stage_load_queued_clip`](#stage_load_queued_clip), [`stage_entry_remove`](#stage_entry_remove), [`fader_update`](#fader_update), [`func_002AF8A0`](#func_002af8a0); in other units `ig_matrix44f_make_identity` (Alchemy), [`func_003250B0`](game_3239B0.md#func_003250b0), [`clip_tick`](game_32E630.md#clip_tick), [`clip_update`](game_32E630.md#clip_update), [`clip_poll_load`](game_32E630.md#clip_poll_load), [`scene_is_built`](game_32E630.md#scene_is_built) and 5 more.
 
 ### `stage_find_clip`
 
@@ -424,7 +424,7 @@ Called by [`stage_entry_stop_chain`](#stage_entry_stop_chain).
 
 Copies the pose of `src` (a stage entry) to `pose` when `src` has one; 1 if copied, -1 when `src` has none, 0 when `src` is not on the stage.
 
-Called by [`stage_entry_create_parts`](#stage_entry_create_parts). Called from 6 functions in other units (game_2D2310, game_2D9980, game_37E970, game_3A63C0). Calls in other units `func_001D9A20` (Alchemy), `func_001D9F90` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix).
+Called by [`stage_entry_create_parts`](#stage_entry_create_parts). Called from 6 functions in other units (game_2D2310, game_2D9980, game_37E970, game_3A63C0). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_copy` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix).
 
 ### `stage_clips_loading`
 
@@ -464,7 +464,7 @@ Called from 2 functions in other units (game_39B9F0, game_3A63C0). Calls in othe
 
 Puts `entry` in the frame of the entry in `slot`.
 
-Called from 2 functions in other units (game_2C3500, game_2E2C60). Calls in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001D9F90` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix), [`xform_scale_to`](game_2AFC10.md#xform_scale_to).
+Called from 2 functions in other units (game_2C3500, game_2E2C60). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `ig_matrix44f_copy` (Alchemy), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix), [`xform_scale_to`](game_2AFC10.md#xform_scale_to).
 
 ### `entry_place_between`
 
@@ -472,7 +472,7 @@ Called from 2 functions in other units (game_2C3500, game_2E2C60). Calls in othe
 
 Puts `entry` between two stage entries (slots in the low and high halves of `pair`), facing from the first to the second.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), [`xform_reset`](game_2AFC10.md#xform_reset), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_face_direction`](game_2AFC10.md#xform_face_direction).
+Called from 1 function in other units (game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), [`xform_reset`](game_2AFC10.md#xform_reset), [`xform_build_matrix`](game_2AFC10.md#xform_build_matrix), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`xform_face_direction`](game_2AFC10.md#xform_face_direction).
 
 ### `entry_place_at_camera`
 
@@ -480,7 +480,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 Places `entry` in front of the camera: `packed` holds four signed bytes, the x, y and z offsets in the camera's frame and a scale change in percent; the entry gets the camera's matrix turned by pi, moved by the offset, with its axes scaled.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `func_001D9A20` (Alchemy), `func_001D9F90` (Alchemy), `func_001DA850` (Alchemy), `func_001DD370` (Alchemy), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
+Called from 1 function in other units (game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_copy` (Alchemy), `func_001DA850` (Alchemy), `ig_vec4f_transform_vector` (Alchemy), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
 
 ### `entry_face_camera`
 
@@ -488,7 +488,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 Turns `entry` to face the camera.
 
-Called from 2 functions in other units (game_2C3500, game_38C400). Calls in other units `func_001D9A20` (Alchemy), `func_001D9F90` (Alchemy), `func_001DA850` (Alchemy), `func_001DD370` (Alchemy), [`xform_face_direction`](game_2AFC10.md#xform_face_direction), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
+Called from 2 functions in other units (game_2C3500, game_38C400). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_copy` (Alchemy), `func_001DA850` (Alchemy), `ig_vec4f_transform_vector` (Alchemy), [`xform_face_direction`](game_2AFC10.md#xform_face_direction), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
 
 ### `entry_take_camera_heading`
 
@@ -504,7 +504,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units [`xfor
 
 Copies node `pair >> 16` of the entry in slot `pair & 0xFFFF` into `entry`'s matrix.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `func_001D9A20` (Alchemy), `func_001D9F90` (Alchemy), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
+Called from 1 function in other units (game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_copy` (Alchemy), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
 
 ### `entry_copy_node_position`
 
@@ -512,7 +512,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 As entry_copy_node_matrix, the position only.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `func_001D9A20` (Alchemy), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
+Called from 1 function in other units (game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
 
 ### `entry_copy_node_position_heading`
 
@@ -520,7 +520,7 @@ Called from 1 function in other units (game_2C3500). Calls in other units `func_
 
 As entry_copy_node_matrix, the position, with the source entry's heading.
 
-Called from 1 function in other units (game_2C3500). Calls in other units `func_001D9A20` (Alchemy), `func_001DA4B0` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
+Called from 1 function in other units (game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `func_001DA4B0` (Alchemy), [`xform_get_angles`](game_2AFC10.md#xform_get_angles), [`actor_node_matrix`](game_337FF0.md#actor_node_matrix).
 
 ### `fader_construct`
 
@@ -560,7 +560,7 @@ Called from 1 function in other units (game_2D9980).
 
 Makes a new copy of the fader's target entry; returns its slot.
 
-Called by [`fader_update`](#fader_update). Calls [`stage_entry_create_list`](#stage_entry_create_list), [`entry_set_object_matrix`](#entry_set_object_matrix); in other units `func_001D9F90` (Alchemy), [`actor_set_blend`](game_337FF0.md#actor_set_blend), [`actor_clip_owner`](game_337FF0.md#actor_clip_owner), [`actor_build_remap`](game_337FF0.md#actor_build_remap).
+Called by [`fader_update`](#fader_update). Calls [`stage_entry_create_list`](#stage_entry_create_list), [`entry_set_object_matrix`](#entry_set_object_matrix); in other units `ig_matrix44f_copy` (Alchemy), [`actor_set_blend`](game_337FF0.md#actor_set_blend), [`actor_clip_owner`](game_337FF0.md#actor_clip_owner), [`actor_build_remap`](game_337FF0.md#actor_build_remap).
 
 ### `fader_update`
 

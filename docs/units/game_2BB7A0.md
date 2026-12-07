@@ -161,7 +161,7 @@ Listed in `D_00415250`. Calls in other units [`anim2d_set_layer`](game_373860.md
 
 Moves animation op[0] to the screen position of an actor (projected to 640x448) plus an offset, over op[6..7] frames.
 
-Listed in `D_00415250`. Calls in other units `func_001DD3F0` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
+Listed in `D_00415250`. Calls in other units `ig_vec4f_transform` (Alchemy), [`xform_move_to`](game_2AFC10.md#xform_move_to), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`actor_resolve_code`](game_32B1C0.md#actor_resolve_code).
 
 ### `script_op_anim2d_set_parent`
 

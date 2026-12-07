@@ -45,7 +45,7 @@ extern "C" {
 /* A rotation matrix from three angles, with the constant last row and column (alchemy_1C9820). */
 void func_001DA4B0(igMatrix44f* matrix, float x, float y, float z);
 /* A perspective projection from fields of view (alchemy_1C9820). */
-void func_001DAB70(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ, float farZ);
+void ig_matrix44f_make_perspective(igMatrix44f* matrix, float fovX, float fovY, float aspect, float nearZ, float farZ);
 }
 
 #endif

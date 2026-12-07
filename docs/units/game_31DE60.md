@@ -486,7 +486,7 @@ Called from 2 functions in other units (game_373860, game_3B8680). Calls in othe
 
 Applies blend mode `bits` (draw flag bits 29-30; 0 turns blending off) to the visual context.
 
-Called by [`scene_draw_command`](#scene_draw_command), [`sprite_draw`](#sprite_draw). Called from 3 functions in other units (game_2A7270, game_2B2C00). Calls in other units `func_001B8B80` (Alchemy), `func_001B8B90` (Alchemy).
+Called by [`scene_draw_command`](#scene_draw_command), [`sprite_draw`](#sprite_draw). Called from 3 functions in other units (game_2A7270, game_2B2C00). Calls in other units `ig_psx2_multi_texture_ext_set_blending_state` (Alchemy), `ig_psx2_multi_texture_ext_set_blending_function` (Alchemy).
 
 ### `scene_draw_light_lists`
 
@@ -602,7 +602,7 @@ Called by [`sprite_delete`](#sprite_delete). Calls [`sprite_reset`](#sprite_rese
 
 Draw callback that sets up multitexture blending for a sprite quad.
 
-Called by [`sprite_draw`](#sprite_draw). Calls in other units `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B8B80` (Alchemy), `func_001B8B90` (Alchemy), `func_001C3BE0` (Alchemy).
+Called by [`sprite_draw`](#sprite_draw). Calls in other units `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `ig_psx2_multi_texture_ext_set_blending_state` (Alchemy), `ig_psx2_multi_texture_ext_set_blending_function` (Alchemy), `func_001C3BE0` (Alchemy).
 
 ### `sprite_draw`
 
@@ -610,7 +610,7 @@ Called by [`sprite_draw`](#sprite_draw). Calls in other units `ig_object_release
 
 Draws one screen sprite: transforms its corners when 0x30 has any of bits 0xB, writes its four vertices, then queues a quad on list 63 with sprite_multitex_callback as callback when it has no vertex array of its own (0xA0), else draws it at once (asm only; unverified).
 
-Called from 1 function in other units (game_2A7270). Calls [`scene_set_blend_mode`](#scene_set_blend_mode), [`scene_list_push`](#scene_list_push), [`sprite_multitex_callback`](#sprite_multitex_callback); in other units `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B8B80` (Alchemy), `func_001B8B90` (Alchemy), `func_001C3BE0` (Alchemy), `func_001D9A20` (Alchemy) and 3 more.
+Called from 1 function in other units (game_2A7270). Calls [`scene_set_blend_mode`](#scene_set_blend_mode), [`scene_list_push`](#scene_list_push), [`sprite_multitex_callback`](#sprite_multitex_callback); in other units `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `ig_psx2_multi_texture_ext_set_blending_state` (Alchemy), `ig_psx2_multi_texture_ext_set_blending_function` (Alchemy), `func_001C3BE0` (Alchemy), `ig_matrix44f_make_identity` (Alchemy) and 3 more.
 
 ## In the handbook
 

@@ -45,7 +45,7 @@ struct CamNode {
     /* 0x108 */ igMatrix44f view; /* camera_node_update: matrix turned half a circle about D_004372F8 */
     /* 0x148 */ s32 mode;
     /* 0x14C */ u32 flags;
-    /* 0x150 */ f32 fov; /* the projection camera_node_get_projection builds: func_001DAB70(m, fov, -1, aspect, nearZ, farZ) */
+    /* 0x150 */ f32 fov; /* the projection camera_node_get_projection builds: ig_matrix44f_make_perspective(m, fov, -1, aspect, nearZ, farZ) */
     /* 0x154 */ f32 nearZ;
     /* 0x158 */ f32 farZ;
     /* 0x15C */ f32 aspect;

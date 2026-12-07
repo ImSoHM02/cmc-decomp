@@ -862,7 +862,7 @@ INCLUDE_ASM("asm/nonmatchings/game/game_300F70", battle_obj_free_units);
 
 #ifdef NON_MATCHING
 extern "C" {
-void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
+void ig_vec4f_transform(igVec4f *out, igVec4f *in, igMatrix44f *m);
 void battle_obj_run_msg(BattleObj *obj);
 }
 
@@ -888,8 +888,8 @@ extern "C" void battle_obj_update(BattleObj *obj) {
         pos.z = src->z;
         pos.w = src->w;
         pos.w = 1.0f;
-        func_001DD3F0(&pos, &pos, &g_camera->view);
-        func_001DD3F0(&pos, &pos, camera_node_get_projection(g_camera));
+        ig_vec4f_transform(&pos, &pos, &g_camera->view);
+        ig_vec4f_transform(&pos, &pos, camera_node_get_projection(g_camera));
         pos.x = 640.0f * (1.0f + 1.2f * pos.x / pos.z) / 2.0f + obj->dx;
         pos.y = 448.0f * (1.0f + 1.1f * pos.y / pos.z) / 2.0f + obj->dy;
         target.x = pos.x;

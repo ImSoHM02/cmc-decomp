@@ -117,7 +117,7 @@ Splits the actor's model into the scene's 11 attribute-set slots (actor_switch_c
 
 - For each child of the igGroup at refBC named "group<N>" (first letter in either case, no number counting as 1, N below 10), slot D_00441A30[N]: makes an igAttrSet there in unkD4 once, with the attributes of the list at refC4 + 0x20; the child goes under it, directly, or with sceneTransform set, under a new igTransform given its matrix (setM, slot 0x8C) inside an igTimeTransform; it is removed from refBC (igGroup::removeChild) and kept in unkD8[slot]. The sets later go to the scene's slots with scene_attrset_add_node (index = slot).
 
-Called by [`actor_switch_clip`](#actor_switch_clip). Calls in other units `func_0014F490` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy) and 3 more.
+Called by [`actor_switch_clip`](#actor_switch_clip). Calls in other units `ig_calloc` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `append__12igObjectListFP8igObject` (Alchemy), `ig_transform_instantiate_from_pool` (Alchemy), `instantiateFromPool__15igTimeTransformFP12igMemoryPool` (Alchemy) and 3 more.
 
 ### `actor_request_cancel`
 
@@ -285,7 +285,7 @@ Called from 1 function in other units (game_2AB7A0).
 
 Matrix `index` of the actor's scene (mapped through the actor's remap table) times the scene's two matrices at 0x7C and 0xBC, into `out`; 0 when done, 1 when the actor has no remap table or the result's translation w is the 0xFFC00000 NaN.
 
-Called from 4 functions in other units (game_2AB7A0, game_2C3500). Calls in other units `func_001D9A20` (Alchemy), `func_001D9B90` (Alchemy), `func_001D9F90` (Alchemy).
+Called from 4 functions in other units (game_2AB7A0, game_2C3500). Calls in other units `ig_matrix44f_make_identity` (Alchemy), `ig_matrix44f_multiply` (Alchemy), `ig_matrix44f_copy` (Alchemy).
 
 ### `camera_node_project`
 
@@ -293,7 +293,7 @@ Called from 4 functions in other units (game_2AB7A0, game_2C3500). Calls in othe
 
 Projects the point `pos` + `offset` through camera node `index` (0 when negative) onto the 640x448 screen: out[0] and out[1] are its x and y.
 
-Called from 1 function in other units (game_31DE60). Calls in other units `func_001DD3F0` (Alchemy), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
+Called from 1 function in other units (game_31DE60). Calls in other units `ig_vec4f_transform` (Alchemy), [`camera_node_get_projection`](game_2B2C00.md#camera_node_get_projection), [`camera_nodes_get`](game_2B2C00.md#camera_nodes_get).
 
 ### `actor_set_ref`
 
@@ -457,7 +457,7 @@ Called by [`stage_loader_job_run`](#stage_loader_job_run).
 
 Fills the shader buffers from the igSimpleShaders under `list`: counts them (scene_node_count), then allocates the two tables and collects them (scene_shader_collect).
 
-Called by [`actor_set_clip`](#actor_set_clip). Called from 1 function in other units (game_32E630). Calls in other units `func_0014F490` (Alchemy), [`node_visit_tree`](game_312140.md#node_visit_tree), [`scene_node_count`](game_317E20.md#scene_node_count), [`scene_shader_collect`](game_317E20.md#scene_shader_collect).
+Called by [`actor_set_clip`](#actor_set_clip). Called from 1 function in other units (game_32E630). Calls in other units `ig_calloc` (Alchemy), [`node_visit_tree`](game_312140.md#node_visit_tree), [`scene_node_count`](game_317E20.md#scene_node_count), [`scene_shader_collect`](game_317E20.md#scene_shader_collect).
 
 ### `shaderbuf_free`
 
@@ -473,7 +473,7 @@ Called by [`actor_set_clip`](#actor_set_clip). Called from 1 function in other u
 
 Adds `obj` to the shader buffers at slot unkC, with its _isTransparent byte beside it.
 
-Called from 1 function in other units (game_317E20). Calls in other units `func_0015DB50` (Alchemy).
+Called from 1 function in other units (game_317E20). Calls in other units `ig_meta_object_find_meta_field` (Alchemy).
 
 ### `shaderbuf_set_transparent`
 
@@ -481,7 +481,7 @@ Called from 1 function in other units (game_317E20). Calls in other units `func_
 
 Sets each collected shader's _isTransparent byte to whether `transparent` is set.
 
-Called from 1 function in other units (game_32E630). Calls in other units `func_0015DB50` (Alchemy).
+Called from 1 function in other units (game_32E630). Calls in other units `ig_meta_object_find_meta_field` (Alchemy).
 
 ### `shaderbuf_restore_transparent`
 
@@ -489,7 +489,7 @@ Called from 1 function in other units (game_32E630). Calls in other units `func_
 
 Puts back each collected shader's _isTransparent byte from the saved table.
 
-Called from 1 function in other units (game_32E630). Calls in other units `func_0015DB50` (Alchemy).
+Called from 1 function in other units (game_32E630). Calls in other units `ig_meta_object_find_meta_field` (Alchemy).
 
 ### `func_0033C370`
 
@@ -599,7 +599,7 @@ Called by [`__dt__7TextureFv`](#__dt__7texturefv). Called from 1 function in oth
 
 Sets the CLUT set up from `cluts` when flag bit 0 is set and bits 1-2 are clear: marks it (bit 1), holds the list and takes its first CLUT as current, then makes a context handle for each CLUT (16 or 256 entries by the bit depth) and loads the CLUT into it.
 
-Called from 1 function in other units (game_33D360). Calls in other units `func_0014F490` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B3BE0` (Alchemy), `func_001B3E20` (Alchemy).
+Called from 1 function in other units (game_33D360). Calls in other units `ig_calloc` (Alchemy), `ig_object_release` (Alchemy), `ig_object_is_of_type` (Alchemy), `func_001B3BE0` (Alchemy), `func_001B3E20` (Alchemy).
 
 ## In the handbook
 

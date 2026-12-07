@@ -1064,7 +1064,7 @@ void func_0036D0E0(void) {
  *   second one. */
 #ifdef NON_MATCHING
 extern "C" {
-void func_001DD370(igVec4f *dst, igVec4f *src, igMatrix44f *m);
+void ig_vec4f_transform_vector(igVec4f *dst, igVec4f *src, igMatrix44f *m);
 void math_angles_to_direction(igVec4f *out, igVec4f *angles);
 }
 
@@ -1148,7 +1148,7 @@ s32 cam_anim_base_matrix(CamNode *node, igMatrix44f *out) {
     offset.z = anim->unkB0[2];
     offset.w = anim->unkBC;
     if (first != 0xFF) {
-        func_001DD370(&offset, &offset, &m);
+        ig_vec4f_transform_vector(&offset, &offset, &m);
         offset.x += centerX;
         offset.y += centerY;
         offset.z += centerZ;
@@ -1282,9 +1282,9 @@ INCLUDE_ASM("asm/nonmatchings/game/game_3654B0", cam_anim_start);
 extern "C" {
 extern igVec3f D_004372F8;
 void func_00214070(s32 anim, igMatrix44f *m, s64 time);
-void func_001D9B90(igMatrix44f *out, const igMatrix44f *a, const igMatrix44f *b);
-igResult func_001DB2E0(igMatrix44f *dst, const igMatrix44f *src);
-void func_001DA0D0(const igMatrix44f *matrix, igVec3f *translation);
+void ig_matrix44f_multiply(igMatrix44f *out, const igMatrix44f *a, const igMatrix44f *b);
+igResult ig_matrix44f_invert(igMatrix44f *dst, const igMatrix44f *src);
+void ig_matrix44f_get_translation(const igMatrix44f *matrix, igVec3f *translation);
 void func_001DA810(igMatrix44f *matrix, const igVec3f *axis, float angle);
 void func_001DBAC0(igQuaternionf *q, const igMatrix44f *m);
 void *xform_move_to(CamNode *node, igVec4f *pos, s32 time, s32 mode);
@@ -1320,11 +1320,11 @@ s32 camera_state_anim(CamNode *node) {
                       ->list->anims[(s32)(((u64)anim->clips[anim->index] >> 32) & 0xFFFFFFFFLL)],
                   &clip, anim->pos);
     cam_anim_base_matrix(node, &own);
-    func_001D9B90(&clip, &clip, &own);
-    func_001DB2E0(&inverse, &clip);
+    ig_matrix44f_multiply(&clip, &clip, &own);
+    ig_matrix44f_invert(&inverse, &clip);
     node->matrix = inverse;
     if (anim->flags & 0x10000) {
-        func_001DA0D0(&clip, &translation);
+        ig_matrix44f_get_translation(&clip, &translation);
         pos.x = translation.x;
         pos.y = translation.y;
         pos.z = translation.z;

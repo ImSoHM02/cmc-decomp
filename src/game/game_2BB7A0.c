@@ -43,7 +43,7 @@ extern s32 (*jtbl_004152E0[])(void);
 extern s32 (*jtbl_004152F0[])(void);
 extern s32 (*jtbl_00415300[])(void);
 
-void func_001DD3F0(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
+void ig_vec4f_transform(UnkLayerVec4 *out, UnkLayerVec4 *in, igMatrix44f *m);
 void xform_scale_to(Anim2D *item, UnkLayerVec4 *scale, s32 time, s32 mode);
 void *xform_move_to(Anim2D *item, UnkLayerVec4 *pos, s32 time, s32 mode);
 void xform_move_x_to(void *anim, s32 time, s32 mode, f32 target);
@@ -258,8 +258,8 @@ s32 script_op_anim2d_move_to_actor(void) {
     v.y = actor->cur.pos.y;
     v.z = actor->cur.pos.z;
     v.w = actor->cur.pos.w;
-    func_001DD3F0(&v, &v, &g_camera->view);
-    func_001DD3F0(&v, &v, camera_node_get_projection(g_camera));
+    ig_vec4f_transform(&v, &v, &g_camera->view);
+    ig_vec4f_transform(&v, &v, camera_node_get_projection(g_camera));
     v.x = (s16)ox + (640.0f * (1.0f + (1.2f * v.x) / v.z)) / 2.0f;
     v.y = oy + (448.0f * (1.0f + (1.1f * v.y) / v.z)) / 2.0f;
     pos.x = (s32)v.x;

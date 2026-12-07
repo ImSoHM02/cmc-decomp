@@ -601,7 +601,7 @@ s32 actor_remap_index(StageEntry *actor, s32 value) {
 }
 
 extern "C" {
-void func_001D9B90(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
+void ig_matrix44f_multiply(igMatrix44f *out, igMatrix44f *a, igMatrix44f *b);
 }
 
 /* Matrix `index` of the actor's scene (mapped through the actor's remap table) times the
@@ -620,8 +620,8 @@ extern "C" s32 actor_node_matrix(StageEntry *actor, igMatrix44f *out, s32 index)
         } else {
             matrices = scene->_animationSystem->getBoneMatrixArray();
         }
-        func_001D9B90(&m, &matrices[index], &scene->_mvmWhenTraversed);
-        func_001D9B90(&m, &m, &scene->_inverseViewWhenTraversed);
+        ig_matrix44f_multiply(&m, &matrices[index], &scene->_mvmWhenTraversed);
+        ig_matrix44f_multiply(&m, &m, &scene->_inverseViewWhenTraversed);
         igVec4f t(*(igVec4f *)m.m[3]);
         if (*(s32 *)&t.w == 0xFFC00000) {
             return 1;
@@ -635,7 +635,7 @@ extern "C" s32 actor_node_matrix(StageEntry *actor, igMatrix44f *out, s32 index)
 extern "C" {
 extern CamNodes *g_camera_nodes;
 CamNode *camera_nodes_get(CamNodes *slots, s32 index);
-void func_001DD3F0(igVec4f *out, igVec4f *in, igMatrix44f *m);
+void ig_vec4f_transform(igVec4f *out, igVec4f *in, igMatrix44f *m);
 }
 
 #ifdef NON_MATCHING
@@ -659,8 +659,8 @@ extern "C" void camera_node_project(igVec4f *pos, f32 *out, s32 index, igVec4f *
     v.z += offset->z;
     v.w += offset->w;
     v.w = 1.0f;
-    func_001DD3F0(&v, &v, &cam->matrix);
-    func_001DD3F0(&v, &v, camera_node_get_projection(cam));
+    ig_vec4f_transform(&v, &v, &cam->matrix);
+    ig_vec4f_transform(&v, &v, camera_node_get_projection(cam));
     out[0] = 640.0f * (1.0f + v.x / v.z) / 2.0f;
     out[1] = 448.0f * (1.0f - v.y / v.z) / 2.0f;
 }
@@ -1142,7 +1142,7 @@ extern "C" void func_0033C050(void) {
 #ifdef NON_MATCHING
 extern "C" {
 extern void *_Meta__14igSimpleShader;
-void *func_0014F490(u32 count, s32 size);
+void *ig_calloc(u32 count, s32 size);
 s32 node_visit_tree(void *list, void *meta, void *callback, void *arg);
 }
 
@@ -1156,8 +1156,8 @@ void shaderbuf_collect(ShaderBuffers *buffers, void *list) {
     buffers->data4 = NULL;
     node_visit_tree(list, _Meta__14igSimpleShader, (void *)scene_node_count, &buffers->count);
     if (buffers->count > 0) {
-        buffers->data0 = func_0014F490(buffers->count * 4, 1);
-        buffers->data4 = func_0014F490(buffers->count * 4, 1);
+        buffers->data0 = ig_calloc(buffers->count * 4, 1);
+        buffers->data4 = ig_calloc(buffers->count * 4, 1);
         node_visit_tree(list, _Meta__14igSimpleShader, (void *)scene_shader_collect, buffers);
     }
 }
@@ -1190,13 +1190,13 @@ typedef struct UnkShaderList337 {
 
 extern "C" {
 extern char D_00459180[];
-igMetaField *func_0015DB50(igMetaObject *meta, const char *name);
+igMetaField *ig_meta_object_find_meta_field(igMetaObject *meta, const char *name);
 void shaderbuf_add(UnkShaderList337 *buffers, igObject *obj);
 }
 
 /* Adds `obj` to the shader buffers at slot unkC, with its _isTransparent byte beside it. */
 void shaderbuf_add(UnkShaderList337 *buffers, igObject *obj) {
-    igMetaField *field = func_0015DB50(obj->getMeta(), D_00459180);
+    igMetaField *field = ig_meta_object_find_meta_field(obj->getMeta(), D_00459180);
 
     buffers->objects[buffers->used] = obj;
     buffers->transparent[buffers->used] = *(u8 *)((u32)obj + field->_offset);
@@ -1209,7 +1209,7 @@ extern "C" void shaderbuf_set_transparent(UnkShaderList337 *buffers, s32 transpa
     s32 i;
 
     for (i = 0; i < buffers->count; i++) {
-        igMetaField *field = func_0015DB50(buffers->objects[i]->getMeta(), D_00459180);
+        igMetaField *field = ig_meta_object_find_meta_field(buffers->objects[i]->getMeta(), D_00459180);
 
         *(u8 *)((u32)buffers->objects[i] + field->_offset) = transparent != 0;
     }
@@ -1225,7 +1225,7 @@ extern "C" void shaderbuf_restore_transparent(UnkShaderList337 *buffers) {
     s32 i;
 
     for (i = 0; i < buffers->count; i++) {
-        igMetaField *field = func_0015DB50(buffers->objects[i]->getMeta(), D_00459180);
+        igMetaField *field = ig_meta_object_find_meta_field(buffers->objects[i]->getMeta(), D_00459180);
 
         *(u8 *)((u32)buffers->objects[i] + field->_offset) = buffers->transparent[i] != 0;
     }
@@ -1460,7 +1460,7 @@ extern "C" void texture_set_cluts(Texture *set, igRef<igObjectList> cluts, u16 c
             cast = NULL;
         }
         set->clut = cast;
-        set->clutHandles = (s32 *)func_0014F490(set->clutCount * 4, 1);
+        set->clutHandles = (s32 *)ig_calloc(set->clutCount * 4, 1);
         current = g_scene->context;
         if (current != NULL && ig_object_is_of_type(current, igPsx2VisualContext::_Meta)) {
             psx2 = (igPsx2VisualContext *)current;
