@@ -123,7 +123,7 @@ typedef struct Board {
     /* 0x088 */ s32 load; /* script_op_board_load keeps the file_load_start handle here, then
                           * the data file_load_take returns before it calls board_load; -1 after
                           * board_init */
-    /* 0x08C */ char pad8C[0x20];
+    /* 0x08C */ s32 loadEntries[8]; /* the stage entries script_op_board_entry_load creates, by op[0] & 0x7F; -1 none */
     /* 0x0AC */ IntList listAC;
     /* 0x0B4 */ IntList **cellLists; /* 16 per cell, one per layer (board_load) */
     /* 0x0B8 */ igRef<igObject> attackRangeHighlight;
