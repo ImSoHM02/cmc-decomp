@@ -53,7 +53,14 @@ extern Pad D_004866A8; /* g_pads.pads[1] */
 void pad_vibrate(Pad *obj, s32 index, s64 delay, s32 value);
 s32 stage_entry_create(Stage *stage, s32 slot, s32 record, s32, s32, s32, s32 flags);
 s32 battle_fit_target_model(void);
-s32 node_visit_tree(void *list, void *meta, void *(*callback)(void *), s32 arg);
+s32 node_visit_tree(void *list, void *meta, void *callback, void *arg);
+s32 scene_node_set_found(void *node, u8 *found);
+igNode *stage_node_clear_bound(igNode *node);
+/* Its body ends without a return statement: the caller stores the slot stage_find_id found, which
+ * is still in the return register. */
+s32 board_entry_unlink(Board *board, u16 id);
+void board_entry_link(Board *board, u16 id, s32 index);
+void board_make_entries_from_nodes(Board *board, s32 index, s32 append);
 void *scene_node_clear_bound(void *node);
 void scene_attrset_add_node(Scene *scene, s32 kind, igObject *object);
 void scene_attrset_remove_node(Scene *scene, s32 kind, igObject *object);
@@ -218,12 +225,136 @@ s32 script_op_board_slot_show(void) {
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_slot_show);
 #endif
 
-/* Multi-step (unverified: no matching body yet): with op[0] bit 7 clear it creates a stage entry for
- * board entry n = op[0] & 0x7F (file op[2..3] of group op[1], kept in the board's word array at
- * 0x8C), waits for it, links it to the board under id 0x64 + n (board_entry_link) and shows the
- * board, hiding again the entries that were hidden; with bit 7 set it unlinks it
- * (board_entry_unlink) and stops it. */
+/* Multi-step, on g_script_data.step: with op[0] bit 7 clear it creates a stage entry for board
+ * entry n = op[0] & 0x7F (file op[2..3] of group op[1], kept in g_board->loadEntries[n]; nothing
+ * when one is there), waits for it to be built, splits it into board entries
+ * (board_make_entries_from_nodes), links it under id 0x64 + n (board_entry_link) and shows the
+ * board, hiding again the entries whose part mask (0xFE) was clear; then clears the bounds of every
+ * board entry with an igActor under it. With bit 7 set it unlinks entry 0x64 + n
+ * (board_entry_unlink) and, the next step, stops it and every stage entry whose 0x148 names it,
+ * freeing their board slots. Returns 0x80 while it runs, 1 when done. */
+#ifdef NON_MATCHING
+s32 script_op_board_entry_load(void) {
+    u8 *op = &g_script_data.code[g_script_data.pos];
+    s32 code = op[0];
+    u8 group = op[1];
+    u16 file = (op[3] << 8) | op[2];
+    s32 index = code & 0x7F;
+
+    switch (g_script_data.step) {
+    case 0:
+        if (code < 0x80) {
+            if (g_board->loadEntries[index] != -1) {
+                g_script_data.pos += 4;
+                return 1;
+            }
+            g_board->loadEntries[index] =
+                stage_entry_create(g_stage, -1, ((u32)group << 16 | file) & 0x7FFFFFFF, -2, 0, 0, 0x60000000);
+            g_script_data.step++;
+        } else {
+            if (g_board->loadEntries[index] == -1) {
+                g_script_data.pos += 1;
+                return 1;
+            }
+            g_board->loadEntries[index] = board_entry_unlink(g_board, index + 100);
+            g_script_data.step += 2;
+        }
+        break;
+    case 1:
+        if (scene_is_built(g_stage->entries[g_board->loadEntries[index]])) {
+            u8 *shown;
+            s32 i;
+            StageEntry *entry;
+            igNode *node;
+            u8 found;
+
+            board_make_entries_from_nodes(g_board, g_board->loadEntries[index], 1);
+            board_entry_link(g_board, index + 100, g_board->loadEntries[index]);
+            shown = (u8 *)operator_new(g_board->idCount);
+            for (i = 0; i < g_board->idCount; i++) {
+                if (Board_isValid(g_board, i)) {
+                    if (g_stage->entries[g_board->entrySlots[i]]->unkFE) {
+                        shown[i] = 1;
+                    } else {
+                        shown[i] = 0;
+                    }
+                }
+            }
+            board_show(g_board, 1);
+            for (i = 0; i < g_board->idCount; i++) {
+                if (Board_isValid(g_board, i) && !shown[i]) {
+                    entry_show(g_stage->entries[g_board->entrySlots[i]], 0);
+                }
+            }
+            entry = g_stage->entries[g_board->entrySlot];
+            if (entry->model != NULL) {
+                node = entry->model;
+            } else {
+                node = entry->root;
+            }
+            node_visit_tree(node, igActor::_Meta, scene_node_set_found, &found);
+            if (found) {
+                if (entry->model != NULL) {
+                    node = entry->model;
+                } else {
+                    node = entry->root;
+                }
+                node_visit_tree(node, NULL, stage_node_clear_bound, NULL);
+            }
+            for (i = 0; i < g_board->idCount; i++) {
+                if (g_board->entrySlots[i] >= 0) {
+                    entry = g_stage->entries[g_board->entrySlots[i]];
+                    if (entry->model != NULL) {
+                        node = entry->model;
+                    } else {
+                        node = entry->root;
+                    }
+                    node_visit_tree(node, igActor::_Meta, scene_node_set_found, &found);
+                    if (found) {
+                        if (entry->model != NULL) {
+                            node = entry->model;
+                        } else {
+                            node = entry->root;
+                        }
+                        node_visit_tree(node, NULL, stage_node_clear_bound, NULL);
+                    }
+                }
+            }
+            if (shown != NULL) {
+                ig_free_block(shown);
+            }
+            g_script_data.pos += 4;
+            return 1;
+        }
+        break;
+    case 2: {
+        s32 slot;
+
+        stage_entry_stop(g_stage, g_board->loadEntries[index]);
+        for (slot = 0; slot < 0x100; slot++) {
+            StageEntry *entry = g_stage->entryAt(slot);
+
+            if (entry != NULL && entry->unk148 == g_board->loadEntries[index] && entry->unk148 != 0xFF) {
+                s32 i;
+
+                stage_entry_stop(g_stage, slot);
+                for (i = 0; i < g_board->idCount; i++) {
+                    if (slot == g_board->entrySlots[i]) {
+                        g_board->entrySlots[i] = -1;
+                    }
+                }
+            }
+        }
+        g_board->loadEntries[index] = -1;
+        g_script_data.pos += 1;
+        return 1;
+    }
+    }
+    return 0x80;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_2CB350", script_op_board_entry_load);
+#endif
 
 /* Multi-step: asks the archive for a file (file_load_start), waits for it, builds the board from it
  * (board_load), waits for the board's entry and shows the board; the marker position

@@ -106,13 +106,13 @@ void textbuf_put_digits5(MsgBuf *pkt, s32 value);
 s32 script_op_money_after_pay(MsgBuf *pkt);
 s32 func_00353100(MsgBuf *pkt);
 s32 script_op_money_after_receive(MsgBuf *pkt);
-s32 script_op_item_list_window(void); s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text); s32 script_op_card_list_window(void); s32 script_op_item_list_window_at_cursor(void);
+s32 script_op_item_list_window(void); s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text); s32 script_op_card_list_window(MsgBuf *pkt); s32 script_op_item_list_window_at_cursor(void);
 s32 script_op_target_status(void); s32 script_op_nop_417200_42(void); s32 script_op_nop_417200_43(void); s32 script_op_player_first_actor_level(MsgBuf *pkt);
 s32 script_op_player_field_actor_list(MsgBuf *pkt); s32 script_op_nop_417200_50(void); s32 script_op_level_up_stats(MsgBuf *pkt);
 s32 battle_screen_points_setup_panel(void); s32 script_op_nop_417200_55(void); s32 script_op_points_edit_status(void); s32 script_op_nop_417200_59(void);
 s32 script_op_nop_417200_63(void); s32 script_op_card_list_rows(void); s32 script_op_selected_actor_status(MsgBuf *pkt); s32 script_op_status_preview_cell(MsgBuf *pkt);
 s32 script_op_status_preview_card(MsgBuf *pkt); s32 script_op_turn_order_tiles(void); s32 script_op_menu_cursor_frames(MsgBuf *pkt); s32 script_op_element_choice_list_rows(MsgBuf *pkt);
-s32 script_op_shop_card_list_rows(void); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
+s32 script_op_shop_card_list_rows(MsgBuf *pkt); s32 script_op_status_preview_list_card(MsgBuf *pkt); s32 script_op_part_list_rows(void); s32 script_op_status_preview_part(MsgBuf *pkt);
 
 }
 
@@ -348,7 +348,94 @@ s32 script_op_player_name_line(MsgBuf *pkt, MsgBuf *text) {
  * key D_004934ED): the sort key, a height for up to five rows, "cursor + 1 / count" in digits, then the
  * visible rows from the top row (wrapping) with mark 0x6F for an actor that actor_can_act allows, its
  * level, card id and stats. Returns 1. */
+#ifdef NON_MATCHING
+s32 script_op_card_list_window(MsgBuf *pkt) {
+    u16 count = g_actor_set.menu.count;
+    u16 rows = 5;
+    MsgBuf *digits = UnkTextBuf_create();
+    s32 row;
+    s32 base;
+    s32 height;
+    s32 i;
+
+    if (count < 5) {
+        rows = count;
+    }
+    row = g_actor_set.menu.unk04;
+    base = rows * 0x38;
+    height = base + 0x64;
+    pkt->data[pkt->writePos++] = g_actor_set.menu.sortKey.value;
+    msg_buf_put_u16(pkt, height);
+    msg_buf_put_digits(digits, g_actor_set.menu.index + 1, 2);
+    pkt->data[pkt->writePos++] = digits->data[digits->readPos++];
+    msg_buf_put_u16(pkt, height);
+    pkt->data[pkt->writePos++] = digits->data[digits->readPos++];
+    msg_buf_put_u16(pkt, height);
+    msg_buf_put_digits(digits, count, 2);
+    pkt->data[pkt->writePos++] = digits->data[digits->readPos++];
+    msg_buf_put_u16(pkt, height);
+    pkt->data[pkt->writePos++] = digits->data[digits->readPos++];
+    msg_buf_put_u16(pkt, base + 0x6C);
+    msg_buf_put_u16(pkt, base + 0x80);
+    msg_buf_put_u16(pkt, base + 0x88);
+    for (i = 0; i < rows; i++) {
+        Actor *actor;
+        u16 id;
+
+        row %= count;
+        actor = &g_board_actors[g_menu_list.entries[row]];
+        id = actor->info->id;
+        pkt->data[pkt->writePos++] = 0;
+        if (actor_can_act(actor)) {
+            pkt->data[pkt->writePos++] = 0x6F;
+            if (row == g_actor_set.menu.index) {
+                pkt->data[pkt->writePos++] = 0xF0;
+            } else {
+                pkt->data[pkt->writePos++] = 0x6F;
+            }
+            pkt->data[pkt->writePos++] = 0xF0;
+        } else {
+            pkt->data[pkt->writePos++] = 0x6F;
+            pkt->data[pkt->writePos++] = 0xF0;
+            if (row == g_actor_set.menu.index) {
+                pkt->data[pkt->writePos++] = 0xF0;
+            } else {
+                pkt->data[pkt->writePos++] = 0x6F;
+            }
+        }
+        if (row == g_actor_set.menu.index) {
+            msg_buf_put_u16(pkt, 0xF0);
+        }
+        if (id == 0x115) {
+            pkt->data[pkt->writePos++] = g_battle_state.players[actor->info->owner].element;
+            pkt->data[pkt->writePos++] = 0x19;
+        } else if (actor->info->bits10.bit3) {
+            pkt->data[pkt->writePos++] = actor->element + 8;
+            pkt->data[pkt->writePos++] = 0x19;
+        } else {
+            pkt->data[pkt->writePos++] = id % 56;
+            pkt->data[pkt->writePos++] = id / 56 + 0x14;
+        }
+        if (row != g_actor_set.menu.index) {
+            msg_buf_put_u16(pkt, 0xF0);
+        }
+        msg_buf_put_number(pkt, 0x56, actor->info->level, 1);
+        msg_buf_put_u16(pkt, (id / 156) << 8 | id % 156);
+        pkt->data[pkt->writePos++] = g_element_glyph[actor->element];
+        msg_buf_put_number_capped(pkt, actor->info->hp, 4, -1);
+        msg_buf_put_u16(pkt, actor->info->hp * 0x600 / actor->maxHp);
+        msg_buf_put_number_capped(pkt, (u16)actor->cost, 3, -1);
+        row++;
+    }
+    for (; i < 5; i++) {
+        pkt->data[pkt->writePos++] = 1;
+    }
+    msg_buf_delete(digits, 1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_card_list_window);
+#endif
 
 /* Writes 1 when game flag 0x441 or 0x4A7 is set, else 0. Returns 1. */
 s32 func_0034BA70(MsgBuf *pkt) {
@@ -1392,7 +1479,88 @@ s32 func_003525C0(MsgBuf *pkt) {
  * - When the item's bit 2 (byte 2) says its mark bit 1 changed, the mark 0x2A 2
  *   is drawn in (codes 0x260, 0x261) if bit 1 is set or blanked (0xFFF0) if not, and bit 2 is
  *   cleared. Missing rows are padded up to four. */
+#ifdef NON_MATCHING
+s32 script_op_shop_card_list_rows(MsgBuf *pkt) {
+    s32 row = g_actor_set.menu.unk04;
+    s32 i;
+    CardData *card;
+    u8 rows;
+    s32 entry;
+    u16 id;
+
+    rows = g_actor_set.menu.count < 4 ? g_actor_set.menu.count : 4;
+    pkt->data[pkt->writePos++] = 0;
+    msg_buf_put_digits(pkt, g_actor_set.menu.index + 1, 3);
+    msg_buf_put_digits(pkt, g_actor_set.menu.count, 0x203);
+    if (g_actor_set.menu.count > 4) {
+        pkt->data[pkt->writePos++] = 0x8A;
+        pkt->data[pkt->writePos++] = 0x8B;
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+    }
+    for (i = 0; i < rows; i++, row++) {
+        pkt->data[pkt->writePos++] = 0;
+        if (row >= g_actor_set.menu.count) {
+            row = 0;
+        }
+        entry = g_menu_list.entries[row];
+        id = g_shop_card_list[entry].id;
+        card = &g_card_data[id];
+        if (row == g_actor_set.menu.index) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0;
+            pkt->data[pkt->writePos++] = id % 56;
+            pkt->data[pkt->writePos++] = id / 56 + 0x14;
+        } else {
+            pkt->data[pkt->writePos++] = id % 56;
+            pkt->data[pkt->writePos++] = id / 56 + 0x14;
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0;
+        }
+        msg_buf_put_u16(pkt, (id / 156) << 8 | id % 156);
+        if (row == g_actor_set.menu.index) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0x70;
+        } else {
+            pkt->data[pkt->writePos++] = 0x40;
+            pkt->data[pkt->writePos++] = 0x40;
+            pkt->data[pkt->writePos++] = 0x40;
+            pkt->data[pkt->writePos++] = 0x80;
+        }
+        msg_buf_put_digits(pkt, card->price, 3);
+        pkt->data[pkt->writePos++] = g_element_glyph[card->element];
+        if (g_shop_card_list[entry].mark.bit2 == 1) {
+            if (g_shop_card_list[entry].mark.bit1 == 1) {
+                pkt->data[pkt->writePos++] = 0x2A;
+                pkt->data[pkt->writePos++] = 2;
+                msg_buf_put_u16(pkt, 0x260);
+            } else {
+                pkt->data[pkt->writePos++] = 0x2A;
+                pkt->data[pkt->writePos++] = 2;
+                msg_buf_put_u16(pkt, 0x261);
+            }
+            g_shop_card_list[entry].mark.bit2 = 0;
+        } else if (g_shop_card_list[entry].mark.bit1 == 1) {
+            pkt->data[pkt->writePos++] = 0x2A;
+            pkt->data[pkt->writePos++] = 2;
+            msg_buf_put_u16(pkt, 0xFFF0);
+        } else {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 2;
+            msg_buf_put_u16(pkt, 0xFFF0);
+        }
+    }
+    for (; i < 4; i++, row++) {
+        pkt->data[pkt->writePos++] = 1;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_34A070", script_op_shop_card_list_rows);
+#endif
 
 /* script_op_selected_actor_status's status line for a level-1 copy of the selected list card, built in a stack
  * actor (script_op_selected_next_level_change's layout); the values here are 0x140, 0x13E, 0x14A and 0x14C. */

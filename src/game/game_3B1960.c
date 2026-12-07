@@ -8,6 +8,7 @@
 #include "game/filequeue.h"
 #include "game/board.h"
 #include "game/flags.h"
+#include "game/sort.h"
 extern "C" Actor D_004FEC70[];
 
 /* Event-script opcode handlers: entries 5-47 of script_op_exp's table jtbl_00424660 (level-ups,
@@ -61,6 +62,9 @@ extern PointAlloc g_point_alloc;
 extern u16 g_money_reward;
 extern u8 g_menu_pick_count;
 extern u8 g_menu_pick_max;
+extern u8 g_battle_pick_max[]; /* the most actors a battle lets the player pick, by stage entry */
+void actor_set_card(Actor *actor, u32 id, s32 mode);
+void sort_add(u8 slot, u16 key0, u16 key1, u16 key2);
 extern UnkScreenEntry D_00486672[2];
 extern FileQueue *g_file_queue;
 extern u8 D_005051AA;
@@ -80,6 +84,8 @@ s32 script_op_money_add_reward(void);
 s32 script_op_menu_actor_make_current(void);
 s32 script_op_actor_card_mark(void);
 s32 script_op_card_marks_clear_all(void);
+s32 script_op_add_marked_actor_parts(void);
+s32 script_op_pick_list_build(void);
 s32 script_op_card_set_level(void);
 s32 script_op_actor_clear_effects(void);
 s32 script_op_actor_card_mark_first_side(void);
@@ -687,7 +693,133 @@ s32 script_op_actor_card_mark(void) {
  *   owner 0, info bit 3 cleared and its card again from g_battle_state, then the list is sorted by
  *   the key D_004934ED (sort_alloc, sort_add, sort_run, sort_read_u8, sort_free) as
  *   script_op_card_list_sort sorts. The cursor, top and key are reset. Returns 1. */
+#ifdef NON_MATCHING
+s32 script_op_pick_list_build(void) {
+    s32 count;
+    u8 *op;
+    s32 i;
+    Actor *actor;
+
+    count = 0;
+    op = &g_script_data.code[g_script_data.pos];
+
+    if (flag_get_number(0x445, 2) == 2) {
+        if (*op == 0) {
+            s32 other;
+            s32 pick;
+
+            actor = &g_board_actors[0];
+            other = 1 - g_battle_player;
+            pick = g_battle_state_copies.picks[other];
+
+            if (pick == 0xFFFF) {
+                g_script_data.pos += 1;
+                g_script_data.pos += (s16)((op[2] << 8) | op[1]);
+                return 1;
+            }
+            actor->info->level = g_battle_state_copies.cur[other]->parts[pick].level;
+            actor->info->exp = g_battle_state_copies.cur[other]->parts[pick].exp;
+            actor_set_card(actor, (u16)(pick / 5), 1);
+            actor->bits134.bit1 = 1;
+            actor->listMark = 1;
+            g_menu_pick_count = 1;
+            g_menu_pick_max = 1;
+            g_menu_list.marks.menu.sortKey.value = 0;
+            g_script_data.pos += 3;
+            g_menu_list.entries[0] = 0;
+            g_menu_list.marks.menu.index = 0;
+            g_menu_list.marks.menu.unk04 = 0;
+            g_menu_list.marks.menu.count = 1;
+            return 1;
+        }
+    } else {
+        if (*op == 0) {
+
+            actor = &g_board_actors[17];
+
+            for (i = 17; i < 32; i++, actor++) {
+                actor->listMark = 0;
+                actor->bits134.bit1 = 0;
+                if (actor->info->bits10.bit4 && actor->info->owner == 1) {
+                    g_menu_list.entries[count] = i;
+                    count++;
+                }
+            }
+            g_menu_pick_count = 0;
+            g_menu_list.marks.menu.sortKey.value = 0;
+            g_menu_list.marks.menu.index = 0;
+            g_menu_list.marks.menu.unk04 = 0;
+            g_menu_list.marks.menu.count = count;
+            g_menu_pick_max = g_battle_pick_max[g_battle_state.vars.stageEntry];
+            if (count == 0) {
+                g_script_data.pos += 1;
+                g_script_data.pos += (s16)((op[2] << 8) | op[1]);
+                return 1;
+            }
+        }
+        sort_alloc(g_menu_list.marks.menu.count);
+        for (i = 0; i < g_menu_list.marks.menu.count; i++) {
+            u16 card;
+            Actor *listed;
+            u8 slot;
+
+            slot = g_menu_list.entries[i];
+            card = g_battle_state.cards[slot].word.id;
+            listed = &g_board_actors[slot];
+
+            listed->info->bits10.bit3 = 0;
+            listed->info->owner = 0;
+            actor_set_card(listed, card, 1);
+            switch (g_menu_list.marks.menu.sortKey.value) {
+            case 0:
+                sort_add(slot, listed->element, listed->value, listed->info->id);
+                break;
+            case 1:
+                sort_add(slot, listed->info->level, listed->value, listed->info->id);
+                break;
+            case 2:
+                sort_add(slot, listed->value, listed->info->id, listed->info->level);
+                break;
+            case 3:
+                sort_add(slot, listed->cardMaxHp, listed->value, listed->info->id);
+                break;
+            case 4:
+            default:
+                sort_add(slot, listed->cost, listed->value, listed->info->id);
+                break;
+            }
+        }
+        switch (g_menu_list.marks.menu.sortKey.value) {
+        case 0:
+            sort_run(0, 0, 0);
+            break;
+        case 1:
+            sort_run(1, 0, 0);
+            break;
+        case 2:
+            sort_run(0, 0, 1);
+            break;
+        case 3:
+            sort_run(1, 0, 0);
+            break;
+        case 4:
+        default:
+            sort_run(1, 0, 0);
+            break;
+        }
+        sort_read_u8(g_menu_list.entries);
+        sort_free();
+        if (*op == 0) {
+            g_script_data.pos += 3;
+            return 1;
+        }
+    }
+    g_script_data.pos += 1;
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_pick_list_build);
+#endif
 
 /* Script opcode: toggles the pick of the actor chosen in the menu (bit 1 at 0x134 of its record):
  * a picked actor is unpicked and g_menu_pick_count counted down; otherwise it is picked and counted up
@@ -775,7 +907,95 @@ s32 script_op_jump_if_pick_count_below_max(void) {
  *   loses its pick
  *   (its slots holding that part are freed and the part record's bit 0 cleared).
  * - Otherwise: the cards of actors 16-31 go into g_battle_state itself. Returns 1. */
+#ifdef NON_MATCHING
+s32 script_op_add_marked_actor_parts(void) {
+    s32 i;
+    s32 k;
+    s32 j;
+    s32 part;
+
+    if (flag_get_number(0x445, 2) == 2) {
+        Actor *actor = &g_board_actors[0];
+
+        if (actor->bits134.bit1) {
+            s32 side = g_battle_player;
+            s32 other;
+
+            part = actor->info->id * 5;
+            for (k = 0; k < 5; k++, part++) {
+                if (g_battle_state_copies.cur[side]->parts[part].present) {
+                    continue;
+                }
+                g_battle_state_copies.cur[side]->parts[part].present = 1;
+                g_battle_state_copies.cur[side]->parts[part].level = actor->info->level;
+                g_battle_state_copies.cur[side]->parts[part].exp = actor->info->exp;
+                g_battle_state_copies.cur[side]->parts[part].slotted = 0;
+                for (j = 0; j < 50; j++) {
+                    if (g_battle_state_copies.cur[side]->items[j].present) {
+                        continue;
+                    }
+                    g_battle_state_copies.cur[side]->items[j].present = 1;
+                    g_battle_state_copies.cur[side]->items[j].selected = 0;
+                    g_battle_state_copies.cur[side]->items[j].sub = k;
+                    g_battle_state_copies.cur[side]->items[j].level = actor->info->level;
+                    g_battle_state_copies.cur[side]->items[j].exp = actor->info->exp;
+                    g_battle_state_copies.cur[side]->items[j].id = actor->info->id;
+                    g_battle_state_copies.cur[side]->parts[part].slotted = 1;
+                    break;
+                }
+                other = 1 - side;
+                for (j = 0; j < 50; j++) {
+                    BattleItem *item = &g_battle_state_copies.cur[other]->items[j];
+
+                    if (item->present && g_battle_state_copies.picks[other] == item->sub + item->id * 5) {
+                        item->present = 0;
+                    }
+                }
+                g_battle_state_copies.cur[other]->parts[g_battle_state_copies.picks[other]].present = 0;
+                break;
+            }
+        }
+    } else {
+        for (i = 16; i < 32; i++) {
+            Actor *actor = &g_board_actors[i];
+
+            if (!actor->bits134.bit1) {
+                continue;
+            }
+            part = actor->info->id * 5;
+            for (k = 0; k < 5; k++, part++) {
+                if (g_battle_state.parts[part].present) {
+                    continue;
+                }
+                g_battle_state.parts[part].present = 1;
+                g_battle_state.parts[part].level = actor->info->level;
+                g_battle_state.parts[part].exp = actor->info->exp;
+                g_battle_state.parts[part].slotted = 0;
+                for (j = 0; j < 50; j++) {
+                    if (g_battle_state.items[j].present) {
+                        continue;
+                    }
+                    g_battle_state.items[j].present = 1;
+                    g_battle_state.items[j].selected = 0;
+                    g_battle_state.items[j].sub = k;
+                    g_battle_state.items[j].level = actor->info->level;
+                    g_battle_state.items[j].exp = actor->info->exp;
+                    g_battle_state.items[j].id = actor->info->id;
+                    g_battle_state.parts[part].slotted = 1;
+                    break;
+                }
+                break;
+            }
+        }
+    }
+    for (i = 0; i < 32; i++) {
+        g_board_actors[i].bits134.bit1 = 0;
+    }
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_3B1960", script_op_add_marked_actor_parts);
+#endif
 
 extern "C" {
 extern u16 D_005051AC;
@@ -786,7 +1006,6 @@ extern "C" {
 extern u8 g_current_actor;
 extern u8 g_battle_player;
 extern u16 D_005051A8;
-void actor_set_card(Actor *actor, u32 id, s32 mode);
 void actor_add_tile_bonus(Actor *actor, u8 id, s32 setElement);
 void battle_card_remove(u16 actor);
 s32 battle_card_add(u8 actor, u16 id, u8 level, u8 exp);

@@ -394,6 +394,7 @@ void actor_add_cell_bonus(Actor *actor, s32);
 void actor_clamp_stats(Actor *actor);
 void actor_play_clip_object(Actor *actor, s32 slot, s32 index, s32 rangeEnd, s32 mode, f32 start, f32 endFallback, f32 value90, f32 end);
 s32 actor_can_pay_cost(Actor *actor);
+s32 actor_can_act(Actor *actor);
 void actor_dim_if_cannot_act(Actor *actor, s32 b);
 u8 *actor_id_table(Actor *actor, s32 kind);
 void actor_restore_pose(Actor *actor);
