@@ -55,7 +55,7 @@ Game headers it includes:
 - [`game/battle.h`](../../include/game/battle.h): `AttackSideState`, `AttackFlags`, `BattlePlayerBits`, `BattlePlayer`, `UnkBattleAIParams`, `BattleCardWord`, `BattleCard`, `BattleItem`, `BattlePart`, `Duelist`, `BattleVars`, `BattleState`, `UnkKeyNode`, `UnkKeyList`, `BattleObj`, `UnkSideCell`, `UnkBytes4`, `UnkBytes2`, `WindowMenu`, `BattleMgr`, `UnkMenuFlags`, `BattleStateCopies`, `BattleSound`, `BattleAttack`.
 - [`game/ai.h`](../../include/game/ai.h): `AIMove`, `AIActionScores`, `BattleAI`, `AISettings`.
 - [`game/board.h`](../../include/game/board.h): `BoardColor`, `BoardCellBits`, `BoardCell`, `BoardGrid`, `BoardTimer`, `Board`, `TileDef`, `CellPos`, `BoardMarker`.
-- [`game/shop.h`](../../include/game/shop.h): `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `MenuList`, `UnkBoardMode`.
+- [`game/shop.h`](../../include/game/shop.h): `UnkBoardMode`, `MenuState`, `PartCounts`, `UnkShopFlags`, `PartMark`, `ScriptMarks`, `MenuList`.
 - [`game/ranks.h`](../../include/game/ranks.h): `AIOrders`.
 - [`game/hitarea.h`](../../include/game/hitarea.h): `HitArea`, `HitAreaList`, `HitGrid`.
 

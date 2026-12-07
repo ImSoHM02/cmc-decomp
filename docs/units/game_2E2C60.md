@@ -253,7 +253,7 @@ Listed in `jtbl_00415E10`. Calls in other units `ig_matrix44f_make_identity` (Al
 
 ### `script_op_actor_remove_effect`
 
-`0x2E3E10`, 1440 bytes, guarded (93.6%).
+`0x2E3E10`, 1440 bytes, guarded (99.1%).
 
 Removes the actor of code op[0] (actor_resolve_code) behind a stage effect, in steps on g_script_subop; an actor whose info owner is 3 is removed at once (actor_remove). Returns 0x80 while it runs and 1 when the actor is gone (g_script_pos += 2).
 
