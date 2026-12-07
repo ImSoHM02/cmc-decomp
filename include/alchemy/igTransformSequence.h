@@ -23,11 +23,11 @@ public:
     virtual bool canApplyMatrix(); /* 0x6C override; signature from igTransformSource */ /* hand */
     virtual void applyMatrix(const igMatrix44f* m); /* 0x70 override; signature from igTransformSource */ /* hand */
     virtual void reset(); /* 0x7C override; signature from igTransformSource */ /* hand */
-    virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 key frame set, from vfunc70 */ /* hand */
-    virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 key frame get, from vfunc70 */ /* hand */
-    virtual void vfunc88(int index) = 0; /* 0x88 pure (0 in the vtable); index from igTransformSequence1_5 (hand) */ /* hand */
-    virtual void vfunc8C(int index) = 0; /* 0x8C pure (0 in the vtable): removes key index (igTransformSequence1_5) */ /* hand */
-    virtual void vfunc90(int count) = 0; /* 0x90 pure (0 in the vtable): sets the key lists' counts (igTransformSequence1_5) */ /* hand */
+    virtual void vfunc80(int index, igMatrix44f* m); /* 0x80: stores a matrix as key frame index (translation, scale, rotation quaternion); applyMatrix calls it per key */ /* hand */
+    virtual void vfunc84(int index, igMatrix44f* m); /* 0x84: builds key frame index's matrix from its rotation, translation and scale keys */ /* hand */
+    virtual void vfunc88(int index) = 0; /* 0x88 pure (0 in the vtable): removes key frame index from the time list and the driven channels' lists (igTransformSequence1_5) */ /* hand */
+    virtual void vfunc8C(int index) = 0; /* 0x8C pure (0 in the vtable): inserts a copy of key frame index at index (igTransformSequence1_5) */ /* hand */
+    virtual void vfunc90(int count) = 0; /* 0x90 pure (0 in the vtable): sets the key frame count, the time list's and each driven channel's (igTransformSequence1_5) */ /* hand */
     virtual int getKeyframeCount() = 0; /* 0x94: the number of key frames */ /* hand */
     virtual void setXlate(int index, const igVec3f& value) = 0; /* 0x98: sets translation key index when that channel is driven */ /* hand */
     virtual int getXlateCount() = 0; /* 0x9C: the number of translation keys, 0 when not driven */ /* hand */
@@ -50,7 +50,7 @@ public:
     virtual void setDrivenChannels(unsigned char drivenChannels) = 0; /* 0xE0 pure (0 in the vtable): sets the driven-channel mask (igTransformSequence1_5) */ /* hand */
     virtual int getInterpolationMethod(int channel) = 0; /* 0xE4: a driven channel's interpolation method, -1 when not driven */ /* hand */
     virtual unsigned char getDrivenChannels() = 0; /* 0xE8 */ /* hand */
-    virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) = 0; /* 0xEC pure (0 in the vtable): sets a key's in and out tangents (igTransformSequence1_5) */ /* hand */
+    virtual void vfuncEC(int index, int channel, const igVec3f* in, const igVec3f* out) = 0; /* 0xEC pure (0 in the vtable): sets a key's in and out values in the channel's _interpolationData list (igTransformSequence1_5) */ /* hand */
     virtual void setKeyframeTimeOffset(long offset) = 0; /* 0xF0 */ /* hand */
     virtual long getKeyframeTimeOffset() = 0; /* 0xF4 */ /* hand */
     virtual void setAnimationDuration(long duration) = 0; /* 0xF8 */ /* hand */
