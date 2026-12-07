@@ -482,16 +482,23 @@ s32 script_op_actor_remove_effect(void) {
             cam_set_distance(g_camera, 14, 0, g_camera->saved.distance);
             if (g_scene->overlay != NULL) {
                 for (i = 0; i < 4; i++) {
-                    ColorRGBA color = g_scene->overlay->colors[i];
+                    ColorRGBA *from = &g_scene->overlay->colors[i];
+                    ColorRGBA color;
+                    Sprite *sprite;
                     igVec4f scale;
 
+                    color.r = from->r;
+                    color.g = from->g;
+                    color.b = from->b;
+                    color.a = from->a;
                     color.a = 0x58;
                     sprite_animate_corner_color(g_scene->overlay, i, &color, 4, 0);
+                    sprite = g_scene->overlay;
                     scale.x = 1.09f;
                     scale.y = 1.09f;
                     scale.z = 1.0f;
                     scale.w = 1.0f;
-                    xform_scale_to(g_scene->overlay, &scale, 4, 0);
+                    xform_scale_to(sprite, &scale, 4, 0);
                 }
             }
         }
