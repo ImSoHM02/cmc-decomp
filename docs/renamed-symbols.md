@@ -5579,3 +5579,5 @@ Logs (`docs/matching-log.md`, `docs/hard-functions-done.md`, `handoff/`) keep th
 | `func_002F8440` | `script_op_attack_song` | function | game/game_2F5850 | bigname22 | REASONED; dispatches g_script_data.args[0] through jtbl_004160F0, whose only handler is script_op_attack_song_start ... |
 | `script_op_4410D0_20` | `script_op_jump_on_actor_present` | function | game/game_2DF9B0 | bigname22 | REASONED; D_004FEAA8 is g_board_actors + 0x78, so it tests Actor.flags bit 0 (the present bit) of actor op[0] & 0x7F ... |
 | `func_0034DC10` | `script_op_selected_actor_exp_gain` | function | game/game_34A070 | bigname22 | REASONED; g_battle_screen_ops entry after script_op_selected_actor_exp: prints the selected actor's expGain (Actor ... |
+| `D_0049B920` | `g_remove_effect_entry` | data | data_46E620 | cdraft46 | REASONED; script_op_actor_remove_effect, its only user, stores the stage entry index stage_entry_create returns for ... |
+| `D_0049B928` | `g_remove_effect_timer` | data | data_46E620 | cdraft46 | REASONED; script_op_actor_remove_effect, its only user, clears it in step 1 and adds g_frame_time in step 2 until it ... |

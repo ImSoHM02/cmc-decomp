@@ -28,8 +28,8 @@ struct Sprite {
 
 extern "C" {
 
-extern s32 D_0049B920;
-extern f32 D_0049B928;
+extern s32 g_remove_effect_entry;
+extern f32 g_remove_effect_timer;
 s32 stage_entry_create(Stage *stage, s32 slot, s32 owner, s32, s32, s32, u32 flags);
 void entry_set_flags(StageEntry *entry, u32 mask, s32 on);
 void entry_show(StageEntry *entry, s32 on);
@@ -378,8 +378,8 @@ extern "C" {
 /* Removes the actor of code op[0] (actor_resolve_code) behind a stage effect, in steps on
  * g_script_subop; an actor whose info owner is 3 is removed at once (actor_remove). Returns 0x80
  * while it runs and 1 when the actor is gone (g_script_pos += 2).
- * - 0-2: creates stage entry 0x300C2 (stage_entry_create, index in D_0049B920) and waits 30 frames
- *   (D_0049B928, g_frame_time);
+ * - 0-2: creates stage entry 0x300C2 (stage_entry_create, index in g_remove_effect_entry) and waits 30 frames
+ *   (g_remove_effect_timer, g_frame_time);
  * - 3: once the entry's scene is built (scene_is_built 0x12) places it on the actor
  *   (entry_place_in_frame at 0x118, the actor's 0x74 at 0x12C) and starts its tracks
  *   (entry_chain_track_setup), fades the entries of flag 0x800000 that belong to the actor to
@@ -413,13 +413,13 @@ s32 script_op_actor_remove_effect(void) {
         g_script_data.step++;
         break;
     case 1:
-        D_0049B928 = 0.0f;
-        D_0049B920 = stage_entry_create(g_stage, -1, 0x300C2, -2, 0, 0, 0);
+        g_remove_effect_timer = 0.0f;
+        g_remove_effect_entry = stage_entry_create(g_stage, -1, 0x300C2, -2, 0, 0, 0);
         g_script_data.step++;
         break;
     case 2:
-        D_0049B928 += g_frame_time;
-        if (!(D_0049B928 < 30.0f)) {
+        g_remove_effect_timer += g_frame_time;
+        if (!(g_remove_effect_timer < 30.0f)) {
             g_script_data.step++;
         }
         break;
@@ -427,9 +427,9 @@ s32 script_op_actor_remove_effect(void) {
         StageEntry *entry;
         u16 leader;
 
-        if (scene_is_built(g_stage->entries[D_0049B920])) {
+        if (scene_is_built(g_stage->entries[g_remove_effect_entry])) {
             leader = actor->entry;
-            entry = g_stage->entries[D_0049B920];
+            entry = g_stage->entries[g_remove_effect_entry];
             entry->follow = (s32 (*)(Pose *, StageEntry *))entry_place_in_frame;
             entry->actor = leader;
             entry->pose.t.flags |= 3;
@@ -466,7 +466,7 @@ s32 script_op_actor_remove_effect(void) {
         break;
     }
     case 4:
-        if (g_stage->entries[D_0049B920] == NULL) {
+        if (g_stage->entries[g_remove_effect_entry] == NULL) {
             actor_remove((u8)slot);
             g_script_data.pos += 2;
             return 1;
