@@ -26,9 +26,9 @@ public:
     virtual igResult findSymbol(unsigned int address, char* name, int nameSize, unsigned int* symbolAddress, unsigned int* size, char* file, int fileSize, int* x); /* 0x64 findSymbol: zeroes *x, finds the symbol holding address (vfunc60) and copies it out through vfunc5C; D_0042B278 when absent */ /* hand */
     virtual int findOrAppendSymbol(const char* name, unsigned int address, int size, const char* file); /* 0x68 index of the symbol at address (0x60), else appends it (0x6C) */ /* hand (int size: both bodies store it into an int record) */
     virtual int appendSymbol(const char* name, unsigned int address, int size, const char* file); /* 0x6C appends a symbol record (name index, address, size, file index), returns its index */ /* hand (int size: both bodies store it into an int record) */
-    virtual int vfunc70(unsigned int address); /* 0x70 hash index of an address (hand) */
-    virtual bool vfunc74(unsigned int address, unsigned int size, int index); /* 0x74 add: stores index in the first empty bucket from vfunc70(address), rehashes through vfunc78 when the probe fails; size unused */ /* hand */
-    virtual void vfunc78(int capacity); /* 0x78 rehash with a capacity, as igLocationTable's */ /* hand */
+    virtual int vfunc70(unsigned int address); /* 0x70: an address's bucket, its distance from _lowAddress over _hashIncrement modulo _hashCapacity (hand) */
+    virtual bool vfunc74(unsigned int address, unsigned int size, int index); /* 0x74: stores index in the first empty bucket from the address's (0x70), rebuilds through 0x78 when the probe fails; size unused */ /* hand */
+    virtual void vfunc78(int capacity); /* 0x78: refills _hashIndex at a capacity, recomputes _hashIncrement and re-adds every symbol, as igLocationTable's */ /* hand */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
     unsigned int _lowAddress; /* 0x10 igUnsignedIntMetaField */

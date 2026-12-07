@@ -20,16 +20,16 @@ public:
     IG_DECLARE_META(igMemoryDictionary)
     virtual int getCapacity(); /* 0x54 */ /* hand */
     virtual void setCapacity(int capacity); /* 0x58 */ /* hand */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual void vfunc60(); /* 0x60 placeholder, signature unknown */
+    virtual void vfunc5C(); /* 0x5C: sizes _memoryEntries to _capacity pairs and empties it (0x64) */
+    virtual void vfunc60(); /* 0x60: frees _memoryEntries and clears _count and _cachedIndex, the undo of 0x5C */
     virtual void vfunc64(); /* 0x64 clears every entry (key D_003F02A8, value -1), _count and _cachedIndex */ /* hand */
     virtual bool vfunc68(); /* 0x68 */ /* hand */
     virtual int getCount(); /* 0x6C */ /* hand */
-    virtual igResult vfunc70(unsigned int key, unsigned int* value); /* 0x70 lookup: _cachedIndex first, then the hash probe from vfunc7C; D_0042B278 when absent; provisional, body only */ /* hand */
-    virtual igResult vfunc74(unsigned int key, unsigned int value); /* 0x74 insert or replace; returns vfunc80(capacity * 2) when the empty pair was found after at least half the capacity in probes; provisional, body only */ /* hand */
-    virtual igResult vfunc78(unsigned int key); /* 0x78 remove (value -1 or -2 tombstone); D_0042B278 when absent; provisional, body only */ /* hand */
+    virtual igResult vfunc70(unsigned int key, unsigned int* value); /* 0x70: stores key's value, trying _cachedIndex first, then probing from the key's bucket (0x7C); D_0042B278 when absent */ /* hand */
+    virtual igResult vfunc74(unsigned int key, unsigned int value); /* 0x74: replaces key's value or stores the pair in the first empty entry, rehashing at twice the capacity (0x80) when the probe took half the table */ /* hand */
+    virtual igResult vfunc78(unsigned int key); /* 0x78: removes key, its value marked -1 (end of probe run) or -2 (deleted); D_0042B278 when absent */ /* hand */
     virtual unsigned int vfunc7C(unsigned int key); /* 0x7C hash bucket: key % _capacity, 0 when empty */ /* hand */
-    virtual igResult vfunc80(int capacity); /* 0x80 rehash into a new entry list of capacity pairs (stores _capacity); provisional, body only */ /* hand */
+    virtual igResult vfunc80(int capacity); /* 0x80: a new entry list of capacity pairs (stores _capacity), the old pairs entered again through 0x74 */ /* hand */
     int _capacity; /* 0x08 igIntMetaField */
     int _count; /* 0x0C igIntMetaField */
     igRef<igUnsignedIntListNoClean> _memoryEntries; /* 0x10 igObjectRefMetaField (hand: counted reference) */

@@ -82,34 +82,34 @@ class igEventTracker : public igObject {
 public:
     IG_DECLARE_META(igEventTracker)
     virtual void resetFields(bool reset); /* 0x30 override; signature from igObject */ /* hand */
-    virtual void vfunc54(); /* 0x54 placeholder, signature unknown */
-    virtual void vfunc58(); /* 0x58 placeholder, signature unknown */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
+    virtual void vfunc54(); /* 0x54: sets the capacities of the string, call-stack and location tables and allocates them, reserves _capacity * 20 record bytes, builds the hash index (0xC0) and creates _lock */
+    virtual void vfunc58(); /* 0x58: frees what 0x54 allocated and takes _lock down; skipped while flag 2 is set */
+    virtual void vfunc5C(); /* 0x5C: under _lock, drops every record, string and call stack, keeping the capacities, and rebuilds the hash index at its size */
     virtual int addEventRecord(igEventRecord* record, int value); /* 0x60 addEventRecord: encodes record into _eventRecords and returns its offset; 0x8C passes a record it marked type 3 and -1 */ /* hand */
     virtual igResult getEventRecord(int offset, igEventRecord* record); /* 0x64 getEventRecord: decodes the record at offset in _eventRecords */ /* hand: from 0x9C and 0xA4 */
     virtual igResult vfunc68(int offset, int* value); /* 0x68: reads a 7-bit packed value from _eventRecords */ /* hand */
     virtual igResult vfunc6C(int offset, int* value); /* 0x6C */ /* hand: a packed length (fails at 32 or more), a type byte checked against D_003F0008, packed flags; bit 0 set: value = the next 4 bytes */
     virtual igResult vfunc70(int offset, int* size); /* 0x70 recovers the size of the record at offset (0x60 calls it for type 3/8 records) */ /* hand */
-    virtual int vfunc74(int value); /* 0x74 hash probe: the record offset whose vfunc6C value is value, -1 if none */ /* hand */
+    virtual int vfunc74(int value); /* 0x74 hash probe: the record offset whose 0x6C value is value, -1 if none */ /* hand */
     virtual void vfunc78(int first, int last, int* count, int* typeCounts, int* otherCount, unsigned int* allocated, unsigned int* freed, unsigned int* current, unsigned int* peak, unsigned int* largest, unsigned int* mark1Current, int mark1, int mark1Hit, unsigned int* mark2Current, int mark2, int mark2Hit); /* 0x78: memory statistics over records first..last (-1: _count - 1): record count, per-type counts (typeCounts may be null, 32 entries), allocated (type 1) and freed (type 3) totals, current and peak use, largest allocation, current use at the mark1Hit-th and mark2Hit-th marker (type 13) with ids mark1 and mark2 (-1: the last one); then otherCount counts the hashed records in range that are not of type 2, 3, 7 or 8 */ /* hand */
     virtual void vfunc7C(int first, int last, const char* name, int* count6, int* count8, int* size6, int* size8); /* 0x7C: from record index first to last (-1: _count - 1), counts the records of type 6 and 8 whose _name is name and sums their _size */ /* hand */
-    virtual int vfunc80(int index); /* 0x80: the next record index, -1 at the end */ /* hand */
+    virtual int vfunc80(int index); /* 0x80: the byte offset of the record after the one at the given offset, -1 at the end or for a bad record */ /* hand */
     virtual int vfunc84(); /* 0x84: the number of live records (not of type 3, 8, 2 or 7) */ /* hand */
     virtual int vfunc88(int* index); /* 0x88: from *index on, the offset of the next live record (not of type 3, 8, 2 or 7), *index moved past it; -1 at the end */ /* hand */
     virtual void vfunc8C(const char* name); /* 0x8C: marks type 3 every live record whose call stack has a symbol containing name (not D_00429D10) */ /* hand: return type unknown */
     virtual char* vfunc90(igEventRecord* record, char* buffer, int size); /* 0x90 formats a record into buffer (0x9C passes _formatBuffer, 0x2003) and returns buffer (hand) */ /* hand */
     virtual igResult formatAddress(unsigned int key, char* name, char* buffer, int size); /* 0x94 formatAddress: the tracer's formatAddress over this class's cached lookup; looks key up (vfunc98, 0xFF-byte symbol and file buffers) and formats it through _callStackTracer's 0x68; returns vfunc98's result */ /* hand */
     virtual igResult findSymbol(unsigned int key, char* symbol, int symbolSize, int* line, char* file, int fileSize, int* x); /* 0x98 findSymbol, cached: _locations->vfunc64 with the same arguments, falling back on _callStackTracer */ /* hand */
-    virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (vfunc64, vfunc90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand */
-    virtual void vfuncA0(); /* 0xA0: vfunc9C on every record */ /* hand */
-    virtual void vfuncA4(); /* 0xA4 placeholder, signature unknown */
+    virtual void vfunc9C(int offset); /* 0x9C: formats the record at offset (getEventRecord, 0x90) into _formatBuffer and prints it in 0x80-byte pieces under _lock */ /* hand */
+    virtual void vfuncA0(); /* 0xA0: 0x9C on every record, stepping with 0x80 */ /* hand */
+    virtual void vfuncA4(); /* 0xA4: prints (0x9C) every record the hash index holds that is not a free or of type 2, 7 or 8, the blocks still allocated; not named: no word in the binary for that set */
     virtual igResult writeFile(const char* name); /* 0xA8 writeFile: writes the tracker to the named IGB file with tracking paused (func_00136720 passes D_004299B0) */ /* hand */
-    virtual void vfuncAC(); /* 0xAC placeholder, signature unknown */
-    virtual void vfuncB0(); /* 0xB0 placeholder, signature unknown */
-    virtual void vfuncB4(); /* 0xB4 placeholder, signature unknown */
-    virtual unsigned int vfuncB8(unsigned int hash); /* 0xB8: hash modulo the _hashIndex count */ /* hand */
-    virtual void vfuncBC(int value, int offset); /* 0xBC */ /* hand: vfuncC0 calls it for each record where vfunc6C succeeds */
-    virtual void vfuncC0(int size); /* 0xC0 */ /* hand: rebuilds _hashIndex with size buckets */
+    virtual void vfuncAC(); /* 0xAC: looks up the symbol of every address in _callStacks (findSymbol, so the location cache fills) and sets flag 4; writeFile runs it first unless flag 4 is set */
+    virtual void vfuncB0(); /* 0xB0: calls _callStackTracer's 0x6C */
+    virtual void vfuncB4(); /* 0xB4: calls _callStackTracer's 0x70 */
+    virtual unsigned int vfuncB8(unsigned int hash); /* 0xB8: a key's bucket, the key modulo the _hashIndex count, as igStringTable's 0x54 */ /* hand */
+    virtual void vfuncBC(int value, int offset); /* 0xBC: enters a record's offset in _hashIndex from its key's bucket (0xB8), rebuilding through 0xC0 when full; 0xC0 calls it for each record where 0x6C succeeds */ /* hand */
+    virtual void vfuncC0(int size); /* 0xC0: stores size as the capacity and rebuilds _hashIndex with size buckets, entering every keyed record again through 0xBC */ /* hand */
     igRef<igSemaphore> _lock; /* 0x08 igObjectRefMetaField (hand: counted reference) */
     int _flags; /* 0x0C igIntMetaField */
     unsigned int _eventTypeFilterFlags; /* 0x10 igUnsignedIntMetaField */
@@ -142,7 +142,7 @@ public:
     int _eventTagOffset; /* 0x2424 igIntMetaField */
     char _eventClassName[256]; /* 0x2428 igCharArrayMetaField */
     int _eventClassNameOffset; /* 0x2528 igIntMetaField */
-    /* hand. Flag test, a bool (andi, sltu) in vfunc58, written with a ternary. */
+    /* hand. Flag test, a bool (andi, sltu) in slot 0x58, written with a ternary. */
     bool isFlagSet(int mask) const { return (_flags & mask) ? true : false; }
     /* hand. Filter tests, bools (andi/and, sltu) in func_00158F90. */
     bool isEventTypeOn(int type) const { return (_eventTypeFilterFlags & (1 << type)) ? true : false; }
