@@ -10775,3 +10775,11 @@ Cut lines of `docs/matching-notes.md` whose full first sentence is over 156 char
 - `igRef<T>` copies (destructor, `igRef()`) come right after the first function that needs ... (log)
 - A tail-call argument in a temp before `move a0, a1`: the parameter's type differs from the ... (log)
 - `igMatrix44f`: identity constructor (`0x1D9A20`; out of line `__ct__11igMatrix44fFv`) ... (log)
+
+## cdraft47
+
+- `script_op_actor_remove_effect` (game_2E2C60): the step-12 colour copied field by field from `&g_scene->overlay->colors[i]` and the scale's sprite read first, 95 to 60 diff, still guarded. Left: the game builds `g_scene + 0x185DC` with `lui`/`ori` as a constant before the loop (a `sprites[1]` view, a zero index, a nested struct and an operator wrapper all failed), and step 3's colouring.
+- Guarded (equiv NOTE or OK, behav OK or triaged SOFT): `script_op_add_marked_actor_parts` (game_3B1960), `script_op_pick_list_build` (game_3B1960, 13 diff; MenuState gains the sort key at 0x1D), `script_op_board_entry_load` (game_2CB350; Board gains `loadEntries` at 0x8C), `script_op_shop_card_list_rows` and `script_op_card_list_window` (game_34A070; `actor_can_act` in actor.h), `script_op_side_part_list_window` (game_353BD0), `script_op_move_stage_id_along_line` (game_3AC190, 357 diff, 382 vs 380 words).
+- What worked: the menu fields spelled through one object (`g_menu_list.marks.menu.*`) keep the game's store order where separate symbols let 2.3 reorder them; a scan that the game guards with its first bound test is written `if (<first index in range> && none)` even where `none` is still 1 (the bound test survives the fold); `u32` operands converted at each use give the game's repeated unsigned conversions.
+- `script_op_4243C0_60` (game_3A63C0) stays assembly: the draft reached 330 diff but equiv_check warns on the stack layout (the game's position copy on the stack, which only a POD struct copy keeps). Its row has the whole draft recipe.
+- Not tried this time: the item-3 retries (`script_op_element_choice_list_rows`, `ai_decide_exchange_move`, `script_op_turn_order_choose`, `anim2d_key_msg_battle_objs_move`).
