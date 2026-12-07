@@ -89,7 +89,7 @@ s32 script_op_ring_text(MsgBuf *pkt); s32 script_op_battle_item_status(MsgBuf *p
 s32 func_003569F0(void); s32 script_op_nop_417200_111(void);  s32 script_op_nop_417200_116(void);
 s32 func_00357A50(MsgBuf *pkt);  s32 script_op_nop_417200_122(void); s32 script_op_nop_417200_123(void);
 s32 script_op_nop_417200_124(void); s32 script_op_nop_417200_125(void); s32 script_op_nop_417200_126(void); s32 script_op_song_list_text(MsgBuf *pkt);
-s32 script_op_side_part_list_window(void); s32 script_op_status_preview_side_part(MsgBuf *pkt); s32 script_op_part_count_percent(MsgBuf *pkt, MsgBuf *num); s32 script_op_part_list_full(void);
+s32 script_op_side_part_list_window(MsgBuf *pkt); s32 script_op_status_preview_side_part(MsgBuf *pkt); s32 script_op_part_count_percent(MsgBuf *pkt, MsgBuf *num); s32 script_op_part_list_full(void);
 s32 func_00359380(MsgBuf *pkt, MsgBuf *text, u8 *flag); s32 script_op_nop_417200_136(void); s32 script_op_nop_417200_137(void); s32 script_op_nop_417200_138(void);
 s32 script_op_nop_417200_139(void); s32 script_op_nop_417200_140(void); s32 script_op_nop_417200_141(void); s32 script_op_nop_417200_142(void);
 s32 script_op_nop_417200_143(void);   
@@ -1316,7 +1316,99 @@ s32 func_00358160(MsgBuf *pkt) {
  *   0xF0 0x14 goes before the cursor's row (D_004934D2) and after the others.
  * - Missing rows as 1; scroll arrows 0x8A 0x8B when the count is over six.
  * - "cursor + 1 / count" with msg_buf_put_number_marked (style 6 for side 0, 0x11 for side 1). */
+#ifdef NON_MATCHING
+s32 script_op_side_part_list_window(MsgBuf *pkt) {
+    Actor *copy;
+    UnkTempActor tmp;
+    u8 who;
+    u16 rows;
+    s32 row;
+    s32 i;
+    u16 card;
+
+    __ct__9ActorBaseFv((u8 *)&tmp);
+    __ct__7IntListFv(tmp.list);
+    who = g_battle_player;
+    tmp.info = &tmp.infoData;
+    copy = (Actor *)&tmp;
+    rows = g_actor_set.menu.count < 6 ? g_actor_set.menu.count : 6;
+    row = g_actor_set.menu.unk04;
+    for (i = 0; i < rows; i++, row++) {
+        BattlePart *part;
+        u16 id;
+
+        if (row >= g_actor_set.menu.count) {
+            row -= g_actor_set.menu.count;
+        }
+        id = g_part_list[row];
+        part = &g_battle_state_copies.cur[who]->parts[id];
+        copy->info->level = part->level;
+        copy->info->exp = part->exp;
+        card = id / 5;
+        copy->info->owner = who;
+        copy->info->bits10.bit3 = 0;
+        actor_set_card(copy, card, 0);
+        pkt->data[pkt->writePos++] = 0;
+        if (who == 0) {
+            pkt->data[pkt->writePos++] = 0x9D;
+        } else {
+            pkt->data[pkt->writePos++] = 0x9E;
+        }
+        if (g_actor_set.menu.index == row) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0x14;
+        }
+        if (card == 0x115) {
+            pkt->data[pkt->writePos++] = g_battle_state.players[who].element;
+            pkt->data[pkt->writePos++] = 0x19;
+        } else {
+            pkt->data[pkt->writePos++] = card % 56;
+            pkt->data[pkt->writePos++] = card / 56 + 0x14;
+        }
+        if (g_actor_set.menu.index != row) {
+            pkt->data[pkt->writePos++] = 0xF0;
+            pkt->data[pkt->writePos++] = 0x14;
+        }
+        msg_buf_put_u16(pkt, (card / 156) << 8 | card % 156);
+        pkt->data[pkt->writePos++] = g_element_glyph[copy->element];
+    }
+    for (; i < 6; i++) {
+        pkt->data[pkt->writePos++] = 1;
+    }
+    if (g_actor_set.menu.count > 6) {
+        pkt->data[pkt->writePos++] = 0x8A;
+        pkt->data[pkt->writePos++] = 0x8B;
+        msg_buf_put_u16(pkt, rows * 0x30 + 0x28);
+    } else {
+        pkt->data[pkt->writePos++] = 0xF0;
+        pkt->data[pkt->writePos++] = 0xF0;
+        msg_buf_put_u16(pkt, 0);
+    }
+    if (who == 0) {
+        s16 y = rows * 0x30 + 0x2C;
+
+        pkt->data[pkt->writePos++] = 0x22;
+        pkt->data[pkt->writePos++] = 0x23;
+        msg_buf_put_number_marked(pkt, 6, g_actor_set.menu.index + 1, 4, y);
+        pkt->data[pkt->writePos++] = 0x10;
+        msg_buf_put_u16(pkt, y);
+        msg_buf_put_number_marked(pkt, 6, g_actor_set.menu.count, 0x204, y);
+    } else {
+        s16 y = rows * 0x30 + 0x2C;
+
+        pkt->data[pkt->writePos++] = 0x24;
+        pkt->data[pkt->writePos++] = 0x25;
+        msg_buf_put_number_marked(pkt, 0x11, g_actor_set.menu.index + 1, 4, y);
+        pkt->data[pkt->writePos++] = 0x1B;
+        msg_buf_put_u16(pkt, y);
+        msg_buf_put_number_marked(pkt, 0x11, g_actor_set.menu.count, 0x204, y);
+    }
+    __dt__7IntListFv(tmp.list, -1);
+    return 1;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/game/game_353BD0", script_op_side_part_list_window);
+#endif
 
 #ifdef NON_MATCHING
 /* Message text: a stack actor made from the current player's card part g_part_list[menu.index]
