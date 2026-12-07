@@ -3,6 +3,12 @@
 
 #include "common.h"
 
+/* A flag byte with a four-bit field from bit 1 (D_004934ED; script_op_list_sort_key sends it). */
+typedef struct UnkBoardMode {
+    /* 0x0 */ u8 bit0 : 1;
+    /* 0x0 */ u8 value : 4;
+} UnkBoardMode;
+
 /* The shop and menu state at D_004934D0, one object: the list position, its count, a
  * 64-bit amount and a row of small values. It is the tail of g_actor_set (ScriptMarks below);
  * most code reaches it as g_actor_set.menu. */
@@ -20,7 +26,9 @@ typedef struct MenuState {
     /* 0x12 */ u16 unk12;
     /* 0x14 */ char pad14;
     /* 0x15 */ u8 values[6];
-    /* 0x1B */ char pad1B[4];
+    /* 0x1B */ char pad1B[2];
+    /* 0x1D */ UnkBoardMode sortKey; /* D_004934ED: the list sort key */
+    /* 0x1E */ char pad1E;
     /* 0x1F */ u8 unk1F;
     /* 0x20 */ u8 unk20;
 } MenuState;
@@ -81,12 +89,6 @@ extern MenuList g_menu_list;
 /* The same object as g_actor_set.menu. game_2D2310 still names it: moving that unit's users moves
  * the registers of its guarded script_op_actor_clone (98.16% -> 97.97%). */
 extern MenuState D_004934D0;
-
-/* A flag byte with a four-bit field from bit 1 (D_004934ED; script_op_list_sort_key sends it). */
-typedef struct UnkBoardMode {
-    /* 0x0 */ u8 bit0 : 1;
-    /* 0x0 */ u8 value : 4;
-} UnkBoardMode;
 
 extern UnkBoardMode D_004934ED;
 
