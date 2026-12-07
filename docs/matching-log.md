@@ -10376,6 +10376,14 @@ Difference 22 (`mult1`, `div1`) from main `f8da7ae0`, as the study `docs/compile
 - `script_op_turn_order_choose`: three more spellings of page 0's `randomBelow(2) + 2` (a `u8` cast, a statement local, the inline through a local), no change (row).
 - Skipped: `board_attack_range_template_create`, `board_effect_range_show` (igRef templates), `script_op_jump_by_move_stat_change` (two local `Actor` objects with constructors and destructors), `script_op_board_load_number` (igRef), `board_cell_effect_start` (float temporaries, not started).
 
+## cdraft46
+
+- Guarded (equiv_check NOTE, behav_check OK): `script_op_actor_remove_effect` (game_2E2C60, 95 diff, 356 vs 358 words). The unit now includes `game/stage.h`, `game/scene.h`, `game/color.h` and `game/clock.h`, declares the callees in its `extern "C"` block, and has a unit-local `Sprite` view (the corner colours at 0x90; the full struct is private to game_31DE60).
+- The closest probe (57 diff, three of six regions exact) copied the corner colour field by field with `color.a = from->a;` before `color.a = 0x58;`, the game's bytes but a dead store: committed with the struct copy, ruling asked. Left: the step-12 sprite test's `lui`/`ori` address form, the scale vector's store order, step 3's argument register numbering.
+- Fixed on the way: the old comment's `actor_remove(actor, 0x12)` (the `0x12` in `$a1` is the delay-slot load for step 10's `scene_light_fade`; `actor_remove` takes the slot only).
+- Names: `D_0049B920` `g_remove_effect_entry`, `D_0049B928` `g_remove_effect_timer` (renames.tsv).
+- Not started: `script_op_edit_board_entry_anim` needs `Board_isValid` and a null-checking `Stage_entry`, which are unit-static copies in game_2CB350 and game_35A5E0 (the two `Stage_entry` differ); moving them to `board.h`/`stage.h` comes first.
+
 ## refit3
 
 Rows whose blocker changed with the second-pipeline pass, and two gate warnings (2026-12-02).

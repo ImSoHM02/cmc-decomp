@@ -7085,3 +7085,6 @@ func_00343DB0	script_op_stage_entry_index	function	bigname22	REASONED; g_battle_
 func_002F8440	script_op_attack_song	function	bigname22	REASONED; dispatches g_script_data.args[0] through jtbl_004160F0, whose only handler is script_op_attack_song_start (entries 1-3 are zero words); named like script_op_options and script_op_scene, the dispatchers of their sub-op tables
 script_op_4410D0_20	script_op_jump_on_actor_present	function	bigname22	REASONED; D_004FEAA8 is g_board_actors + 0x78, so it tests Actor.flags bit 0 (the present bit) of actor op[0] & 0x7F and calls script_jump_switch(0) when the actor is present (op bit 7 set) or absent (clear)
 func_0034DC10	script_op_selected_actor_exp_gain	function	bigname22	REASONED; g_battle_screen_ops entry after script_op_selected_actor_exp: prints the selected actor's expGain (Actor 0x15C) with an x of 0x1E, 0x16 or 0xE by its digit count, the way its neighbour prints the exp
+# cdraft46, 2026-12-02
+D_0049B920	g_remove_effect_entry	data	cdraft46	REASONED; script_op_actor_remove_effect, its only user, stores the stage entry index stage_entry_create returns for effect 0x300C2 here and reads g_stage->entries at it in steps 3 and 4
+D_0049B928	g_remove_effect_timer	data	cdraft46	REASONED; script_op_actor_remove_effect, its only user, clears it in step 1 and adds g_frame_time in step 2 until it reaches 30
