@@ -17,5 +17,4 @@ Read, not named: igMemoryPool 0xB0/0xBC (same body in every pool); igEventTracke
 igGroup 0x88 (0 or 1 kind); igContext 0x54/0x58; func_0015E780/0015E830 (class registration, asm, needs a full read).
 Source comment to fix in a source lane: alchemy_1DDC30.c igTransformSequence1_5 0x8C says "Removes key index"; it inserts a copy.
 Open: the rest of `slotfam.py --unnamed` (rank.py sorts it by symbols + calls); func_0015DBF0.
-Scripts (build/avname22/): gen22.py, append22.py, cmt22.py, famcmt.py, fdef.py, strfind.py (from avname21's), rank.py,
-gamefuncs.py (game calls to Alchemy func_ names), hb.py (handbook inserts).
+Scripts (build/avname22/, .py): gen22, append22, cmt22, famcmt, fdef, strfind, rank, gamefuncs (game calls to func_ names), hb.
