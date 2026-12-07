@@ -16,6 +16,8 @@
 #   4. tools/score.py against build/LANE/report_start.json (any regression fails).
 #
 # --baseline stops after step 2 and saves the report as report_start.json instead.
+# Builds run at -j2 and objdiff on 2 threads (LANE_JOBS overrides both): ninja's default
+# is one job per core plus two, and four lanes running gates at once filled every core.
 # The last two lines are one summary line and `EXIT <code>`.
 set -u
 
@@ -46,6 +48,8 @@ LOG="$DIR/gates.log"
 : > "$LOG"
 
 WIDTH=220
+JOBS="${LANE_JOBS:-2}"
+export RAYON_NUM_THREADS="$JOBS"
 
 finish() {  # finish CODE SUMMARY
     echo "$2"
@@ -55,7 +59,7 @@ finish() {  # finish CODE SUMMARY
 
 # 1. Build with a fresh marker.
 rm -f build/SLUS_209.40 build/SLUS_209.40.ok
-"$NINJA" build/SLUS_209.40.ok >> "$LOG" 2>&1
+"$NINJA" -j"$JOBS" build/SLUS_209.40.ok >> "$LOG" 2>&1
 rc=$?
 okline=$(grep -m1 '^OK: ' "$LOG")
 if [[ $rc -ne 0 || -z "$okline" || ! -f build/SLUS_209.40.ok ]]; then
@@ -70,7 +74,7 @@ mapfile -t inputs < <("$NINJA" -t query progress | sed -n '/^  input:/,/^  outpu
 if [[ ${#inputs[@]} -eq 0 ]]; then
     finish 1 "GATES $LANE: no inputs for the ninja target 'progress'; has build.ninja changed?"
 fi
-if ! "$NINJA" "${inputs[@]}" >> "$LOG" 2>&1; then
+if ! "$NINJA" -j"$JOBS" "${inputs[@]}" >> "$LOG" 2>&1; then
     tail -20 "$LOG"
     finish 1 "GATES $LANE: objdiff objects FAILED (log $LOG)"
 fi
