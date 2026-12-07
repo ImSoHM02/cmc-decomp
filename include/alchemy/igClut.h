@@ -15,7 +15,7 @@ class igClut : public igObject {
 public:
     IG_DECLARE_META(igClut)
     virtual void destruct(); /* 0x2C */ /* hand */
-    virtual bool vfunc54(const char* name); /* 0x54 */ /* hand: loads by file extension */
+    virtual bool vfunc54(const char* name); /* 0x54: loads an .act colour table file; false for any other extension */ /* hand */
     virtual bool vfunc58(int format, unsigned int count, void* data); /* 0x58 configure through 0x5C, then func_0019E650 */ /* hand */
     virtual bool vfunc5C(int format, unsigned int count, void* data); /* 0x5C configure: format, entry count, data copied in (or zeroed) */ /* hand */
     int _fmt; /* 0x08 igEnumMetaField */

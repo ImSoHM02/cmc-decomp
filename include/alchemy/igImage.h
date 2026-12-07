@@ -28,7 +28,7 @@ public:
     virtual void vfunc58(igImage* source, int x, int y, int width, int height); /* hand */ /* 0x58 copies a width x height block of source at (x, y) (hand, from texture_cut_image) */
     virtual void vfunc5C(int width, int height, igImage* source); /* 0x5C resamples source (this when NULL) to width x height */ /* hand */
     virtual void vfunc60(igImage* source); /* 0x60 hand: vfunc90(source or this, func_001A33F0(format)) */
-    virtual void vfunc64(unsigned char* image, int size); /* 0x64 */ /* hand */
+    virtual void vfunc64(unsigned char* image, int size); /* 0x64: points _pImage at the caller's pixels (not local) after freeing its own, and stores size */ /* hand */
     virtual void setPx(unsigned short x); /* 0x68 setPx (hand): stores the width in _px; the body masks the argument (andi 0xFFFF) before the word store, so the parameter stays unsigned short (hand) */ /* hand */
     virtual void setPy(unsigned short y); /* 0x6C setPy (hand): stores the height in _py; unsigned short kept, the body masks it with andi 0xFFFF (hand) */ /* hand */
     virtual void setFormat(IG_GFX_TEXTURE_FORMAT format); /* 0x70 setFormat; hand: sets the format and its bit counts and depth */
@@ -37,7 +37,7 @@ public:
     virtual bool load(const char* name); /* 0x7C load (hand): clears the image, sets the name, then 0x94 loadFile(name) and completes the format; igFileImagePng reads a PNG */ /* hand */
     virtual bool swapOrder(); /* 0x80 swaps the texels between the two channel orders through igImageConvert's slot for the format, then flips _order (0xAC); true without converting for luminance, alpha, CLUT and DXT formats, false for a format it can't convert */ /* hand */
     virtual void setPz(unsigned short z); /* 0x84 setPz (hand): stores the depth in _pz; unsigned short kept, the body masks it with andi 0xFFFF (hand) */ /* hand */
-    virtual void vfunc88(int x, int y, const void* src); /* 0x88 */ /* hand */
+    virtual void vfunc88(int x, int y, const void* src); /* 0x88: copies one pixel from src to (x, y) */ /* hand */
     virtual void vfunc8C(unsigned char* pixels, IG_GFX_TEXTURE_FORMAT format, unsigned int order, unsigned short x, unsigned short y); /* 0x8C sets size, format and order and takes the pixels (hand) */
     virtual void vfunc90(igImage* source, bool flag); /* 0x90 hand: from vfunc60 (flag: func_001A33F0 of the format) */
     virtual bool loadFile(const char* name); /* 0x94 loadFile (hand): the reader 0x7C load runs on the named file; false here (igPsx2Image: TGA or PNG by extension) */ /* hand */

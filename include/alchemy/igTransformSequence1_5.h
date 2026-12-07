@@ -42,7 +42,7 @@ public:
     virtual void vfunc80(int index, igMatrix44f* m); /* 0x80 (igTransformSequence) */ /* hand */
     virtual void vfunc84(int index, igMatrix44f* m); /* 0x84 (igTransformSequence) */ /* hand */
     virtual void vfunc88(int index); /* 0x88: removes key frame index from the lists (hand) */
-    virtual void vfunc8C(int index); /* 0x8C removes key index from the lists at 0x38, 0x08 and 0x3C */ /* hand */
+    virtual void vfunc8C(int index); /* 0x8C inserts a copy of key index at index in the time list, each driven channel's list and its interpolation data (the list insert func_0013A500) */ /* hand */
     virtual void vfunc90(int count); /* 0x90 sets the count of _timeListLong and of each driven channel's list (flag bits 1, 2|4, 8) */ /* hand */
     virtual int getKeyframeCount(); /* 0x94 */ /* hand */
     virtual void setXlate(int index, const igVec3f& value); /* 0x98 */ /* hand */

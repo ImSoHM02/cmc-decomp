@@ -27,8 +27,8 @@ public:
     virtual int findOrAppendLocation(unsigned int key, const char* symbol, int line, const char* file, int x); /* 0x68 index of the location with key (0x60), else appends it (0x6C) */ /* hand */
     virtual int appendLocation(unsigned int key, const char* symbol, int line, const char* file, int x); /* 0x6C appends a location record (key, symbol index, line, file index, x), returns its index */ /* hand */
     virtual unsigned int vfunc70(unsigned int key); /* 0x70 hash bucket: key % _hashCapacity, 0 when empty */ /* hand */
-    virtual bool vfunc74(unsigned int key, int index); /* 0x74 add: stores index in the first empty bucket from vfunc70(key); rehashes through vfunc78 when the probe fails */ /* hand */
-    virtual void vfunc78(int capacity); /* 0x78 rehash: sets _hashCapacity, refills _hashIndex and re-adds every location through vfunc74 */ /* hand */
+    virtual bool vfunc74(unsigned int key, int index); /* 0x74: stores index in the first empty bucket from key's (0x70); rebuilds through 0x78 when the probe fails */ /* hand */
+    virtual void vfunc78(int capacity); /* 0x78: sets _hashCapacity, refills _hashIndex and re-adds every location through 0x74 */ /* hand */
     int _capacity; /* 0x08 igIntMetaField */
     int _hashCapacity; /* 0x0C igIntMetaField */
     igRef<igUnsignedIntListNoClean> _locations; /* 0x10 igObjectRefMetaField (hand: counted reference) */

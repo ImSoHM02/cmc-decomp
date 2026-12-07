@@ -60,10 +60,10 @@ public:
     virtual igResult setPreSize(unsigned int size); /* 0xA4 */ /* hand */
     virtual unsigned int getPreSize(); /* 0xA8 */ /* hand */
     virtual igResult vfuncAC(igMemoryPoolInfo* info); /* 0xAC configures the pool from its info (func_00152800) */ /* hand */
-    virtual unsigned long vfuncB0() = 0; /* 0xB0 */ /* hand */
+    virtual unsigned long vfuncB0() = 0; /* 0xB0: the bytes left (the maximum size less the allocated bytes, with overhead in the arena and malloc pools; the stack pool's free gap); every pool's 0xBC has the same body, so the two cannot be told apart by name yet */ /* hand */
     virtual unsigned long getAllocedBytes() = 0; /* 0xB4 */ /* hand */
     virtual unsigned long getAllocedBytesWithOverhead() = 0; /* 0xB8 */ /* hand */
-    virtual unsigned long vfuncBC() = 0; /* 0xBC */ /* hand */
+    virtual unsigned long vfuncBC() = 0; /* 0xBC: the same body as 0xB0 in every pool */ /* hand */
     virtual void* allocElement() = 0; /* 0xC0 allocElement (hand): one element, 0xC4 with _elementSize */ /* hand */
     virtual void* allocDefault(unsigned int size) = 0; /* 0xC4 allocDefault (hand): size bytes at the pool's own _alignment */ /* hand */
     virtual void* alloc(unsigned int size, unsigned short align) = 0; /* 0xC8 */ /* hand */

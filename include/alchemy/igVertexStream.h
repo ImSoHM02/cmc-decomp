@@ -34,9 +34,9 @@ public:
     IG_DECLARE_META(igVertexStream)
     virtual void* getStream(); /* 0x54 */ /* hand */
     virtual void vfunc58(igVertexStreamAccess* access); /* 0x58 empty here */ /* hand */
-    virtual void vfunc5C(); /* 0x5C placeholder, signature unknown */
-    virtual bool vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand */ /* 0x60 configures the stream for a vertex data list (igPsx2VertexArray2::vfunc54 passes its count, third and context words); false here. primLengths: _numStrips is read as the count when _primitive has 0x2000 */ /* hand */
-    virtual void vfunc64(); /* 0x64 placeholder, signature unknown */
+    virtual void vfunc5C(); /* 0x5C: empty here and in igPsx2VertexStream */
+    virtual bool vfunc60(igRef<igVertexDataList> list, igIndexArray* indices, igPrimLengthArray* primLengths, igVisualContext* context); /* hand */ /* 0x60: builds the stream from a vertex data list and sets _isConfigured (igPsx2VertexStream); false here. igPsx2VertexArray2's 0x54 calls it while _isConfigured is clear. primLengths: _numStrips is read as the count when _primitive has 0x2000 */ /* hand */
+    virtual void vfunc64(); /* 0x64: clears _isConfigured and drops _vertexDataList; igPsx2VertexStream first frees the render list and DMA buffers 0x60 made */
     void* _stream; /* 0x0C igRawRefMetaField */
     bool _isConfigured; /* 0x10 igBoolMetaField */
     igRef<igVertexDataList> _vertexDataList; /* 0x14 igObjectRefMetaField (hand: counted reference) */
